@@ -192,37 +192,14 @@ class MainActivity : Activity() {
         top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
+        top.addView(actionIcon("⌕", tr("جستجو", "Search", "بحث")) { showSearchPopup() }.apply {
+            translationY = -dp(3).toFloat()
+        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(54)
         ))
 
-        val search = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), 0, dp(14), 0)
-            background = rounded(white, 18)
-            elevation = dp(3).toFloat()
-        }
-        val searchIcon = label("⌕", 27f, blue, true)
-        search.addView(searchIcon, LinearLayout.LayoutParams(dp(32), dp(58)))
-        val field = EditText(this).apply {
-            hint = tr("جستجوی سوره، دعا، ذکر و مناسبت...", "Search surah, prayer, remembrance...", "ابحث عن سورة أو دعاء أو ذكر...")
-            textSize = 13f
-            setTextColor(ink)
-            setHintTextColor(muted)
-            background = null
-            setSingleLine(true)
-            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setPadding(dp(6), 0, dp(4), 0)
-        }
-        search.addView(field, LinearLayout.LayoutParams(0, dp(58), 1f))
-        val searchParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(60)).apply {
-            topMargin = dp(18)
-            marginStart = dp(40)
-            marginEnd = dp(40)
-        }
-        header.addView(search, searchParams)
+        // Search is opened from the header and floats above the home screen.
         page.addView(header, match())
 
         // Quick category chips
@@ -454,6 +431,46 @@ class MainActivity : Activity() {
     }
 
 
+    private fun showSearchPopup() {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(18))
+            background = rounded(white, 24, Color.rgb(218, 230, 242))
+        }
+        panel.addView(label(tr("جستجو در زادالمعاد", "Search Zad Al-Maad", "ابحث في زاد المعاد"), 18f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, 0, 0, dp(14))
+        }, match())
+        val field = EditText(this).apply {
+            hint = tr("نام سوره، دعا، ذکر یا مناسبت...", "Surah, prayer, dhikr or occasion...", "اسم السورة أو الدعاء أو الذكر...")
+            textSize = 14f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            background = rounded(Color.rgb(245, 249, 253), 15, Color.rgb(220, 230, 240))
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+            singleLine = true
+            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+        }
+        panel.addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)))
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        field.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                val query = field.text.toString().trim()
+                if (query.isNotEmpty()) toast(tr("جستجو برای: $query", "Searching: $query", "البحث عن: $query"))
+                dialog.dismiss()
+                true
+            } else false
+        }
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.setOnShowListener { dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2) }
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
+        field.requestFocus()
+    }
+
     private fun showDhikrCounter() {
         showingQuickAccessPage = true
         window.statusBarColor = canvas
@@ -506,23 +523,74 @@ class MainActivity : Activity() {
         root.addView(selected, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         selected.isClickable = true
         selected.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(tr("انتخاب ذکر", "Select dhikr", "اختر الذكر"))
-                .setSingleChoiceItems(dhikrOptions, selectedIndex) { dialog, which ->
-                    selectedIndex = which
-                    selected.text = dhikrOptions[which]
-                    dialog.dismiss()
+            val listPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(18), dp(18), dp(18), dp(14))
+                background = rounded(white, 24)
+            }
+            listPanel.addView(label(tr("گنجینهٔ اذکار", "Dhikr collection", "مجموعة الأذكار"), 19f, navy, true).apply {
+                gravity = Gravity.RIGHT
+                setPadding(0, 0, 0, dp(4))
+            }, match())
+            listPanel.addView(label(tr("ذکر دلخواهتان را انتخاب کنید", "Choose your remembrance", "اختر الذكر الذي تريده"), 11f, muted).apply {
+                gravity = Gravity.RIGHT
+                setPadding(0, 0, 0, dp(12))
+            }, match())
+            val listScroll = ScrollView(this)
+            val choices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            dhikrOptions.forEachIndexed { index, phrase ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(13), dp(14), dp(13))
+                    background = rounded(if (index == selectedIndex) Color.rgb(232, 244, 255) else Color.rgb(247, 249, 252), 16,
+                        if (index == selectedIndex) blue else Color.rgb(231, 236, 242))
+                    isClickable = true
+                    setOnClickListener {
+                        selectedIndex = index
+                        selected.text = phrase
+                        dialog.dismiss()
+                    }
                 }
-                .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
-                .show()
+                row.addView(label("✦", 18f, gold, true), LinearLayout.LayoutParams(dp(30), dp(38)))
+                row.addView(label(phrase, 17f, navy, true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
+                    LinearLayout.LayoutParams(0, dp(38), 1f))
+                row.addView(label(if (index == selectedIndex) "✓" else "›", 18f, blue, true))
+                choices.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(62)).apply {
+                    bottomMargin = dp(8)
+                })
+            }
+            listScroll.addView(choices)
+            listPanel.addView(listScroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(340)))
+            val dialog = AlertDialog.Builder(this).setView(listPanel).create()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.show()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), -2)
         }
 
-        val counter = label("۰", 58f, blue, true).apply {
+        val countCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(22), dp(18), dp(24))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207), Color.rgb(8, 75, 151))).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(1), gold)
+            }
+            elevation = dp(8).toFloat()
+        }
+        countCard.addView(label(tr("شمار ذکر", "Dhikr count", "عدد الذكر"), 13f, Color.rgb(222, 237, 255), true), match())
+        val counter = label("۰", 64f, white, true).apply {
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, dp(34), 0, dp(28))
+            setPadding(0, dp(8), 0, dp(6))
         }
-        root.addView(counter, match())
+        countCard.addView(counter, match())
+        countCard.addView(label(tr("هر لمس، یک گام به سوی آرامش", "Each tap, a step toward serenity", "كل ضغطة خطوة نحو السكينة"), 10f, Color.rgb(255, 226, 164)), match())
+        root.addView(countCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(190)).apply {
+            topMargin = dp(26)
+        })
         root.addView(label(tr("برای هر بار ذکر، دکمهٔ شمارش را لمس کنید", "Tap the count button once for each remembrance", "اضغط زر العد مرة لكل ذكر"), 12f, muted).apply {
             gravity = Gravity.CENTER
         }, match())
@@ -533,7 +601,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            background = rounded(blue, 18)
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.rgb(8, 83, 177), Color.rgb(27, 137, 224))).apply { cornerRadius = dp(20).toFloat() }
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -565,10 +633,15 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.39" -> tr(
+            "• انتقال جستجو به پنجرهٔ شناور از آیکون سربرگ\n• بازطراحی حرفه‌ای صفحهٔ ذکرشمار و فهرست انتخاب ذکر",
+            "• Search now opens in a floating header dialog\n• Premium redesign of the dhikr counter and selection list",
+            "• نقل البحث إلى نافذة منبثقة من رأس الصفحة\n• إعادة تصميم احترافية لعداد الأذكار وقائمة الاختيار"
+        )
         "0.1.38" -> tr(
             "• تغییر متن پایانی صفحه به «طراحی توسط سپهر جهانبخش»\n• باریک‌تر شدن کادر جست‌وجو و افزایش ارتفاع آن\n• افزودن ذکرشمار تعاملی با امکان انتخاب ذکر، شمارش با دکمهٔ اختصاصی و صفر کردن شمارنده",
-            "• Updated the footer credit to Designed by Sepehr Jahanbakhsh\n• Narrower, taller search field\n• Added an interactive dhikr counter with selectable remembrances, tap-to-count, and reset",
-            "• تحديث عبارة حقوق التصميم\n• جعل حقل البحث أضيق وأطول\n• إضافة عداد تفاعلي للأذكار مع اختيار الذكر والعد وإعادة التصفير"
+            "• Updated footer credit\n• Refined search field\n• Added interactive dhikr counter",
+            "• تحديث عبارة حقوق التصميم\n• ضبط حقل البحث\n• إضافة عداد تفاعلي للأذكار"
         )
         "0.1.37" -> tr(
             "• به‌روزرسانی متن تغییرات متناسب با نسخهٔ نصب‌شده\\n• تنظیم دوبارهٔ ابعاد کادر جست‌وجو و بازگرداندن ارتفاع مناسب\\n• نمایش آیه‌های کوتاه‌تر با اندازهٔ خواناتر و درج دقیق نام سوره و شمارهٔ آیه\\n• اصلاح املای «آیه» و وسط‌چین شدن متقارن عنوان زادالمعاد در سربرگ",

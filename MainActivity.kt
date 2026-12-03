@@ -245,40 +245,79 @@ class MainActivity : Activity() {
         categories.addView(chipRow)
         page.addView(categories, match())
 
-        // Daily featured card
-        val sectionTitle = label(tr("پیشنهاد امروز", "Today’s highlight", "مختارات اليوم"), 17f, ink, true).apply {
+        // Daily Quran verse card with a moonlit photographic background.
+        val featured = FrameLayout(this).apply {
+            background = rounded(Color.rgb(5, 24, 58), 22, gold)
+            clipToOutline = true
+            elevation = dp(4).toFloat()
+        }
+        val moonImage = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageResource(R.drawable.verse_moon)
+            contentDescription = tr("ماه درخشان در آسمان شب", "Bright moon in the night sky", "قمر مضيء في سماء الليل")
+        }
+        featured.addView(moonImage, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        val shade = View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.argb(238, 3, 18, 48), Color.argb(28, 3, 18, 48)))
+        }
+        featured.addView(shade, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        val verseHeading = label(tr("آیه امروز", "Verse of the day", "آية اليوم"), 15f, Color.rgb(255, 224, 153), true).apply {
             gravity = Gravity.RIGHT
-            setPadding(dp(2), dp(2), dp(2), dp(10))
         }
-        page.addView(sectionTitle, match())
-        val featured = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(17), dp(18), dp(17))
-            background = GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT,
-                intArrayOf(Color.rgb(13, 93, 184), Color.rgb(7, 54, 125))).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), gold)
-            }
-            elevation = dp(3).toFloat()
+        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 18f, Color.rgb(255, 242, 211), true).apply {
+            gravity = Gravity.RIGHT
+            textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+            maxLines = 3
         }
+        val verseTranslation = label("", 12f, white).apply {
+            gravity = Gravity.RIGHT
+            textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(2).toFloat(), 1.05f)
+            maxLines = 3
+        }
+        val verseReference = label("", 10f, Color.rgb(255, 224, 153), true).apply {
+            gravity = Gravity.RIGHT
+        }
+        val verseAttribution = label(
+            tr("ترجمه: مرکز رواد، نسخه ۱.۱.۲ • منبع: QuranEnc.com",
+               "Translation: Rowwad Center, v1.0.21 • Source: QuranEnc.com",
+               "المصدر: QuranEnc.com"),
+            8f, Color.rgb(205, 220, 241)
+        ).apply { gravity = Gravity.RIGHT }
         val featureText = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(14), 0, dp(14))
+            addView(verseHeading, match())
+            addView(verseArabic, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) })
+            addView(verseTranslation, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(7) })
+            addView(verseReference, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6) })
+            addView(verseAttribution, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4) })
         }
-        featureText.addView(label(tr("آیه‌ای برای امروز", "Verse of the day", "آية اليوم"), 17f, white, true))
-        featureText.addView(label("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", 14f, Color.rgb(255, 232, 183), true).apply {
-            setPadding(0, dp(8), 0, dp(5))
-        })
-        featureText.addView(label(tr("آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرد", "Surely in the remembrance of God hearts find peace.", "ألا بذكر الله تطمئن القلوب"), 11f, Color.rgb(224, 237, 255)))
-        featured.addView(featureText, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        val medallion = label("۞", 42f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.CENTER
-            background = rounded(Color.rgb(25, 115, 201), 40, gold)
+        val textWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density * 0.70f).toInt()
+        featured.addView(featureText, FrameLayout.LayoutParams(
+            dp(textWidth.coerceAtLeast(220)), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT
+        ).apply { leftMargin = dp(16); rightMargin = dp(64) })
+        val featuredParams = match().apply {
+            height = dp(218)
+            bottomMargin = dp(22)
         }
-        featured.addView(medallion, LinearLayout.LayoutParams(dp(66), dp(66)))
-        val featuredParams = match().apply { bottomMargin = dp(22) }
         page.addView(featured, featuredParams)
+        loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
         page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
@@ -454,6 +493,102 @@ class MainActivity : Activity() {
                 prefs.edit().putString("last_release_notes_version", version).apply()
             }
             .show()
+    }
+
+    private fun dailyVerseCoordinates(): Pair<Int, Int> {
+        val counts = intArrayOf(
+            7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+            112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
+            54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
+            14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
+            29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
+            11,8,3,9,5,4,7,3,6,3,5,4,5,6
+        )
+        var ordinal = (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) - 1) % counts.sum() + 1
+        for (index in counts.indices) {
+            if (ordinal <= counts[index]) return Pair(index + 1, ordinal)
+            ordinal -= counts[index]
+        }
+        return Pair(13, 28)
+    }
+
+    private fun loadDailyVerse(arabicView: TextView, translationView: TextView, referenceView: TextView) {
+        val prefs = getSharedPreferences("daily_verse", MODE_PRIVATE)
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+        fun render(arabic: String, translation: String, reference: String) {
+            arabicView.text = arabic
+            translationView.text = translation
+            referenceView.text = reference
+            translationView.visibility = if (translation.isBlank()) View.GONE else View.VISIBLE
+        }
+
+        if (prefs.getString("date", "") == today) {
+            render(
+                prefs.getString("arabic", "") ?: "",
+                prefs.getString("translation", "") ?: "",
+                prefs.getString("reference", "") ?: ""
+            )
+            return
+        }
+
+        val coords = dailyVerseCoordinates()
+        Thread {
+            var connection: java.net.HttpURLConnection? = null
+            try {
+                val translationKey = if (language == "en") "english_rwwad" else "persian_ih"
+                val url = java.net.URL(
+                    "https://quranenc.com/api/v1/translation/aya/" +
+                        translationKey + "/" + coords.first + "/" + coords.second +
+                        "?without_footnotes_symbols=1"
+                )
+                connection = (url.openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                    requestMethod = "GET"
+                    setRequestProperty("User-Agent", "ZadAlMaad/0.1.36")
+                }
+                val jsonText = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val result = org.json.JSONObject(jsonText).getJSONObject("result")
+                val arabic = result.optString("arabic_text")
+                val translation = if (language == "ar") "" else result.optString("translation")
+                val referenceNumber = result.optString("sura") + ":" + result.optString("aya")
+                val reference = when (language) {
+                    "en" -> "Surah " + result.optString("sura") + " • Ayah " + result.optString("aya")
+                    "ar" -> "سورة " + result.optString("sura") + " • آية " + result.optString("aya")
+                    else -> "سوره " + result.optString("sura") + " • آیه " + result.optString("aya")
+                }
+                prefs.edit()
+                    .putString("date", today)
+                    .putString("arabic", arabic)
+                    .putString("translation", translation)
+                    .putString("reference", reference)
+                    .putString("reference_number", referenceNumber)
+                    .apply()
+                runOnUiThread {
+                    if (!isFinishing) render(arabic, translation, reference)
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    if (!isFinishing) {
+                        val fallbackArabic = "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"
+                        val fallbackTranslation = when (language) {
+                            "en" -> "Surely in the remembrance of Allah do hearts find comfort."
+                            "ar" -> ""
+                            else -> "آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرند."
+                        }
+                        val fallbackReference = when (language) {
+                            "en" -> "Surah 13 • Ayah 28"
+                            "ar" -> "سورة ۱۳ • آية ۲۸"
+                            else -> "سوره ۱۳ • آیه ۲۸"
+                        }
+                        render(fallbackArabic, fallbackTranslation, fallbackReference)
+                    }
+                }
+            } finally {
+                connection?.disconnect()
+            }
+        }.start()
     }
 
     private fun appVersionName(): String = try {

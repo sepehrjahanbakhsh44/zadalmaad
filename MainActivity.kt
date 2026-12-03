@@ -98,7 +98,7 @@ class MainActivity : Activity() {
             setTextColor(ink)
             setHintTextColor(muted)
             background = null
-            singleLine = true
+            setSingleLine(true)
             gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setPadding(dp(6), 0, dp(4), 0)

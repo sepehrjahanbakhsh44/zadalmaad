@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: zad-al-maad-apk-signing
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:

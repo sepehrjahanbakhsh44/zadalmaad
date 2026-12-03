@@ -32,15 +32,14 @@ jobs:
           key: zad-al-maad-android-debug-signing-key-v1
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
-      - name: Apply latest app source and launcher icon
+      - name: Apply latest app source and artwork
         working-directory: zad_al_maad_android
         run: |
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           mkdir -p app/src/main/res/drawable-nodpi
-          cp ../app_icon.jpg app/src/main/res/drawable-nodpi/ic_launcher_custom.jpg
-          MANIFEST=app/src/main/AndroidManifest.xml
-          sed -i 's/<application/<application android:icon="@drawable\/ic_launcher_custom" android:roundIcon="@drawable\/ic_launcher_custom"/' "$MANIFEST"
+          cp ../zadalmaad_art.jpg app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
+          cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |

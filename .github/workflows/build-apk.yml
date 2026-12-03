@@ -41,8 +41,10 @@ jobs:
           mkdir -p app/src/main/assets/fonts
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
+          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
+          test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
@@ -78,8 +80,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100042
-                  versionName = "0.1.42"
+                  versionCode = 100043
+                  versionName = "0.1.43"
               }
           }
           EOF
@@ -92,6 +94,6 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.1.42 with refined reminder dialog and Persian typography
+# Build version 0.1.43 with Quran reader and refined interface
 
-# Build v0.1.42 release
+# Build v0.1.43 release

@@ -40,12 +40,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p app/src/main/res/drawable-nodpi
-          cp ../zadalmaad_art.jpg app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
+          cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             mkdir -p "app/src/main/res/mipmap-$1"
-            magick ../zadalmaad_art.jpg -auto-orient -resize "$2x$2^" -gravity center -extent "$2x$2" "app/src/main/res/mipmap-$1/ic_launcher.png"
+            magick ../file_0000000021188210bb771a06aba55f0e.png -auto-orient -resize "$2x$2^" -gravity center -extent "$2x$2" "app/src/main/res/mipmap-$1/ic_launcher.png"
           done
           test -s app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
       - name: Configure stable app identity and increasing version

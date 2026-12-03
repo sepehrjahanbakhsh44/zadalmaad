@@ -78,8 +78,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100039
-                  versionName = "0.1.39"
+                  versionCode = 100040
+                  versionName = "0.1.40"
               }
           }
           EOF
@@ -92,4 +92,4 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Rebuild after Kotlin search dialog fix
+# Build version 0.1.40 with dual-calendar UI

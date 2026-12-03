@@ -448,7 +448,7 @@ class MainActivity : Activity() {
             setHintTextColor(muted)
             background = rounded(Color.rgb(245, 249, 253), 15, Color.rgb(220, 230, 240))
             setPadding(dp(15), dp(12), dp(15), dp(12))
-            singleLine = true
+            setSingleLine(true)
             gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
             imeOptions = EditorInfo.IME_ACTION_SEARCH
         }

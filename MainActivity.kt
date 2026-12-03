@@ -1,6 +1,7 @@
 package ir.sepehr.zadalmaad
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
@@ -16,6 +17,8 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
+    private var language: String = "fa"
+    private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
     private val blue = Color.rgb(17, 103, 207)
     private val blueLight = Color.rgb(231, 246, 255)
@@ -27,6 +30,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        language = getSharedPreferences("app_settings", MODE_PRIVATE).getString("language", "fa") ?: "fa"
         window.statusBarColor = navy
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -69,17 +73,17 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         brand.addView(label("زادالمعاد", 25f, white, true))
-        brand.addView(label("همراه معنوی زندگی", 11f, Color.rgb(221, 237, 255)))
+        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 11f, Color.rgb(221, 237, 255)))
         top.addView(brand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(actionIcon("◉", "زبان") { toast("انتخاب زبان") }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }, LinearLayout.LayoutParams(dp(42), dp(42)))
         header.addView(top, match())
 
-        val greeting = label("به زادالمعاد خوش آمدید", 16f, white, true).apply {
+        val greeting = label(tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد"), 16f, white, true).apply {
             gravity = Gravity.RIGHT
             setPadding(0, dp(22), 0, dp(4))
         }
         header.addView(greeting, match())
-        header.addView(label("آرامش دل، با یاد خدا", 12f, Color.rgb(219, 236, 255)).apply {
+        header.addView(label(tr("آرامش دل، با یاد خدا", "Peace of heart through remembrance of God", "طمأنينة القلب بذكر الله"), 12f, Color.rgb(219, 236, 255)).apply {
             gravity = Gravity.RIGHT
         }, match())
 
@@ -93,7 +97,7 @@ class MainActivity : Activity() {
         val searchIcon = label("⌕", 27f, blue, true)
         search.addView(searchIcon, LinearLayout.LayoutParams(dp(32), dp(52)))
         val field = EditText(this).apply {
-            hint = "جستجوی سوره، دعا، ذکر و مناسبت..."
+            hint = tr("جستجوی سوره، دعا، ذکر و مناسبت...", "Search surah, prayer, remembrance...", "ابحث عن سورة أو دعاء أو ذكر...")
             textSize = 13f
             setTextColor(ink)
             setHintTextColor(muted)
@@ -121,7 +125,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(16), 0, dp(18))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf("قرآن کریم", "ادعیه", "اذکار", "مناسبت‌ها", "عبادات").forEachIndexed { index, item ->
+        listOf(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), tr("ادعیه", "Prayers", "الأدعية"), tr("اذکار", "Remembrances", "الأذكار"), tr("مناسبت‌ها", "Occasions", "المناسبات"), tr("عبادات", "Worship", "العبادات")).forEachIndexed { index, item ->
             val chip = label(item, 12f, if (index == 0) white else navy, true).apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(18), dp(10), dp(18), dp(10))
@@ -139,7 +143,7 @@ class MainActivity : Activity() {
         page.addView(categories, match())
 
         // Daily featured card
-        val sectionTitle = label("پیشنهاد امروز", 17f, ink, true).apply {
+        val sectionTitle = label(tr("پیشنهاد امروز", "Today’s highlight", "مختارات اليوم"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(2), dp(2), dp(2), dp(10))
         }
@@ -159,11 +163,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        featureText.addView(label("آیه‌ای برای امروز", 17f, white, true))
+        featureText.addView(label(tr("آیه‌ای برای امروز", "Verse of the day", "آية اليوم"), 17f, white, true))
         featureText.addView(label("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", 14f, Color.rgb(255, 232, 183), true).apply {
             setPadding(0, dp(8), 0, dp(5))
         })
-        featureText.addView(label("آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرد", 11f, Color.rgb(224, 237, 255)))
+        featureText.addView(label(tr("آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرد", "Surely in the remembrance of God hearts find peace.", "ألا بذكر الله تطمئن القلوب"), 11f, Color.rgb(224, 237, 255)))
         featured.addView(featureText, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         val medallion = label("۞", 42f, Color.rgb(255, 224, 153), true).apply {
             gravity = Gravity.CENTER
@@ -173,18 +177,18 @@ class MainActivity : Activity() {
         val featuredParams = match().apply { bottomMargin = dp(22) }
         page.addView(featured, featuredParams)
 
-        page.addView(label("دسترسی سریع", 17f, ink, true).apply {
+        page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(2), 0, dp(2), dp(12))
         }, match())
 
         val tiles = listOf(
-            Tile("قرآن کریم", "۞", "تلاوت و مطالعه"),
-            Tile("ترجمه و تفسیر", "文", "معانی آیات"),
-            Tile("ادعیه و زیارات", "✧", "مناجات و زیارت"),
-            Tile("احکام و عبادات", "☾", "راهنمای اعمال"),
-            Tile("تقویم و مناسبت‌ها", "▦", "روزهای ویژه"),
-            Tile("ذکرشمار", "◉", "ذکر و صلوات")
+            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "۞", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
+            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "文", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
+            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "✧", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
+            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "☾", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
+            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "▦", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
+            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "◉", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
         )
         tiles.chunked(2).forEach { pair ->
             val row = LinearLayout(this).apply {
@@ -224,15 +228,15 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(15), dp(18), dp(15))
             background = rounded(Color.rgb(255, 252, 244), 18, Color.rgb(232, 211, 165))
         }
-        reminder.addView(label("یادآوری معنوی", 14f, navy, true).apply { gravity = Gravity.RIGHT })
-        reminder.addView(label("امروز زمانی کوتاه را به تلاوت و ذکر اختصاص دهید.", 12f, muted).apply {
+        reminder.addView(label(tr("یادآوری معنوی", "Spiritual reminder", "تذكير إيماني"), 14f, navy, true).apply { gravity = Gravity.RIGHT })
+        reminder.addView(label(tr("امروز زمانی کوتاه را به تلاوت و ذکر اختصاص دهید.", "Set aside a little time today for recitation and remembrance.", "خصص اليوم وقتاً قصيراً للتلاوة والذكر."), 12f, muted).apply {
             gravity = Gravity.RIGHT
             setPadding(0, dp(7), 0, 0)
         })
         val reminderParams = match().apply { topMargin = dp(8); bottomMargin = dp(12) }
         page.addView(reminder, reminderParams)
 
-        page.addView(label("زادالمعاد  •  آرامش در پرتو یاد خدا", 11f, muted).apply {
+        page.addView(label(tr("زادالمعاد  •  آرامش در پرتو یاد خدا", "Zad Al-Maad • Peace through remembrance", "زاد المعاد • السكينة بذكر الله"), 11f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(14), 0, dp(8))
         }, match())
@@ -251,8 +255,8 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("⌂", "خانه", true), Triple("▤", "کتابخانه", false),
-            Triple("◉", "نشان‌شده‌ها", false), Triple("♙", "کاربری", false)).forEach { item ->
+        listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▤", tr("کتابخانه", "Library", "المكتبة"), false),
+            Triple("◉", tr("نشان‌شده‌ها", "Bookmarks", "المحفوظات"), false), Triple("♙", tr("کاربری", "Profile", "الحساب"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -270,6 +274,25 @@ class MainActivity : Activity() {
     }
 
     private data class Tile(val title: String, val symbol: String, val subtitle: String)
+
+    private fun showLanguagePicker() {
+        val labels = arrayOf("فارسی", "English", "العربية")
+        val codes = arrayOf("fa", "en", "ar")
+        val selected = codes.indexOf(language).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(tr("انتخاب زبان", "Choose language", "اختر اللغة"))
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                val newLanguage = codes[which]
+                dialog.dismiss()
+                if (newLanguage != language) {
+                    language = newLanguage
+                    getSharedPreferences("app_settings", MODE_PRIVATE).edit().putString("language", language).apply()
+                    recreate()
+                }
+            }
+            .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
+            .show()
+    }
 
     private fun toast(value: String) {
         Toast.makeText(this, value, Toast.LENGTH_SHORT).show()

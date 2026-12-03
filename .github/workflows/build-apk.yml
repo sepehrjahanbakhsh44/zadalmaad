@@ -78,8 +78,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100041
-                  versionName = "0.1.41"
+                  versionCode = 100042
+                  versionName = "0.1.42"
               }
           }
           EOF
@@ -92,6 +92,6 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.1.41 with About page, smart reminders and interactive calendar
+# Build version 0.1.42 with refined reminder dialog and Persian typography
 
-# Build v0.1.41 release
+# Build v0.1.42 release

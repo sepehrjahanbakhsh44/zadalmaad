@@ -80,8 +80,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100043
-                  versionName = "0.1.43"
+                  versionCode = 100044
+                  versionName = "0.1.44"
               }
           }
           EOF
@@ -94,8 +94,8 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.1.43 with Quran reader and refined interface
+# Build version 0.1.44 with consistent professional typography
 
-# Build v0.1.43 release
+# Build v0.1.44 release
 
-# Rebuild with the latest Quran navigation and language-cache corrections
+# Build APK with unified Sahel typography

@@ -39,6 +39,44 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
+        showSplash()
+    }
+
+    private fun showSplash() {
+        val splash = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(32), dp(28), dp(32))
+            setBackgroundColor(Color.rgb(8, 54, 125))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val appIcon = android.widget.ImageView(this).apply {
+            setImageDrawable(getDrawable(R.mipmap.ic_launcher))
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
+        splash.addView(appIcon, LinearLayout.LayoutParams(dp(132), dp(132)).apply {
+            bottomMargin = dp(26)
+        })
+        splash.addView(TextView(this).apply {
+            text = tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد")
+            textSize = 25f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }, match())
+        splash.addView(TextView(this).apply {
+            text = "نسخه ${BuildConfig.VERSION_NAME}"
+            textSize = 15f
+            setTextColor(Color.rgb(255, 226, 164))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, 0)
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }, match())
+        setContentView(splash)
+        android.os.Handler(mainLooper).postDelayed({ showHome() }, 1500)
+    }
+
+    private fun showHome() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(canvas)
@@ -294,7 +332,32 @@ class MainActivity : Activity() {
 
         setContentView(splash)
         Handler(Looper.getMainLooper()).postDelayed({ setContentView(root) }, 1800L)
+        showReleaseNotes()
     }
+
+    private fun showReleaseNotes() {
+        val version = BuildConfig.VERSION_NAME
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (prefs.getString("last_release_notes_version", "") == version) return
+        val notes = tr(
+            "• عنوان زادالمعاد با فونت لاله‌زار\n• صفحه آغازین با فونت ساحل بلک و نمایش شماره نسخه\n• نمایش این پیام برای معرفی تغییرات هر نسخه",
+            "• Zad Al-Maad title uses Lalezar font\n• Splash screen uses Sahel Black and shows the version\n• Release notes are shown for each new version",
+            "• عنوان زاد المعاد بخط لاله‌زار\n• شاشة بداية بخط ساحل بلاك مع رقم الإصدار\n• عرض ملاحظات الإصدار عند كل تحديث"
+        )
+        AlertDialog.Builder(this)
+            .setTitle(tr("تغییرات نسخه $version", "What's new in $version", "تغييرات الإصدار $version"))
+            .setMessage(tr("نسخه: $version\n\nتغییرات اعمال‌شده:\n$notes", "Version: $version\n\nChanges:\n$notes", "الإصدار: $version\n\nالتغييرات:\n$notes"))
+            .setPositiveButton(tr("متوجه شدم", "Got it", "حسناً")) { _, _ ->
+                prefs.edit().putString("last_release_notes_version", version).apply()
+            }
+            .setOnCancelListener {
+                prefs.edit().putString("last_release_notes_version", version).apply()
+            }
+            .show()
+    }
+
+    private fun loadLalezar(): Typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
+ }
 
     private data class Tile(val title: String, val symbol: String, val subtitle: String)
 

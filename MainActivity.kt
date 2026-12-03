@@ -601,13 +601,13 @@ class MainActivity : Activity() {
         navigation.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(5) })
         root.addView(navigation, match())
         lateinit var render: () -> Unit
-        fun loadSurah(number: Int) {
+        fun loadSurah(number: Int, startAtEnd: Boolean = false) {
             surah = number.coerceIn(1, 114)
             ayah = 0
             surahPicker.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("سوره", "Surah", "سورة") + " " + surah)
-            val cached = cache.getString("surah_$surah", null)
+            val cached = cache.getString("surah_${language}_$surah", null)
             if (cached != null) {
-                try { ayat = org.json.JSONArray(cached); render(); return }
+                try { ayat = org.json.JSONArray(cached); ayah = if (startAtEnd) ayat.length() - 1 else 0; render(); return }
                 catch (_: Exception) { cache.edit().remove("surah_$surah").apply() }
             }
             arabic.text = tr("در حال دریافت آیات...", "Loading verses...", "جارٍ تحميل الآيات...")
@@ -628,9 +628,9 @@ class MainActivity : Activity() {
                     }
                     val json = org.json.JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
                     val result = json.getJSONArray("result")
-                    cache.edit().putString("surah_$surah", result.toString()).apply()
+                    cache.edit().putString("surah_${language}_$surah", result.toString()).apply()
                     runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage) { ayat = result; ayah = 0; render() }
+                        if (!isFinishing && showingQuickAccessPage) { ayat = result; ayah = if (startAtEnd) result.length() - 1 else 0; render() }
                     }
                 } catch (_: Exception) {
                     runOnUiThread {
@@ -659,7 +659,7 @@ class MainActivity : Activity() {
             }
         }
         previous.setOnClickListener {
-            if (ayah > 0) ayah-- else if (surah > 1) { loadSurah(surah - 1); return@setOnClickListener }
+            if (ayah > 0) ayah-- else if (surah > 1) { loadSurah(surah - 1, true); return@setOnClickListener }
             render()
             scroll.smoothScrollTo(0, 0)
         }

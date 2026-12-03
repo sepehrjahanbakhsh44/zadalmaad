@@ -101,3 +101,5 @@ jobs:
 # Build v0.1.45 release
 
 # Build APK with premium home cards and dedicated Quran Arabic typography
+
+# Rebuild after correcting v0.1.45 Kotlin release-note strings.

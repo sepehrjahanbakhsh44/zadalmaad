@@ -306,33 +306,8 @@ class MainActivity : Activity() {
         root.addView(nav, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
         ))
-        // Branded welcome screen shown immediately after the Android launcher icon.
-        val splash = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(28), dp(28), dp(28), dp(28))
-            setBackgroundColor(Color.rgb(8, 61, 143))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val appMark = ImageView(this).apply {
-            setImageResource(R.drawable.zadalmaad_art)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        splash.addView(appMark, LinearLayout.LayoutParams(dp(150), dp(150)))
-        splash.addView(label(tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد"), 23f, white, true).apply {
-            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-            setPadding(0, dp(24), 0, dp(12))
-        }, match())
-        val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
-        } catch (_: Exception) { "1.0" }
-        splash.addView(label(tr("نسخه $versionName", "Version $versionName", "الإصدار $versionName"), 15f, Color.rgb(232, 220, 190)).apply {
-            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-        }, match())
+        setContentView(root)
 
-        setContentView(splash)
-        Handler(Looper.getMainLooper()).postDelayed({ setContentView(root) }, 1800L)
-        showReleaseNotes()
     }
 
     private fun showReleaseNotes() {

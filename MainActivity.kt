@@ -78,7 +78,7 @@ class MainActivity : Activity() {
         }
 
         // Redesigned footer: a refined arabesque panel with the actual build version.
-        val footer = IslamicFooterView(this, BuildConfig.VERSION_NAME)
+        val installedVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1"\n        val footer = IslamicFooterView(this, installedVersion)
         page.addView(footer, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             (174 * resources.displayMetrics.density).toInt()

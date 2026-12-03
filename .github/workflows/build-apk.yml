@@ -1,4 +1,3 @@
-
 name: Build ZadAlMaad APK
 
 on:
@@ -28,6 +27,38 @@ jobs:
 
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
+
+      - name: Fix Java Kotlin compatibility
+        working-directory: zad_al_maad_android
+        run: |
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "ir.sepehr.zadalmaad"
+              compileSdk = 35
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+
+              defaultConfig {
+                  applicationId = "ir.sepehr.zadalmaad"
+                  minSdk = 23
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "0.1.0"
+              }
+          }
+          EOF
 
       - name: Build APK
         working-directory: zad_al_maad_android

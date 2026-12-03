@@ -46,6 +46,7 @@ jobs:
           test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
@@ -76,8 +77,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100035
-                  versionName = "0.1.35"
+                  versionCode = 100036
+                  versionName = "0.1.36"
               }
           }
           EOF

@@ -65,7 +65,7 @@ class MainActivity : Activity() {
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
         }, match())
         splash.addView(TextView(this).apply {
-            text = "نسخه ${appVersionName()}"
+            text = persianDigits("نسخه ${appVersionName()}")
             textSize = 15f
             setTextColor(Color.rgb(255, 226, 164))
             gravity = Gravity.CENTER
@@ -73,7 +73,7 @@ class MainActivity : Activity() {
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
         }, match())
         setContentView(splash)
-        android.os.Handler(mainLooper).postDelayed({ showHome() }, 1500)
+        android.os.Handler(mainLooper).postDelayed({ showHome() }, 2000)
     }
 
     private fun showHome() {
@@ -116,12 +116,8 @@ class MainActivity : Activity() {
         brand.addView(label("زادالمعاد", 25f, white, true).apply { typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf") })
         brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 11f, Color.rgb(221, 237, 255)))
         top.addView(brand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply { translationY = -dp(3) }, LinearLayout.LayoutParams(dp(36), dp(36)))
         header.addView(top, match())
-
-        header.addView(label(tr("آرامش دل، با یاد خدا", "Peace of heart through remembrance of God", "طمأنينة القلب بذكر الله"), 12f, Color.rgb(219, 236, 255)).apply {
-            gravity = Gravity.RIGHT
-        }, match())
 
         val search = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -315,13 +311,45 @@ class MainActivity : Activity() {
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
         if (prefs.getString("last_release_notes_version", "") == version) return
         val notes = tr(
-            "• عنوان زادالمعاد با فونت لاله‌زار\n• صفحه آغازین با فونت ساحل بلک و نمایش شماره نسخه\n• نمایش این پیام برای معرفی تغییرات هر نسخه",
-            "• Zad Al-Maad title uses Lalezar font\n• Splash screen uses Sahel Black and shows the version\n• Release notes are shown for each new version",
-            "• عنوان زاد المعاد بخط لاله‌زار\n• شاشة بداية بخط ساحل بلاك مع رقم الإصدار\n• عرض ملاحظات الإصدار عند كل تحديث"
+            "• فارسی‌سازی اعداد در صفحات برنامه\\n• افزایش زمان نمایش صفحه خوش‌آمدگویی به حداقل ۲ ثانیه\\n• حذف عبارت درخواستی از سربرگ صفحه اصلی\\n• کوچک‌تر شدن و جابه‌جایی آیکون تغییر زبان\\n• طراحی گرافیکی تازه و هماهنگ برای صفحه تغییرات نسخه",
+            "• Persian numerals throughout the Persian interface\\n• Welcome screen stays visible for at least 2 seconds\\n• Removed the requested tagline from the home header\\n• Smaller, raised language icon\\n• Redesigned release notes screen",
+            "• استخدام الأرقام الفارسية في الواجهة الفارسية\\n• عرض شاشة الترحيب لمدة ثانيتين على الأقل\\n• حذف العبارة المطلوبة من الصفحة الرئيسية\\n• تصغير أيقونة تغيير اللغة ورفعها قليلاً\\n• تصميم جديد لصفحة تغييرات الإصدار"
         )
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            background = rounded(white, 24, Color.rgb(224, 232, 241))
+        }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(22), dp(16), dp(22))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(8, 54, 125), Color.rgb(19, 112, 199))).apply { cornerRadius = dp(20).toFloat() }
+        }
+        hero.addView(label("✧", 34f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 19f, white, true), match())
+        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 13f, Color.rgb(255, 226, 164)), match())
+        panel.addView(hero, match())
+        panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 16f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(18), 0, dp(10))
+        }, match())
+        notes.split("\\n").forEach { line ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = rounded(Color.rgb(244, 249, 253), 12)
+            }
+            item.addView(label("✦", 15f, gold, true), LinearLayout.LayoutParams(dp(26), LinearLayout.LayoutParams.WRAP_CONTENT))
+            item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply { gravity = Gravity.RIGHT }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val p = match().apply { bottomMargin = dp(7) }
+            panel.addView(item, p)
+        }
         AlertDialog.Builder(this)
-            .setTitle(tr("تغییرات نسخه $version", "What's new in $version", "تغييرات الإصدار $version"))
-            .setMessage(tr("نسخه: $version\n\nتغییرات اعمال‌شده:\n$notes", "Version: $version\n\nChanges:\n$notes", "الإصدار: $version\n\nالتغييرات:\n$notes"))
+            .setView(panel)
             .setPositiveButton(tr("متوجه شدم", "Got it", "حسناً")) { _, _ ->
                 prefs.edit().putString("last_release_notes_version", version).apply()
             }
@@ -377,9 +405,15 @@ class MainActivity : Activity() {
             if (stroke != null) setStroke(dp(1), stroke)
         }
 
+    private fun persianDigits(value: String): String {
+        if (language != "fa") return value
+        val digits = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+        return value.map { ch -> if (ch in '0'..'9') digits[ch - '0'] else ch }.joinToString("")
+    }
+
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
-            text = value
+            text = persianDigits(value)
             textSize = size
             setTextColor(color)
             gravity = Gravity.CENTER

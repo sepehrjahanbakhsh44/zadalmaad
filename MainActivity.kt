@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     private val muted = Color.rgb(116, 132, 148)
     private val canvas = Color.rgb(244, 250, 253)
     private val white = Color.WHITE
+    private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -553,7 +554,7 @@ class MainActivity : Activity() {
             textDirection = View.TEXT_DIRECTION_RTL
             setLineSpacing(dp(12).toFloat(), 1.15f)
             setPadding(dp(12), dp(20), dp(12), dp(20))
-            typeface = Typeface.DEFAULT
+            typeface = bodyTypeface
         }
         val translation = label("", 15f, ink).apply {
             gravity = Gravity.CENTER
@@ -788,7 +789,7 @@ class MainActivity : Activity() {
         countCard.addView(label(tr("شمار ذکر", "Dhikr count", "عدد الذكر"), 13f, Color.rgb(222, 237, 255), true), match())
         val counter = label("۰", 64f, white, true).apply {
             gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
             setPadding(0, dp(8), 0, dp(6))
         }
         countCard.addView(counter, match())
@@ -804,7 +805,7 @@ class MainActivity : Activity() {
             text = tr("＋  شمارش", "＋  Count", "＋  عد")
             textSize = 19f
             setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.rgb(8, 83, 177), Color.rgb(27, 137, 224))).apply { cornerRadius = dp(20).toFloat() }
             isClickable = true
@@ -1393,7 +1394,7 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    private fun loadSahel(): Typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+    private fun loadSahel(): Typeface = bodyTypeface
 
     private fun toast(value: String) {
         Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
@@ -1425,7 +1426,8 @@ class MainActivity : Activity() {
             textSize = size
             setTextColor(color)
             gravity = Gravity.CENTER
-            if (bold) setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
+            includeFontPadding = false
         }
 
     private fun actionIcon(symbol: String, description: String, action: () -> Unit) =

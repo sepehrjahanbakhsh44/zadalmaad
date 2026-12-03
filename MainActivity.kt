@@ -23,6 +23,7 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private var language: String = "fa"
+    private var showingQuickAccessPage: Boolean = false
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
     private val blue = Color.rgb(17, 103, 207)
@@ -42,6 +43,26 @@ class MainActivity : Activity() {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
         showSplash()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (showingQuickAccessPage) {
+            showingQuickAccessPage = false
+            showHome()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    private fun showQuickAccessPage() {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        setContentView(View(this).apply {
+            setBackgroundColor(canvas)
+        })
     }
 
     private fun showSplash() {
@@ -286,7 +307,7 @@ class MainActivity : Activity() {
                     elevation = dp(2).toFloat()
                     isClickable = true
                     isFocusable = true
-                    setOnClickListener { toast("بخش «${tile.title}»") }
+                    setOnClickListener { showQuickAccessPage() }
                 }
                 val icon = label(tile.symbol, 26f, gold, true).apply {
                     gravity = Gravity.CENTER

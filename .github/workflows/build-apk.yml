@@ -76,8 +76,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100001 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1)
-                  versionName = "0.1.${(System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1) + 1}"
+                  versionCode = 100031
+                  versionName = "0.1.31"
               }
           }
           EOF

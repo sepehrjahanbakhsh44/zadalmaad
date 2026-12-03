@@ -204,7 +204,7 @@ class MainActivity : Activity() {
             elevation = dp(3).toFloat()
         }
         val searchIcon = label("⌕", 27f, blue, true)
-        search.addView(searchIcon, LinearLayout.LayoutParams(dp(32), dp(52)))
+        search.addView(searchIcon, LinearLayout.LayoutParams(dp(32), dp(58)))
         val field = EditText(this).apply {
             hint = tr("جستجوی سوره، دعا، ذکر و مناسبت...", "Search surah, prayer, remembrance...", "ابحث عن سورة أو دعاء أو ذكر...")
             textSize = 13f
@@ -216,11 +216,11 @@ class MainActivity : Activity() {
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setPadding(dp(6), 0, dp(4), 0)
         }
-        search.addView(field, LinearLayout.LayoutParams(0, dp(52), 1f))
-        val searchParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)).apply {
+        search.addView(field, LinearLayout.LayoutParams(0, dp(58), 1f))
+        val searchParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(60)).apply {
             topMargin = dp(18)
-            marginStart = dp(30)
-            marginEnd = dp(30)
+            marginStart = dp(40)
+            marginEnd = dp(40)
         }
         header.addView(search, searchParams)
         page.addView(header, match())
@@ -354,7 +354,10 @@ class MainActivity : Activity() {
                     elevation = dp(2).toFloat()
                     isClickable = true
                     isFocusable = true
-                    setOnClickListener { showQuickAccessPage() }
+                    setOnClickListener {
+                        if (tile.title == tr("ذکرشمار", "Dhikr Counter", "عداد الذكر")) showDhikrCounter()
+                        else showQuickAccessPage()
+                    }
                 }
                 val icon = label(tile.symbol, 26f, gold, true).apply {
                     gravity = Gravity.CENTER
@@ -386,7 +389,7 @@ class MainActivity : Activity() {
         val reminderParams = match().apply { topMargin = dp(8); bottomMargin = dp(12) }
         page.addView(reminder, reminderParams)
 
-        page.addView(label(tr("زادالمعاد  •  آرامش در پرتو یاد خدا", "Zad Al-Maad • Peace through remembrance", "زاد المعاد • السكينة بذكر الله"), 11f, muted).apply {
+        page.addView(label(tr("زادالمعاد  •  طراحی توسط سپهر جهانبخش", "Zad Al-Maad • Designed by Sepehr Jahanbakhsh", "زاد المعاد • تصميم سپهر جهانبخش"), 11f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(14), 0, dp(8))
         }, match())
@@ -450,7 +453,123 @@ class MainActivity : Activity() {
         showReleaseNotes()
     }
 
+
+    private fun showDhikrCounter() {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+
+        val dhikrOptions = arrayOf(
+            tr("صلوات", "Salawat", "الصلوات"),
+            tr("سُبْحَانَ اللَّهِ", "Subhan Allah", "سبحان الله"),
+            tr("الْحَمْدُ لِلَّهِ", "Alhamdulillah", "الحمد لله"),
+            tr("اللَّهُ أَكْبَرُ", "Allahu Akbar", "الله أكبر"),
+            tr("لَا إِلَٰهَ إِلَّا اللَّهُ", "La ilaha illa Allah", "لا إله إلا الله"),
+            tr("أَسْتَغْفِرُ اللَّهَ", "Astaghfirullah", "أستغفر الله")
+        )
+        var selectedIndex = 0
+        var count = 0
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(18), dp(22), dp(24))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 15f, navy, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            isClickable = true
+            setOnClickListener {
+                showingQuickAccessPage = false
+                showHome()
+            }
+        }
+        top.addView(back, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), 20f, navy, true),
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+
+        root.addView(label(tr("ذکر مورد نظر را انتخاب کنید", "Choose a remembrance", "اختر الذكر"), 13f, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(28), 0, dp(10))
+        }, match())
+
+        val selected = label(dhikrOptions[selectedIndex], 21f, navy, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(white, 18, Color.rgb(224, 232, 241))
+            setPadding(dp(16), dp(17), dp(16), dp(17))
+        }
+        root.addView(selected, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        selected.isClickable = true
+        selected.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(tr("انتخاب ذکر", "Select dhikr", "اختر الذكر"))
+                .setSingleChoiceItems(dhikrOptions, selectedIndex) { dialog, which ->
+                    selectedIndex = which
+                    selected.text = dhikrOptions[which]
+                    dialog.dismiss()
+                }
+                .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
+                .show()
+        }
+
+        val counter = label("۰", 58f, blue, true).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(34), 0, dp(28))
+        }
+        root.addView(counter, match())
+        root.addView(label(tr("برای هر بار ذکر، دکمهٔ شمارش را لمس کنید", "Tap the count button once for each remembrance", "اضغط زر العد مرة لكل ذكر"), 12f, muted).apply {
+            gravity = Gravity.CENTER
+        }, match())
+
+        val countButton = TextView(this).apply {
+            text = tr("＋  شمارش", "＋  Count", "＋  عد")
+            textSize = 19f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            background = rounded(blue, 18)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                count += 1
+                counter.text = persianDigits(count.toString())
+            }
+        }
+        root.addView(countButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(60)).apply {
+            topMargin = dp(28)
+        })
+
+        val resetButton = TextView(this).apply {
+            text = tr("بازگردانی شمارنده به صفر", "Reset counter to zero", "إعادة العداد إلى الصفر")
+            textSize = 14f
+            setTextColor(navy)
+            gravity = Gravity.CENTER
+            background = rounded(white, 16, Color.rgb(215, 225, 235))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                count = 0
+                counter.text = persianDigits("0")
+            }
+        }
+        root.addView(resetButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply {
+            topMargin = dp(12)
+        })
+        setContentView(root)
+    }
+
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.38" -> tr(
+            "• تغییر متن پایانی صفحه به «طراحی توسط سپهر جهانبخش»\n• باریک‌تر شدن کادر جست‌وجو و افزایش ارتفاع آن\n• افزودن ذکرشمار تعاملی با امکان انتخاب ذکر، شمارش با دکمهٔ اختصاصی و صفر کردن شمارنده",
+            "• Updated the footer credit to Designed by Sepehr Jahanbakhsh\n• Narrower, taller search field\n• Added an interactive dhikr counter with selectable remembrances, tap-to-count, and reset",
+            "• تحديث عبارة حقوق التصميم\n• جعل حقل البحث أضيق وأطول\n• إضافة عداد تفاعلي للأذكار مع اختيار الذكر والعد وإعادة التصفير"
+        )
         "0.1.37" -> tr(
             "• به‌روزرسانی متن تغییرات متناسب با نسخهٔ نصب‌شده\\n• تنظیم دوبارهٔ ابعاد کادر جست‌وجو و بازگرداندن ارتفاع مناسب\\n• نمایش آیه‌های کوتاه‌تر با اندازهٔ خواناتر و درج دقیق نام سوره و شمارهٔ آیه\\n• اصلاح املای «آیه» و وسط‌چین شدن متقارن عنوان زادالمعاد در سربرگ",
             "• Release notes now match the installed app version\\n• Search field width and height refined\\n• Shorter daily verses with readable typography and clear surah and ayah references\\n• Corrected the Persian spelling of Ayah and precisely centered the app title",
@@ -489,7 +608,7 @@ class MainActivity : Activity() {
             gravity = Gravity.RIGHT
             setPadding(0, dp(18), 0, dp(10))
         }, match())
-        notes.split("\\n").forEach { line ->
+        notes.split("\n").forEach { line ->
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL

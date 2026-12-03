@@ -78,15 +78,11 @@ class MainActivity : Activity() {
             page.addView(button, params)
         }
 
-        val footer = TextView(this).apply {
-            text = "طراح و توسعه‌دهنده: سپهر جهانبخش\nنسخه ۰.۱.۰"
-            textSize = 16f
-            setTextColor(gold)
-            gravity = Gravity.CENTER
-            setPadding(12, 24, 12, 12)
-            setTypeface(Typeface.DEFAULT, Typeface.BOLD)
-        }
-        page.addView(footer, matchWidth())
+        val footer = IslamicFooterView(this)
+        page.addView(footer, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            (196 * resources.displayMetrics.density).toInt()
+        ))
         scroll.addView(page)
         setContentView(scroll)
     }
@@ -96,4 +92,108 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
+}
+
+
+/** Original footer artwork inspired by Islamic arabesque geometry and a golden shrine dome. */
+private class IslamicFooterView(context: android.content.Context) : android.view.View(context) {
+    private val density = resources.displayMetrics.density
+    private val backgroundPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val linePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(218, 183, 111)
+        style = android.graphics.Paint.Style.STROKE
+        strokeWidth = 1.25f * density
+    }
+    private val goldPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(190, 151, 75)
+        style = android.graphics.Paint.Style.FILL
+    }
+    private val darkPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(12, 48, 40)
+        style = android.graphics.Paint.Style.FILL
+    }
+    private val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(250, 246, 235)
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        val save = canvas.save()
+        canvas.scale(density, density)
+        val w = width / density
+        val h = height / density
+
+        backgroundPaint.shader = android.graphics.LinearGradient(
+            0f, 0f, w, h,
+            intArrayOf(Color.rgb(12, 48, 40), Color.rgb(27, 82, 65), Color.rgb(12, 48, 40)),
+            null, android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(0f, 0f, w, h, 18f, 18f, backgroundPaint)
+        backgroundPaint.shader = null
+
+        // Two fine frames with four small arabesque flower ornaments.
+        canvas.drawRoundRect(android.graphics.RectF(7f, 7f, w - 7f, h - 7f), 14f, 14f, linePaint)
+        canvas.drawRoundRect(android.graphics.RectF(12f, 12f, w - 12f, h - 12f), 11f, 11f, linePaint)
+        for (x in listOf(25f, w - 25f)) {
+            for (y in listOf(25f, h - 25f)) {
+                canvas.save()
+                canvas.translate(x, y)
+                canvas.drawCircle(0f, 0f, 7f, linePaint)
+                canvas.drawCircle(0f, 0f, 2.5f, goldPaint)
+                val leaf = android.graphics.Path().apply {
+                    moveTo(0f, 0f); quadTo(12f, -12f, 17f, 0f)
+                    quadTo(12f, 12f, 0f, 0f)
+                }
+                for (i in 0..3) {
+                    canvas.save()
+                    canvas.rotate(i * 90f)
+                    canvas.drawPath(leaf, linePaint)
+                    canvas.restore()
+                }
+                canvas.restore()
+            }
+        }
+
+        // A calm, stylized shrine scene in gold.
+        val cx = w / 2f
+        val baseY = h * 0.53f
+        val dome = android.graphics.Path().apply {
+            moveTo(cx - 43f, baseY)
+            cubicTo(cx - 42f, baseY - 38f, cx - 22f, baseY - 58f, cx, baseY - 62f)
+            cubicTo(cx + 22f, baseY - 58f, cx + 42f, baseY - 38f, cx + 43f, baseY)
+            close()
+        }
+        canvas.drawPath(dome, goldPaint)
+        canvas.drawLine(cx, baseY - 62f, cx, baseY - 76f, linePaint)
+        canvas.drawCircle(cx, baseY - 79f, 3f, goldPaint)
+        canvas.drawRect(cx - 62f, baseY, cx + 62f, baseY + 9f, goldPaint)
+        for (mx in listOf(cx - 78f, cx + 78f)) {
+            canvas.drawRect(mx - 5f, baseY - 42f, mx + 5f, baseY + 8f, linePaint)
+            canvas.drawCircle(mx, baseY - 43f, 6f, goldPaint)
+            canvas.drawLine(mx, baseY - 54f, mx, baseY - 61f, linePaint)
+        }
+        val entrance = android.graphics.Path().apply {
+            moveTo(cx - 17f, baseY + 9f)
+            lineTo(cx - 17f, baseY - 9f)
+            cubicTo(cx - 17f, baseY - 31f, cx + 17f, baseY - 31f, cx + 17f, baseY - 9f)
+            lineTo(cx + 17f, baseY + 9f)
+            close()
+        }
+        canvas.drawPath(entrance, darkPaint)
+
+        // Tiny stars complete the quiet night-sky feeling.
+        canvas.drawCircle(cx - 111f, 39f, 2f, goldPaint)
+        canvas.drawCircle(cx + 111f, 39f, 2f, goldPaint)
+        canvas.drawCircle(cx + 91f, 53f, 3f, goldPaint)
+        canvas.drawCircle(cx + 93f, 51f, 3f, darkPaint)
+
+        textPaint.textSize = 13f
+        canvas.drawText("طراح و توسعه‌دهنده: سپهر جهانبخش", cx, h - 31f, textPaint)
+        textPaint.textSize = 11f
+        textPaint.color = Color.rgb(226, 198, 139)
+        canvas.drawText("نسخه ۰.۱.۰", cx, h - 14f, textPaint)
+        canvas.restoreToCount(save)
+    }
 }

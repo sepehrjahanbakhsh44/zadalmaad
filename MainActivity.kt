@@ -653,6 +653,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.42" -> tr(
+            "• بازطراحی پنجره ثبت یادآوری تقویم با ظاهر حرفه‌ای، تاریخ مشخص و کادر نوشتاری خوانا\n• افزایش اندازه و بهبود فونت هر ده بخش صفحه درباره ما\n• استفاده از تایپوگرافی حرفه‌ای و خواناتر در پنجره تغییرات نسخه",
+            "• Redesigned the calendar reminder dialog with a polished layout and clearer date and text field\n• Improved typography and increased text size across all ten About Us sections\n• Applied more readable professional typography to release notes",
+            "• إعادة تصميم نافذة تذكير التقويم بتنسيق احترافي وحقل كتابة أوضح\n• تحسين الخط وزيادة حجم النص في أقسام صفحة من نحن العشرة\n• تحسين الخط في نافذة ملاحظات الإصدار"
+        )
         "0.1.41" -> tr(
             "• افزودن صفحهٔ حرفه‌ای «درباره ما» و معرفی تاریخچه و هدف زادالمعاد\n• هوشمندسازی یادآوری معنوی بر پایهٔ میزان استفاده از بخش‌های برنامه\n• ارتقای طراحی صفحهٔ اصلی و کارت آیهٔ روز با ارتفاع کمتر\n• تقویم ماه‌گرد با امکان جابه‌جایی ماه‌ها، نمایش مناسبت‌ها و ثبت یادآور شخصی",
             "• Added a premium About Us page explaining the app’s story and purpose\n• Personalized spiritual reminders based on local usage activity\n• Refined home screen and a more compact daily verse card\n• Navigable calendar with daily occasions and personal reminders",
@@ -719,7 +724,12 @@ class MainActivity : Activity() {
                 background = rounded(Color.rgb(244, 249, 253), 12)
             }
             item.addView(label("✦", 15f, gold, true), LinearLayout.LayoutParams(dp(26), LinearLayout.LayoutParams.WRAP_CONTENT))
-            item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply { gravity = Gravity.RIGHT }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            item.addView(label(line.removePrefix("• ").trim(), 14f, ink).apply {
+                gravity = Gravity.RIGHT
+                setLineSpacing(dp(3).toFloat(), 1.05f)
+                typeface = loadSahel()
+                includeFontPadding = true
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             val p = match().apply { bottomMargin = dp(7) }
             panel.addView(item, p)
         }
@@ -971,7 +981,12 @@ class MainActivity : Activity() {
         story.forEachIndexed { index, paragraph ->
             val card = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)); background = rounded(white, 15, Color.rgb(228,235,242)); elevation = dp(1).toFloat() }
             card.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -1))
-            card.addView(label(paragraph, 12f, ink).apply { gravity = Gravity.RIGHT; setLineSpacing(dp(2).toFloat(), 1f) }, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(label(paragraph, 14f, ink).apply {
+                gravity = Gravity.RIGHT
+                setLineSpacing(dp(4).toFloat(), 1.05f)
+                typeface = loadSahel()
+                includeFontPadding = true
+            }, LinearLayout.LayoutParams(0, -2, 1f))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         content.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 13f, navy, true).apply { setPadding(0, dp(14), 0, dp(10)) }, match())
@@ -1110,11 +1125,74 @@ class MainActivity : Activity() {
             val add = label((if (saved.isBlank()) "＋  " else "✎  ") + tr("ثبت یا ویرایش یادآوری", "Add or edit reminder", "إضافة أو تعديل تذكير"), 12f, blue, true).apply {
                 background = rounded(Color.rgb(235,246,255), 13, Color.rgb(202,225,246)); setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true
                 setOnClickListener {
-                    val input = EditText(this@MainActivity).apply { setText(saved); hint = tr("متن یادآوری این روز...", "Write your reminder...", "اكتب تذكيرك لهذا اليوم..."); minLines = 2; textSize = 14f; gravity = Gravity.RIGHT }
-                    AlertDialog.Builder(this@MainActivity).setTitle(tr("یادآوری تقویم", "Calendar reminder", "تذكير التقويم")).setView(input)
-                        .setPositiveButton(tr("ذخیره", "Save", "حفظ")) { _, _ -> reminders.edit().putString(key(selectedDate), input.text.toString().trim()).apply(); renderMonth() }
-                        .setNegativeButton(tr("حذف", "Delete", "حذف")) { _, _ -> reminders.edit().remove(key(selectedDate)).apply(); renderMonth() }
-                        .setNeutralButton(tr("انصراف", "Cancel", "إلغاء"), null).show()
+                    val dialogPanel = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(20), dp(18), dp(20), dp(16))
+                        background = rounded(white, 24, Color.rgb(224, 232, 241))
+                    }
+                    val dialogHero = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER
+                        setPadding(dp(14), dp(17), dp(14), dp(17))
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                            intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207))).apply {
+                            cornerRadius = dp(19).toFloat()
+                            setStroke(dp(1), gold)
+                        }
+                    }
+                    dialogHero.addView(label("◷", 28f, Color.rgb(255, 226, 164), true), match())
+                    dialogHero.addView(label(tr("یادآوری روزانه شما", "Your personal reminder", "تذكيرك الشخصي"), 17f, white, true).apply {
+                        typeface = loadSahel()
+                    }, match())
+                    val solarForDialog = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
+                    val dateTitle = persianDigits(solarForDialog.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " +
+                        solarNames[solarForDialog.get(android.icu.util.Calendar.MONTH)] + " " +
+                        persianDigits(solarForDialog.get(android.icu.util.Calendar.YEAR).toString())
+                    dialogHero.addView(label(dateTitle, 12f, Color.rgb(230, 242, 255)), match())
+                    dialogPanel.addView(dialogHero, match())
+                    dialogPanel.addView(label(tr("متن یادآوری", "Reminder text", "نص التذكير"), 14f, navy, true).apply {
+                        gravity = Gravity.RIGHT
+                        typeface = loadSahel()
+                        setPadding(0, dp(17), 0, dp(8))
+                    }, match())
+                    val input = EditText(this@MainActivity).apply {
+                        setText(saved)
+                        hint = tr("برای این روز یادداشتی بنویسید...", "Write a note for this day...", "اكتب ملاحظة لهذا اليوم...")
+                        minLines = 3
+                        maxLines = 5
+                        textSize = 15f
+                        gravity = Gravity.TOP or Gravity.RIGHT
+                        setTextColor(ink)
+                        setHintTextColor(muted)
+                        typeface = loadSahel()
+                        setPadding(dp(14), dp(13), dp(14), dp(13))
+                        background = rounded(Color.rgb(246, 250, 254), 15, Color.rgb(210, 225, 239))
+                    }
+                    dialogPanel.addView(input, LinearLayout.LayoutParams(-1, -2))
+                    dialogPanel.addView(label(tr("یادآوری فقط روی همین دستگاه ذخیره می‌شود.", "This reminder is saved on this device only.", "يُحفظ هذا التذكير على هذا الجهاز فقط."), 10f, muted).apply {
+                        gravity = Gravity.RIGHT
+                        setPadding(0, dp(9), 0, 0)
+                    }, match())
+                    val reminderDialog = AlertDialog.Builder(this@MainActivity)
+                        .setView(dialogPanel)
+                        .setPositiveButton(tr("ذخیره یادآوری", "Save reminder", "حفظ التذكير")) { _, _ ->
+                            val value = input.text.toString().trim()
+                            if (value.isBlank()) reminders.edit().remove(key(selectedDate)).apply()
+                            else reminders.edit().putString(key(selectedDate), value).apply()
+                            renderMonth()
+                        }
+                        .setNegativeButton(if (saved.isNotBlank()) tr("حذف", "Delete", "حذف") else tr("انصراف", "Cancel", "إلغاء")) { _, _ ->
+                            if (saved.isNotBlank()) {
+                                reminders.edit().remove(key(selectedDate)).apply()
+                                renderMonth()
+                            }
+                        }
+                        .create()
+                    reminderDialog.setOnShowListener {
+                        reminderDialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(blue)
+                        reminderDialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(if (saved.isNotBlank()) Color.rgb(190, 65, 65) else muted)
+                    }
+                    reminderDialog.show()
                 }
             }
             panel.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })

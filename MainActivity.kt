@@ -326,12 +326,12 @@ class MainActivity : Activity() {
         }, match())
 
         val tiles = listOf(
-            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "۞", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
-            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "文", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
-            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "✧", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
-            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "☾", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
-            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "▦", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
-            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "◉", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
+            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "ق", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
+            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "ت", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
+            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "د", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
+            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "ع", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
+            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "ت", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
+            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "ذ", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
         )
         tiles.chunked(2).forEach { pair ->
             val row = LinearLayout(this).apply {
@@ -359,12 +359,13 @@ class MainActivity : Activity() {
                         recordUsage(usageKey)
                         if (usageKey == "dhikr") showDhikrCounter()
                         else if (usageKey == "calendar") showCalendarPage()
+                        else if (usageKey == "quran") showQuranPage()
                         else showQuickAccessPage()
                     }
                 }
-                val icon = label(tile.symbol, 26f, gold, true).apply {
+                val icon = label(tile.symbol, 23f, navy).apply {
                     gravity = Gravity.CENTER
-                    background = rounded(Color.rgb(255, 249, 235), 30, Color.rgb(239, 221, 181))
+                    background = rounded(Color.rgb(239, 246, 253), 16, Color.rgb(215, 228, 240))
                 }
                 card.addView(icon, LinearLayout.LayoutParams(dp(52), dp(52)))
                 card.addView(label(tile.title, 14f, ink, true).apply {
@@ -491,6 +492,190 @@ class MainActivity : Activity() {
         field.requestFocus()
     }
 
+    private fun showQuranPage() {
+        showingQuickAccessPage = true
+        recordUsage("quran")
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val surahNames = arrayOf(
+            "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+            "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+            "الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+            "لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+            "فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+            "الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+            "الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+            "نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+            "التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+            "الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+            "القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+            "المسد","الإخلاص","الفلق","الناس"
+        )
+        var surah = 1
+        var ayah = 0
+        var ayat = org.json.JSONArray()
+        val cache = getSharedPreferences("quran_surah_cache", MODE_PRIVATE)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(16))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 19f, navy), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val surahPicker = label("", 15f, navy).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = rounded(white, 15, Color.rgb(218, 230, 242))
+            isClickable = true
+            isFocusable = true
+        }
+        root.addView(surahPicker, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(2), dp(18), dp(2), dp(18))
+        }
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val reference = label("", 12f, gold).apply { setPadding(0, dp(8), 0, dp(14)) }
+        val arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
+            gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(12).toFloat(), 1.15f)
+            setPadding(dp(12), dp(20), dp(12), dp(20))
+            typeface = Typeface.DEFAULT
+        }
+        val translation = label("", 15f, ink).apply {
+            gravity = Gravity.CENTER
+            textDirection = if (language == "en") View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(7).toFloat(), 1.12f)
+            setPadding(dp(14), dp(16), dp(14), dp(16))
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+        }
+        val verseCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+            background = rounded(white, 22, Color.rgb(224, 232, 241))
+            elevation = dp(2).toFloat()
+        }
+        verseCard.addView(reference, match())
+        verseCard.addView(arabic, match())
+        verseCard.addView(View(this).apply { background = rounded(Color.rgb(229, 236, 243), 1) },
+            LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(6); bottomMargin = dp(6) })
+        verseCard.addView(translation, match())
+        body.addView(verseCard, match())
+        body.addView(label("Source: QuranEnc.com", 10f, muted).apply {
+            text = when (language) { "en" -> "Translation source: QuranEnc.com"; "ar" -> "المصدر: QuranEnc.com"; else -> "منبع ترجمه: QuranEnc.com" }
+            setPadding(0, dp(12), 0, 0)
+        }, match())
+        val navigation = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(12), 0, 0)
+        }
+        fun navButton(caption: String) = TextView(this).apply {
+            text = caption
+            textSize = 13f
+            setTextColor(navy)
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+            background = rounded(white, 14, Color.rgb(215, 228, 240))
+            isClickable = true
+            isFocusable = true
+        }
+        val previous = navButton(tr("آیهٔ قبل", "Previous ayah", "الآية السابقة"))
+        val next = navButton(tr("آیهٔ بعد", "Next ayah", "الآية التالية"))
+        navigation.addView(previous, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(5) })
+        navigation.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(5) })
+        root.addView(navigation, match())
+        lateinit var render: () -> Unit
+        fun loadSurah(number: Int) {
+            surah = number.coerceIn(1, 114)
+            ayah = 0
+            surahPicker.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("سوره", "Surah", "سورة") + " " + surah)
+            val cached = cache.getString("surah_$surah", null)
+            if (cached != null) {
+                try { ayat = org.json.JSONArray(cached); render(); return }
+                catch (_: Exception) { cache.edit().remove("surah_$surah").apply() }
+            }
+            arabic.text = tr("در حال دریافت آیات...", "Loading verses...", "جارٍ تحميل الآيات...")
+            translation.text = ""
+            reference.text = ""
+            previous.isEnabled = false
+            next.isEnabled = false
+            val key = if (language == "en") "english_rwwad" else "persian_ih"
+            Thread {
+                var connection: java.net.HttpURLConnection? = null
+                try {
+                    val url = java.net.URL("https://quranenc.com/api/v1/translation/sura/" + key + "/" + surah)
+                    connection = (url.openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 15000
+                        readTimeout = 20000
+                        requestMethod = "GET"
+                        setRequestProperty("User-Agent", "ZadAlMaad/0.1.43")
+                    }
+                    val json = org.json.JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    val result = json.getJSONArray("result")
+                    cache.edit().putString("surah_$surah", result.toString()).apply()
+                    runOnUiThread {
+                        if (!isFinishing && showingQuickAccessPage) { ayat = result; ayah = 0; render() }
+                    }
+                } catch (_: Exception) {
+                    runOnUiThread {
+                        if (!isFinishing && showingQuickAccessPage) {
+                            arabic.text = tr("دریافت آیات ممکن نشد. اتصال اینترنت را بررسی و دوباره سوره را انتخاب کنید.",
+                                "Could not load verses. Check your internet connection and select the surah again.",
+                                "تعذر تحميل الآيات. تحقق من اتصال الإنترنت ثم اختر السورة مجدداً.")
+                            translation.text = ""
+                        }
+                    }
+                } finally { connection?.disconnect() }
+            }.start()
+        }
+        render = {
+            if (ayat.length() > 0) {
+                ayah = ayah.coerceIn(0, ayat.length() - 1)
+                val verse = ayat.getJSONObject(ayah)
+                arabic.text = verse.optString("arabic_text")
+                translation.text = if (language == "ar") "" else verse.optString("translation")
+                translation.visibility = if (translation.text.isBlank()) View.GONE else View.VISIBLE
+                reference.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("آیه", "Ayah", "آية") + " " + verse.optString("aya"))
+                previous.isEnabled = surah > 1 || ayah > 0
+                next.isEnabled = surah < 114 || ayah < ayat.length() - 1
+                previous.alpha = if (previous.isEnabled) 1f else 0.4f
+                next.alpha = if (next.isEnabled) 1f else 0.4f
+            }
+        }
+        previous.setOnClickListener {
+            if (ayah > 0) ayah-- else if (surah > 1) { loadSurah(surah - 1); return@setOnClickListener }
+            render()
+            scroll.smoothScrollTo(0, 0)
+        }
+        next.setOnClickListener {
+            if (ayah < ayat.length() - 1) ayah++ else if (surah < 114) { loadSurah(surah + 1); return@setOnClickListener }
+            render()
+            scroll.smoothScrollTo(0, 0)
+        }
+        surahPicker.setOnClickListener {
+            AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة"))
+                .setItems(surahNames) { _, which -> loadSurah(which + 1) }.show()
+        }
+        loadSurah(1)
+        setContentView(root)
+    }
+
     private fun showDhikrCounter() {
         showingQuickAccessPage = true
         window.statusBarColor = canvas
@@ -573,7 +758,7 @@ class MainActivity : Activity() {
                         dialog.dismiss()
                     }
                 }
-                row.addView(label("✦", 18f, gold, true), LinearLayout.LayoutParams(dp(30), dp(38)))
+                row.addView(View(this).apply { background = rounded(gold, 3) }, LinearLayout.LayoutParams(dp(3), dp(24)))
                 row.addView(label(phrase, 17f, navy, true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
                     LinearLayout.LayoutParams(0, dp(38), 1f))
                 row.addView(label(if (index == selectedIndex) "✓" else "›", 18f, blue, true))
@@ -683,6 +868,11 @@ class MainActivity : Activity() {
             "• Release notes now match the installed app version\\n• Search field width and height refined\\n• Shorter daily verses with readable typography and clear surah and ayah references\\n• Corrected the Persian spelling of Ayah and precisely centered the app title",
             "• تحديث ملاحظات الإصدار لتطابق النسخة المثبتة\\n• ضبط أبعاد حقل البحث\\n• آيات يومية أقصر مع توضيح السورة ورقم الآية\\n• تصحيح كتابة كلمة الآية وتوسيط عنوان التطبيق بدقة"
         )
+        "0.1.43" -> tr(
+            "• بازطراحی پنجرهٔ تغییرات با فونت ظریف و خوانا، بدون نوشته‌های درشت\n• هماهنگ‌سازی ظاهر کارت‌ها، خانه‌های تقویم و ابزارهای قابل انتخاب با طراحی حرفه‌ای و حذف شکلک‌های ساده\n• افزودن مطالعهٔ قرآن کریم به ترتیب سوره‌ها و آیه‌به‌آیه، همراه با ترجمه و پیمایش آیات",
+            "• Refined, readable release-note typography without oversized bold text\n• Professional redesign of home tiles, calendar cells and selectable controls; simple emojis removed\n• Added ordered Quran reading by surah and ayah, with translation and verse navigation",
+            "• تحسين خطوط ملاحظات الإصدار لتكون أنيقة وواضحة دون نص عريض أو كبير\n• تطوير بطاقات الصفحة الرئيسية وخلايا التقويم وعناصر الاختيار وإزالة الرموز التعبيرية البسيطة\n• إضافة قراءة القرآن حسب ترتيب السور والآيات مع الترجمة والتنقل بين الآيات"
+        )
         else -> tr(
             "• بهبودهای نسخهٔ $version و اصلاحات رابط کاربری",
             "• Improvements and interface refinements in version $version",
@@ -720,15 +910,16 @@ class MainActivity : Activity() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(10), dp(9), dp(10), dp(9))
-                background = rounded(Color.rgb(244, 249, 253), 12)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = rounded(Color.rgb(244, 249, 253), 12, Color.rgb(229, 237, 245))
             }
-            item.addView(label("✦", 15f, gold, true), LinearLayout.LayoutParams(dp(26), LinearLayout.LayoutParams.WRAP_CONTENT))
-            item.addView(label(line.removePrefix("• ").trim(), 14f, ink).apply {
+            item.addView(View(this).apply { background = rounded(gold, 4) }, LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
+            item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply {
                 gravity = Gravity.RIGHT
                 setLineSpacing(dp(3).toFloat(), 1.05f)
-                typeface = loadSahel()
-                includeFontPadding = true
+                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+                includeFontPadding = false
+                setTypeface(typeface, Typeface.NORMAL)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             val p = match().apply { bottomMargin = dp(7) }
             panel.addView(item, p)
@@ -865,7 +1056,7 @@ class MainActivity : Activity() {
                 setStroke(dp(1), gold)
             }
         }
-        hero.addView(label("🌐", 28f, Color.rgb(255, 226, 164), true), match())
+        hero.addView(label("ز", 24f, Color.rgb(255, 226, 164)), match())
         hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
         hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
         panel.addView(hero, match())
@@ -1106,7 +1297,7 @@ class MainActivity : Activity() {
                             isClickable = true
                             addView(label(persianDigits(n.toString()), 14f, if (selected) blue else ink, true), match())
                             addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
-                            if (hasReminder) addView(label("•", 10f, gold, true), LinearLayout.LayoutParams(-1, dp(8)))
+                            if (hasReminder) addView(View(this@MainActivity).apply { background = rounded(gold, 3) }, LinearLayout.LayoutParams(dp(16), dp(2)))
                             setOnClickListener { selectedDate = d; renderMonth() }
                         }
                     }

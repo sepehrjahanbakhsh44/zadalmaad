@@ -839,6 +839,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.44" -> tr(
+            "• یکپارچه‌سازی تایپوگرافی بخش‌های برنامه با خانواده فونت حرفه‌ای و خوانای ساحل\n• ایجاد هماهنگی میان متن‌های عادی و عنوان‌ها با حفظ تفاوت ظریف در اندازه و وزن فونت\n• حفظ فونت اختصاصی صفحه خوش‌آمدگویی، نام زادالمعاد در سربرگ صفحه اصلی و پنجره تغییرات نسخه",
+            "• Unified app typography with the professional, readable Sahel font family\n• Harmonized body text and headings using subtle size and weight differences\n• Preserved the dedicated welcome, home brand heading and release-notes typography",
+            "• توحيد الخطوط في أقسام التطبيق باستخدام عائلة ساحل الاحترافية والواضحة\n• تنسيق النصوص والعناوين مع فروق دقيقة في الحجم والسماكة\n• الإبقاء على الخط الخاص بصفحة الترحيب واسم زاد المعاد في ترويسة الرئيسية وملاحظات الإصدار"
+        )
         "0.1.42" -> tr(
             "• بازطراحی پنجره ثبت یادآوری تقویم با ظاهر حرفه‌ای، تاریخ مشخص و کادر نوشتاری خوانا\n• افزایش اندازه و بهبود فونت هر ده بخش صفحه درباره ما\n• استفاده از تایپوگرافی حرفه‌ای و خواناتر در پنجره تغییرات نسخه",
             "• Redesigned the calendar reminder dialog with a polished layout and clearer date and text field\n• Improved typography and increased text size across all ten About Us sections\n• Applied more readable professional typography to release notes",

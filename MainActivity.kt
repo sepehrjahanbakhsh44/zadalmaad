@@ -156,7 +156,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        top.addView(actionIcon("☼", "تنظیمات") { toast("تنظیمات") }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(actionIcon("☪", "تنظیمات") { toast("تنظیمات") }, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER

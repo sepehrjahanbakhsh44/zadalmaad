@@ -79,7 +79,7 @@ class MainActivity : Activity() {
         }
 
         val footer = TextView(this).apply {
-            text = "طراح و توسعه‌دهنده\nسپهر جهانبخش"
+            text = "طراح و توسعه‌دهنده: سپهر جهانبخش\nنسخه ۰.۱.۰"
             textSize = 16f
             setTextColor(gold)
             gravity = Gravity.CENTER

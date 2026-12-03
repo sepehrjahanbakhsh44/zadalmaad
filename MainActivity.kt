@@ -1202,6 +1202,8 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun loadSahel(): Typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+
     private fun toast(value: String) {
         Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
     }

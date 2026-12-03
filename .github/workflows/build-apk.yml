@@ -42,9 +42,11 @@ jobs:
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
+          curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf" -o app/src/main/assets/fonts/Amiri-Regular.ttf
           test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
+          test -s app/src/main/assets/fonts/Amiri-Regular.ttf
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
@@ -80,8 +82,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100044
-                  versionName = "0.1.44"
+                  versionCode = 100045
+                  versionName = "0.1.45"
               }
           }
           EOF
@@ -94,8 +96,8 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.1.44 with consistent professional typography
+# Build version 0.1.45 with consistent professional typography
 
-# Build v0.1.44 release
+# Build v0.1.45 release
 
-# Build APK with unified Sahel typography
+# Build APK with premium home cards and dedicated Quran Arabic typography

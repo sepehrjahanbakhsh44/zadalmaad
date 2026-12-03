@@ -13,6 +13,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ImageView
@@ -46,47 +47,79 @@ class MainActivity : Activity() {
     private fun showSplash() {
         window.statusBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val splash = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(28), dp(32), dp(28), dp(32))
+
+        // One full-screen canvas is kept throughout the transition, so the
+        // welcome page never resizes or flashes between separate layouts.
+        val splash = FrameLayout(this).apply {
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val appIcon = android.widget.ImageView(this).apply {
-            setImageDrawable(getDrawable(R.mipmap.ic_launcher))
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(24), dp(28), dp(24))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        splash.addView(appIcon, LinearLayout.LayoutParams(dp(132), dp(132)).apply {
-            bottomMargin = dp(26)
+        val appIcon = ImageView(this).apply {
+            setImageDrawable(getDrawable(R.mipmap.ic_launcher))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        content.addView(appIcon, LinearLayout.LayoutParams(dp(116), dp(116)).apply {
+            bottomMargin = dp(22)
         })
-        splash.addView(TextView(this).apply {
+        val welcome = TextView(this).apply {
             text = tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد")
             textSize = 25f
             setTextColor(navy)
             gravity = Gravity.CENTER
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-        }, match())
-        splash.addView(TextView(this).apply {
+            alpha = 0f
+            translationY = dp(12).toFloat()
+        }
+        content.addView(welcome, match())
+        val version = TextView(this).apply {
             text = persianDigits("نسخه ${appVersionName()}")
-            textSize = 15f
+            textSize = 10f
             setTextColor(blue)
             gravity = Gravity.CENTER
-            setPadding(0, dp(18), 0, 0)
+            setPadding(0, dp(10), 0, 0)
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-        }, match())
+            alpha = 0f
+        }
+        content.addView(version, match())
+        splash.addView(content, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            Gravity.CENTER
+        ))
+
+        // Begin with only the app mark centered. Then lift it into its final
+        // place while the welcome copy gently appears beneath it.
+        appIcon.translationY = dp(76).toFloat()
         setContentView(splash)
-        android.os.Handler(mainLooper).postDelayed({
-            // A gentle exit keeps the welcome screen from disappearing abruptly.
-            splash.animate()
-                .alpha(0f)
-                .scaleX(1.015f)
-                .scaleY(1.015f)
-                .setDuration(380)
-                .setInterpolator(DecelerateInterpolator(1.6f))
-                .withEndAction { showHome() }
+        Handler(mainLooper).postDelayed({
+            appIcon.animate()
+                .translationY(0f)
+                .setDuration(900)
+                .setInterpolator(DecelerateInterpolator(1.8f))
                 .start()
-        }, 2000)
+            welcome.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(180)
+                .setDuration(720)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .start()
+            version.animate()
+                .alpha(1f)
+                .setStartDelay(420)
+                .setDuration(620)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .withEndAction {
+                    Handler(mainLooper).postDelayed({ showHome() }, 1050)
+                }
+                .start()
+        }, 650)
     }
 
     private fun showHome() {
@@ -352,9 +385,9 @@ class MainActivity : Activity() {
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
         if (prefs.getString("last_release_notes_version", "") == version) return
         val notes = tr(
-            "• گذار نرم و سینمایی از صفحه خوش‌آمدگویی به صفحه اصلی\\n• ورود تدریجی بخش‌های صفحه اصلی با محوشدن و حرکت ملایم\\n• فارسی‌سازی اعداد و بهبودهای بصری نسخه قبل",
-            "• Smooth cinematic transition from welcome screen to home\\n• Staggered fade-and-rise entrance for home sections\\n• Persian numerals and previous visual refinements",
-            "• انتقال سينمائي سلس من شاشة الترحيب إلى الرئيسية\\n• ظهور أقسام الرئيسية تدريجياً بتأثير التلاشي والحركة\\n• الأرقام الفارسية والتحسينات البصرية السابقة"
+            "• حرکت نرم آیکون به بالا و نمایان‌شدن صفحه خوش‌آمدگویی در همان قاب تمام‌صفحه\\n• کوچک‌تر شدن نوشته شماره نسخه\\n• حفظ ورود تدریجی و روان صفحه اصلی",
+            "• Animated upward logo movement revealing the full-screen welcome view\\n• Smaller app version label\\n• Smooth staggered entrance to the home screen",
+            "• تحريك الشعار إلى الأعلى بسلاسة مع ظهور شاشة الترحيب كاملة\\n• تصغير نص رقم الإصدار\\n• ظهور سلس ومتدرج للشاشة الرئيسية"
         )
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -401,7 +434,7 @@ class MainActivity : Activity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.33"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.34"
     } catch (_: Exception) { "0.1.33" }
 
     private fun loadLalezar(): Typeface =

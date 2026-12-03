@@ -13,7 +13,6 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private val green = Color.rgb(18, 61, 50)
-    private val gold = Color.rgb(190, 151, 75)
     private val cream = Color.rgb(250, 246, 235)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,10 +77,11 @@ class MainActivity : Activity() {
             page.addView(button, params)
         }
 
-        val footer = IslamicFooterView(this)
+        // Redesigned footer: a refined arabesque panel with the actual build version.
+        val footer = IslamicFooterView(this, BuildConfig.VERSION_NAME)
         page.addView(footer, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            (196 * resources.displayMetrics.density).toInt()
+            (174 * resources.displayMetrics.density).toInt()
         ))
         scroll.addView(page)
         setContentView(scroll)
@@ -94,106 +94,111 @@ class MainActivity : Activity() {
         )
 }
 
-
-/** Original footer artwork inspired by Islamic arabesque geometry and a golden shrine dome. */
-private class IslamicFooterView(context: android.content.Context) : android.view.View(context) {
+/** Refined Persian-Islamic footer panel; replaces the previous simple dome illustration. */
+private class IslamicFooterView(
+    context: android.content.Context,
+    private val appVersion: String
+) : android.view.View(context) {
     private val density = resources.displayMetrics.density
-    private val backgroundPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    private val linePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(218, 183, 111)
+    private val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val gold = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(222, 184, 105)
         style = android.graphics.Paint.Style.STROKE
-        strokeWidth = 1.25f * density
+        strokeWidth = 1.15f
     }
-    private val goldPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(190, 151, 75)
+    private val goldFill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(222, 184, 105)
         style = android.graphics.Paint.Style.FILL
     }
-    private val darkPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(12, 48, 40)
-        style = android.graphics.Paint.Style.FILL
-    }
-    private val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(250, 246, 235)
+    private val ivory = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(255, 247, 224)
         textAlign = android.graphics.Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        typeface = Typeface.create("serif", Typeface.BOLD)
+    }
+    private val mutedGold = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(232, 204, 148)
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     }
 
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
-        val save = canvas.save()
+        val checkpoint = canvas.save()
         canvas.scale(density, density)
         val w = width / density
         val h = height / density
+        val cx = w / 2f
 
-        backgroundPaint.shader = android.graphics.LinearGradient(
+        fill.shader = android.graphics.LinearGradient(
             0f, 0f, w, h,
-            intArrayOf(Color.rgb(12, 48, 40), Color.rgb(27, 82, 65), Color.rgb(12, 48, 40)),
+            intArrayOf(Color.rgb(7, 42, 37), Color.rgb(22, 83, 68), Color.rgb(7, 42, 37)),
             null, android.graphics.Shader.TileMode.CLAMP
         )
-        canvas.drawRoundRect(0f, 0f, w, h, 18f, 18f, backgroundPaint)
-        backgroundPaint.shader = null
+        canvas.drawRoundRect(0f, 0f, w, h, 20f, 20f, fill)
+        fill.shader = null
 
-        // Two fine frames with four small arabesque flower ornaments.
-        canvas.drawRoundRect(android.graphics.RectF(7f, 7f, w - 7f, h - 7f), 14f, 14f, linePaint)
-        canvas.drawRoundRect(android.graphics.RectF(12f, 12f, w - 12f, h - 12f), 11f, 11f, linePaint)
-        for (x in listOf(25f, w - 25f)) {
-            for (y in listOf(25f, h - 25f)) {
+        // Layered mihrab-inspired arch.
+        val arch = android.graphics.Path().apply {
+            moveTo(13f, h - 14f)
+            lineTo(13f, 68f)
+            cubicTo(13f, 48f, 28f, 40f, 43f, 37f)
+            cubicTo(w * .30f, 31f, w * .39f, 8f, cx, 7f)
+            cubicTo(w * .61f, 8f, w * .70f, 31f, w - 43f, 37f)
+            cubicTo(w - 28f, 40f, w - 13f, 48f, w - 13f, 68f)
+            lineTo(w - 13f, h - 14f)
+        }
+        canvas.drawPath(arch, gold)
+        val inner = android.graphics.Path(arch).apply {
+            // A second fine line inset from the outer arch.
+            offset(0f, 5f)
+        }
+        canvas.drawPath(inner, gold.apply { alpha = 155 })
+        gold.alpha = 255
+
+        // Repeating eight-point rosettes along both sides.
+        fun rosette(x: Float, y: Float, radius: Float) {
+            canvas.save()
+            canvas.translate(x, y)
+            for (i in 0..7) {
                 canvas.save()
-                canvas.translate(x, y)
-                canvas.drawCircle(0f, 0f, 7f, linePaint)
-                canvas.drawCircle(0f, 0f, 2.5f, goldPaint)
-                val leaf = android.graphics.Path().apply {
-                    moveTo(0f, 0f); quadTo(12f, -12f, 17f, 0f)
-                    quadTo(12f, 12f, 0f, 0f)
+                canvas.rotate(i * 45f)
+                val petal = android.graphics.Path().apply {
+                    moveTo(0f, -radius)
+                    quadTo(radius * .42f, -radius * .42f, 0f, 0f)
+                    quadTo(-radius * .42f, -radius * .42f, 0f, -radius)
                 }
-                for (i in 0..3) {
-                    canvas.save()
-                    canvas.rotate(i * 90f)
-                    canvas.drawPath(leaf, linePaint)
-                    canvas.restore()
-                }
+                canvas.drawPath(petal, gold)
                 canvas.restore()
             }
+            canvas.drawCircle(0f, 0f, 2f, goldFill)
+            canvas.restore()
+        }
+        for (y in listOf(59f, 88f, 117f)) {
+            rosette(29f, y, 8f)
+            rosette(w - 29f, y, 8f)
         }
 
-        // A calm, stylized shrine scene in gold.
-        val cx = w / 2f
-        val baseY = h * 0.53f
-        val dome = android.graphics.Path().apply {
-            moveTo(cx - 43f, baseY)
-            cubicTo(cx - 42f, baseY - 38f, cx - 22f, baseY - 58f, cx, baseY - 62f)
-            cubicTo(cx + 22f, baseY - 58f, cx + 42f, baseY - 38f, cx + 43f, baseY)
-            close()
-        }
-        canvas.drawPath(dome, goldPaint)
-        canvas.drawLine(cx, baseY - 62f, cx, baseY - 76f, linePaint)
-        canvas.drawCircle(cx, baseY - 79f, 3f, goldPaint)
-        canvas.drawRect(cx - 62f, baseY, cx + 62f, baseY + 9f, goldPaint)
-        for (mx in listOf(cx - 78f, cx + 78f)) {
-            canvas.drawRect(mx - 5f, baseY - 42f, mx + 5f, baseY + 8f, linePaint)
-            canvas.drawCircle(mx, baseY - 43f, 6f, goldPaint)
-            canvas.drawLine(mx, baseY - 54f, mx, baseY - 61f, linePaint)
-        }
-        val entrance = android.graphics.Path().apply {
-            moveTo(cx - 17f, baseY + 9f)
-            lineTo(cx - 17f, baseY - 9f)
-            cubicTo(cx - 17f, baseY - 31f, cx + 17f, baseY - 31f, cx + 17f, baseY - 9f)
-            lineTo(cx + 17f, baseY + 9f)
-            close()
-        }
-        canvas.drawPath(entrance, darkPaint)
+        // Delicate central geometric medallion.
+        canvas.drawCircle(cx, 45f, 17f, gold)
+        canvas.drawCircle(cx, 45f, 12f, gold)
+        canvas.drawLine(cx - 8f, 45f, cx + 8f, 45f, gold)
+        canvas.drawLine(cx, 37f, cx, 53f, gold)
+        canvas.drawCircle(cx, 45f, 2.5f, goldFill)
 
-        // Tiny stars complete the quiet night-sky feeling.
-        canvas.drawCircle(cx - 111f, 39f, 2f, goldPaint)
-        canvas.drawCircle(cx + 111f, 39f, 2f, goldPaint)
-        canvas.drawCircle(cx + 91f, 53f, 3f, goldPaint)
-        canvas.drawCircle(cx + 93f, 51f, 3f, darkPaint)
+        // Typography kept clear and legible.
+        ivory.textSize = 16f
+        canvas.drawText("طراح و توسعه‌دهنده: سپهر جهانبخش", cx, h - 48f, ivory)
+        mutedGold.textSize = 12f
+        canvas.drawText("نسخه  $appVersion", cx, h - 27f, mutedGold)
 
-        textPaint.textSize = 13f
-        canvas.drawText("طراح و توسعه‌دهنده: سپهر جهانبخش", cx, h - 31f, textPaint)
-        textPaint.textSize = 11f
-        textPaint.color = Color.rgb(226, 198, 139)
-        canvas.drawText("نسخه ۰.۱.۰", cx, h - 14f, textPaint)
-        canvas.restoreToCount(save)
+        // Fine separator and centered diamond ornament.
+        canvas.drawLine(cx - 72f, h - 17f, cx - 9f, h - 17f, gold)
+        canvas.drawLine(cx + 9f, h - 17f, cx + 72f, h - 17f, gold)
+        val diamond = android.graphics.Path().apply {
+            moveTo(cx, h - 21f); lineTo(cx + 4f, h - 17f)
+            lineTo(cx, h - 13f); lineTo(cx - 4f, h - 17f); close()
+        }
+        canvas.drawPath(diamond, goldFill)
+        canvas.restoreToCount(checkpoint)
     }
 }

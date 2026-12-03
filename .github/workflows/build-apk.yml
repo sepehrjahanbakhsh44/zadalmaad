@@ -93,3 +93,5 @@ jobs:
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
 # Build version 0.1.40 with dual-calendar UI
+
+# Rebuild after final header spacing adjustment

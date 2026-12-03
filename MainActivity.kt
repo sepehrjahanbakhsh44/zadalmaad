@@ -910,8 +910,8 @@ class MainActivity : Activity() {
         val today = java.util.Date()
         if (Build.VERSION.SDK_INT >= 24) {
             val locale = java.util.Locale("fa", "IR")
-            val persian = android.icu.util.PersianCalendar(locale).apply { time = today }
-            val hijri = android.icu.util.IslamicCalendar(locale).apply { time = today }
+            val persian = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("fa_IR@calendar=persian")).apply { time = today }
+            val hijri = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura")).apply { time = today }
             val monthNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
             val hijriNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
             val month = persian.get(android.icu.util.Calendar.MONTH)
@@ -942,7 +942,7 @@ class MainActivity : Activity() {
             val headerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
             weekdays.forEach { name -> headerRow.addView(label(name, 12f, muted, true), LinearLayout.LayoutParams(0, dp(34), 1f)) }
             content.addView(headerRow, match())
-            val monthCalendar = android.icu.util.PersianCalendar(locale).apply {
+            val monthCalendar = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("fa_IR@calendar=persian")).apply {
                 time = today
                 set(android.icu.util.Calendar.DAY_OF_MONTH, 1)
             }
@@ -958,11 +958,11 @@ class MainActivity : Activity() {
                         label("", 12f, muted)
                     } else {
                         val persianDay = current++
-                        val cellDate = android.icu.util.PersianCalendar(locale).apply {
+                        val cellDate = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("fa_IR@calendar=persian")).apply {
                             time = today
                             set(android.icu.util.Calendar.DAY_OF_MONTH, persianDay)
                         }.time
-                        val cellHijri = android.icu.util.IslamicCalendar(locale).apply { time = cellDate }
+                        val cellHijri = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura")).apply { time = cellDate }
                         val isToday = persianDay == day
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL

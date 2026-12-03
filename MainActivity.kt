@@ -536,6 +536,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.RIGHT
                 setPadding(0, 0, 0, dp(12))
             }, match())
+            lateinit var dialog: AlertDialog
             val listScroll = ScrollView(this)
             val choices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             dhikrOptions.forEachIndexed { index, phrase ->
@@ -562,8 +563,7 @@ class MainActivity : Activity() {
             }
             listScroll.addView(choices)
             listPanel.addView(listScroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(340)))
-            val dialog = AlertDialog.Builder(this).setView(listPanel).create()
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog = AlertDialog.Builder(this).setView(listPanel).create()
             dialog.show()
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), -2)

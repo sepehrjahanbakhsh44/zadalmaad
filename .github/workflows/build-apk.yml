@@ -91,3 +91,5 @@ jobs:
         with:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
+
+# Rebuild after Kotlin search dialog fix

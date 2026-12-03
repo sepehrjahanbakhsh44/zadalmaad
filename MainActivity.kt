@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private val canvas = Color.rgb(244, 250, 253)
     private val white = Color.WHITE
     private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
+    private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -327,25 +328,40 @@ class MainActivity : Activity() {
         }, match())
 
         val tiles = listOf(
-            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "ق", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
-            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "ت", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
-            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "د", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
-            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "ع", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
-            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "ت", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
-            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "ذ", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
+            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "۞", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
+            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "✧", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
+            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "☾", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
+            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "✦", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
+            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "▦", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
+            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "◉", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
         )
-        tiles.chunked(2).forEach { pair ->
+        val tileGradients = listOf(
+            intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174)),
+            intArrayOf(Color.rgb(18, 76, 111), Color.rgb(25, 132, 151)),
+            intArrayOf(Color.rgb(65, 45, 105), Color.rgb(111, 69, 145)),
+            intArrayOf(Color.rgb(103, 61, 38), Color.rgb(155, 101, 48)),
+            intArrayOf(Color.rgb(29, 75, 85), Color.rgb(43, 125, 119)),
+            intArrayOf(Color.rgb(55, 66, 105), Color.rgb(86, 103, 151))
+        )
+        tiles.chunked(2).forEachIndexed { rowIndex, pair ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            pair.forEach { tile ->
+            pair.forEachIndexed { pairIndex, tile ->
+                val tileIndex = rowIndex * 2 + pairIndex
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(10), dp(15), dp(10), dp(14))
-                    background = rounded(white, 18, Color.rgb(231, 237, 241))
-                    elevation = dp(2).toFloat()
+                    setPadding(dp(10), dp(13), dp(10), dp(12))
+                    background = GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        tileGradients[tileIndex]
+                    ).apply {
+                        cornerRadius = dp(20).toFloat()
+                        setStroke(dp(1), Color.argb(105, 255, 255, 255))
+                    }
+                    elevation = dp(5).toFloat()
                     isClickable = true
                     isFocusable = true
                     setOnClickListener {
@@ -364,16 +380,17 @@ class MainActivity : Activity() {
                         else showQuickAccessPage()
                     }
                 }
-                val icon = label(tile.symbol, 23f, navy).apply {
+                val icon = label(tile.symbol, 27f, Color.rgb(255, 226, 164)).apply {
                     gravity = Gravity.CENTER
-                    background = rounded(Color.rgb(239, 246, 253), 16, Color.rgb(215, 228, 240))
+                    background = rounded(Color.argb(34, 255, 255, 255), 17,
+                        Color.argb(115, 255, 226, 164))
                 }
-                card.addView(icon, LinearLayout.LayoutParams(dp(52), dp(52)))
-                card.addView(label(tile.title, 14f, ink, true).apply {
+                card.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
+                card.addView(label(tile.title, 14f, white, true).apply {
                     setPadding(0, dp(9), 0, dp(3))
                 })
-                card.addView(label(tile.subtitle, 10f, muted))
-                val p = LinearLayout.LayoutParams(0, dp(132), 1f).apply {
+                card.addView(label(tile.subtitle, 10f, Color.rgb(224, 237, 249)))
+                val p = LinearLayout.LayoutParams(0, dp(144), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
                 row.addView(card, p)
@@ -554,7 +571,7 @@ class MainActivity : Activity() {
             textDirection = View.TEXT_DIRECTION_RTL
             setLineSpacing(dp(12).toFloat(), 1.15f)
             setPadding(dp(12), dp(20), dp(12), dp(20))
-            typeface = bodyTypeface
+            typeface = quranArabicTypeface
         }
         val translation = label("", 15f, ink).apply {
             gravity = Gravity.CENTER
@@ -839,6 +856,17 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.45" -> tr(
+            "• بازطراحی خانه‌های دسترسی سریع با کارت‌های گرادیانی، عمق بصری و نشان‌های نمادین؛ حذف حروف از بالای کارت‌ها
+• اختصاص فونت عربی امیری فقط به متن آیات در صفحه قرآن کریم
+• جایگزینی نشان سربرگ انتخاب زبان با آیکون جهان و اصلاح حروف نشان زبان‌ها",
+            "• Redesigned quick-access tiles with premium gradient cards, visual depth and symbolic icons; removed letter badges
+• Applied the Amiri Arabic typeface only to Quran verses
+• Replaced the language dialog header mark with a globe and corrected language initials",
+            "• إعادة تصميم بطاقات الوصول السريع بتدرجات لونية وعمق بصري ورموز، مع إزالة الحروف من أعلاها
+• تخصيص خط أميري العربي لآيات القرآن فقط
+• استبدال علامة نافذة اللغة بأيقونة الكرة الأرضية وتصحيح أحرف اللغات"
+        )
         "0.1.44" -> tr(
             "• یکپارچه‌سازی تایپوگرافی بخش‌های برنامه با خانواده فونت حرفه‌ای و خوانای ساحل\n• ایجاد هماهنگی میان متن‌های عادی و عنوان‌ها با حفظ تفاوت ظریف در اندازه و وزن فونت\n• حفظ فونت اختصاصی صفحه خوش‌آمدگویی، نام زادالمعاد در سربرگ صفحه اصلی و پنجره تغییرات نسخه",
             "• Unified app typography with the professional, readable Sahel font family\n• Harmonized body text and headings using subtle size and weight differences\n• Preserved the dedicated welcome, home brand heading and release-notes typography",
@@ -1062,7 +1090,7 @@ class MainActivity : Activity() {
                 setStroke(dp(1), gold)
             }
         }
-        hero.addView(label("ز", 24f, Color.rgb(255, 226, 164)), match())
+        hero.addView(label("🌐", 26f, Color.rgb(255, 226, 164)), match())
         hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
         hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
         panel.addView(hero, match())
@@ -1090,7 +1118,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            row.addView(label(if (index == 0) "ع" else if (index == 1) "A" else "ض", 20f, gold, true),
+            row.addView(label(if (index == 0) "ف" else if (index == 1) "A" else "ع", 20f, gold, true),
                 LinearLayout.LayoutParams(dp(38), dp(38)))
             row.addView(label(labels[index], 15f, navy, true).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT

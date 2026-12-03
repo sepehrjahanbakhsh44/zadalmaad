@@ -37,8 +37,6 @@ jobs:
         run: |
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf

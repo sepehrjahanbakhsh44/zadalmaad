@@ -857,15 +857,15 @@ class MainActivity : Activity() {
 
     private fun releaseNotesFor(version: String): String = when (version) {
         "0.1.45" -> tr(
-            "• بازطراحی خانه‌های دسترسی سریع با کارت‌های گرادیانی، عمق بصری و نشان‌های نمادین؛ حذف حروف از بالای کارت‌ها
+            """• بازطراحی خانه‌های دسترسی سریع با کارت‌های گرادیانی، عمق بصری و نشان‌های نمادین؛ حذف حروف از بالای کارت‌ها
 • اختصاص فونت عربی امیری فقط به متن آیات در صفحه قرآن کریم
-• جایگزینی نشان سربرگ انتخاب زبان با آیکون جهان و اصلاح حروف نشان زبان‌ها",
-            "• Redesigned quick-access tiles with premium gradient cards, visual depth and symbolic icons; removed letter badges
+• جایگزینی نشان سربرگ انتخاب زبان با آیکون جهان و اصلاح حروف نشان زبان‌ها""",
+            """• Redesigned quick-access tiles with premium gradient cards, visual depth and symbolic icons; removed letter badges
 • Applied the Amiri Arabic typeface only to Quran verses
-• Replaced the language dialog header mark with a globe and corrected language initials",
-            "• إعادة تصميم بطاقات الوصول السريع بتدرجات لونية وعمق بصري ورموز، مع إزالة الحروف من أعلاها
+• Replaced the language dialog header mark with a globe and corrected language initials""",
+            """• إعادة تصميم بطاقات الوصول السريع بتدرجات لونية وعمق بصري ورموز، مع إزالة الحروف من أعلاها
 • تخصيص خط أميري العربي لآيات القرآن فقط
-• استبدال علامة نافذة اللغة بأيقونة الكرة الأرضية وتصحيح أحرف اللغات"
+• استبدال علامة نافذة اللغة بأيقونة الكرة الأرضية وتصحيح أحرف اللغات"""
         )
         "0.1.44" -> tr(
             "• یکپارچه‌سازی تایپوگرافی بخش‌های برنامه با خانواده فونت حرفه‌ای و خوانای ساحل\n• ایجاد هماهنگی میان متن‌های عادی و عنوان‌ها با حفظ تفاوت ظریف در اندازه و وزن فونت\n• حفظ فونت اختصاصی صفحه خوش‌آمدگویی، نام زادالمعاد در سربرگ صفحه اصلی و پنجره تغییرات نسخه",

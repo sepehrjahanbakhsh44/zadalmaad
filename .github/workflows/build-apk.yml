@@ -39,11 +39,6 @@ jobs:
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          mkdir -p app/src/main/assets/fonts
-          curl -fL https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf -o app/src/main/assets/fonts/Lalezar-Regular.ttf
-          curl -fL https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf -o app/src/main/assets/fonts/Sahel-Black.ttf
-          test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
-          test -s app/src/main/assets/fonts/Sahel-Black.ttf
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf

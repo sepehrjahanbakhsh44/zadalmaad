@@ -307,7 +307,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
         ))
         setContentView(root)
-
+        showReleaseNotes()
     }
 
     private fun showReleaseNotes() {

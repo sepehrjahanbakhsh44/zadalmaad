@@ -46,8 +46,15 @@ jobs:
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
-          # Keep the launcher icons already packaged in the Android project.
-          test -d app/src/main/res
+          # Provide a density-independent launcher icon from the supplied artwork.
+          mkdir -p app/src/main/res/mipmap-anydpi
+          cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
+          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+              android:src="@drawable/zadalmaad_art"
+              android:gravity="center" />
+          EOF
+          test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |

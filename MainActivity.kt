@@ -190,6 +190,8 @@ class MainActivity : Activity() {
         search.addView(field, LinearLayout.LayoutParams(0, dp(52), 1f))
         val searchParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)).apply {
             topMargin = dp(18)
+            marginStart = dp(18)
+            marginEnd = dp(18)
         }
         header.addView(search, searchParams)
         page.addView(header, match())

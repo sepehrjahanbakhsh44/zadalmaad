@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.HorizontalScrollView
@@ -75,7 +76,17 @@ class MainActivity : Activity() {
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
         }, match())
         setContentView(splash)
-        android.os.Handler(mainLooper).postDelayed({ showHome() }, 2000)
+        android.os.Handler(mainLooper).postDelayed({
+            // A gentle exit keeps the welcome screen from disappearing abruptly.
+            splash.animate()
+                .alpha(0f)
+                .scaleX(1.015f)
+                .scaleY(1.015f)
+                .setDuration(380)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .withEndAction { showHome() }
+                .start()
+        }, 2000)
     }
 
     private fun showHome() {
@@ -306,7 +317,33 @@ class MainActivity : Activity() {
         root.addView(nav, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
         ))
+        // Reveal the home screen with a restrained, staggered entrance.
+        // The small upward motion and fade create depth without slowing navigation.
+        for (index in 0 until page.childCount) {
+            page.getChildAt(index).apply {
+                alpha = 0f
+                translationY = dp(14).toFloat()
+            }
+        }
+        nav.alpha = 0f
+        nav.translationY = dp(8).toFloat()
         setContentView(root)
+        for (index in 0 until page.childCount) {
+            page.getChildAt(index).animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(index * 42L)
+                .setDuration(460)
+                .setInterpolator(DecelerateInterpolator(1.7f))
+                .start()
+        }
+        nav.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(180)
+            .setDuration(420)
+            .setInterpolator(DecelerateInterpolator(1.7f))
+            .start()
         showReleaseNotes()
     }
 
@@ -315,9 +352,9 @@ class MainActivity : Activity() {
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
         if (prefs.getString("last_release_notes_version", "") == version) return
         val notes = tr(
-            "• فارسی‌سازی اعداد در صفحات برنامه\\n• افزایش زمان نمایش صفحه خوش‌آمدگویی به حداقل ۲ ثانیه\\n• حذف عبارت درخواستی از سربرگ صفحه اصلی\\n• کوچک‌تر شدن و جابه‌جایی آیکون تغییر زبان\\n• طراحی گرافیکی تازه و هماهنگ برای صفحه تغییرات نسخه",
-            "• Persian numerals throughout the Persian interface\\n• Welcome screen stays visible for at least 2 seconds\\n• Removed the requested tagline from the home header\\n• Smaller, raised language icon\\n• Redesigned release notes screen",
-            "• استخدام الأرقام الفارسية في الواجهة الفارسية\\n• عرض شاشة الترحيب لمدة ثانيتين على الأقل\\n• حذف العبارة المطلوبة من الصفحة الرئيسية\\n• تصغير أيقونة تغيير اللغة ورفعها قليلاً\\n• تصميم جديد لصفحة تغييرات الإصدار"
+            "• گذار نرم و سینمایی از صفحه خوش‌آمدگویی به صفحه اصلی\\n• ورود تدریجی بخش‌های صفحه اصلی با محوشدن و حرکت ملایم\\n• فارسی‌سازی اعداد و بهبودهای بصری نسخه قبل",
+            "• Smooth cinematic transition from welcome screen to home\\n• Staggered fade-and-rise entrance for home sections\\n• Persian numerals and previous visual refinements",
+            "• انتقال سينمائي سلس من شاشة الترحيب إلى الرئيسية\\n• ظهور أقسام الرئيسية تدريجياً بتأثير التلاشي والحركة\\n• الأرقام الفارسية والتحسينات البصرية السابقة"
         )
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -364,8 +401,8 @@ class MainActivity : Activity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.32"
-    } catch (_: Exception) { "0.1.32" }
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.33"
+    } catch (_: Exception) { "0.1.33" }
 
     private fun loadLalezar(): Typeface =
         Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")

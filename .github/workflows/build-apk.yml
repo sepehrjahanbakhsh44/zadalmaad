@@ -28,6 +28,12 @@ jobs:
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
 
+      - name: Apply latest app source
+        working-directory: zad_al_maad_android
+        run: |
+          mkdir -p app/src/main/java/ir/sepehr/zadalmaad
+          cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+
       - name: Fix Java Kotlin compatibility
         working-directory: zad_al_maad_android
         run: |

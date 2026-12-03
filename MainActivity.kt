@@ -360,8 +360,8 @@ class MainActivity : Activity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.31"
-    } catch (_: Exception) { "0.1.31" }
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.32"
+    } catch (_: Exception) { "0.1.32" }
 
     private fun loadLalezar(): Typeface =
         Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")

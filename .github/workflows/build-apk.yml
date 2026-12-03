@@ -6,6 +6,11 @@ on:
     branches:
       - main
 
+# Keep APK builds serialized so the persistent signing key is not initialized twice.
+concurrency:
+  group: zad-al-maad-apk-signing
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,6 +30,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # Reuse the same Android debug signing key on every runner.
+      # The first successful build creates and caches this key.
+      - name: Restore persistent Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: zad-al-maad-android-debug-signing-key-v1
+
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
 
@@ -34,7 +47,7 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
 
-      - name: Fix Java Kotlin compatibility
+      - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
           cat > app/build.gradle.kts <<'EOF'
@@ -60,8 +73,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 1
-                  versionName = "0.1.0"
+                  versionCode = 100000 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1)
+                  versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "1"}"
               }
           }
           EOF

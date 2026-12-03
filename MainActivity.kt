@@ -331,8 +331,12 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun appVersionName(): String = try {\n        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.31"\n    } catch (_: Exception) { "0.1.31" }\n\n    private fun loadLalezar(): Typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
- }
+    private fun appVersionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.31"
+    } catch (_: Exception) { "0.1.31" }
+
+    private fun loadLalezar(): Typeface =
+        Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
 
     private data class Tile(val title: String, val symbol: String, val subtitle: String)
 

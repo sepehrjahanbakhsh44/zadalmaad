@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         brand.addView(label("زادالمعاد", 25f, white, true).apply { typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf") })
         brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 11f, Color.rgb(221, 237, 255)))
         top.addView(brand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply { translationY = -dp(3) }, LinearLayout.LayoutParams(dp(36), dp(36)))
+        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply { translationY = -dp(3).toFloat() }, LinearLayout.LayoutParams(dp(36), dp(36)))
         header.addView(top, match())
 
         val search = LinearLayout(this).apply {

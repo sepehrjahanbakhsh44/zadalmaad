@@ -3,6 +3,8 @@ package ir.sepehr.zadalmaad
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -12,6 +14,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -72,17 +75,12 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        brand.addView(label("زادالمعاد", 25f, white, true))
+        brand.addView(label("زادالمعاد", 25f, white, true).apply { typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf") })
         brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 11f, Color.rgb(221, 237, 255)))
         top.addView(brand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }, LinearLayout.LayoutParams(dp(42), dp(42)))
         header.addView(top, match())
 
-        val greeting = label(tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد"), 16f, white, true).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, dp(22), 0, dp(4))
-        }
-        header.addView(greeting, match())
         header.addView(label(tr("آرامش دل، با یاد خدا", "Peace of heart through remembrance of God", "طمأنينة القلب بذكر الله"), 12f, Color.rgb(219, 236, 255)).apply {
             gravity = Gravity.RIGHT
         }, match())
@@ -270,7 +268,32 @@ class MainActivity : Activity() {
         root.addView(nav, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
         ))
-        setContentView(root)
+        // Branded welcome screen shown immediately after the Android launcher icon.
+        val splash = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(28), dp(28), dp(28))
+            setBackgroundColor(Color.rgb(8, 61, 143))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val appMark = ImageView(this).apply {
+            setImageResource(R.drawable.zadalmaad_art)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        splash.addView(appMark, LinearLayout.LayoutParams(dp(150), dp(150)))
+        splash.addView(label(tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد"), 23f, white, true).apply {
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+            setPadding(0, dp(24), 0, dp(12))
+        }, match())
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
+        } catch (_: Exception) { "1.0" }
+        splash.addView(label(tr("نسخه $versionName", "Version $versionName", "الإصدار $versionName"), 15f, Color.rgb(232, 220, 190)).apply {
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }, match())
+
+        setContentView(splash)
+        Handler(Looper.getMainLooper()).postDelayed({ setContentView(root) }, 1800L)
     }
 
     private data class Tile(val title: String, val symbol: String, val subtitle: String)

@@ -42,7 +42,7 @@ jobs:
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf" -o app/src/main/assets/fonts/Amiri-Regular.ttf
+          base64 -d ../Amiri-Regular.ttf.base64 > app/src/main/assets/fonts/Amiri-Regular.ttf
           test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf

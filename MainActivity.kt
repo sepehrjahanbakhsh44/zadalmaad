@@ -199,7 +199,7 @@ class MainActivity : Activity() {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(64)
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
 
         // Search is opened from the header and floats above the home screen.

@@ -173,20 +173,28 @@ class MainActivity : Activity() {
             ).apply { cornerRadii = floatArrayOf(0f,0f,0f,0f,dp(26).toFloat(),dp(26).toFloat(),dp(26).toFloat(),dp(26).toFloat()) }
         }
 
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        // Settings shortcut removed from the home header.
+        // Center the brand against the full blue header, independently of the language action.
+        val top = FrameLayout(this)
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        brand.addView(label("زادالمعاد", 25f, white, true).apply { typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf") })
-        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 11f, Color.rgb(221, 237, 255)))
-        top.addView(brand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply { translationY = -dp(3).toFloat() }, LinearLayout.LayoutParams(dp(36), dp(36)))
-        header.addView(top, match())
+        brand.addView(label("زادالمعاد", 25f, white, true).apply {
+            typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
+            gravity = Gravity.CENTER
+        })
+        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 11f, Color.rgb(221, 237, 255)).apply {
+            gravity = Gravity.CENTER
+        })
+        top.addView(brand, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
+        ))
+        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
+            translationY = -dp(3).toFloat()
+        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
+        header.addView(top, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(54)
+        ))
 
         val search = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -211,8 +219,8 @@ class MainActivity : Activity() {
         search.addView(field, LinearLayout.LayoutParams(0, dp(52), 1f))
         val searchParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)).apply {
             topMargin = dp(18)
-            marginStart = dp(18)
-            marginEnd = dp(18)
+            marginStart = dp(30)
+            marginEnd = dp(30)
         }
         header.addView(search, searchParams)
         page.addView(header, match())
@@ -269,17 +277,17 @@ class MainActivity : Activity() {
         val verseHeading = label(tr("آیه امروز", "Verse of the day", "آية اليوم"), 15f, Color.rgb(255, 224, 153), true).apply {
             gravity = Gravity.RIGHT
         }
-        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 18f, Color.rgb(255, 242, 211), true).apply {
+        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 15f, Color.rgb(255, 242, 211), true).apply {
             gravity = Gravity.RIGHT
             textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(3).toFloat(), 1.05f)
-            maxLines = 3
+            setLineSpacing(dp(2).toFloat(), 1.0f)
+            maxLines = 2
         }
-        val verseTranslation = label("", 12f, white).apply {
+        val verseTranslation = label("", 11f, white).apply {
             gravity = Gravity.RIGHT
             textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(2).toFloat(), 1.05f)
-            maxLines = 3
+            setLineSpacing(dp(1).toFloat(), 1.0f)
+            maxLines = 2
         }
         val verseReference = label("", 10f, Color.rgb(255, 224, 153), true).apply {
             gravity = Gravity.RIGHT
@@ -442,15 +450,24 @@ class MainActivity : Activity() {
         showReleaseNotes()
     }
 
+    private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.37" -> tr(
+            "• به‌روزرسانی متن تغییرات متناسب با نسخهٔ نصب‌شده\\n• تنظیم دوبارهٔ ابعاد کادر جست‌وجو و بازگرداندن ارتفاع مناسب\\n• نمایش آیه‌های کوتاه‌تر با اندازهٔ خواناتر و درج دقیق نام سوره و شمارهٔ آیه\\n• اصلاح املای «آیه» و وسط‌چین شدن متقارن عنوان زادالمعاد در سربرگ",
+            "• Release notes now match the installed app version\\n• Search field width and height refined\\n• Shorter daily verses with readable typography and clear surah and ayah references\\n• Corrected the Persian spelling of Ayah and precisely centered the app title",
+            "• تحديث ملاحظات الإصدار لتطابق النسخة المثبتة\\n• ضبط أبعاد حقل البحث\\n• آيات يومية أقصر مع توضيح السورة ورقم الآية\\n• تصحيح كتابة كلمة الآية وتوسيط عنوان التطبيق بدقة"
+        )
+        else -> tr(
+            "• بهبودهای نسخهٔ $version و اصلاحات رابط کاربری",
+            "• Improvements and interface refinements in version $version",
+            "• تحسينات وتعديلات الواجهة في الإصدار $version"
+        )
+    }
+
     private fun showReleaseNotes() {
         val version = appVersionName()
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
         if (prefs.getString("last_release_notes_version", "") == version) return
-        val notes = tr(
-            "• حرکت نرم آیکون به بالا و نمایان‌شدن صفحه خوش‌آمدگویی در همان قاب تمام‌صفحه\\n• کوچک‌تر شدن نوشته شماره نسخه\\n• حفظ ورود تدریجی و روان صفحه اصلی",
-            "• Animated upward logo movement revealing the full-screen welcome view\\n• Smaller app version label\\n• Smooth staggered entrance to the home screen",
-            "• تحريك الشعار إلى الأعلى بسلاسة مع ظهور شاشة الترحيب كاملة\\n• تصغير نص رقم الإصدار\\n• ظهور سلس ومتدرج للشاشة الرئيسية"
-        )
+        val notes = releaseNotesFor(version)
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -495,21 +512,18 @@ class MainActivity : Activity() {
             .show()
     }
 
+    // A rotating collection of concise verses keeps the daily card balanced and readable.
     private fun dailyVerseCoordinates(): Pair<Int, Int> {
-        val counts = intArrayOf(
-            7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
-            112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
-            54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
-            14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
-            29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
-            11,8,3,9,5,4,7,3,6,3,5,4,5,6
+        val shortVerses = arrayOf(
+            Pair(93, 5), Pair(94, 5), Pair(94, 6), Pair(87, 14), Pair(87, 15),
+            Pair(89, 27), Pair(89, 28), Pair(89, 29), Pair(89, 30), Pair(2, 152),
+            Pair(13, 28), Pair(14, 7), Pair(16, 97), Pair(20, 46), Pair(29, 69),
+            Pair(39, 53), Pair(40, 60), Pair(2, 286), Pair(3, 139), Pair(65, 3),
+            Pair(8, 46), Pair(15, 56), Pair(39, 10), Pair(50, 16), Pair(55, 13),
+            Pair(55, 60), Pair(93, 3), Pair(93, 4), Pair(94, 7), Pair(94, 8)
         )
-        var ordinal = (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) - 1) % counts.sum() + 1
-        for (index in counts.indices) {
-            if (ordinal <= counts[index]) return Pair(index + 1, ordinal)
-            ordinal -= counts[index]
-        }
-        return Pair(13, 28)
+        val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) - 1
+        return shortVerses[day % shortVerses.size]
     }
 
     private fun loadDailyVerse(arabicView: TextView, translationView: TextView, referenceView: TextView) {
@@ -594,7 +608,7 @@ class MainActivity : Activity() {
 
     private fun appVersionName(): String = try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.36"
-    } catch (_: Exception) { "0.1.35" }
+    } catch (_: Exception) { "0.1.37" }
 
     private fun loadLalezar(): Typeface =
         Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")

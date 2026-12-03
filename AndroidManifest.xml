@@ -2,8 +2,8 @@
     <application
         android:allowBackup="true"
         android:label="زادالمعاد"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@drawable/zadalmaad_art"
+        android:roundIcon="@drawable/zadalmaad_art"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity

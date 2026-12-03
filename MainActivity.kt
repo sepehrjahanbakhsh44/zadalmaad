@@ -65,7 +65,7 @@ class MainActivity : Activity() {
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
         }, match())
         splash.addView(TextView(this).apply {
-            text = "نسخه ${BuildConfig.VERSION_NAME}"
+            text = "نسخه ${appVersionName()}"
             textSize = 15f
             setTextColor(Color.rgb(255, 226, 164))
             gravity = Gravity.CENTER
@@ -311,7 +311,7 @@ class MainActivity : Activity() {
     }
 
     private fun showReleaseNotes() {
-        val version = BuildConfig.VERSION_NAME
+        val version = appVersionName()
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
         if (prefs.getString("last_release_notes_version", "") == version) return
         val notes = tr(
@@ -331,7 +331,7 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun loadLalezar(): Typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
+    private fun appVersionName(): String = try {\n        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.31"\n    } catch (_: Exception) { "0.1.31" }\n\n    private fun loadLalezar(): Typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
  }
 
     private data class Tile(val title: String, val symbol: String, val subtitle: String)

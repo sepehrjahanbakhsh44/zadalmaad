@@ -78,8 +78,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100040
-                  versionName = "0.1.40"
+                  versionCode = 100041
+                  versionName = "0.1.41"
               }
           }
           EOF
@@ -92,6 +92,6 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.1.40 with dual-calendar UI
+# Build version 0.1.41 with About page, smart reminders and interactive calendar
 
-# Rebuild after final header spacing adjustment
+# Build v0.1.41 release

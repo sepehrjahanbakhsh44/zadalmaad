@@ -43,11 +43,13 @@ class MainActivity : Activity() {
     }
 
     private fun showSplash() {
+        window.statusBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val splash = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(28), dp(32), dp(28), dp(32))
-            setBackgroundColor(Color.rgb(8, 54, 125))
+            setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val appIcon = android.widget.ImageView(this).apply {
@@ -60,14 +62,14 @@ class MainActivity : Activity() {
         splash.addView(TextView(this).apply {
             text = tr("به زادالمعاد خوش آمدید", "Welcome to Zad Al-Maad", "مرحباً بك في زاد المعاد")
             textSize = 25f
-            setTextColor(Color.WHITE)
+            setTextColor(navy)
             gravity = Gravity.CENTER
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
         }, match())
         splash.addView(TextView(this).apply {
             text = persianDigits("نسخه ${appVersionName()}")
             textSize = 15f
-            setTextColor(Color.rgb(255, 226, 164))
+            setTextColor(blue)
             gravity = Gravity.CENTER
             setPadding(0, dp(18), 0, 0)
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
@@ -77,6 +79,8 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
+        window.statusBarColor = navy
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(canvas)

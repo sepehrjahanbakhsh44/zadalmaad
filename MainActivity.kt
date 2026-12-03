@@ -285,7 +285,7 @@ class MainActivity : Activity() {
             gravity = Gravity.RIGHT
         }
         val verseAttribution = label(
-            tr("ترجمه: مرکز رواد، نسخه ۱.۱.۲ • منبع: QuranEnc.com",
+            tr("ترجمه: مرکز رواد، نسخه ۱.۱.۳ • منبع: QuranEnc.com",
                "Translation: Rowwad Center, v1.0.21 • Source: QuranEnc.com",
                "المصدر: QuranEnc.com"),
             8f, Color.rgb(205, 220, 241)
@@ -523,7 +523,8 @@ class MainActivity : Activity() {
             translationView.visibility = if (translation.isBlank()) View.GONE else View.VISIBLE
         }
 
-        if (prefs.getString("date", "") == today) {
+        val cacheDate = "$today-$language"
+        if (prefs.getString("date", "") == cacheDate) {
             render(
                 prefs.getString("arabic", "") ?: "",
                 prefs.getString("translation", "") ?: "",
@@ -559,7 +560,7 @@ class MainActivity : Activity() {
                     else -> "سوره " + result.optString("sura") + " • آیه " + result.optString("aya")
                 }
                 prefs.edit()
-                    .putString("date", today)
+                    .putString("date", cacheDate)
                     .putString("arabic", arabic)
                     .putString("translation", translation)
                     .putString("reference", reference)
@@ -592,8 +593,8 @@ class MainActivity : Activity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.34"
-    } catch (_: Exception) { "0.1.33" }
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.36"
+    } catch (_: Exception) { "0.1.35" }
 
     private fun loadLalezar(): Typeface =
         Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")

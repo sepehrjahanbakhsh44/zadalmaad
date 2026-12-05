@@ -84,8 +84,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100052
-                  versionName = "0.1.52"
+                  versionCode = 100053
+                  versionName = "0.1.53"
               }
           }
           EOF

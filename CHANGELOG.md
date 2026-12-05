@@ -26,3 +26,8 @@
 - Added more breathing room between the home header and the daily verse.
 - Replaced the large daily verse panel with a compact animated broadcast-style ticker.
 - Refreshed Kihaan's assistant header, chat background, message bubbles, and composer.
+
+
+## نسخه 0.1.57
+- نمایش متن عربی آیه، ترجمه فارسی، نام سوره و شماره آیه به‌صورت یکپارچه در نوار متحرک.
+- تنظیم دستیار کیهان برای پاسخ‌گویی فارسی و پاک‌سازی واژه‌های لاتین، کد و نشانه‌های فنی از پاسخ‌ها.

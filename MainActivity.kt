@@ -160,8 +160,7 @@ class MainActivity : Activity() {
         val appIcon = ImageView(this).apply {
             setImageDrawable(getDrawable(R.mipmap.ic_launcher))
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-                    adjustViewBounds = true
+            adjustViewBounds = true
             contentDescription = tr("نشان زادالمعاد", "Zad Al-Maad icon", "شعار زاد المعاد")
         }
         content.addView(appIcon, LinearLayout.LayoutParams(dp(132), dp(132)).apply {
@@ -607,22 +606,26 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { showingQuickAccessPage = false; showHome() }
         }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 19f, navy), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        root.addView(top, match())
-        val surahPicker = label("", 15f, navy).apply {
+        back.background = rounded(Color.rgb(235, 244, 255), 14, Color.rgb(204, 220, 239))
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5, 43, 102), Color.rgb(17, 108, 190), Color.rgb(8, 73, 147))).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), gold) }
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 20f, white, true), FrameLayout.LayoutParams(-1, dp(52), Gravity.CENTER).apply { leftMargin = dp(76); rightMargin = dp(76) })
+        root.addView(top, LinearLayout.LayoutParams(-1, dp(58)).apply { bottomMargin = dp(8) })
+        val surahPicker = label("", 15f, navy, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = rounded(white, 15, Color.rgb(218, 230, 242))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(236, 246, 255))).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(1), Color.rgb(191, 214, 237)) }
+            elevation = dp(2).toFloat()
             isClickable = true
             isFocusable = true
         }
         root.addView(surahPicker, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
-        val quranSearch = label("⌕  " + tr("جست‌وجوی قرآن: سوره، آیه، صفحه، جزء یا حزب", "Find surah, ayah, page, juz or hizb", "بحث السورة أو الآية أو الصفحة أو الجزء أو الحزب"), 12f, navy, true).apply {
+        val quranSearch = label("⌕  " + tr("جست‌وجوی پیشرفته قرآن  •  سوره، آیه، صفحه، جزء و حزب", "Advanced Quran navigation  •  Surah, ayah, page, juz & hizb", "البحث المتقدم في القرآن  •  السورة والآية والصفحة والجزء والحزب"), 12f, white, true).apply {
             gravity = Gravity.CENTER; setPadding(dp(10), dp(12), dp(10), dp(12))
-            background = rounded(white, 14, Color.rgb(211, 190, 139)); isClickable = true; isFocusable = true
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(9, 75, 151), Color.rgb(22, 132, 203))).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(1), gold) }
+            elevation = dp(3).toFloat(); isClickable = true; isFocusable = true
         }
-        root.addView(quranSearch, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
+        root.addView(quranSearch, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(9); bottomMargin = dp(8) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

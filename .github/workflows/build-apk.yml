@@ -49,6 +49,8 @@ jobs:
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
+          mkdir -p app/src/main/res/drawable
+          cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
           # Provide a density-independent launcher icon from the supplied artwork.
           mkdir -p app/src/main/res/mipmap-anydpi
@@ -82,8 +84,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100046
-                  versionName = "0.1.46"
+                  versionCode = 100047
+                  versionName = "0.1.47"
               }
           }
           EOF

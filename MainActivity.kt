@@ -359,17 +359,16 @@ class MainActivity : Activity() {
             pair.forEachIndexed { pairIndex, tile ->
                 val tileIndex = rowIndex * 2 + pairIndex
                 val card = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    setPadding(dp(10), dp(13), dp(10), dp(12))
-                    background = GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        tileGradients[tileIndex]
-                    ).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(Color.WHITE, Color.rgb(239, 246, 255))).apply {
                         cornerRadius = dp(20).toFloat()
-                        setStroke(dp(1), Color.argb(105, 255, 255, 255))
+                        setStroke(dp(1), Color.rgb(205, 222, 247))
                     }
-                    elevation = dp(5).toFloat()
+                    elevation = dp(4).toFloat()
                     isClickable = true
                     isFocusable = true
                     setOnClickListener {
@@ -388,17 +387,27 @@ class MainActivity : Activity() {
                         else showQuickAccessPage()
                     }
                 }
-                val icon = label(tile.symbol, 27f, Color.rgb(255, 226, 164)).apply {
+                val icon = label(tile.symbol, 26f, Color.rgb(16, 91, 181), true).apply {
                     gravity = Gravity.CENTER
-                    background = rounded(Color.argb(34, 255, 255, 255), 17,
-                        Color.argb(115, 255, 226, 164))
+                    background = rounded(Color.rgb(226, 239, 255), 17, Color.rgb(205, 225, 250))
                 }
-                card.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
-                card.addView(label(tile.title, 14f, white, true).apply {
-                    setPadding(0, dp(9), 0, dp(3))
-                })
-                card.addView(label(tile.subtitle, 10f, Color.rgb(224, 237, 249)))
-                val p = LinearLayout.LayoutParams(0, dp(144), 1f).apply {
+                card.addView(icon, LinearLayout.LayoutParams(dp(56), dp(56)))
+                val tileCopy = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(10), 0, 0, 0)
+                }
+                tileCopy.addView(label(tile.title, 13f, navy, true).apply {
+                    gravity = Gravity.RIGHT
+                    maxLines = 2
+                }, match())
+                tileCopy.addView(label(tile.subtitle, 9f, muted).apply {
+                    gravity = Gravity.RIGHT
+                    setPadding(0, dp(4), 0, 0)
+                    maxLines = 1
+                }, match())
+                card.addView(tileCopy, LinearLayout.LayoutParams(0, -2, 1f))
+                val p = LinearLayout.LayoutParams(0, dp(94), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
                 row.addView(card, p)
@@ -420,8 +429,8 @@ class MainActivity : Activity() {
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(7), dp(8), dp(7))
-            setBackgroundColor(white)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            background = rounded(white, 22, Color.rgb(224, 233, 245))
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -430,6 +439,8 @@ class MainActivity : Activity() {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                setPadding(dp(4), dp(5), dp(4), dp(5))
+                background = rounded(if (item.third) Color.rgb(231, 240, 255) else white, 18)
                 isClickable = true
                 setOnClickListener {
                     if (item.second == tr("تقویم", "Calendar", "التقويم")) {
@@ -442,7 +453,7 @@ class MainActivity : Activity() {
             }
             cell.addView(label(item.first, 22f, if (item.third) blue else muted, true))
             cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third))
-            nav.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f))
+            nav.addView(cell, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
         root.addView(nav, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(66)

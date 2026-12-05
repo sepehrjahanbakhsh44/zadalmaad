@@ -490,23 +490,171 @@ class MainActivity : Activity() {
 
 
     private fun showSearchPopup() {
-        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }
-        panel.addView(label(tr("جست‌وجو در قرآن کریم","Search the Holy Quran","البحث في القرآن الكريم"),18f,navy,true).apply { gravity=Gravity.RIGHT },match())
-        panel.addView(label(tr("جست‌وجوی واژه، عبارت یا معنی ترجمه آیات","Search words, phrases or translated meanings","ابحث عن كلمة أو عبارة أو معنى الترجمة"),10f,muted).apply { gravity=Gravity.RIGHT; setPadding(0,0,0,dp(13)) },match())
-        val field=EditText(this).apply {
-            hint=tr("مثلاً: صبر، رحمت، نماز...","e.g. patience, mercy, prayer...","مثلاً: الصبر، الرحمة، الصلاة...")
-            textSize=14f; setTextColor(ink); setHintTextColor(muted); background=rounded(Color.rgb(245,249,253),15,Color.rgb(220,230,240))
-            setPadding(dp(15),dp(12),dp(15),dp(12)); setSingleLine(true); gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT; imeOptions=EditorInfo.IME_ACTION_SEARCH
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val historyKey = "quran_search_history"
+        val history = prefs.getString(historyKey, "")?.split("|")?.filter { it.isNotBlank() }?.distinct()?.take(8)?.toMutableList() ?: mutableListOf()
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(canvas)
         }
-        panel.addView(field,LinearLayout.LayoutParams(-1,dp(54)))
-        val searchButton=label(tr("جست‌وجو","Search","بحث"),14f,white,true).apply { background=rounded(blue,14); setPadding(dp(14),dp(12),dp(14),dp(12)); isClickable=true }
-        panel.addView(searchButton,LinearLayout.LayoutParams(-1,dp(48)).apply { topMargin=dp(12) })
-        val dialog=AlertDialog.Builder(this).setView(panel).create()
-        val runSearch={ val query=field.text.toString().trim(); if(query.isNotEmpty()){ searchQuran(query); dialog.dismiss() } }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(18), dp(14), dp(18), dp(24))
+        }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(22), dp(18), dp(22))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 43, 112), Color.rgb(15, 105, 204), Color.rgb(7, 67, 151))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.rgb(125, 183, 240))
+            }
+        }
+        hero.addView(label("⌕", 30f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("جست‌وجو در قرآن کریم", "Search the Holy Quran", "البحث في القرآن الكريم"), 20f, white, true), match())
+        hero.addView(label(tr("واژه، عبارت یا معنای آیات را پیدا کنید", "Find a word, phrase or meaning in the verses", "ابحث عن كلمة أو عبارة أو معنى في الآيات"), 11f, Color.rgb(225, 239, 255)), match())
+        content.addView(hero, match())
+
+        val field = EditText(this).apply {
+            hint = tr("مثلاً: صبر، رحمت، نماز...", "e.g. patience, mercy, prayer...", "مثلاً: الصبر، الرحمة، الصلاة...")
+            textSize = 14f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            background = rounded(white, 18, Color.rgb(205, 222, 245))
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+            setSingleLine(true)
+            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+        }
+        content.addView(field, LinearLayout.LayoutParams(-1, dp(58)).apply { topMargin = dp(16) })
+
+        val searchButton = label(tr("جست‌وجو در آیات", "Search verses", "البحث في الآيات"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(35, 126, 238), Color.rgb(14, 62, 211))).apply { cornerRadius = dp(17).toFloat() }
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            isClickable = true
+            isFocusable = true
+        }
+        content.addView(searchButton, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(10) })
+
+        content.addView(label(tr("جست‌وجو در متن عربی و ترجمه", "Search Arabic text and translation", "البحث في النص العربي والترجمة"), 11f, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(4))
+        }, match())
+
+        val recentHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(20), 0, dp(9))
+        }
+        recentHeader.addView(label(tr("جست‌وجوهای اخیر", "Recent searches", "عمليات البحث الأخيرة"), 15f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+        val clearHistory = label(tr("پاک‌کردن", "Clear", "مسح"), 10f, blue, true).apply { isClickable = true }
+        recentHeader.addView(clearHistory)
+        content.addView(recentHeader, match())
+        val recentWrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 17, Color.rgb(224, 234, 247))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        val recentRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun refreshHistory() {
+            recentRows.removeAllViews()
+            if (history.isEmpty()) {
+                recentRows.addView(label(tr("هنوز جست‌وجویی ثبت نشده است.", "No recent searches yet.", "لا توجد عمليات بحث سابقة."), 11f, muted).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(0, dp(10), 0, dp(10))
+                }, match())
+            } else {
+                history.take(5).forEach { term ->
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        setPadding(dp(5), dp(8), dp(5), dp(8))
+                        isClickable = true
+                        setOnClickListener { field.setText(term); field.setSelection(field.text.length) }
+                    }
+                    row.addView(label("◷", 17f, blue), LinearLayout.LayoutParams(dp(30), -2))
+                    row.addView(label(term, 12f, ink).apply { gravity = Gravity.RIGHT }, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(label("›", 18f, muted))
+                    recentRows.addView(row, match())
+                }
+            }
+        }
+        refreshHistory()
+        recentWrap.addView(recentRows, match())
+        content.addView(recentWrap, match())
+        clearHistory.setOnClickListener {
+            history.clear()
+            prefs.edit().remove(historyKey).apply()
+            refreshHistory()
+        }
+
+        content.addView(label(tr("موضوعات پیشنهادی", "Suggested topics", "موضوعات مقترحة"), 15f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(20), 0, dp(10))
+        }, match())
+        val topics = listOf(
+            tr("آرامش و امید", "Peace & hope", "السكينة والأمل"),
+            tr("صبر", "Patience", "الصبر"),
+            tr("رحمت", "Mercy", "الرحمة"),
+            tr("نماز", "Prayer", "الصلاة"),
+            tr("توبه", "Repentance", "التوبة"),
+            tr("شکرگزاری", "Gratitude", "الشكر")
+        )
+        topics.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+            pair.forEach { topic ->
+                val chip = label("✦  $topic", 12f, navy, true).apply {
+                    gravity = Gravity.CENTER
+                    background = rounded(Color.rgb(239, 246, 255), 16, Color.rgb(207, 225, 248))
+                    setPadding(dp(8), dp(13), dp(8), dp(13))
+                    isClickable = true
+                    setOnClickListener { field.setText(topic); field.setSelection(field.text.length) }
+                }
+                row.addView(chip, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(4); marginEnd = dp(4); bottomMargin = dp(8)
+                })
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(48), 1f))
+            content.addView(row, match())
+        }
+        content.addView(label(tr("نتایج جست‌وجو پس از انتخاب عبارت، همراه با متن آیه و ترجمه نمایش داده می‌شوند.", "Search results show the verse text and its translation.", "تظهر نتائج البحث مع نص الآية وترجمتها."), 10f, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(14), dp(10), dp(8))
+            background = rounded(Color.rgb(246, 249, 253), 15)
+        }, match())
+
+        scroll.addView(content)
+        page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val dialog = AlertDialog.Builder(this).setView(page).create()
+        val runSearch = {
+            val query = field.text.toString().trim()
+            if (query.isNotEmpty()) {
+                history.remove(query)
+                history.add(0, query)
+                while (history.size > 8) history.removeAt(history.lastIndex)
+                prefs.edit().putString(historyKey, history.joinToString("|")).apply()
+                searchQuran(query)
+                dialog.dismiss()
+            }
+        }
         searchButton.setOnClickListener { runSearch() }
-        field.setOnEditorActionListener { _,actionId,_ -> if(actionId==EditorInfo.IME_ACTION_SEARCH){runSearch();true}else false }
-        dialog.show(); dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels*0.88f).toInt(),-2); field.requestFocus()
+        field.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) { runSearch(); true } else false
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(-1, -1)
     }
 
     private fun searchQuran(query: String) {

@@ -782,7 +782,7 @@ class MainActivity : Activity() {
             }
             AlertDialog.Builder(this).setTitle(title).setView(field).setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
                 .setPositiveButton(tr("برو", "Go", "اذهب")) { _, _ ->
-                    val value = field.text.toString().trim().replace('：', ':')
+                    val value = westernDigits(field.text.toString().trim()).replace('：', ':')
                     if (kind == "ayah") {
                         val parts = value.split(":")
                         val sn = parts.getOrNull(0)?.toIntOrNull() ?: 0
@@ -1978,6 +1978,16 @@ class MainActivity : Activity() {
             cornerRadius = dp(radius).toFloat()
             if (stroke != null) setStroke(dp(1), stroke)
         }
+
+    private fun westernDigits(value: String): String = value.map { ch ->
+        when (ch) {
+            '۰' -> '0'; '۱' -> '1'; '۲' -> '2'; '۳' -> '3'; '۴' -> '4'
+            '۵' -> '5'; '۶' -> '6'; '۷' -> '7'; '۸' -> '8'; '۹' -> '9'
+            '٠' -> '0'; '١' -> '1'; '٢' -> '2'; '٣' -> '3'; '٤' -> '4'
+            '٥' -> '5'; '٦' -> '6'; '٧' -> '7'; '٨' -> '8'; '٩' -> '9'
+            else -> ch
+        }
+    }.joinToString("")
 
     private fun persianDigits(value: String): String {
         if (language != "fa") return value

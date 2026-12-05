@@ -83,6 +83,39 @@ class MainActivity : Activity() {
         }
         if (view is android.view.ViewGroup) for (i in 0 until view.childCount) applyDarkTheme(view.getChildAt(i))
     }
+    private fun themeToggleButton(): View {
+        val button = FrameLayout(this).apply {
+            contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
+            isClickable = true
+            isFocusable = true
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                if (isDarkTheme) intArrayOf(Color.rgb(31, 48, 77), Color.rgb(10, 25, 50))
+                else intArrayOf(Color.rgb(255, 232, 173), Color.rgb(221, 169, 77))).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(1), Color.rgb(255, 232, 177))
+            }
+            elevation = dp(4).toFloat()
+            setOnClickListener { toggleTheme() }
+        }
+        val symbol = TextView(this).apply {
+            text = if (isDarkTheme) "☀" else "☾"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(if (isDarkTheme) Color.rgb(255, 224, 151) else Color.rgb(9, 49, 103))
+            isClickable = false
+        }
+        button.addView(symbol, FrameLayout.LayoutParams(-1, -1))
+        val sparkle = TextView(this).apply {
+            text = if (isDarkTheme) "✦" else "✧"
+            textSize = 10f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            isClickable = false
+        }
+        button.addView(sparkle, FrameLayout.LayoutParams(dp(14), dp(14), Gravity.TOP or Gravity.END))
+        return button
+    }
+
     private fun toggleTheme() {
         isDarkTheme = !isDarkTheme
         getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
@@ -128,7 +161,10 @@ class MainActivity : Activity() {
             setImageDrawable(getDrawable(R.mipmap.ic_launcher))
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        content.addView(appIcon, LinearLayout.LayoutParams(dp(116), dp(116)).apply {
+                    adjustViewBounds = true
+            contentDescription = tr("نشان زادالمعاد", "Zad Al-Maad icon", "شعار زاد المعاد")
+        }
+        content.addView(appIcon, LinearLayout.LayoutParams(dp(132), dp(132)).apply {
             bottomMargin = dp(22)
         })
         val welcome = TextView(this).apply {
@@ -237,9 +273,7 @@ class MainActivity : Activity() {
         top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(actionIcon(if (isDarkTheme) "☀" else "☾", tr("تغییر حالت شب و روز", "Toggle dark/light mode", "تغيير الوضع الليلي والنهاري")) { toggleTheme() }.apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(themeToggleButton(), FrameLayout.LayoutParams(dp(46), dp(46), Gravity.START or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
@@ -311,7 +345,7 @@ class MainActivity : Activity() {
             verseArabic.translationX = -textWidth
             verseArabic.animate()
                 .translationX(tickerTrack.width.toFloat())
-                .setDuration((travel * 22f).toLong().coerceIn(9000L, 26000L))
+                .setDuration((travel / resources.displayMetrics.density * 22f).toLong().coerceAtLeast(1000L))
                 .withEndAction { runVerseTicker() }
                 .start()
         }
@@ -593,8 +627,9 @@ class MainActivity : Activity() {
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(12), dp(18), dp(12), dp(18))
-            background = rounded(Color.rgb(255, 252, 241), 12, Color.rgb(194, 161, 98))
+            setPadding(dp(14), dp(20), dp(14), dp(20))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 253, 246), Color.rgb(246, 239, 220))).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), Color.rgb(190, 157, 94)) }
+            elevation = dp(3).toFloat()
         }
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -616,9 +651,9 @@ class MainActivity : Activity() {
         val verseCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(12), dp(10), dp(12))
-            background = rounded(Color.rgb(255, 254, 248), 10, Color.rgb(205, 176, 119))
-            elevation = dp(2).toFloat()
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 255, 252), Color.rgb(250, 246, 233))).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), Color.rgb(211, 185, 133)) }
+            elevation = dp(4).toFloat()
         }
         verseCard.addView(reference, match())
         verseCard.addView(arabic, match())
@@ -1199,6 +1234,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.60" -> tr(
+            "• طراحی دوباره و حرفه‌ای‌تر کلید تغییر حالت شب و روز با نمادهای اختصاصی و جلوه برجسته\n• تنظیم سرعت نوار آیه امروز برای حرکت یکنواخت\n• جداسازی دستورهای داخلی کیهان از پاسخ نهایی و پالایش متن خروجی\n• ارتقای ظاهر صفحه قرآن، قاب مصحف، انتخاب سوره و پنجره جست‌وجو\n• افزایش اندازه نشان برنامه در صفحه خوش‌آمد و اصلاح نمایش نشان آغاز اندروید",
+            "• Refined dark/light mode icon, ticker speed, Kihaan answer isolation, Quran UI and app launch icon",
+            "• تحسين زر الوضع الليلي وسرعة الشريط وإجابات كيهان وتصميم القرآن وشعار التطبيق"
+        )
         "0.1.59" -> tr(
             "• جایگزینی آیکون جست‌وجوی سربرگ با کلید تغییر حالت شب و روز در سراسر برنامه\n• اصلاح انتخاب تصادفی آیه امروز و نمایش نام فارسی سوره با درنظرگرفتن حافظهٔ اجرای روزانه\n• بازطراحی پاسخ‌گویی کیهان برای درک پرسش طبیعی و پاسخ مرتبط، بدون محدودیت واژه‌های کلیدی یا افشای جزئیات داخلی برنامه\n• افزودن جست‌وجوی قرآن بر اساس سوره، آیه، صفحه، جزء و حزب و نمایش پیوسته آیات در صفحه‌ای با حال‌وهوای مصحف",
             "• Replaced the header search icon with an app-wide dark/light mode toggle\n• Fixed per-launch random daily verses and Persian surah names\n• Improved Kihaan to understand natural questions without keyword gating or exposing app internals\n• Added Quran navigation by surah, ayah, page, juz and hizb, with continuous Mushaf-style reading",

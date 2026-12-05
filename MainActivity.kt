@@ -311,15 +311,21 @@ class MainActivity : Activity() {
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
         val reminder = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(15), dp(18), dp(15))
-            background = rounded(Color.rgb(255, 252, 244), 18, Color.rgb(232, 211, 165))
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255,253,247), Color.rgb(239,247,255))).apply {
+                cornerRadius = dp(19).toFloat(); setStroke(dp(1), Color.rgb(224,211,177))
+            }
+            isClickable = true; isFocusable = true; setOnClickListener { showSmartAssistantChat() }
         }
-        reminder.addView(label(tr("یادآوری معنوی", "Spiritual reminder", "تذكير إيماني"), 14f, navy, true).apply { gravity = Gravity.RIGHT })
-        reminder.addView(label(smartReminderMessage(), 12f, muted).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, dp(7), 0, 0)
-        })
+        reminder.addView(label("🤖", 28f, navy, true).apply {
+            background = rounded(Color.rgb(222,239,255), 15, Color.rgb(191,216,240)); setPadding(dp(9), dp(8), dp(9), dp(8))
+        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply { marginStart = dp(12) })
+        val assistantCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
+        assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to open the chat space", "اضغط لفتح مساحة المحادثة"), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(5), 0, 0) }, match())
+        reminder.addView(assistantCopy, LinearLayout.LayoutParams(0, -2, 1f))
+        reminder.addView(label("‹", 25f, blue, true), LinearLayout.LayoutParams(dp(24), -2))
         page.addView(reminder, match().apply { bottomMargin = dp(18) })
 
         page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
@@ -471,43 +477,59 @@ class MainActivity : Activity() {
 
 
     private fun showSearchPopup() {
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(18))
-            background = rounded(white, 24, Color.rgb(218, 230, 242))
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }
+        panel.addView(label(tr("جست‌وجو در قرآن کریم","Search the Holy Quran","البحث في القرآن الكريم"),18f,navy,true).apply { gravity=Gravity.RIGHT },match())
+        panel.addView(label(tr("جست‌وجوی واژه، عبارت یا معنی ترجمه آیات","Search words, phrases or translated meanings","ابحث عن كلمة أو عبارة أو معنى الترجمة"),10f,muted).apply { gravity=Gravity.RIGHT; setPadding(0,0,0,dp(13)) },match())
+        val field=EditText(this).apply {
+            hint=tr("مثلاً: صبر، رحمت، نماز...","e.g. patience, mercy, prayer...","مثلاً: الصبر، الرحمة، الصلاة...")
+            textSize=14f; setTextColor(ink); setHintTextColor(muted); background=rounded(Color.rgb(245,249,253),15,Color.rgb(220,230,240))
+            setPadding(dp(15),dp(12),dp(15),dp(12)); setSingleLine(true); gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT; imeOptions=EditorInfo.IME_ACTION_SEARCH
         }
-        panel.addView(label(tr("جستجو در زادالمعاد", "Search Zad Al-Maad", "ابحث في زاد المعاد"), 18f, navy, true).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, 0, 0, dp(14))
-        }, match())
-        val field = EditText(this).apply {
-            hint = tr("نام سوره، دعا، ذکر یا مناسبت...", "Surah, prayer, dhikr or occasion...", "اسم السورة أو الدعاء أو الذكر...")
-            textSize = 14f
-            setTextColor(ink)
-            setHintTextColor(muted)
-            background = rounded(Color.rgb(245, 249, 253), 15, Color.rgb(220, 230, 240))
-            setPadding(dp(15), dp(12), dp(15), dp(12))
-            setSingleLine(true)
-            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-        }
-        panel.addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)))
-        val dialog = AlertDialog.Builder(this).setView(panel).create()
-        field.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                val query = field.text.toString().trim()
-                if (query.isNotEmpty()) toast(tr("جستجو برای: $query", "Searching: $query", "البحث عن: $query"))
-                dialog.dismiss()
-                true
-            } else false
-        }
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.setOnShowListener { dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2) }
-        dialog.setCanceledOnTouchOutside(true)
-        dialog.show()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
-        field.requestFocus()
+        panel.addView(field,LinearLayout.LayoutParams(-1,dp(54)))
+        val searchButton=label(tr("جست‌وجو","Search","بحث"),14f,white,true).apply { background=rounded(blue,14); setPadding(dp(14),dp(12),dp(14),dp(12)); isClickable=true }
+        panel.addView(searchButton,LinearLayout.LayoutParams(-1,dp(48)).apply { topMargin=dp(12) })
+        val dialog=AlertDialog.Builder(this).setView(panel).create()
+        val runSearch={ val query=field.text.toString().trim(); if(query.isNotEmpty()){ searchQuran(query); dialog.dismiss() } }
+        searchButton.setOnClickListener { runSearch() }
+        field.setOnEditorActionListener { _,actionId,_ -> if(actionId==EditorInfo.IME_ACTION_SEARCH){runSearch();true}else false }
+        dialog.show(); dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels*0.88f).toInt(),-2); field.requestFocus()
+    }
+
+    private fun searchQuran(query: String) {
+        val key=if(language=="en") "english_rwwad" else "persian_ih"
+        val encoded=java.net.URLEncoder.encode(query,"UTF-8")
+        val progress=AlertDialog.Builder(this).setMessage(tr("در حال جست‌وجو در متن و ترجمه قرآن...","Searching Quran text and translation...","جارٍ البحث في نص القرآن وترجمته...")).create()
+        progress.show()
+        Thread {
+            var connection:java.net.HttpURLConnection?=null
+            try {
+                val url=java.net.URL("https://quranenc.com/api/v1/search/"+key+"/"+encoded)
+                connection=(url.openConnection() as java.net.HttpURLConnection).apply { connectTimeout=15000; readTimeout=25000; requestMethod="GET"; setRequestProperty("User-Agent","ZadAlMaad/0.1.46") }
+                val response=org.json.JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use{it.readText()})
+                val results=response.optJSONArray("result") ?: org.json.JSONArray()
+                runOnUiThread {
+                    if(isFinishing)return@runOnUiThread
+                    progress.dismiss()
+                    if(results.length()==0) AlertDialog.Builder(this).setMessage(tr("نتیجه‌ای برای این عبارت پیدا نشد.","No results were found.","لم يتم العثور على نتائج.")).setPositiveButton(tr("باشه","OK","حسناً"),null).show()
+                    else {
+                        val entries=ArrayList<String>(); val objects=ArrayList<org.json.JSONObject>()
+                        for(i in 0 until results.length()){
+                            val item=results.optJSONObject(i)?:continue; objects.add(item)
+                            val sn=item.optString("sura",item.optString("sura_number","")); val an=item.optString("aya",item.optString("aya_number",""))
+                            entries.add(tr("سوره","Surah","سورة")+" "+sn+" • "+tr("آیه","Ayah","آية")+" "+an+"\n"+item.optString("translation",item.optString("translation_text",""))+"\n"+item.optString("arabic_text",""))
+                        }
+                        AlertDialog.Builder(this).setTitle(tr("نتایج جست‌وجو","Search results","نتائج البحث")).setItems(entries.toTypedArray()){_,which->
+                            val item=objects[which]
+                            val title=tr("سوره","Surah","سورة")+" "+item.optString("sura",item.optString("sura_number","?"))+" • "+tr("آیه","Ayah","آية")+" "+item.optString("aya",item.optString("aya_number","?"))
+                            AlertDialog.Builder(this).setTitle(title).setMessage(item.optString("arabic_text","")+"\n\n"+item.optString("translation",item.optString("translation_text",""))).setPositiveButton(tr("بستن","Close","إغلاق"),null).show()
+                        }.show()
+                    }
+                }
+            } catch(_:Exception) {
+                runOnUiThread { if(!isFinishing){progress.dismiss();AlertDialog.Builder(this).setMessage(tr("جست‌وجو انجام نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.","Search failed. Check your internet connection and try again.","تعذر البحث. تحقق من اتصال الإنترنت وحاول مجدداً.")).setPositiveButton(tr("باشه","OK","حسناً"),null).show()} }
+            } finally { connection?.disconnect() }
+        }.start()
     }
 
     private fun showQuranPage() {
@@ -700,15 +722,11 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
-        val dhikrOptions = arrayOf(
-            tr("صلوات", "Salawat", "الصلوات"),
-            tr("سُبْحَانَ اللَّهِ", "Subhan Allah", "سبحان الله"),
-            tr("الْحَمْدُ لِلَّهِ", "Alhamdulillah", "الحمد لله"),
-            tr("اللَّهُ أَكْبَرُ", "Allahu Akbar", "الله أكبر"),
-            tr("لَا إِلَٰهَ إِلَّا اللَّهُ", "La ilaha illa Allah", "لا إله إلا الله"),
-            tr("أَسْتَغْفِرُ اللَّهَ", "Astaghfirullah", "أستغفر الله")
-        )
-        var selectedIndex = 0
+        val defaultDhikrOptions=listOf(tr("صلوات","Salawat","الصلوات"),tr("سُبْحَانَ اللَّهِ","Subhan Allah","سبحان الله"),tr("الْحَمْدُ لِلَّهِ","Alhamdulillah","الحمد لله"),tr("اللَّهُ أَكْبَرُ","Allahu Akbar","الله أكبر"),tr("لَا إِلَٰهَ إِلَّا اللَّهُ","La ilaha illa Allah","لا إله إلا الله"),tr("أَسْتَغْفِرُ اللَّهَ","Astaghfirullah","أستغفر الله"))
+        val dhikrPrefs=getSharedPreferences("custom_dhikr",MODE_PRIVATE)
+        val customDhikr=dhikrPrefs.getStringSet("items",emptySet())?.toMutableList()?:mutableListOf()
+        val dhikrOptions=(defaultDhikrOptions+customDhikr).toMutableList()
+        var selectedIndex=0
         var count = 0
 
         val root = LinearLayout(this).apply {
@@ -763,29 +781,38 @@ class MainActivity : Activity() {
             val listScroll = ScrollView(this)
             val choices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             dhikrOptions.forEachIndexed { index, phrase ->
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(14), dp(13), dp(14), dp(13))
-                    background = rounded(if (index == selectedIndex) Color.rgb(232, 244, 255) else Color.rgb(247, 249, 252), 16,
-                        if (index == selectedIndex) blue else Color.rgb(231, 236, 242))
-                    isClickable = true
-                    setOnClickListener {
-                        selectedIndex = index
-                        selected.text = phrase
-                        dialog.dismiss()
-                    }
+                val row=LinearLayout(this).apply {
+                    orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(16),dp(13),dp(16),dp(13))
+                    background=rounded(if(index==selectedIndex)Color.rgb(232,244,255)else Color.rgb(247,249,252),16,if(index==selectedIndex)blue else Color.rgb(231,236,242))
+                    isClickable=true; setOnClickListener{selectedIndex=index;selected.text=phrase;dialog.dismiss()}
                 }
-                row.addView(View(this).apply { background = rounded(gold, 3) }, LinearLayout.LayoutParams(dp(3), dp(24)))
-                row.addView(label(phrase, 17f, navy, true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
-                    LinearLayout.LayoutParams(0, dp(38), 1f))
-                row.addView(label(if (index == selectedIndex) "✓" else "›", 18f, blue, true))
-                choices.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(62)).apply {
-                    bottomMargin = dp(8)
-                })
+                row.addView(View(this).apply{background=rounded(gold,3)},LinearLayout.LayoutParams(dp(3),dp(24)).apply{marginStart=dp(10);marginEnd=dp(10)})
+                row.addView(label(phrase,17f,navy,true).apply{gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT},LinearLayout.LayoutParams(0,dp(38),1f))
+                row.addView(label(if(index==selectedIndex)"✓" else "",18f,blue,true))
+                if(index>=defaultDhikrOptions.size) row.setOnLongClickListener{
+                    AlertDialog.Builder(this).setMessage(tr("این ذکر دلخواه حذف شود؟","Remove this custom remembrance?","هل تريد حذف هذا الذكر المخصص؟"))
+                    .setNegativeButton(tr("انصراف","Cancel","إلغاء"),null).setPositiveButton(tr("حذف","Remove","حذف")){_,_->
+                        val removed=dhikrOptions.removeAt(index);customDhikr.remove(removed);dhikrPrefs.edit().putStringSet("items",customDhikr.toSet()).apply()
+                        selectedIndex=selectedIndex.coerceAtMost(dhikrOptions.lastIndex);selected.text=dhikrOptions[selectedIndex];dialog.dismiss();selected.performClick()
+                    }.show();true
+                }
+                choices.addView(row,LinearLayout.LayoutParams(-1,dp(62)).apply{bottomMargin=dp(8)})
             }
+            val addCustom=label(tr("＋  افزودن ذکر دلخواه","＋  Add custom remembrance","＋  إضافة ذكر مخصص"),13f,blue,true).apply{
+                gravity=Gravity.CENTER;background=rounded(Color.rgb(235,246,255),14,Color.rgb(203,224,243));setPadding(dp(12),dp(13),dp(12),dp(13));isClickable=true
+                setOnClickListener{
+                    val input=EditText(this@MainActivity).apply{hint=tr("عبارت ذکر دلخواه را بنویسید","Enter your remembrance","اكتب الذكر الذي تريده");textSize=15f;gravity=Gravity.RIGHT;typeface=bodyTypeface}
+                    AlertDialog.Builder(this@MainActivity).setTitle(tr("ذکر دلخواه جدید","New custom remembrance","ذكر مخصص جديد")).setView(input)
+                    .setNegativeButton(tr("انصراف","Cancel","إلغاء"),null).setPositiveButton(tr("افزودن","Add","إضافة")){_,_->
+                        val value=input.text.toString().trim()
+                        if(value.isNotBlank()&&!dhikrOptions.contains(value)){customDhikr.add(value);dhikrPrefs.edit().putStringSet("items",customDhikr.toSet()).apply();dhikrOptions.add(value);selectedIndex=dhikrOptions.lastIndex;selected.text=value;dialog.dismiss()}
+                    }.show()
+                }
+            }
+            choices.addView(addCustom,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(4);bottomMargin=dp(8)})
+            choices.addView(label(tr("برای حذف ذکر دلخواه، آن را چند لحظه نگه دارید.","Long-press a custom item to remove it.","اضغط مطولاً على الذكر المخصص لحذفه."),9f,muted).apply{gravity=Gravity.CENTER;setPadding(0,dp(4),0,dp(4))},match())
             listScroll.addView(choices)
-            listPanel.addView(listScroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(340)))
+            listPanel.addView(listScroll,LinearLayout.LayoutParams(-1,dp(340)))
             dialog = AlertDialog.Builder(this).setView(listPanel).create()
             dialog.show()
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -795,7 +822,7 @@ class MainActivity : Activity() {
         val countCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(22), dp(18), dp(24))
+            setPadding(dp(18), dp(20), dp(18), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207), Color.rgb(8, 75, 151))).apply {
                 cornerRadius = dp(28).toFloat()
@@ -811,12 +838,10 @@ class MainActivity : Activity() {
         }
         countCard.addView(counter, match())
         countCard.addView(label(tr("هر لمس، یک گام به سوی آرامش", "Each tap, a step toward serenity", "كل ضغطة خطوة نحو السكينة"), 10f, Color.rgb(255, 226, 164)), match())
-        root.addView(countCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(190)).apply {
-            topMargin = dp(26)
-        })
+        root.addView(countCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, -2).apply { topMargin = dp(18) })
         root.addView(label(tr("برای هر بار ذکر، دکمهٔ شمارش را لمس کنید", "Tap the count button once for each remembrance", "اضغط زر العد مرة لكل ذكر"), 12f, muted).apply {
-            gravity = Gravity.CENTER
-        }, match())
+            gravity=Gravity.CENTER;maxLines=2;setPadding(dp(8),dp(10),dp(8),dp(4))
+        },match())
 
         val countButton = TextView(this).apply {
             text = tr("＋  شمارش", "＋  Count", "＋  عد")
@@ -855,7 +880,44 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun showSmartAssistantChat() {
+        showingQuickAccessPage=true
+        window.statusBarColor=canvas;window.navigationBarColor=Color.WHITE
+        window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(14));setBackgroundColor(canvas);layoutDirection=View.LAYOUT_DIRECTION_RTL}
+        val top=FrameLayout(this)
+        top.addView(label("‹  "+tr("بازگشت","Back","رجوع"),14f,navy,true).apply{setPadding(dp(10),dp(8),dp(10),dp(8));isClickable=true;setOnClickListener{showingQuickAccessPage=false;showHome()}},FrameLayout.LayoutParams(-2,dp(44),Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("دستیار هوشمند","AI Assistant","المساعد الذكي"),18f,navy,true),FrameLayout.LayoutParams(-1,dp(44),Gravity.CENTER));root.addView(top,match())
+        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,112),Color.rgb(20,119,207))).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),gold)}}
+        hero.addView(label("🤖",42f,white,true),match());hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),match())
+        hero.addView(label(tr("همراهی معنوی، در فضایی آرام و محترمانه","A calm and respectful space for spiritual guidance","مساحة هادئة ومحترمة للمرافقة الإيمانية"),10f,Color.rgb(226,239,255)),match())
+        root.addView(hero,match().apply{topMargin=dp(12);bottomMargin=dp(16)})
+        val bubble=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(14),dp(14));background=rounded(white,18,Color.rgb(222,232,242))}
+        bubble.addView(label("🤖",23f,navy),LinearLayout.LayoutParams(dp(42),dp(42)))
+        bubble.addView(label(tr("سلام! فضای گفت‌وگوی هوشمند زادالمعاد آماده شده است. قابلیت دریافت پاسخ و اتصال به هوش مصنوعی در مرحله بعد فعال خواهد شد.","Welcome! The Zad Al-Maad chat space is ready. AI responses and model connectivity will be enabled in a later stage.","مرحباً! مساحة المحادثة جاهزة. سيتم تفعيل الردود الذكية والاتصال بالنموذج في مرحلة لاحقة."),12f,ink).apply{gravity=Gravity.RIGHT;setLineSpacing(dp(4).toFloat(),1f)},LinearLayout.LayoutParams(0,-2,1f))
+        root.addView(bubble,match())
+        root.addView(label(tr("پاسخ‌گویی خودکار در این نسخه هنوز فعال نیست.","Automated responses are not active in this version.","الردود التلقائية غير مفعلة في هذه النسخة."),10f,muted).apply{gravity=Gravity.CENTER;setPadding(0,dp(14),0,dp(8))},match())
+        val input=EditText(this).apply{hint=tr("به‌زودی می‌توانید پیام خود را بنویسید...","Message input will be available soon...","ستتمكن من كتابة رسالتك قريباً...");isEnabled=false;textSize=13f;setTextColor(ink);setHintTextColor(muted);background=rounded(white,16,Color.rgb(220,230,240));setPadding(dp(14),dp(14),dp(14),dp(14))}
+        root.addView(input,LinearLayout.LayoutParams(-1,dp(54)).apply{topMargin=dp(12)})
+        root.addView(label(tr("اتصال به سرویس هوش مصنوعی پس از آماده‌سازی زیرساخت پاسخ‌گویی انجام می‌شود.","AI service connectivity will be added when the response backend is ready.","سيتم ربط خدمة الذكاء الاصطناعي عند تجهيز البنية الخاصة بالردود."),9f,muted).apply{gravity=Gravity.CENTER;setPadding(dp(6),dp(8),dp(6),0)},match())
+        setContentView(root)
+    }
+
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.46" -> tr(
+            """• افزودن امکان ثبت و حذف ذکرهای دلخواه و اصلاح فاصله‌گذاری و نشان انتخاب در فهرست اذکار
+• اصلاح چیدمان شمارنده و نمایش کامل راهنمای زیر آن
+• فعال‌سازی جست‌وجوی واژه‌ها و معانی ترجمه آیات قرآن
+• تبدیل یادآوری معنوی به ورودی دستیار هوشمند و افزودن صفحه گفت‌وگو؛ پاسخ‌گویی هوشمند فعلاً غیرفعال است""",
+            """• Added custom dhikr creation and removal, with refined list spacing and selection marks
+• Fixed counter layout and helper-text visibility
+• Enabled Quran word and translated-meaning search
+• Introduced an AI assistant entry and chat screen; automated answers remain disabled for now""",
+            """• إضافة إنشاء الأذكار المخصصة وحذفها وتحسين المسافات وعلامة الاختيار
+• إصلاح تخطيط العداد وإظهار النص الإرشادي كاملاً
+• تفعيل البحث عن كلمات القرآن ومعاني الترجمة
+• إضافة مدخل للمساعد الذكي وصفحة محادثة مع إبقاء الردود التلقائية معطلة حالياً"""
+        )
         "0.1.45" -> tr(
             """• بازطراحی خانه‌های دسترسی سریع با کارت‌های گرادیانی، عمق بصری و نشان‌های نمادین؛ حذف حروف از بالای کارت‌ها
 • اختصاص فونت عربی امیری فقط به متن آیات در صفحه قرآن کریم

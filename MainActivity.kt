@@ -1362,8 +1362,8 @@ class MainActivity : Activity() {
         2 to 152, 13 to 28, 14 to 7, 16 to 97, 20 to 46,
         29 to 69, 40 to 60, 3 to 139, 65 to 3, 8 to 46,
         15 to 56, 50 to 16, 55 to 13, 55 to 60,
-        93 to 3, 93 to 4, 94 to 7, 94 to 8, 39 to 10,
-        2 to 286, 3 to 200
+        93 to 3, 93 to 4, 94 to 7, 94 to 8,
+        41 to 30, 2 to 153, 3 to 160
     )
 
     private fun dailyVerseCoordinates(): Pair<Int, Int> =

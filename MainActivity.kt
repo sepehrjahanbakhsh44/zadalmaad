@@ -1041,6 +1041,7 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    // Refined assistant conversation preview and accessible topic shortcuts.
     private fun showSmartAssistantChat() {
         showingQuickAccessPage = true
         window.statusBarColor = Color.rgb(5, 43, 112)

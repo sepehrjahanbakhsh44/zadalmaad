@@ -322,10 +322,10 @@ class MainActivity : Activity() {
             setImageResource(R.drawable.assistant_robot)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = tr("ربات دستیار هوشمند","AI assistant robot","روبوت المساعد الذكي")
-        }, LinearLayout.LayoutParams(dp(62), dp(62)).apply { marginStart = dp(10) })
-        val assistantCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
-        assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to open the chat space", "اضغط لفتح مساحة المحادثة"), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(5), 0, 0) }, match())
+        }, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginStart = dp(10) })
+        val assistantCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"), 14f, navy, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
+        assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to open the chat space", "اضغط لفتح مساحة المحادثة"), 11f, muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(5), 0, 0) }, match())
         reminder.addView(assistantCopy, LinearLayout.LayoutParams(0, -2, 1f))
         reminder.addView(label("‹", 25f, blue, true), LinearLayout.LayoutParams(dp(24), -2))
         page.addView(reminder, match().apply { bottomMargin = dp(18) })
@@ -915,6 +915,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.52" -> tr(
+            "• کوچک‌تر شدن تصویر ربات در صفحه اصلی و وسط‌چین شدن متن کنار آن",
+            "• Reduced the robot image on the home screen and centered the adjacent text",
+            "• تصغير صورة الروبوت في الشاشة الرئيسية وتوسيط النص المجاور لها"
+        )
         "0.1.51" -> tr(
             "• جابه‌جایی جزئی تصویر ربات به سمت راست در زبانه دستیار هوشمند برای فاصله گرفتن از متن",
             "• Shifted the robot image slightly to the right on the Smart Assistant tab to create more space from the text",

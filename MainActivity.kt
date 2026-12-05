@@ -252,6 +252,7 @@ class MainActivity : Activity() {
             textDirection = View.TEXT_DIRECTION_RTL
             typeface = quranArabicTypeface
             setSingleLine(true)
+            setHorizontallyScrolling(true)
             maxLines = 1
             ellipsize = null
             includeFontPadding = false
@@ -276,7 +277,7 @@ class MainActivity : Activity() {
             verseArabic.translationX = -textWidth
             verseArabic.animate()
                 .translationX(tickerTrack.width.toFloat())
-                .setDuration((travel * 22L).coerceIn(9000L, 26000L))
+                .setDuration((travel * 22f).toLong().coerceIn(9000L, 26000L))
                 .withEndAction { runVerseTicker() }
                 .start()
         }

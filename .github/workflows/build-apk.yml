@@ -75,6 +75,49 @@ jobs:
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          # Adaptive launcher artwork and Android 12+ splash-screen icon use consistent safe-area sizing.
+          mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/values-v31
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/launcher_background" />
+              <foreground android:drawable="@drawable/zadalmaad_art" />
+          </adaptive-icon>
+          EOF
+          cat > app/src/main/res/values/launcher_colors.xml <<'EOF'
+          <resources>
+              <color name="launcher_background">#083D8F</color>
+          </resources>
+          EOF
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:colorAccent">#1167CF</item>
+                  <item name="android:windowActionModeOverlay">true</item>
+              </style>
+              <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:colorAccent">#D5A64E</item>
+                  <item name="android:windowActionModeOverlay">true</item>
+              </style>
+          </resources>
+          EOF
+          cat > app/src/main/res/values-v31/styles.xml <<'EOF'
+          <resources>
+              <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:colorAccent">#1167CF</item>
+                  <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">#FFFFFF</item>
+                  <item name="android:windowSplashScreenAnimationDuration">350</item>
+              </style>
+              <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:colorAccent">#D5A64E</item>
+                  <item name="android:windowSplashScreenBackground">#121926</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">#121926</item>
+                  <item name="android:windowSplashScreenAnimationDuration">350</item>
+              </style>
+          </resources>
+          EOF
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
@@ -111,8 +154,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100059
-                  versionName = "0.1.59"
+                  versionCode = 100060
+                  versionName = "0.1.60"
               }
           }
           EOF

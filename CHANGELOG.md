@@ -21,3 +21,8 @@
 
 ## قاعده انتشار نسخه‌های بعدی
 در هر انتشار، شماره نسخه، این فایل و فهرست تغییرات در تابع `showReleaseNotes` در `MainActivity.kt` را با تغییرات واقعی همان نسخه به‌روزرسانی کنید.
+
+## 0.1.56
+- Added more breathing room between the home header and the daily verse.
+- Replaced the large daily verse panel with a compact animated broadcast-style ticker.
+- Refreshed Kihaan's assistant header, chat background, message bubbles, and composer.

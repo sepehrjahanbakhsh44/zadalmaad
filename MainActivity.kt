@@ -915,7 +915,7 @@ class MainActivity : Activity() {
             setPadding(dp(2), dp(4), dp(2), dp(8))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        scroll.addView(messages, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun addMessage(text: String, fromUser: Boolean) {

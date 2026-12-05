@@ -47,7 +47,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isDarkTheme = getSharedPreferences("app_settings", MODE_PRIVATE).getBoolean("dark_theme", false)
-        setTheme(if (isDarkTheme) android.R.style.Theme_Material_NoActionBar else android.R.style.Theme_Material_Light_NoActionBar)
+        setTheme(if (isDarkTheme) R.style.AppThemeDark else R.style.AppThemeLight)
         super.onCreate(savedInstanceState)
         language = getSharedPreferences("app_settings", MODE_PRIVATE).getString("language", "fa") ?: "fa"
         selectDailyVerseForLaunch()

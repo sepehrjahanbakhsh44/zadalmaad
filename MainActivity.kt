@@ -698,26 +698,52 @@ class MainActivity : Activity() {
         render = {
             if (ayat.length() > 0) {
                 ayah = ayah.coerceIn(0, ayat.length() - 1)
-                val verse = ayat.getJSONObject(ayah)
-                arabic.text = verse.optString("arabic_text")
-                translation.text = if (language == "ar") "" else verse.optString("translation")
+                val arabicPage = android.text.SpannableStringBuilder()
+                val translationPage = StringBuilder()
+                var selectedStart = 0
+                var selectedEnd = 0
+                for (i in 0 until ayat.length()) {
+                    val item = ayat.getJSONObject(i)
+                    if (i > 0) arabicPage.append("   ")
+                    val start = arabicPage.length
+                    arabicPage.append(item.optString("arabic_text"))
+                    val end = arabicPage.length
+                    arabicPage.append(" ۞").append(persianDigits(item.optString("aya")))
+                    if (i == ayah) { selectedStart = start; selectedEnd = end }
+                    if (language != "ar" && item.optString("translation").isNotBlank()) {
+                        if (translationPage.isNotEmpty()) translationPage.append("\n\n")
+                        translationPage.append(persianDigits(item.optString("aya"))).append(" ـ ").append(item.optString("translation"))
+                    }
+                }
+                if (selectedEnd > selectedStart) arabicPage.setSpan(
+                    android.text.style.BackgroundColorSpan(Color.rgb(250, 239, 205)),
+                    selectedStart, selectedEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                arabic.text = arabicPage
+                translation.text = translationPage.toString()
                 translation.visibility = if (translation.text.isBlank()) View.GONE else View.VISIBLE
-                reference.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("آیه", "Ayah", "آية") + " " + verse.optString("aya"))
+                val selectedVerse = ayat.getJSONObject(ayah)
+                reference.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("آیه", "Ayah", "آية") + " " + selectedVerse.optString("aya"))
                 previous.isEnabled = surah > 1 || ayah > 0
                 next.isEnabled = surah < 114 || ayah < ayat.length() - 1
                 previous.alpha = if (previous.isEnabled) 1f else 0.4f
                 next.alpha = if (next.isEnabled) 1f else 0.4f
+                arabic.post {
+                    val layout = arabic.layout
+                    if (layout != null && selectedStart < arabic.text.length) {
+                        val line = layout.getLineForOffset(selectedStart)
+                        scroll.smoothScrollTo(0, verseCard.top + arabic.top + layout.getLineTop(line))
+                    }
+                }
             }
         }
         previous.setOnClickListener {
             if (ayah > 0) ayah-- else if (surah > 1) { loadSurah(surah - 1, true); return@setOnClickListener }
             render()
-            scroll.smoothScrollTo(0, 0)
         }
         next.setOnClickListener {
             if (ayah < ayat.length() - 1) ayah++ else if (surah < 114) { loadSurah(surah + 1); return@setOnClickListener }
             render()
-            scroll.smoothScrollTo(0, 0)
         }
         fun locateByQuranIndex(kind: String, number: Int) {
             val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }
@@ -1166,23 +1192,18 @@ class MainActivity : Activity() {
 
     private fun sanitizePersianAssistantAnswer(raw: String): String {
         var clean = raw
-        clean = clean.replace(Regex("(?is)\\u0060\\u0060\\u0060.*?\\u0060\\u0060\\u0060"), " ")
-        clean = clean.replace(Regex("\\u0060[^\\u0060]*\\u0060"), " ")
-        clean = clean.replace(Regex("https?://\\S+|www\\.\\S+"), " ")
+        clean = clean.replace(Regex("(?is)\\u0060\\u0060\\u0060"), "")
         clean = clean.replace(Regex("<[^>]*>"), " ")
-        clean = clean.replace(Regex("[A-Za-z][A-Za-z0-9_./:+#-]*"), " ")
-        clean = clean.replace(Regex("[*_#~>]"), " ")
-        clean = clean.replace(Regex("(?i)^(سلام(\\s+و\\s+درود)?[،,! ]+|در پاسخ به پرسش شما[،,: ]+|پاسخ پرسش شما[،,: ]+|البته[،,: ]+|حتماً[،,: ]+)"), "")
-        clean = clean.replace(Regex("(?i)(اگر سؤال دیگری دارید|اگر پرسش دیگری دارید|در صورت نیاز به توضیح بیشتر).*?$"), "")
         clean = clean.replace(Regex("[ \\t]{2,}"), " ")
-        clean = clean.replace(Regex("\\n{3,}"), "\\n\\n").trim()
-        if (!Regex("[\\u0600-\\u06FF]").containsMatchIn(clean)) {
-            return "پاسخ دریافتی به زبان فارسی نبود. لطفاً پرسش را دوباره مطرح کنید."
-        }
-        return clean
+        return clean.replace(Regex("\\n{3,}"), "\\n\\n").trim()
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.59" -> tr(
+            "• جایگزینی آیکون جست‌وجوی سربرگ با کلید تغییر حالت شب و روز در سراسر برنامه\n• اصلاح انتخاب تصادفی آیه امروز و نمایش نام فارسی سوره با درنظرگرفتن حافظهٔ اجرای روزانه\n• بازطراحی پاسخ‌گویی کیهان برای درک پرسش طبیعی و پاسخ مرتبط، بدون محدودیت واژه‌های کلیدی یا افشای جزئیات داخلی برنامه\n• افزودن جست‌وجوی قرآن بر اساس سوره، آیه، صفحه، جزء و حزب و نمایش پیوسته آیات در صفحه‌ای با حال‌وهوای مصحف",
+            "• Replaced the header search icon with an app-wide dark/light mode toggle\n• Fixed per-launch random daily verses and Persian surah names\n• Improved Kihaan to understand natural questions without keyword gating or exposing app internals\n• Added Quran navigation by surah, ayah, page, juz and hizb, with continuous Mushaf-style reading",
+            "• استبدال أيقونة البحث في الترويسة بزر الوضع الليلي والنهاري على مستوى التطبيق\n• إصلاح اختيار الآية اليومية عشوائياً وعرض اسم السورة بالفارسية\n• تحسين كيهان لفهم الأسئلة الطبيعية دون تقييد الكلمات المفتاحية أو كشف تفاصيل التطبيق الداخلية\n• إضافة البحث حسب السورة والآية والصفحة والجزء والحزب مع عرض متصل للآيات بتصميم مستوحى من المصحف"
+        )
         "0.1.58" -> tr(
             "• بهبود پاسخ‌های کیهان با پاسخ مستقیم، کوتاه و بدون مقدمه و توضیحات اضافه\n• انتخاب تصادفی آیه کوتاه در هر بار اجرای برنامه، بدون تکرار آیه اجرای قبلی\n• نمایش نام سوره با حروف به‌جای شماره سوره",
             "• Improved Kihaan with concise, direct answers and no unnecessary introductions or explanations\n• Selects a short verse at each app launch without repeating the previous launch's verse\n• Displays surah names instead of surah numbers",

@@ -208,33 +208,52 @@ class MainActivity : Activity() {
         // Search is opened from the header and floats above the home screen.
         page.addView(header, match())
 
-        // Quick category chips
-        val categories = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            clipToPadding = false
-        }
-        val chipRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(16), 0, dp(18))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        listOf(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), tr("ادعیه", "Prayers", "الأدعية"), tr("اذکار", "Remembrances", "الأذكار"), tr("مناسبت‌ها", "Occasions", "المناسبات"), tr("عبادات", "Worship", "العبادات")).forEachIndexed { index, item ->
-            val chip = label(item, 12f, if (index == 0) white else navy, true).apply {
-                gravity = Gravity.CENTER
-                setPadding(dp(18), dp(10), dp(18), dp(10))
-                background = rounded(if (index == 0) blue else white, 22,
-                    if (index == 0) gold else Color.rgb(225, 235, 243))
-                isClickable = true
-                setOnClickListener { toast(item) }
+        // Premium single-slot advertising ticker beneath the home header.
+        val adBanner = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(5, 37, 91), Color.rgb(17, 91, 151), Color.rgb(5, 37, 91))).apply {
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), Color.rgb(190, 157, 91))
             }
-            val p = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply {
-                marginStart = dp(6); marginEnd = dp(6)
-            }
-            chipRow.addView(chip, p)
+            clipToOutline = true
+            clipChildren = true
+            clipToPadding = true
+            setPadding(dp(10), 0, dp(10), 0)
         }
-        categories.addView(chipRow)
-        page.addView(categories, match())
+        val adTicker = label(
+            tr("اینجا محل تبلیغات شما است", "Your advertisement goes here", "هنا مكان إعلانك"),
+            13f, Color.rgb(255, 232, 184), true
+        ).apply {
+            gravity = Gravity.CENTER_VERTICAL or Gravity.LEFT
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            textDirection = View.TEXT_DIRECTION_RTL
+            includeFontPadding = false
+            maxLines = 1
+            setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), Color.argb(130, 0, 0, 0))
+        }
+        adBanner.addView(adTicker, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER_VERTICAL or Gravity.LEFT
+        ))
+        page.addView(adBanner, LinearLayout.LayoutParams(-1, dp(46)).apply {
+            topMargin = dp(12)
+            bottomMargin = dp(18)
+            leftMargin = dp(2)
+            rightMargin = dp(2)
+        })
+        adBanner.post {
+            val travel = (adBanner.width + adTicker.width).toFloat()
+            adTicker.translationX = 0f
+            val tickerAnimator = android.animation.ObjectAnimator.ofPropertyValuesHolder(
+                adTicker,
+                android.animation.PropertyValuesHolder.ofFloat("translationX", 0f, travel),
+                android.animation.PropertyValuesHolder.ofFloat("alpha", 1f, 1f, 0f)
+            ).apply {
+                duration = 9000L
+                repeatCount = android.animation.ValueAnimator.INFINITE
+                interpolator = android.view.animation.LinearInterpolator()
+            }
+            tickerAnimator.start()
+        }
 
         // Daily Quran verse card with a moonlit photographic background.
         val featured = FrameLayout(this).apply {
@@ -251,40 +270,45 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
         val shade = View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.argb(238, 3, 18, 48), Color.argb(28, 3, 18, 48)))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(178, 3, 18, 48), Color.argb(194, 3, 18, 48), Color.argb(178, 3, 18, 48)))
         }
         featured.addView(shade, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
         val verseHeading = label(tr("آیه امروز", "Verse of the day", "آية اليوم"), 15f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.RIGHT
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
         }
-        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 15f, Color.rgb(255, 242, 211), true).apply {
-            gravity = Gravity.RIGHT
+        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 21f, Color.rgb(255, 246, 224), true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
             textDirection = View.TEXT_DIRECTION_RTL
+            typeface = quranArabicTypeface
+            setLineSpacing(dp(4).toFloat(), 1.08f)
+            maxLines = 2
+        }
+        val verseTranslation = label("", 12f, white).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            textDirection = if (language == "en") View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_RTL
             setLineSpacing(dp(2).toFloat(), 1.0f)
             maxLines = 2
         }
-        val verseTranslation = label("", 11f, white).apply {
-            gravity = Gravity.RIGHT
-            textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(1).toFloat(), 1.0f)
-            maxLines = 2
-        }
         val verseReference = label("", 10f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.RIGHT
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
         }
         val verseAttribution = label(
             tr("ترجمه: مرکز رواد، نسخه ۱.۱.۳ • منبع: QuranEnc.com",
                "Translation: Rowwad Center, v1.0.21 • Source: QuranEnc.com",
                "المصدر: QuranEnc.com"),
             8f, Color.rgb(205, 220, 241)
-        ).apply { gravity = Gravity.RIGHT }
+        ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
         val featureText = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(8), 0, dp(8))
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(10), dp(12), dp(10))
             addView(verseHeading, match())
             addView(verseArabic, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -299,12 +323,11 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) })
         }
-        val textWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density * 0.70f).toInt()
         featured.addView(featureText, FrameLayout.LayoutParams(
-            dp(textWidth.coerceAtLeast(220)), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT
-        ).apply { leftMargin = dp(16); rightMargin = dp(64) })
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER
+        ).apply { leftMargin = dp(14); rightMargin = dp(14) })
         val featuredParams = match().apply {
-            height = dp(174)
+            height = dp(204)
             bottomMargin = dp(18)
         }
         page.addView(featured, featuredParams)
@@ -915,6 +938,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.54" -> tr(
+            "• حذف علامت پیکان از انتخاب زبان و نمایش تیک برای زبان فعال\n• بازطراحی کارت آیه امروز با متن‌های وسط‌چین و فونت عربی امیری\n• جایگزینی دسته‌بندی‌های زیر سربرگ با نوار تبلیغاتی متحرک",
+            "• Removed the language-row arrow, keeping only the active check mark\n• Refined the daily verse card with centered text and Amiri Arabic typography\n• Replaced the home category chips with an animated advertising ticker",
+            "• إزالة سهم اختيار اللغة والإبقاء على علامة التحديد للغة النشطة\n• تحسين بطاقة آية اليوم مع توسيط النص وخط أميري العربي\n• استبدال تصنيفات الصفحة الرئيسية بشريط إعلاني متحرك"
+        )
         "0.1.53" -> tr(
             "• تثبیت امضای برنامه برای امکان نصب نسخه‌های جدید روی نسخه قبلی بدون حذف برنامه",
             "• Stabilized app signing so future versions can install over the previous version",
@@ -1268,7 +1296,7 @@ class MainActivity : Activity() {
             row.addView(label(labels[index], 15f, navy, true).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
             }, LinearLayout.LayoutParams(0, dp(38), 1f))
-            row.addView(label(if (active) "✓" else "›", 19f, blue, true))
+            row.addView(label(if (active) "✓" else "", 19f, blue, true))
             panel.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply {
                 topMargin = dp(7)
             })

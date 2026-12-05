@@ -896,7 +896,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = tr("تصویر ربات دستیار هوشمند","AI assistant robot","صورة روبوت المساعد الذكي")
         }
-        hero.addView(robotArt, LinearLayout.LayoutParams(dp(220),dp(190)))
+        hero.addView(robotArt, LinearLayout.LayoutParams(dp(150),dp(130)))
         hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
         hero.addView(label(tr("همراهی معنوی، در فضایی آرام و محترمانه","A calm and respectful space for spiritual guidance","مساحة هادئة ومحترمة للمرافقة الإيمانية"),10f,Color.rgb(226,239,255)),match())
@@ -914,7 +914,693 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.1.48" -> tr(
+        "0.1.50" -> tr(
+            "• کوچک‌تر شدن تصویر ربات در زبانه دستیار هوشمند برای ایجاد تعادل بهتر در چیدمان",
+            "• Reduced the assistant robot image size on the Smart Assistant tab for a more balanced layout",
+            "• تصغير صورة الروبوت في تبويب المساعد الذكي لتحقيق توازن أفضل في التخطيط"
+        )
+                "0.1.48" -> tr(
+            "• ایجاد فاصلهٔ بیشتر میان تصویر ربات و عنوان دستیار هوشمند برای چیدمان متعادل‌تر\n• هماهنگ‌سازی فونت دکمهٔ «متوجه شدم» با فونت نوشته‌های پنجره و بازطراحی کادر تغییرات نسخه با ظاهر حرفه‌ای‌تر",
+            "• Added more breathing room between the robot image and assistant title for a balanced layout\n• Matched the “Got it” button typography to the release-note text and refined the update dialog with a more polished card design",
+            "• زيادة المسافة بين صورة الروبوت وعنوان المساعد لتحقيق توازن أفضل\n• توحيد خط زر «حسناً» مع نصوص النافذة وتحسين تصميم نافذة التحديث"
+        )
+        "0.1.47" -> tr(
+            "• جایگزینی شکلک ربات دستیار هوشمند با تصویر ربات سفید و آبیِ الهام‌گرفته از طرح ارائه‌شده؛ بهبود نمایش تصویر در صفحه دستیار و کارت ورود",
+            "• Replaced the AI assistant emoji with a friendly white-and-blue robot illustration inspired by the supplied reference; improved its display on the assistant screen and entry card",
+            "• استبدال رمز المساعد بصورة روبوت ودود بالأبيض والأزرق مستوحاة من الصورة المرجعية، وتحسين عرضها في صفحة المساعد وبطاقة الدخول"
+        )
+        "0.1.46" -> tr(
+            """• افزودن امکان ثبت و حذف ذکرهای دلخواه و اصلاح فاصله‌گذاری و نشان انتخاب در فهرست اذکار
+• اصلاح چیدمان شمارنده و نمایش کامل راهنمای زیر آن
+• فعال‌سازی جست‌وجوی واژه‌ها و معانی ترجمه آیات قرآن
+• تبدیل یادآوری معنوی به ورودی دستیار هوشمند و افزودن صفحه گفت‌وگو؛ پاسخ‌گویی هوشمند فعلاً غیرفعال است""",
+            """• Added custom dhikr creation and removal, with refined list spacing and selection marks
+• Fixed counter layout and helper-text visibility
+• Enabled Quran word and translated-meaning search
+• Introduced an AI assistant entry and chat screen; automated answers remain disabled for now""",
+            """• إضافة إنشاء الأذكار المخصصة وحذفها وتحسين المسافات وعلامة الاختيار
+• إصلاح تخطيط العداد وإظهار النص الإرشادي كاملاً
+• تفعيل البحث عن كلمات القرآن ومعاني الترجمة
+• إضافة مدخل للمساعد الذكي وصفحة محادثة مع إبقاء الردود التلقائية معطلة حالياً"""
+        )
+        "0.1.45" -> tr(
+            """• بازطراحی خانه‌های دسترسی سریع با کارت‌های گرادیانی، عمق بصری و نشان‌های نمادین؛ حذف حروف از بالای کارت‌ها
+• اختصاص فونت عربی امیری فقط به متن آیات در صفحه قرآن کریم
+• جایگزینی نشان سربرگ انتخاب زبان با آیکون جهان و اصلاح حروف نشان زبان‌ها""",
+            """• Redesigned quick-access tiles with premium gradient cards, visual depth and symbolic icons; removed letter badges
+• Applied the Amiri Arabic typeface only to Quran verses
+• Replaced the language dialog header mark with a globe and corrected language initials""",
+            """• إعادة تصميم بطاقات الوصول السريع بتدرجات لونية وعمق بصري ورموز، مع إزالة الحروف من أعلاها
+• تخصيص خط أميري العربي لآيات القرآن فقط
+• استبدال علامة نافذة اللغة بأيقونة الكرة الأرضية وتصحيح أحرف اللغات"""
+        )
+        "0.1.44" -> tr(
+            "• یکپارچه‌سازی تایپوگرافی بخش‌های برنامه با خانواده فونت حرفه‌ای و خوانای ساحل\n• ایجاد هماهنگی میان متن‌های عادی و عنوان‌ها با حفظ تفاوت ظریف در اندازه و وزن فونت\n• حفظ فونت اختصاصی صفحه خوش‌آمدگویی، نام زادالمعاد در سربرگ صفحه اصلی و پنجره تغییرات نسخه",
+            "• Unified app typography with the professional, readable Sahel font family\n• Harmonized body text and headings using subtle size and weight differences\n• Preserved the dedicated welcome, home brand heading and release-notes typography",
+            "• توحيد الخطوط في أقسام التطبيق باستخدام عائلة ساحل الاحترافية والواضحة\n• تنسيق النصوص والعناوين مع فروق دقيقة في الحجم والسماكة\n• الإبقاء على الخط الخاص بصفحة الترحيب واسم زاد المعاد في ترويسة الرئيسية وملاحظات الإصدار"
+        )
+        "0.1.42" -> tr(
+            "• بازطراحی پنجره ثبت یادآوری تقویم با ظاهر حرفه‌ای، تاریخ مشخص و کادر نوشتاری خوانا\n• افزایش اندازه و بهبود فونت هر ده بخش صفحه درباره ما\n• استفاده از تایپوگرافی حرفه‌ای و خواناتر در پنجره تغییرات نسخه",
+            "• Redesigned the calendar reminder dialog with a polished layout and clearer date and text field\n• Improved typography and increased text size across all ten About Us sections\n• Applied more readable professional typography to release notes",
+            "• إعادة تصميم نافذة تذكير التقويم بتنسيق احترافي وحقل كتابة أوضح\n• تحسين الخط وزيادة حجم النص في أقسام صفحة من نحن العشرة\n• تحسين الخط في نافذة ملاحظات الإصدار"
+        )
+        "0.1.41" -> tr(
+            "• افزودن صفحهٔ حرفه‌ای «درباره ما» و معرفی تاریخچه و هدف زادالمعاد\n• هوشمندسازی یادآوری معنوی بر پایهٔ میزان استفاده از بخش‌های برنامه\n• ارتقای طراحی صفحهٔ اصلی و کارت آیهٔ روز با ارتفاع کمتر\n• تقویم ماه‌گرد با امکان جابه‌جایی ماه‌ها، نمایش مناسبت‌ها و ثبت یادآور شخصی",
+            "• Added a premium About Us page explaining the app’s story and purpose\n• Personalized spiritual reminders based on local usage activity\n• Refined home screen and a more compact daily verse card\n• Navigable calendar with daily occasions and personal reminders",
+            "• إضافة صفحة احترافية للتعريف بالتطبيق وقصته وأهدافه\n• تذكيرات روحية ذكية حسب استخدام الأقسام\n• تحسين الصفحة الرئيسية وبطاقة آية اليوم\n• تقويم قابل للتنقل مع المناسبات والتذكيرات الشخصية"
+        )
+        "0.1.40" -> tr(
+            "• بزرگ‌تر شدن سربرگ و نمایش کامل عبارت همراه معنوی زندگی\n• انتقال یادآوری معنوی به بالای دسترسی سریع\n• بازطراحی پنجره انتخاب زبان\n• جایگزینی کتابخانه با تقویم مشترک هجری شمسی و قمری",
+            "• Expanded header and improved tagline display\n• Spiritual reminder moved above quick access\n• Premium language selector redesign\n• Replaced Library with a combined Solar Hijri and lunar calendar",
+            "• توسيع الترويسة وتحسين عرض العبارة التعريفية\n• نقل التذكير الروحي إلى أعلى الوصول السريع\n• إعادة تصميم نافذة اختيار اللغة\n• استبدال المكتبة بتقويم شمسي وهجري مشترك"
+        )
+        "0.1.39" -> tr(
+            "• انتقال جستجو به پنجرهٔ شناور از آیکون سربرگ\n• بازطراحی حرفه‌ای صفحهٔ ذکرشمار و فهرست انتخاب ذکر",
+            "• Search now opens in a floating header dialog\n• Premium redesign of the dhikr counter and selection list",
+            "• نقل البحث إلى نافذة منبثقة من رأس الصفحة\n• إعادة تصميم احترافية لعداد الأذكار وقائمة الاختيار"
+        )
+        "0.1.38" -> tr(
+            "• تغییر متن پایانی صفحه به «طراحی توسط سپهر جهانبخش»\n• باریک‌تر شدن کادر جست‌وجو و افزایش ارتفاع آن\n• افزودن ذکرشمار تعاملی با امکان انتخاب ذکر، شمارش با دکمهٔ اختصاصی و صفر کردن شمارنده",
+            "• Updated footer credit\n• Refined search field\n• Added interactive dhikr counter",
+            "• تحديث عبارة حقوق التصميم\n• ضبط حقل البحث\n• إضافة عداد تفاعلي للأذكار"
+        )
+        "0.1.37" -> tr(
+            "• به‌روزرسانی متن تغییرات متناسب با نسخهٔ نصب‌شده\\n• تنظیم دوبارهٔ ابعاد کادر جست‌وجو و بازگرداندن ارتفاع مناسب\\n• نمایش آیه‌های کوتاه‌تر با اندازهٔ خواناتر و درج دقیق نام سوره و شمارهٔ آیه\\n• اصلاح املای «آیه» و وسط‌چین شدن متقارن عنوان زادالمعاد در سربرگ",
+            "• Release notes now match the installed app version\\n• Search field width and height refined\\n• Shorter daily verses with readable typography and clear surah and ayah references\\n• Corrected the Persian spelling of Ayah and precisely centered the app title",
+            "• تحديث ملاحظات الإصدار لتطابق النسخة المثبتة\\n• ضبط أبعاد حقل البحث\\n• آيات يومية أقصر مع توضيح السورة ورقم الآية\\n• تصحيح كتابة كلمة الآية وتوسيط عنوان التطبيق بدقة"
+        )
+        "0.1.43" -> tr(
+            "• بازطراحی پنجرهٔ تغییرات با فونت ظریف و خوانا، بدون نوشته‌های درشت\n• هماهنگ‌سازی ظاهر کارت‌ها، خانه‌های تقویم و ابزارهای قابل انتخاب با طراحی حرفه‌ای و حذف شکلک‌های ساده\n• افزودن مطالعهٔ قرآن کریم به ترتیب سوره‌ها و آیه‌به‌آیه، همراه با ترجمه و پیمایش آیات",
+            "• Refined, readable release-note typography without oversized bold text\n• Professional redesign of home tiles, calendar cells and selectable controls; simple emojis removed\n• Added ordered Quran reading by surah and ayah, with translation and verse navigation",
+            "• تحسين خطوط ملاحظات الإصدار لتكون أنيقة وواضحة دون نص عريض أو كبير\n• تطوير بطاقات الصفحة الرئيسية وخلايا التقويم وعناصر الاختيار وإزالة الرموز التعبيرية البسيطة\n• إضافة قراءة القرآن حسب ترتيب السور والآيات مع الترجمة والتنقل بين الآيات"
+        )
+        else -> tr(
+            "• بهبودهای نسخهٔ $version و اصلاحات رابط کاربری",
+            "• Improvements and interface refinements in version $version",
+            "• تحسينات وتعديلات الواجهة في الإصدار $version"
+        )
+    }
+
+    private fun showReleaseNotes() {
+        val version = appVersionName()
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (prefs.getString("last_release_notes_version", "") == version) return
+
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = GradientDrawable().apply {
+                setColor(white)
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(1), Color.rgb(205, 220, 237))
+            }
+        }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 39, 91), Color.rgb(10, 91, 166), Color.rgb(28, 137, 213))).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.rgb(92, 174, 235))
+            }
+        }
+        hero.addView(label("✧", 27f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 17f, white, true), match())
+        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, Color.rgb(255, 226, 164)), match())
+        panel.addView(hero, match())
+
+        panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 15f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(14), 0, dp(9))
+        }, match())
+
+        val notesList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        releaseNotesFor(version).split("\\n").filter { it.isNotBlank() }.forEach { line ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(11), dp(12), dp(11))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(248, 251, 255))
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), Color.rgb(222, 233, 245))
+                }
+            }
+            item.addView(View(this).apply { background = rounded(gold, 4) },
+                LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
+            item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply {
+                gravity = Gravity.RIGHT
+                setLineSpacing(dp(3).toFloat(), 1.05f)
+                includeFontPadding = false
+                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            notesList.addView(item, match().apply { bottomMargin = dp(8) })
+        }
+
+        val notesScroll = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(notesList)
+        }
+        val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
+        val notesHeight = (screenHeightDp * 0.30f).toInt().coerceIn(130, 260)
+        panel.addView(notesScroll, LinearLayout.LayoutParams(-1, dp(notesHeight)))
+
+        val confirm = label(tr("متوجه شدم", "Got it", "حسناً"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(111, 76, 220), Color.rgb(31, 100, 220))).apply {
+                cornerRadius = dp(18).toFloat()
+            }
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+        }
+        panel.addView(confirm, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(7) })
+
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        confirm.setOnClickListener {
+            prefs.edit().putString("last_release_notes_version", version).apply()
+            dialog.dismiss()
+        }
+        dialog.setOnCancelListener {
+            prefs.edit().putString("last_release_notes_version", version).apply()
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+        }
+        dialog.show()
+    }
+
+    // A rotating collection of concise verses keeps the daily card balanced and readable.
+    private fun dailyVerseCoordinates(): Pair<Int, Int> {
+        val shortVerses = arrayOf(
+            Pair(93, 5), Pair(94, 5), Pair(94, 6), Pair(87, 14), Pair(87, 15),
+            Pair(89, 27), Pair(89, 28), Pair(89, 29), Pair(89, 30), Pair(2, 152),
+            Pair(13, 28), Pair(14, 7), Pair(16, 97), Pair(20, 46), Pair(29, 69),
+            Pair(39, 53), Pair(40, 60), Pair(2, 286), Pair(3, 139), Pair(65, 3),
+            Pair(8, 46), Pair(15, 56), Pair(39, 10), Pair(50, 16), Pair(55, 13),
+            Pair(55, 60), Pair(93, 3), Pair(93, 4), Pair(94, 7), Pair(94, 8)
+        )
+        val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) - 1
+        return shortVerses[day % shortVerses.size]
+    }
+
+    private fun loadDailyVerse(arabicView: TextView, translationView: TextView, referenceView: TextView) {
+        val prefs = getSharedPreferences("daily_verse", MODE_PRIVATE)
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+        fun render(arabic: String, translation: String, reference: String) {
+            arabicView.text = arabic
+            translationView.text = translation
+            referenceView.text = reference
+            translationView.visibility = if (translation.isBlank()) View.GONE else View.VISIBLE
+        }
+
+        val cacheDate = "$today-$language"
+        if (prefs.getString("date", "") == cacheDate) {
+            render(
+                prefs.getString("arabic", "") ?: "",
+                prefs.getString("translation", "") ?: "",
+                prefs.getString("reference", "") ?: ""
+            )
+            return
+        }
+
+        val coords = dailyVerseCoordinates()
+        Thread {
+            var connection: java.net.HttpURLConnection? = null
+            try {
+                val translationKey = if (language == "en") "english_rwwad" else "persian_ih"
+                val url = java.net.URL(
+                    "https://quranenc.com/api/v1/translation/aya/" +
+                        translationKey + "/" + coords.first + "/" + coords.second +
+                        "?without_footnotes_symbols=1"
+                )
+                connection = (url.openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                    requestMethod = "GET"
+                    setRequestProperty("User-Agent", "ZadAlMaad/0.1.36")
+                }
+                val jsonText = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val result = org.json.JSONObject(jsonText).getJSONObject("result")
+                val arabic = result.optString("arabic_text")
+                val translation = if (language == "ar") "" else result.optString("translation")
+                val referenceNumber = result.optString("sura") + ":" + result.optString("aya")
+                val reference = when (language) {
+                    "en" -> "Surah " + result.optString("sura") + " • Ayah " + result.optString("aya")
+                    "ar" -> "سورة " + result.optString("sura") + " • آية " + result.optString("aya")
+                    else -> "سوره " + result.optString("sura") + " • آیه " + result.optString("aya")
+                }
+                prefs.edit()
+                    .putString("date", cacheDate)
+                    .putString("arabic", arabic)
+                    .putString("translation", translation)
+                    .putString("reference", reference)
+                    .putString("reference_number", referenceNumber)
+                    .apply()
+                runOnUiThread {
+                    if (!isFinishing) render(arabic, translation, reference)
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    if (!isFinishing) {
+                        val fallbackArabic = "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"
+                        val fallbackTranslation = when (language) {
+                            "en" -> "Surely in the remembrance of Allah do hearts find comfort."
+                            "ar" -> ""
+                            else -> "آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرند."
+                        }
+                        val fallbackReference = when (language) {
+                            "en" -> "Surah 13 • Ayah 28"
+                            "ar" -> "سورة ۱۳ • آية ۲۸"
+                            else -> "سوره ۱۳ • آیه ۲۸"
+                        }
+                        render(fallbackArabic, fallbackTranslation, fallbackReference)
+                    }
+                }
+            } finally {
+                connection?.disconnect()
+            }
+        }.start()
+    }
+
+    private fun appVersionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.36"
+    } catch (_: Exception) { "0.1.37" }
+
+    private fun loadLalezar(): Typeface =
+        Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
+
+    private data class Tile(val title: String, val symbol: String, val subtitle: String)
+
+    private fun showLanguagePicker() {
+        val labels = arrayOf("فارسی", "English", "العربية")
+        val codes = arrayOf("fa", "en", "ar")
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(18))
+            background = rounded(white, 24, Color.rgb(218, 230, 242))
+        }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207), Color.rgb(8, 75, 151))).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), gold)
+            }
+        }
+        hero.addView(label("🌐", 26f, Color.rgb(255, 226, 164)), match())
+        hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
+        hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
+        panel.addView(hero, match())
+        panel.addView(label(tr("زبان برنامه", "App language", "لغة التطبيق"), 14f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(16), 0, dp(10))
+        }, match())
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        codes.forEachIndexed { index, code ->
+            val active = code == language
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(15), dp(13), dp(15), dp(13))
+                background = rounded(if (active) Color.rgb(232, 244, 255) else Color.rgb(247, 249, 252),
+                    15, if (active) blue else Color.rgb(230, 236, 243))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    dialog.dismiss()
+                    if (code != language) {
+                        language = code
+                        getSharedPreferences("app_settings", MODE_PRIVATE).edit().putString("language", language).apply()
+                        recreate()
+                    }
+                }
+            }
+            row.addView(label(if (index == 0) "ف" else if (index == 1) "A" else "ع", 20f, gold, true),
+                LinearLayout.LayoutParams(dp(38), dp(38)))
+            row.addView(label(labels[index], 15f, navy, true).apply {
+                gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            }, LinearLayout.LayoutParams(0, dp(38), 1f))
+            row.addView(label(if (active) "✓" else "›", 19f, blue, true))
+            panel.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply {
+                topMargin = dp(7)
+            })
+        }
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
+    }
+
+    private fun recordUsage(section: String) {
+        usagePrefs.edit().putInt(section, usagePrefs.getInt(section, 0) + 1).putLong("last_" + section, System.currentTimeMillis()).apply()
+    }
+
+    private fun smartReminderMessage(): String {
+        val sections = listOf("quran", "tafsir", "prayers", "worship", "calendar", "dhikr")
+        val counts = sections.associateWith { usagePrefs.getInt(it, 0) }
+        if (counts.values.sum() == 0) return tr(
+            "برای شروع یک عادت زیبا، امروز چند آیه تلاوت کنید و سپس یک ذکر کوتاه بخوانید.",
+            "Begin a meaningful routine: read a few verses today, then pause for a short remembrance.",
+            "ابدأ عادة جميلة اليوم بتلاوة آيات قليلة ثم ذكر قصير."
+        )
+        val mostUsed = counts.maxByOrNull { it.value }?.key ?: "quran"
+        val leastUsed = sections.filter { it != mostUsed }.minByOrNull { counts[it] ?: 0 } ?: "dhikr"
+        val suggestions = mapOf(
+            "quran" to tr("امروز پس از تلاوت قرآن، چند دقیقه را به تدبر در ترجمه آیات اختصاص دهید.", "After Quran reading, spend a few minutes reflecting on the translation.", "بعد تلاوة القرآن، خصص دقائق للتدبر في معاني الآيات."),
+            "tafsir" to tr("مطالعه ترجمه را با تلاوت چند آیه و یک ذکر آرام‌بخش همراه کنید.", "Balance your study with a few verses and a calming remembrance.", "وازن دراستك بتلاوة آيات وذكر يبعث الطمأنينة."),
+            "prayers" to tr("در کنار دعاها، امروز زمانی کوتاه برای تلاوت قرآن در نظر بگیرید.", "Alongside your prayers, make a little time for Quran recitation.", "إلى جانب الأدعية، خصص وقتاً قصيراً لتلاوة القرآن."),
+            "worship" to tr("دانسته‌های عبادی را با یک دعای کوتاه و ذکر روزانه همراه کنید.", "Pair your worship learning with a short supplication and daily dhikr.", "رافق تعلم العبادات بدعاء قصير وذكر يومي."),
+            "calendar" to tr("تقویم را دنبال می‌کنید؛ مناسبت روز را ببینید و با یک دعا گرامی بدارید.", "You visit the calendar often; check today’s occasion and mark it with a prayer.", "تابع التقويم باستمرار؛ تعرف على مناسبة اليوم وأحيها بالدعاء."),
+            "dhikr" to tr("ذکر را به‌خوبی دنبال می‌کنید؛ امروز چند آیه هم تلاوت کنید.", "You keep up with dhikr; add a few Quran verses today.", "تحافظ على الذكر؛ أضف تلاوة بعض الآيات اليوم.")
+        )
+        val prefix = when (leastUsed) {
+            "quran" -> tr("پیشنهاد تازه: ", "A gentle suggestion: ", "اقتراح لطيف: ")
+            "tafsir" -> tr("برای تنوع: ", "For variety: ", "للتنويع: ")
+            "prayers" -> tr("یک گام معنوی دیگر: ", "One more spiritual step: ", "خطوة إيمانية أخرى: ")
+            "worship" -> tr("پیشنهاد امروز: ", "Today’s suggestion: ", "اقتراح اليوم: ")
+            "calendar" -> tr("یادآوری شخصی: ", "A personal reminder: ", "تذكير شخصي: ")
+            else -> tr("برای تعادل برنامه: ", "To balance your routine: ", "لتوازن وردك: ")
+        }
+        return prefix + (suggestions[mostUsed] ?: suggestions["quran"]!!)
+    }
+
+    private fun showAboutPage() {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(18)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply { setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true; setOnClickListener { showingQuickAccessPage = false; showHome() } }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("درباره ما", "About us", "من نحن"), 20f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(26), dp(20), dp(24))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(6,43,102), Color.rgb(18,111,201), Color.rgb(8,72,148))).apply { cornerRadius = dp(26).toFloat(); setStroke(dp(1), gold) }
+            elevation = dp(5).toFloat()
+        }
+        hero.addView(label("✧", 34f, Color.rgb(255,224,153), true), match())
+        hero.addView(label("زادالمعاد", 28f, white, true).apply { typeface = loadLalezar() }, match())
+        hero.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 13f, Color.rgb(230,242,255)), match())
+        hero.addView(label(tr("روایتی از ایمان، اندیشه و همراهی", "A journey of faith, reflection and companionship", "رحلة إيمان وتأمل ورفقة"), 10f, Color.rgb(255,226,164)), match())
+        content.addView(hero, match())
+        content.addView(label(tr("داستان شکل‌گیری زادالمعاد", "The story of Zad Al-Maad", "قصة زاد المعاد"), 16f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(20), 0, dp(10)) }, match())
+        val story = listOf(
+            "زادالمعاد با یک ایده ساده شکل گرفت: فراهم کردن همراهی معنوی و دسترسی آسان به محتوای ارزشمند دینی در زندگی روزمره.",
+            "هدف این بود که قرآن، دعاها، اذکار، مناسبت‌ها و راهنمای عبادات در محیطی منظم و خوش‌ساخت کنار یکدیگر قرار بگیرند.",
+            "این برنامه برای کوتاه‌تر کردن فاصله میان علاقه‌مندان به معارف اسلامی و منابع کاربردی و قابل استفاده طراحی شد.",
+            "سادگی در دسترسی، خوانایی متن‌ها و آرامش بصری از اصول مهم طراحی زادالمعاد بوده‌اند.",
+            "در مسیر ساخت، تلاش شد تجربه‌ای فراهم شود که هم برای استفاده روزانه مناسب باشد و هم مسیر رشد و یادگیری را آسان کند.",
+            "تقویم شمسی و قمری، آیه روز و ابزارهای یادآوری، برای پیوند دادن زمان روزمره با لحظه‌های معنوی در نظر گرفته شده‌اند.",
+            "پشت این تجربه، ماه‌ها تلاش شبانه‌روزی، آزمون، بازبینی و بهبود مستمر قرار دارد.",
+            "این مسیر چندماهه با پیگیری و کوشش سپهر جهانبخش پیش رفته تا ایده اولیه به محصولی قابل استفاده تبدیل شود.",
+            "زادالمعاد همچنان با نگاه به بازخورد کاربران و نیازهای واقعی آنان توسعه پیدا می‌کند.",
+            "امید ما این است که این برنامه همراهی کوچک اما ماندگار برای لحظه‌های تلاوت، دعا، یاد خدا و آرامش شما باشد."
+        )
+        story.forEachIndexed { index, paragraph ->
+            val card = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)); background = rounded(white, 15, Color.rgb(228,235,242)); elevation = dp(1).toFloat() }
+            card.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -1))
+            card.addView(label(paragraph, 14f, ink).apply {
+                gravity = Gravity.RIGHT
+                setLineSpacing(dp(4).toFloat(), 1.05f)
+                typeface = loadSahel()
+                includeFontPadding = true
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        content.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 13f, navy, true).apply { setPadding(0, dp(14), 0, dp(10)) }, match())
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+    }
+
+    private fun showCalendarPage() {
+        showingQuickAccessPage = true
+        recordUsage("calendar")
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("تقویم و مناسبت‌ها", "Calendar & occasions", "التقويم والمناسبات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        if (Build.VERSION.SDK_INT < 24) {
+            root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
+            setContentView(root); return
+        }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
+        val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
+        val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
+        val lunarLocale = android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura")
+        val today = java.util.Date()
+        val offset = intArrayOf(0)
+        var selectedDate = today
+        val reminders = getSharedPreferences("calendar_reminders", MODE_PRIVATE)
+        fun key(date: java.util.Date) = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(date)
+        fun events(date: java.util.Date): List<String> {
+            val p = android.icu.util.Calendar.getInstance(solarLocale).apply { time = date }
+            val h = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = date }
+            val sm = p.get(android.icu.util.Calendar.MONTH) + 1
+            val sd = p.get(android.icu.util.Calendar.DAY_OF_MONTH)
+            val lm = h.get(android.icu.util.Calendar.MONTH) + 1
+            val ld = h.get(android.icu.util.Calendar.DAY_OF_MONTH)
+            val out = mutableListOf<String>()
+            if (sm == 1 && sd == 1) out.add("نوروز")
+            if (sm == 1 && sd == 13) out.add("روز طبیعت")
+            when (lm to ld) {
+                1 to 1 -> out.add("آغاز سال قمری")
+                1 to 10 -> out.add("عاشورای حسینی")
+                2 to 20 -> out.add("اربعین حسینی")
+                3 to 17 -> out.add("میلاد پیامبر اکرم (ص)")
+                7 to 13 -> out.add("ولادت امام علی (ع)")
+                8 to 15 -> out.add("ولادت امام مهدی (عج)")
+                9 to 1 -> out.add("آغاز ماه مبارک رمضان")
+                9 to 21 -> out.add("شهادت امیرالمؤمنین (ع)")
+                10 to 1 -> out.add("عید سعید فطر")
+                12 to 10 -> out.add("عید قربان")
+                12 to 18 -> out.add("عید غدیر خم")
+            }
+            return out
+        }
+        fun renderMonth() {
+            content.removeAllViews()
+            val monthCal = android.icu.util.Calendar.getInstance(solarLocale).apply {
+                time = today; set(android.icu.util.Calendar.DAY_OF_MONTH, 1); add(android.icu.util.Calendar.MONTH, offset[0])
+            }
+            val month = monthCal.get(android.icu.util.Calendar.MONTH)
+            val year = monthCal.get(android.icu.util.Calendar.YEAR)
+            val chosenSolar = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
+            val chosenLunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = selectedDate }
+            val hero = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(14), dp(16), dp(14))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7,48,112), Color.rgb(20,119,207), Color.rgb(8,75,151))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
+                elevation = dp(4).toFloat()
+            }
+            hero.addView(label(tr("تاریخ انتخاب‌شده", "Selected date", "التاريخ المحدد"), 11f, Color.rgb(224,239,255)), match())
+            hero.addView(label(persianDigits(chosenSolar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + solarNames[chosenSolar.get(android.icu.util.Calendar.MONTH)] + " " + persianDigits(chosenSolar.get(android.icu.util.Calendar.YEAR).toString()), 20f, white, true), match())
+            hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(255,226,164), true), match())
+            content.addView(hero, match())
+            val monthBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, dp(12), 0, dp(7)) }
+            fun arrow(symbol: String, delta: Int) = label(symbol, 24f, navy, true).apply {
+                background = rounded(white, 13, Color.rgb(224,232,241)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
+                setOnClickListener { offset[0] += delta; renderMonth() }
+            }
+            monthBar.addView(arrow("›", 1), LinearLayout.LayoutParams(dp(46), dp(40)))
+            monthBar.addView(label(solarNames[month] + " " + persianDigits(year.toString()), 16f, navy, true), LinearLayout.LayoutParams(0, dp(40), 1f))
+            monthBar.addView(arrow("‹", -1), LinearLayout.LayoutParams(dp(46), dp(40)))
+            content.addView(monthBar, match())
+            val weekdays = arrayOf("ش","ی","د","س","چ","پ","ج")
+            val weekRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+            weekdays.forEach { weekRow.addView(label(it, 11f, muted, true), LinearLayout.LayoutParams(0, dp(30), 1f)) }
+            content.addView(weekRow, match())
+            val first = (monthCal.get(android.icu.util.Calendar.DAY_OF_WEEK) - android.icu.util.Calendar.SATURDAY + 7) % 7
+            val days = monthCal.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH)
+            val cells = ((first + days + 6) / 7) * 7
+            var day = 1
+            for (week in 0 until cells / 7) {
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+                for (col in 0..6) {
+                    val idx = week * 7 + col
+                    val cell: View = if (idx < first || day > days) label("", 12f, muted) else {
+                        val n = day++
+                        val dcal = monthCal.clone() as android.icu.util.Calendar
+                        dcal.set(android.icu.util.Calendar.DAY_OF_MONTH, n)
+                        val d = dcal.time
+                        val lunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = d }
+                        val selected = key(d) == key(selectedDate)
+                        val todayCell = key(d) == key(today)
+                        val hasReminder = !reminders.getString(key(d), "").isNullOrBlank()
+                        LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
+                            background = rounded(if (selected) Color.rgb(222,239,255) else white, 10, if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
+                            isClickable = true
+                            addView(label(persianDigits(n.toString()), 14f, if (selected) blue else ink, true), match())
+                            addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
+                            if (hasReminder) addView(View(this@MainActivity).apply { background = rounded(gold, 3) }, LinearLayout.LayoutParams(dp(16), dp(2)))
+                            setOnClickListener { selectedDate = d; renderMonth() }
+                        }
+                    }
+                    row.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(2); marginEnd = dp(2); bottomMargin = dp(3) })
+                }
+                content.addView(row, match())
+            }
+            content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  نقطه: یادآور", "Large: Solar  •  Small: lunar  •  Dot: reminder", "الكبير: شمسي  •  الصغير: هجري  •  النقطة: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
+            val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(white, 18, Color.rgb(225,233,241)) }
+            panel.addView(label(tr("مناسبت‌ها و یادآوری روز", "Daily occasions & reminder", "مناسبات وتذكير اليوم"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
+            val todaysEvents = events(selectedDate)
+            val saved = reminders.getString(key(selectedDate), "") ?: ""
+            if (todaysEvents.isEmpty() && saved.isBlank()) panel.addView(label(tr("مناسبتی برای این روز ثبت نشده است.", "No occasion is listed for this date.", "لا توجد مناسبة مدرجة لهذا اليوم."), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(9), 0, 0) }, match())
+            todaysEvents.forEach { event -> panel.addView(label("✦  " + event, 12f, ink, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match()) }
+            if (saved.isNotBlank()) panel.addView(label("◷  " + saved, 12f, blue, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match())
+            val add = label((if (saved.isBlank()) "＋  " else "✎  ") + tr("ثبت یا ویرایش یادآوری", "Add or edit reminder", "إضافة أو تعديل تذكير"), 12f, blue, true).apply {
+                background = rounded(Color.rgb(235,246,255), 13, Color.rgb(202,225,246)); setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true
+                setOnClickListener {
+                    val dialogPanel = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(20), dp(18), dp(20), dp(16))
+                        background = rounded(white, 24, Color.rgb(224, 232, 241))
+                    }
+                    val dialogHero = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER
+                        setPadding(dp(14), dp(17), dp(14), dp(17))
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                            intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207))).apply {
+                            cornerRadius = dp(19).toFloat()
+                            setStroke(dp(1), gold)
+                        }
+                    }
+                    dialogHero.addView(label("◷", 28f, Color.rgb(255, 226, 164), true), match())
+                    dialogHero.addView(label(tr("یادآوری روزانه شما", "Your personal reminder", "تذكيرك الشخصي"), 17f, white, true).apply {
+                        typeface = loadSahel()
+                    }, match())
+                    val solarForDialog = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
+                    val dateTitle = persianDigits(solarForDialog.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " +
+                        solarNames[solarForDialog.get(android.icu.util.Calendar.MONTH)] + " " +
+                        persianDigits(solarForDialog.get(android.icu.util.Calendar.YEAR).toString())
+                    dialogHero.addView(label(dateTitle, 12f, Color.rgb(230, 242, 255)), match())
+                    dialogPanel.addView(dialogHero, match())
+                    dialogPanel.addView(label(tr("متن یادآوری", "Reminder text", "نص التذكير"), 14f, navy, true).apply {
+                        gravity = Gravity.RIGHT
+                        typeface = loadSahel()
+                        setPadding(0, dp(17), 0, dp(8))
+                    }, match())
+                    val input = EditText(this@MainActivity).apply {
+                        setText(saved)
+                        hint = tr("برای این روز یادداشتی بنویسید...", "Write a note for this day...", "اكتب ملاحظة لهذا اليوم...")
+                        minLines = 3
+                        maxLines = 5
+                        textSize = 15f
+                        gravity = Gravity.TOP or Gravity.RIGHT
+                        setTextColor(ink)
+                        setHintTextColor(muted)
+                        typeface = loadSahel()
+                        setPadding(dp(14), dp(13), dp(14), dp(13))
+                        background = rounded(Color.rgb(246, 250, 254), 15, Color.rgb(210, 225, 239))
+                    }
+                    dialogPanel.addView(input, LinearLayout.LayoutParams(-1, -2))
+                    dialogPanel.addView(label(tr("یادآوری فقط روی همین دستگاه ذخیره می‌شود.", "This reminder is saved on this device only.", "يُحفظ هذا التذكير على هذا الجهاز فقط."), 10f, muted).apply {
+                        gravity = Gravity.RIGHT
+                        setPadding(0, dp(9), 0, 0)
+                    }, match())
+                    val reminderDialog = AlertDialog.Builder(this@MainActivity)
+                        .setView(dialogPanel)
+                        .setPositiveButton(tr("ذخیره یادآوری", "Save reminder", "حفظ التذكير")) { _, _ ->
+                            val value = input.text.toString().trim()
+                            if (value.isBlank()) reminders.edit().remove(key(selectedDate)).apply()
+                            else reminders.edit().putString(key(selectedDate), value).apply()
+                            renderMonth()
+                        }
+                        .setNegativeButton(if (saved.isNotBlank()) tr("حذف", "Delete", "حذف") else tr("انصراف", "Cancel", "إلغاء")) { _, _ ->
+                            if (saved.isNotBlank()) {
+                                reminders.edit().remove(key(selectedDate)).apply()
+                                renderMonth()
+                            }
+                        }
+                        .create()
+                    reminderDialog.setOnShowListener {
+                        reminderDialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(blue)
+                        reminderDialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(if (saved.isNotBlank()) Color.rgb(190, 65, 65) else muted)
+                    }
+                    reminderDialog.show()
+                }
+            }
+            panel.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            content.addView(panel, match())
+        }
+        renderMonth()
+        setContentView(root)
+    }
+
+    private fun loadSahel(): Typeface = bodyTypeface
+
+    private fun toast(value: String) {
+        Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    private fun match() = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+
+    private fun rounded(color: Int, radius: Int, stroke: Int? = null) =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+            if (stroke != null) setStroke(dp(1), stroke)
+        }
+
+    private fun persianDigits(value: String): String {
+        if (language != "fa") return value
+        val digits = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+        return value.map { ch -> if (ch in '0'..'9') digits[ch - '0'] else ch }.joinToString("")
+    }
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = persianDigits(value)
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER
+            setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
+            includeFontPadding = false
+        }
+
+    private fun actionIcon(symbol: String, description: String, action: () -> Unit) =
+        label(symbol, 24f, white, true).apply {
+            contentDescription = description
+            gravity = Gravity.CENTER
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            isClickable = true
+            setOnClickListener { action() }
+        }
+}        "0.1.48" -> tr(
             "• ایجاد فاصلهٔ بیشتر میان تصویر ربات و عنوان دستیار هوشمند برای چیدمان متعادل‌تر\n• هماهنگ‌سازی فونت دکمهٔ «متوجه شدم» با فونت نوشته‌های پنجره و بازطراحی کادر تغییرات نسخه با ظاهر حرفه‌ای‌تر",
             "• Added more breathing room between the robot image and assistant title for a balanced layout\n• Matched the “Got it” button typography to the release-note text and refined the update dialog with a more polished card design",
             "• زيادة المسافة بين صورة الروبوت وعنوان المساعد لتحقيق توازن أفضل\n• توحيد خط زر «حسناً» مع نصوص النافذة وتحسين تصميم نافذة التحديث"

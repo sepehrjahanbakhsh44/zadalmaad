@@ -1356,65 +1356,133 @@ class MainActivity : Activity() {
     private data class Tile(val title: String, val symbol: String, val subtitle: String)
 
     private fun showLanguagePicker() {
-        val labels = arrayOf("فارسی", "English", "العربية")
-        val codes = arrayOf("fa", "en", "ar")
+        val labels = arrayOf("فارسی", "العربية", "English")
+        val subtitles = arrayOf(
+            tr("زبان پیش‌فرض برنامه", "Default app language", "اللغة الافتراضية للتطبيق"),
+            "اللغة العربية",
+            "English language"
+        )
+        val codes = arrayOf("fa", "ar", "en")
+        val flags = arrayOf("🇮🇷", "🇸🇦", "🇬🇧")
+        var selectedCode = language
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(18))
-            background = rounded(white, 24, Color.rgb(218, 230, 242))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = rounded(white, 26, Color.rgb(211, 226, 247))
         }
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(18), dp(16), dp(18))
+            setPadding(dp(15), dp(18), dp(15), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207), Color.rgb(8, 75, 151))).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), gold)
+                intArrayOf(Color.rgb(4, 38, 104), Color.rgb(15, 103, 202), Color.rgb(8, 67, 151))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(255, 218, 135))
             }
         }
-        hero.addView(label("🌐", 26f, Color.rgb(255, 226, 164)), match())
-        hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
-        hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
+        hero.addView(label("☾", 26f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("تغییر زبان", "Change language", "تغيير اللغة"), 19f, white, true), match())
+        hero.addView(label(tr("زبان دلخواه خود را انتخاب کنید", "Choose your preferred language", "اختر لغتك المفضلة"), 11f, Color.rgb(225, 239, 255)), match())
         panel.addView(hero, match())
-        panel.addView(label(tr("زبان برنامه", "App language", "لغة التطبيق"), 14f, navy, true).apply {
+
+        panel.addView(label(tr("زبان‌های در دسترس", "Available languages", "اللغات المتاحة"), 14f, navy, true).apply {
             gravity = Gravity.RIGHT
-            setPadding(0, dp(16), 0, dp(10))
+            setPadding(0, dp(15), 0, dp(9))
         }, match())
-        val dialog = AlertDialog.Builder(this).setView(panel).create()
+
+        val rows = ArrayList<LinearLayout>()
+        val checks = ArrayList<TextView>()
         codes.forEachIndexed { index, code ->
-            val active = code == language
+            val selected = code == selectedCode
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(15), dp(13), dp(15), dp(13))
-                background = rounded(if (active) Color.rgb(232, 244, 255) else Color.rgb(247, 249, 252),
-                    15, if (active) blue else Color.rgb(230, 236, 243))
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = rounded(if (selected) Color.rgb(231, 243, 255) else Color.rgb(249, 251, 255),
+                    18, if (selected) Color.rgb(32, 126, 235) else Color.rgb(225, 233, 245))
+                elevation = if (selected) dp(3).toFloat() else 0f
                 isClickable = true
                 isFocusable = true
-                setOnClickListener {
-                    dialog.dismiss()
-                    if (code != language) {
-                        language = code
-                        getSharedPreferences("app_settings", MODE_PRIVATE).edit().putString("language", language).apply()
-                        recreate()
-                    }
-                }
             }
-            row.addView(label(if (index == 0) "ف" else if (index == 1) "A" else "ع", 20f, gold, true),
-                LinearLayout.LayoutParams(dp(38), dp(38)))
-            row.addView(label(labels[index], 15f, navy, true).apply {
-                gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
-            }, LinearLayout.LayoutParams(0, dp(38), 1f))
-            row.addView(label(if (active) "✓" else "›", 19f, blue, true))
-            panel.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply {
-                topMargin = dp(7)
-            })
+            row.addView(label(flags[index], 27f, navy, true), LinearLayout.LayoutParams(dp(48), dp(48)))
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(9), 0, dp(7), 0)
+            }
+            copy.addView(label(labels[index], 16f, navy, true).apply { gravity = Gravity.RIGHT }, match())
+            copy.addView(label(subtitles[index], 10f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(4), 0, 0) }, match())
+            row.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+            val check = label(if (selected) "✓" else "○", 22f, if (selected) blue else muted, true).apply {
+                gravity = Gravity.CENTER
+            }
+            checks.add(check)
+            row.addView(check, LinearLayout.LayoutParams(dp(34), dp(42)))
+            rows.add(row)
+            panel.addView(row, LinearLayout.LayoutParams(-1, dp(76)).apply { bottomMargin = dp(9) })
+        }
+
+        val preview = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(Color.rgb(245, 249, 255), 17, Color.rgb(225, 235, 248))
+        }
+        preview.addView(label(tr("پیش‌نمایش زبان انتخاب‌شده", "Selected language preview", "معاينة اللغة المختارة"), 11f, muted), match())
+        val previewText = label("", 15f, navy, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, 0) }
+        preview.addView(previewText, match())
+        panel.addView(preview, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+
+        val applyButton = label(tr("اعمال زبان", "Apply language", "تطبيق اللغة"), 15f, white, true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(39, 130, 239), Color.rgb(15, 62, 211))).apply { cornerRadius = dp(19).toFloat() }
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            isClickable = true
+            isFocusable = true
+        }
+        panel.addView(applyButton, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(12) })
+
+        fun updateSelection() {
+            codes.forEachIndexed { index, code ->
+                val active = code == selectedCode
+                rows[index].background = rounded(
+                    if (active) Color.rgb(231, 243, 255) else Color.rgb(249, 251, 255),
+                    18, if (active) Color.rgb(32, 126, 235) else Color.rgb(225, 233, 245)
+                )
+                rows[index].elevation = if (active) dp(3).toFloat() else 0f
+                checks[index].text = if (active) "✓" else "○"
+                checks[index].setTextColor(if (active) blue else muted)
+            }
+            previewText.text = when (selectedCode) {
+                "en" -> "Your spiritual companion"
+                "ar" -> "رفيقك الروحي في الحياة"
+                else -> "همراه معنوی زندگی"
+            }
+        }
+        rows.forEachIndexed { index, row ->
+            row.setOnClickListener {
+                selectedCode = codes[index]
+                updateSelection()
+            }
+        }
+        updateSelection()
+
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        applyButton.setOnClickListener {
+            dialog.dismiss()
+            if (selectedCode != language) {
+                language = selectedCode
+                getSharedPreferences("app_settings", MODE_PRIVATE).edit().putString("language", language).apply()
+                recreate()
+            }
         }
         dialog.setCanceledOnTouchOutside(true)
         dialog.show()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
     }
 
     private fun recordUsage(section: String) {

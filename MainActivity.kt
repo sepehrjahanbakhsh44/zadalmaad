@@ -584,11 +584,17 @@ class MainActivity : Activity() {
             isFocusable = true
         }
         root.addView(surahPicker, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+        val quranSearch = label("⌕  " + tr("جست‌وجوی قرآن: سوره، آیه، صفحه، جزء یا حزب", "Find surah, ayah, page, juz or hizb", "بحث السورة أو الآية أو الصفحة أو الجزء أو الحزب"), 12f, navy, true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(10), dp(12), dp(10), dp(12))
+            background = rounded(white, 14, Color.rgb(211, 190, 139)); isClickable = true; isFocusable = true
+        }
+        root.addView(quranSearch, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(2), dp(18), dp(2), dp(18))
+            setPadding(dp(12), dp(18), dp(12), dp(18))
+            background = rounded(Color.rgb(255, 252, 241), 12, Color.rgb(194, 161, 98))
         }
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -611,7 +617,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(10), dp(12), dp(10), dp(12))
-            background = rounded(white, 22, Color.rgb(224, 232, 241))
+            background = rounded(Color.rgb(255, 254, 248), 10, Color.rgb(205, 176, 119))
             elevation = dp(2).toFloat()
         }
         verseCard.addView(reference, match())
@@ -646,13 +652,13 @@ class MainActivity : Activity() {
         navigation.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(5) })
         root.addView(navigation, match())
         lateinit var render: () -> Unit
-        fun loadSurah(number: Int, startAtEnd: Boolean = false) {
+        fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
             surah = number.coerceIn(1, 114)
             ayah = 0
             surahPicker.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("سوره", "Surah", "سورة") + " " + surah)
             val cached = cache.getString("surah_${language}_$surah", null)
             if (cached != null) {
-                try { ayat = org.json.JSONArray(cached); ayah = if (startAtEnd) ayat.length() - 1 else 0; render(); return }
+                try { ayat = org.json.JSONArray(cached); ayah = if (startAtAyah >= 0) startAtAyah.coerceIn(0, ayat.length() - 1) else if (startAtEnd) ayat.length() - 1 else 0; render(); return }
                 catch (_: Exception) { cache.edit().remove("surah_$surah").apply() }
             }
             arabic.text = tr("در حال دریافت آیات...", "Loading verses...", "جارٍ تحميل الآيات...")
@@ -675,7 +681,7 @@ class MainActivity : Activity() {
                     val result = json.getJSONArray("result")
                     cache.edit().putString("surah_${language}_$surah", result.toString()).apply()
                     runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage) { ayat = result; ayah = if (startAtEnd) result.length() - 1 else 0; render() }
+                        if (!isFinishing && showingQuickAccessPage) { ayat = result; ayah = if (startAtAyah >= 0) startAtAyah.coerceIn(0, result.length() - 1) else if (startAtEnd) result.length() - 1 else 0; render() }
                     }
                 } catch (_: Exception) {
                     runOnUiThread {
@@ -713,10 +719,65 @@ class MainActivity : Activity() {
             render()
             scroll.smoothScrollTo(0, 0)
         }
-        surahPicker.setOnClickListener {
-            AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة"))
-                .setItems(surahNames) { _, which -> loadSurah(which + 1) }.show()
+        fun locateByQuranIndex(kind: String, number: Int) {
+            val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }
+            if (!valid) { toast(when (kind) { "page" -> "شماره صفحه باید بین ۱ تا ۶۰۴ باشد"; "juz" -> "شماره جزء باید بین ۱ تا ۳۰ باشد"; else -> "شماره حزب باید بین ۱ تا ۶۰ باشد" }); return }
+            val endpoint = when (kind) {
+                "page" -> "page/" + number
+                "juz" -> "juz/" + number
+                else -> "hizbQuarter/" + ((number - 1) * 4 + 1)
+            }
+            val progress = AlertDialog.Builder(this).setMessage(tr("در حال یافتن محل مورد نظر...", "Finding the selected location...", "جارٍ تحديد الموضع...")).create()
+            progress.show()
+            Thread {
+                try {
+                    val url = URL("https://api.alquran.cloud/v1/" + endpoint + "/quran-uthmani")
+                    val connection = (url.openConnection() as HttpURLConnection).apply { connectTimeout = 12000; readTimeout = 18000; requestMethod = "GET" }
+                    val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    connection.disconnect()
+                    val first = json.optJSONObject("data")?.optJSONArray("ayahs")?.optJSONObject(0)
+                    val sn = first?.optJSONObject("surah")?.optInt("number", 0) ?: 0
+                    val an = first?.optInt("numberInSurah", 0) ?: 0
+                    runOnUiThread { progress.dismiss(); if (sn in 1..114 && an > 0) loadSurah(sn, false, an - 1) else toast("محل مورد نظر پیدا نشد.") }
+                } catch (_: Exception) { runOnUiThread { progress.dismiss(); toast("دریافت محل قرآن ممکن نشد؛ اتصال اینترنت را بررسی کنید.") } }
+            }.start()
         }
+        fun promptQuranNumber(kind: String) {
+            val title = when (kind) {
+                "ayah" -> tr("رفتن به آیه (شماره سوره:آیه)", "Go to ayah (surah:ayah)", "الانتقال إلى الآية")
+                "page" -> tr("رفتن به صفحه", "Go to page", "الانتقال إلى الصفحة")
+                "juz" -> tr("رفتن به جزء", "Go to juz", "الانتقال إلى الجزء")
+                else -> tr("رفتن به حزب", "Go to hizb", "الانتقال إلى الحزب")
+            }
+            val field = EditText(this).apply {
+                hint = if (kind == "ayah") "مثلاً ۲:۲۵۵" else when (kind) { "page" -> "۱ تا ۶۰۴"; "juz" -> "۱ تا ۳۰"; else -> "۱ تا ۶۰" }
+                inputType = if (kind == "ayah") android.text.InputType.TYPE_CLASS_TEXT else android.text.InputType.TYPE_CLASS_NUMBER
+                textSize = 16f; gravity = Gravity.CENTER; setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            AlertDialog.Builder(this).setTitle(title).setView(field).setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
+                .setPositiveButton(tr("برو", "Go", "اذهب")) { _, _ ->
+                    val value = field.text.toString().trim().replace('：', ':')
+                    if (kind == "ayah") {
+                        val parts = value.split(":")
+                        val sn = parts.getOrNull(0)?.toIntOrNull() ?: 0
+                        val an = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                        if (sn in 1..114 && an > 0) loadSurah(sn, false, an - 1) else toast("قالب آیه را مانند ۲:۲۵۵ وارد کنید.")
+                    } else locateByQuranIndex(kind, value.toIntOrNull() ?: 0)
+                }.show()
+        }
+        quranSearch.setOnClickListener {
+            val options = arrayOf(tr("انتخاب سوره", "Choose surah", "اختر سورة"), tr("شماره آیه", "Ayah number", "رقم الآية"), tr("شماره صفحه", "Page number", "رقم الصفحة"), tr("شماره جزء", "Juz number", "رقم الجزء"), tr("شماره حزب", "Hizb number", "رقم الحزب"))
+            AlertDialog.Builder(this).setTitle(tr("جست‌وجو در قرآن کریم", "Find in the Holy Quran", "البحث في القرآن الكريم")).setItems(options) { _, which ->
+                when (which) {
+                    0 -> AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة")).setItems(surahNames) { _, index -> loadSurah(index + 1) }.show()
+                    1 -> promptQuranNumber("ayah")
+                    2 -> promptQuranNumber("page")
+                    3 -> promptQuranNumber("juz")
+                    4 -> promptQuranNumber("hizb")
+                }
+            }.show()
+        }
+        surahPicker.setOnClickListener { AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة")).setItems(surahNames) { _, which -> loadSurah(which + 1) }.show() }
         loadSurah(1)
         setContentView(root)
     }

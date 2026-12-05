@@ -1000,12 +1000,11 @@ class MainActivity : Activity() {
         val version = appVersionName()
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
         if (prefs.getString("last_release_notes_version", "") == version) return
-        val notes = releaseNotesFor(version)
+
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
-            elevation = dp(10).toFloat()
+            setPadding(dp(16), dp(16), dp(16), dp(16))
             background = GradientDrawable().apply {
                 setColor(white)
                 cornerRadius = dp(26).toFloat()
@@ -1015,61 +1014,79 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(22), dp(16), dp(22))
-            elevation = dp(3).toFloat()
+            setPadding(dp(14), dp(14), dp(14), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(5, 39, 91), Color.rgb(10, 91, 166), Color.rgb(28, 137, 213))).apply {
-                cornerRadius = dp(22).toFloat()
+                cornerRadius = dp(20).toFloat()
                 setStroke(dp(1), Color.rgb(92, 174, 235))
             }
         }
-        hero.addView(label("✧", 34f, Color.rgb(255, 224, 153), true), match())
-        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 19f, white, true), match())
-        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 13f, Color.rgb(255, 226, 164)), match())
+        hero.addView(label("✧", 27f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 17f, white, true), match())
+        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, Color.rgb(255, 226, 164)), match())
         panel.addView(hero, match())
-        panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 16f, navy, true).apply {
+
+        panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 15f, navy, true).apply {
             gravity = Gravity.RIGHT
-            setPadding(0, dp(18), 0, dp(10))
+            setPadding(0, dp(14), 0, dp(9))
         }, match())
-        notes.split("\n").forEach { line ->
+
+        val notesList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        releaseNotesFor(version).split("\\n").filter { it.isNotBlank() }.forEach { line ->
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(13), dp(12), dp(13), dp(12))
-                elevation = dp(1).toFloat()
+                setPadding(dp(12), dp(11), dp(12), dp(11))
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(248, 251, 255))
                     cornerRadius = dp(14).toFloat()
                     setStroke(dp(1), Color.rgb(222, 233, 245))
                 }
             }
-            item.addView(View(this).apply { background = rounded(gold, 4) }, LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
+            item.addView(View(this).apply { background = rounded(gold, 4) },
+                LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
             item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply {
                 gravity = Gravity.RIGHT
                 setLineSpacing(dp(3).toFloat(), 1.05f)
-                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
                 includeFontPadding = false
-                setTypeface(typeface, Typeface.NORMAL)
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            val p = match().apply { bottomMargin = dp(9) }
-            panel.addView(item, p)
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setView(panel)
-            .setPositiveButton(tr("متوجه شدم", "Got it", "حسناً")) { _, _ ->
-                prefs.edit().putString("last_release_notes_version", version).apply()
-            }
-            .setOnCancelListener {
-                prefs.edit().putString("last_release_notes_version", version).apply()
-            }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
                 typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
-                textSize = 13f
-                setTextColor(navy)
-                isAllCaps = false
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            notesList.addView(item, match().apply { bottomMargin = dp(8) })
+        }
+
+        val notesScroll = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(notesList)
+        }
+        val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
+        val notesHeight = (screenHeightDp * 0.30f).toInt().coerceIn(130, 260)
+        panel.addView(notesScroll, LinearLayout.LayoutParams(-1, dp(notesHeight)))
+
+        val confirm = label(tr("متوجه شدم", "Got it", "حسناً"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(111, 76, 220), Color.rgb(31, 100, 220))).apply {
+                cornerRadius = dp(18).toFloat()
             }
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+        }
+        panel.addView(confirm, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(7) })
+
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        confirm.setOnClickListener {
+            prefs.edit().putString("last_release_notes_version", version).apply()
+            dialog.dismiss()
+        }
+        dialog.setOnCancelListener {
+            prefs.edit().putString("last_release_notes_version", version).apply()
+        }
+        dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
         }

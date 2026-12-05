@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Build
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -28,6 +29,7 @@ import java.net.URLEncoder
 
 class MainActivity : Activity() {
     private var language: String = "fa"
+    private var isDarkTheme: Boolean = false
     private var showingQuickAccessPage: Boolean = false
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
@@ -44,6 +46,8 @@ class MainActivity : Activity() {
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        isDarkTheme = getSharedPreferences("app_settings", MODE_PRIVATE).getBoolean("dark_theme", false)
+        setTheme(if (isDarkTheme) android.R.style.Theme_Material_NoActionBar else android.R.style.Theme_Material_Light_NoActionBar)
         super.onCreate(savedInstanceState)
         language = getSharedPreferences("app_settings", MODE_PRIVATE).getString("language", "fa") ?: "fa"
         selectDailyVerseForLaunch()
@@ -55,6 +59,35 @@ class MainActivity : Activity() {
         showSplash()
     }
 
+    override fun setContentView(view: View) {
+        if (isDarkTheme) applyDarkTheme(view)
+        super.setContentView(view)
+        if (isDarkTheme) { window.statusBarColor = Color.rgb(18,25,38); window.navigationBarColor = Color.rgb(18,25,38); window.decorView.systemUiVisibility = 0 }
+    }
+    private fun applyDarkTheme(view: View) {
+        if (view is TextView) {
+            if (Color.luminance(view.currentTextColor) < 0.62f) view.setTextColor(Color.rgb(232,237,245))
+            if (Color.luminance(view.currentHintTextColor) < 0.62f) view.setHintTextColor(Color.rgb(157,170,190))
+        }
+        val bg = view.background?.mutate()
+        when (bg) {
+            is ColorDrawable -> { if (Color.luminance(bg.color) > 0.68f) bg.color = Color.rgb(35,45,62); view.background = bg }
+            is android.graphics.drawable.GradientDrawable -> {
+                if (Build.VERSION.SDK_INT >= 24) {
+                    val colors = bg.colors
+                    if (colors != null && colors.all { Color.luminance(it) > 0.68f }) bg.colors = colors.map { Color.rgb(35,45,62) }.toIntArray()
+                    else if (bg.color != null && Color.luminance(bg.color!!.defaultColor) > 0.68f) bg.setColor(Color.rgb(35,45,62))
+                }
+                view.background = bg
+            }
+        }
+        if (view is android.view.ViewGroup) for (i in 0 until view.childCount) applyDarkTheme(view.getChildAt(i))
+    }
+    private fun toggleTheme() {
+        isDarkTheme = !isDarkTheme
+        getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
+        recreate()
+    }
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (showingQuickAccessPage) {
@@ -204,14 +237,13 @@ class MainActivity : Activity() {
         top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(actionIcon("⌕", tr("جستجو", "Search", "بحث")) { showSearchPopup() }.apply {
+        top.addView(actionIcon(if (isDarkTheme) "☀" else "☾", tr("تغییر حالت شب و روز", "Toggle dark/light mode", "تغيير الوضع الليلي والنهاري")) { toggleTheme() }.apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
 
-        // Search is opened from the header and floats above the home screen.
         page.addView(header, match())
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
@@ -524,20 +556,7 @@ class MainActivity : Activity() {
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val surahNames = arrayOf(
-            "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
-            "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
-            "الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
-            "لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
-            "فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
-            "الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
-            "الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
-            "نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
-            "التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
-            "الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
-            "القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
-            "المسد","الإخلاص","الفلق","الناس"
-        )
+        val surahNames = (1..114).map { surahName(it) }.toTypedArray()
         var surah = 1
         var ayah = 0
         var ayat = org.json.JSONArray()
@@ -1020,33 +1039,12 @@ class MainActivity : Activity() {
             val loadingText = tr("کیهان در حال فکر کردن است...", "Kihaan is thinking...", "كيهان يفكر...")
             addMessage(loadingText, false)
 
-            val lower = question.lowercase()
-            val allowedTerms = listOf(
-                "قرآن","قرانی","قرآنی","quran","qur'an","سوره","آیه","تفسیر","نماز","روزه","وضو","زکات","حج","حدیث",
-                "پیامبر","اهل بیت","اسلام","مسلمان","خدا","الله","دعا","ذکر","فقه","احکام","حلال","حرام","قیامت","بهشت",
-                "جهنم","توحید","شیعه","سنی","عاشورا","نهج البلاغه","صحیفه سجادیه","اذان","قبله","غسل","تیمم","خمس",
-                "islam","islamic","prophet","hadith","prayer","salah","quran","surah","ayah","tafsir","allah","dua",
-                "fasting","zakat","hajj","fiqh","halal","haram","christianity","bible","الإسلام","القرآن","الصلاة","النبي","حديث"
-            )
-            val greetings = listOf("سلام","درود","hi","hello","salam","مرحبا")
-            val isInScope = allowedTerms.any { lower.contains(it) } || greetings.any { lower.trim() == it }
-            if (!isInScope) {
-                messages.removeViewAt(messages.childCount - 1)
-                addMessage(tr(
-                    "من کیهان هستم و فقط در زمینهٔ قرآن کریم، معارف و احکام اسلامی پاسخ می‌دهم. لطفاً پرسشی در همین حوزه مطرح کنید.",
-                    "I am Kihaan and can only help with the Quran and Islamic teachings or rulings. Please ask something in that area.",
-                    "أنا كيهان وأجيب فقط عن القرآن والمعارف والأحكام الإسلامية. يرجى طرح سؤال ضمن هذا المجال."
-                ), false)
-                waiting = false
-                send.isEnabled = true
-                return
-            }
-
+            // Send natural-language questions directly to the model. The old keyword gate rejected valid questions.
             Thread {
                 var answer = ""
                 var newConversationId: String? = null
                 try {
-                    val systemPrompt = "تو دستیار قرآنی و اسلامی زادالمعاد، کیهان، هستی. فقط پاسخ مستقیم پرسش را بنویس؛ هیچ مقدمه، خطاب، معرفی خود، تکرار پرسش، توضیح درباره روند پاسخ، جمع‌بندی، نتیجه‌گیری، پیشنهاد مطالعه یا جمله‌ای مانند اگر سؤال دیگری دارید اضافه نکن. پاسخ را کوتاه، دقیق و روشن و فقط به زبان فارسی بنویس؛ معمولاً یک تا سه جمله کافی است. از واژه‌های لاتین، کد، نشانی اینترنتی و قالب فنی استفاده نکن. فقط به پرسش‌های مربوط به قرآن، تفسیر، اسلام، باورها، عبادت، فقه، اخلاق، حدیث و تاریخ اسلام پاسخ بده؛ به پرسش خارج از این حوزه فقط کوتاه بگو در این زمینه پاسخ نمی‌دهم. آیه، حدیث یا منبع ساختگی نیاور؛ اگر مطمئن نیستی کوتاه و روشن بیان کن. پرسش: "
+                    val systemPrompt = "تو دستیار هوشمند زادالمعاد به نام کیهان هستی. منظور واقعی کاربر را از متن کامل پرسش و پیام‌های قبلی بفهم و پاسخی دقیق، طبیعی، کاربردی و متناسب با همان پرسش بده. پرسش را با فهرست واژه‌های از پیش تعیین‌شده محدود نکن و به‌خاطر نبودن کلمات خاص آن را رد نکن. درباره قرآن، تفسیر، احکام و معارف اسلامی با دقت و احترام پاسخ بده؛ درباره موضوعات دیگر نیز اگر کاربر پرسید پاسخ مفید و مرتبط بده. کدها، دستورهای برنامه، جزئیات پیاده‌سازی یا اطلاعات داخلی برنامه را بی‌دلیل وارد پاسخ نکن؛ فقط اگر خود کاربر صریحاً درباره برنامه‌نویسی یا کد پرسید، همان سؤال را پاسخ بده. زبان پاسخ فارسی باشد مگر کاربر زبان دیگری بخواهد. پاسخ را به اندازه نیاز پرسش بنویس و از مقدمه و تکرار سؤال بپرهیز. منبع، آیه، حدیث یا عدد ساختگی نیاور و در موارد نامطمئن صادقانه توضیح بده. پرسش کاربر: "
                     val fullQuestion = systemPrompt + question
                     val urlText = "https://open.nestapi.ir/apis-1/chat-ai?q=" +
                         URLEncoder.encode(fullQuestion, "UTF-8") +
@@ -1443,7 +1441,8 @@ class MainActivity : Activity() {
             translationView.visibility = View.GONE
         }
 
-        val cacheDate = "$today-$language"
+        val coords = dailyVerseCoordinates()
+        val cacheDate = today + "-" + language + "-" + coords.first + "-" + coords.second
         if (prefs.getString("date", "") == cacheDate) {
             render(
                 prefs.getString("arabic", "") ?: "",
@@ -1453,7 +1452,6 @@ class MainActivity : Activity() {
             return
         }
 
-        val coords = dailyVerseCoordinates()
         Thread {
             var connection: java.net.HttpURLConnection? = null
             try {

@@ -8,6 +8,7 @@ on:
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text
+      - version-0.1.54-ui-polish
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -110,8 +111,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100053
-                  versionName = "0.1.53"
+                  versionCode = 100054
+                  versionName = "0.1.54"
               }
           }
           EOF

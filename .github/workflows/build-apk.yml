@@ -82,8 +82,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100045
-                  versionName = "0.1.45"
+                  versionCode = 100046
+                  versionName = "0.1.46"
               }
           }
           EOF
@@ -96,9 +96,9 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.1.45 with consistent professional typography
+# Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
-# Build v0.1.45 release
+# Build v0.1.46 release
 
 # Build APK with premium home cards and dedicated Quran Arabic typography
 

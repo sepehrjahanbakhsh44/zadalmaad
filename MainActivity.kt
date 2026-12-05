@@ -894,6 +894,7 @@ class MainActivity : Activity() {
         val robotArt = ImageView(this).apply {
             setImageResource(R.drawable.assistant_robot)
             scaleType = ImageView.ScaleType.FIT_CENTER
+            translationX = dp(8).toFloat()
             contentDescription = tr("تصویر ربات دستیار هوشمند","AI assistant robot","صورة روبوت المساعد الذكي")
         }
         hero.addView(robotArt, LinearLayout.LayoutParams(dp(150),dp(130)))
@@ -914,6 +915,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.51" -> tr(
+            "• جابه‌جایی جزئی تصویر ربات به سمت راست در زبانه دستیار هوشمند برای فاصله گرفتن از متن",
+            "• Shifted the robot image slightly to the right on the Smart Assistant tab to create more space from the text",
+            "• تحريك صورة الروبوت قليلاً إلى اليمين في تبويب المساعد الذكي لإبعادها عن النص"
+        )
         "0.1.50" -> tr(
             "• کوچک‌تر شدن تصویر ربات در زبانه دستیار هوشمند برای ایجاد تعادل بهتر در چیدمان",
             "• Reduced the assistant robot image size on the Smart Assistant tab for a more balanced layout",

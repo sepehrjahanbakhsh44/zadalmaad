@@ -3,6 +3,7 @@ package ir.sepehr.zadalmaad
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.animation.ValueAnimator
 import android.os.Handler
 import android.os.Looper
 import android.os.Build
@@ -12,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -21,10 +23,12 @@ import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.math.ceil
 
 class MainActivity : Activity() {
     private var language: String = "fa"
     private var showingQuickAccessPage: Boolean = false
+    private var darkModeEnabled: Boolean = false
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
@@ -40,10 +44,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        language = getSharedPreferences("app_settings", MODE_PRIVATE).getString("language", "fa") ?: "fa"
-        window.statusBarColor = navy
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val settings = getSharedPreferences("app_settings", MODE_PRIVATE)
+        language = settings.getString("language", "fa") ?: "fa"
+        darkModeEnabled = settings.getBoolean("dark_mode", false)
+        applyThemeMode()
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
         showSplash()
@@ -57,6 +61,20 @@ class MainActivity : Activity() {
         } else {
             super.onBackPressed()
         }
+    }
+
+    private fun applyThemeMode() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.decorView.setForceDarkAllowed(darkModeEnabled)
+        window.statusBarColor = if (darkModeEnabled) Color.rgb(8, 18, 38) else navy
+        window.navigationBarColor = if (darkModeEnabled) Color.rgb(12, 22, 42) else Color.WHITE
+        window.decorView.systemUiVisibility = if (darkModeEnabled) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
+
+    private fun toggleThemeMode() {
+        darkModeEnabled = !darkModeEnabled
+        getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_mode", darkModeEnabled).apply()
+        applyThemeMode()
+        showHome()
     }
 
     private fun showQuickAccessPage() {
@@ -89,7 +107,7 @@ class MainActivity : Activity() {
             setImageDrawable(getDrawable(R.mipmap.ic_launcher))
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        content.addView(appIcon, LinearLayout.LayoutParams(dp(116), dp(116)).apply {
+        content.addView(appIcon, LinearLayout.LayoutParams(dp(132), dp(132)).apply {
             bottomMargin = dp(22)
         })
         val welcome = TextView(this).apply {
@@ -148,11 +166,10 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
-        window.statusBarColor = Color.rgb(8, 39, 133)
-        window.navigationBarColor = Color.rgb(246, 248, 255)
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        applyThemeMode()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) setForceDarkAllowed(darkModeEnabled)
             setBackgroundColor(Color.rgb(239, 244, 255))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -214,6 +231,8 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams(dp(42), dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(headerAction("⌕", tr("جستجو", "Search", "بحث")) { showSearchPopup() },
             FrameLayout.LayoutParams(dp(42), dp(42), Gravity.END or Gravity.CENTER_VERTICAL))
+        top.addView(headerAction(if (darkModeEnabled) "☀" else "☾", tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")) { toggleThemeMode() },
+            FrameLayout.LayoutParams(dp(40), dp(40), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(48) })
         headerContent.addView(top, LinearLayout.LayoutParams(-1, dp(106)))
         header.addView(headerContent, FrameLayout.LayoutParams(-1, -1))
         page.addView(header, LinearLayout.LayoutParams(-1, dp(173)))
@@ -293,11 +312,18 @@ class MainActivity : Activity() {
             Color.rgb(255, 202, 91), true).apply { gravity = Gravity.CENTER })
         val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."),
             24f, white, true).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
             textDirection = View.TEXT_DIRECTION_RTL
-            maxLines = 2
+            setSingleLine(true)
+            maxLines = 1
+            ellipsize = null
             setLineSpacing(dp(4).toFloat(), 1f)
             typeface = Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf")
+        }
+        val verseTicker = FrameLayout(this).apply {
+            clipChildren = true
+            clipToPadding = true
+            addView(verseArabic, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         }
         val verseTranslation = label("", 15f, Color.rgb(244, 247, 255)).apply {
             gravity = Gravity.CENTER
@@ -305,7 +331,7 @@ class MainActivity : Activity() {
             maxLines = 2
         }
         val verseReference = label("", 13f, Color.rgb(203, 218, 243)).apply { gravity = Gravity.CENTER }
-        verseColumn.addView(verseArabic, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
+        verseColumn.addView(verseTicker, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(18) })
         verseColumn.addView(verseTranslation, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         verseColumn.addView(verseReference, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
         featured.addView(verseColumn, FrameLayout.LayoutParams(-1, -1))
@@ -1231,6 +1257,11 @@ class MainActivity : Activity() {
             "• Refined, readable release-note typography without oversized bold text\n• Professional redesign of home tiles, calendar cells and selectable controls; simple emojis removed\n• Added ordered Quran reading by surah and ayah, with translation and verse navigation",
             "• تحسين خطوط ملاحظات الإصدار لتكون أنيقة وواضحة دون نص عريض أو كبير\n• تطوير بطاقات الصفحة الرئيسية وخلايا التقويم وعناصر الاختيار وإزالة الرموز التعبيرية البسيطة\n• إضافة قراءة القرآن حسب ترتيب السور والآيات مع الترجمة والتنقل بين الآيات"
         )
+        "0.1.60" -> tr(
+            "• افزودن کلید اختصاصی و ذخیره‌شونده برای جابه‌جایی میان حالت شب و روز\n• افزایش اندازه آیکون برنامه در صفحه خوش‌آمدگویی\n• حرکت پیوسته آیه روز با سرعت ثابت و بدون پرش‌های نامنظم\n• بهبود خوانایی و نمایش تک‌خطی آیه‌های بلند در کارت روزانه",
+            "• Added a persistent dark/light mode toggle\n• Enlarged the app icon on the welcome screen\n• Added smooth, constant-speed scrolling for long daily verses\n• Improved long-verse readability in the daily card",
+            "• إضافة مفتاح محفوظ للتبديل بين الوضع الليلي والنهاري\n• تكبير أيقونة التطبيق في شاشة الترحيب\n• تمرير آية اليوم بسرعة ثابتة وسلسة\n• تحسين عرض الآيات الطويلة في بطاقة اليوم"
+        )
         "0.1.57" -> tr(
             "• بازطراحی صفحهٔ تغییرات نسخه با ظاهر مدرن، چیدمان منظم و خوانایی بهتر\\n• نمایش برجسته‌تر شماره نسخه و دسته‌بندی کارت‌مانند موارد تغییر",
             "• Redesigned release notes with a modern layout and improved readability\\n• Clearer version identity and refined change cards",
@@ -1408,12 +1439,47 @@ class MainActivity : Activity() {
         return shortVerses[day % shortVerses.size]
     }
 
+    private fun startDailyVerseTicker(container: FrameLayout, textView: TextView) {
+        container.post {
+            (textView.tag as? ValueAnimator)?.cancel()
+            val text = textView.text?.toString().orEmpty()
+            if (text.isBlank() || container.width <= 0) return@post
+            val contentWidth = ceil(textView.paint.measureText(text)).toInt() + dp(20)
+            val params = textView.layoutParams as FrameLayout.LayoutParams
+            if (contentWidth <= container.width) {
+                params.width = -1
+                params.gravity = Gravity.CENTER
+                textView.layoutParams = params
+                textView.translationX = 0f
+                return@post
+            }
+            params.width = contentWidth
+            params.gravity = Gravity.TOP or Gravity.LEFT
+            textView.layoutParams = params
+            textView.gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            textView.post {
+                if (container.width <= 0) return@post
+                val distance = container.width + contentWidth
+                val duration = (distance / (resources.displayMetrics.density * 38f) * 1000f).toLong().coerceAtLeast(1000L)
+                ValueAnimator.ofFloat(container.width.toFloat(), -contentWidth.toFloat()).apply {
+                    this.duration = duration
+                    repeatCount = ValueAnimator.INFINITE
+                    interpolator = LinearInterpolator()
+                    addUpdateListener { textView.translationX = it.animatedValue as Float }
+                    textView.tag = this
+                    start()
+                }
+            }
+        }
+    }
+
     private fun loadDailyVerse(arabicView: TextView, translationView: TextView, referenceView: TextView) {
         val prefs = getSharedPreferences("daily_verse", MODE_PRIVATE)
         val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
 
         fun render(arabic: String, translation: String, reference: String) {
             arabicView.text = arabic
+            (arabicView.parent as? FrameLayout)?.let { startDailyVerseTicker(it, arabicView) }
             translationView.text = translation
             referenceView.text = reference
             translationView.visibility = if (translation.isBlank()) View.GONE else View.VISIBLE

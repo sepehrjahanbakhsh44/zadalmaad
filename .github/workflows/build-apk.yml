@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - version-0.1.54-ui-polish
+      - version-0.1.60
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -85,8 +86,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100057
-                  versionName = "0.1.57"
+                  versionCode = 100060
+                  versionName = "0.1.60"
               }
           }
           EOF

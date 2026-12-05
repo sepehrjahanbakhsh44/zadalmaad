@@ -897,7 +897,8 @@ class MainActivity : Activity() {
             contentDescription = tr("تصویر ربات دستیار هوشمند","AI assistant robot","صورة روبوت المساعد الذكي")
         }
         hero.addView(robotArt, LinearLayout.LayoutParams(dp(220),dp(190)))
-        hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),match())
+        hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
         hero.addView(label(tr("همراهی معنوی، در فضایی آرام و محترمانه","A calm and respectful space for spiritual guidance","مساحة هادئة ومحترمة للمرافقة الإيمانية"),10f,Color.rgb(226,239,255)),match())
         root.addView(hero,match().apply{topMargin=dp(12);bottomMargin=dp(16)})
         val bubble=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(14),dp(14));background=rounded(white,18,Color.rgb(222,232,242))}
@@ -913,6 +914,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.48" -> tr(
+            "• ایجاد فاصلهٔ بیشتر میان تصویر ربات و عنوان دستیار هوشمند برای چیدمان متعادل‌تر\n• هماهنگ‌سازی فونت دکمهٔ «متوجه شدم» با فونت نوشته‌های پنجره و بازطراحی کادر تغییرات نسخه با ظاهر حرفه‌ای‌تر",
+            "• Added more breathing room between the robot image and assistant title for a balanced layout\n• Matched the “Got it” button typography to the release-note text and refined the update dialog with a more polished card design",
+            "• زيادة المسافة بين صورة الروبوت وعنوان المساعد لتحقيق توازن أفضل\n• توحيد خط زر «حسناً» مع نصوص النافذة وتحسين تصميم نافذة التحديث"
+        )
         "0.1.47" -> tr(
             "• جایگزینی شکلک ربات دستیار هوشمند با تصویر ربات سفید و آبیِ الهام‌گرفته از طرح ارائه‌شده؛ بهبود نمایش تصویر در صفحه دستیار و کارت ورود",
             "• Replaced the AI assistant emoji with a friendly white-and-blue robot illustration inspired by the supplied reference; improved its display on the assistant screen and entry card",
@@ -998,15 +1004,24 @@ class MainActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(18), dp(20), dp(18))
-            background = rounded(white, 24, Color.rgb(224, 232, 241))
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            elevation = dp(10).toFloat()
+            background = GradientDrawable().apply {
+                setColor(white)
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(1), Color.rgb(205, 220, 237))
+            }
         }
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(22), dp(16), dp(22))
+            elevation = dp(3).toFloat()
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(8, 54, 125), Color.rgb(19, 112, 199))).apply { cornerRadius = dp(20).toFloat() }
+                intArrayOf(Color.rgb(5, 39, 91), Color.rgb(10, 91, 166), Color.rgb(28, 137, 213))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(92, 174, 235))
+            }
         }
         hero.addView(label("✧", 34f, Color.rgb(255, 224, 153), true), match())
         hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 19f, white, true), match())
@@ -1020,8 +1035,13 @@ class MainActivity : Activity() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                background = rounded(Color.rgb(244, 249, 253), 12, Color.rgb(229, 237, 245))
+                setPadding(dp(13), dp(12), dp(13), dp(12))
+                elevation = dp(1).toFloat()
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(248, 251, 255))
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), Color.rgb(222, 233, 245))
+                }
             }
             item.addView(View(this).apply { background = rounded(gold, 4) }, LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
             item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply {
@@ -1031,10 +1051,10 @@ class MainActivity : Activity() {
                 includeFontPadding = false
                 setTypeface(typeface, Typeface.NORMAL)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            val p = match().apply { bottomMargin = dp(7) }
+            val p = match().apply { bottomMargin = dp(9) }
             panel.addView(item, p)
         }
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setView(panel)
             .setPositiveButton(tr("متوجه شدم", "Got it", "حسناً")) { _, _ ->
                 prefs.edit().putString("last_release_notes_version", version).apply()
@@ -1042,7 +1062,18 @@ class MainActivity : Activity() {
             .setOnCancelListener {
                 prefs.edit().putString("last_release_notes_version", version).apply()
             }
-            .show()
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+                textSize = 13f
+                setTextColor(navy)
+                isAllCaps = false
+            }
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+        }
+        dialog.show()
     }
 
     // A rotating collection of concise verses keeps the daily card balanced and readable.

@@ -1042,33 +1042,174 @@ class MainActivity : Activity() {
     }
 
     private fun showSmartAssistantChat() {
-        showingQuickAccessPage=true
-        window.statusBarColor=canvas;window.navigationBarColor=Color.WHITE
-        window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(14));setBackgroundColor(canvas);layoutDirection=View.LAYOUT_DIRECTION_RTL}
-        val top=FrameLayout(this)
-        top.addView(label("‹  "+tr("بازگشت","Back","رجوع"),14f,navy,true).apply{setPadding(dp(10),dp(8),dp(10),dp(8));isClickable=true;setOnClickListener{showingQuickAccessPage=false;showHome()}},FrameLayout.LayoutParams(-2,dp(44),Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("دستیار هوشمند","AI Assistant","المساعد الذكي"),18f,navy,true),FrameLayout.LayoutParams(-1,dp(44),Gravity.CENTER));root.addView(top,match())
-        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,112),Color.rgb(20,119,207))).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),gold)}}
+        showingQuickAccessPage = true
+        window.statusBarColor = Color.rgb(5, 43, 112)
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(canvas)
+        }
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(16), dp(10), dp(16), dp(18))
+        }
+        val header = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(4, 37, 102), Color.rgb(12, 91, 178), Color.rgb(20, 126, 213))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.rgb(255, 218, 145))
+            }
+            setPadding(dp(12), dp(12), dp(12), dp(16))
+        }
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, white, true).apply {
+            setPadding(dp(8), dp(7), dp(8), dp(7))
+            isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }
+        header.addView(back, FrameLayout.LayoutParams(-2, dp(40), Gravity.TOP or Gravity.START))
+        val history = label("◷", 22f, white, true).apply {
+            gravity = Gravity.CENTER
+            isClickable = true
+            contentDescription = tr("گفت‌وگوهای قبلی", "Previous chats", "المحادثات السابقة")
+        }
+        header.addView(history, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.TOP or Gravity.END))
+        header.addView(label("☾", 23f, Color.rgb(255, 222, 151), true),
+            FrameLayout.LayoutParams(-1, dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(3) })
+        header.addView(label(tr("دستیار هوشمند", "AI Assistant", "المساعد الذكي"), 20f, white, true),
+            FrameLayout.LayoutParams(-1, dp(38), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(36) })
+        header.addView(label("✧  ───────────────  ✧", 10f, Color.rgb(255, 218, 145)),
+            FrameLayout.LayoutParams(-1, dp(22), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(72) })
+        body.addView(header, match())
+
+        val welcome = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(Color.rgb(238, 246, 255), 22, Color.rgb(204, 224, 249))
+        }
+        val welcomeText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
+        welcomeText.addView(label(tr("سلام! 👋", "Hello! 👋", "مرحباً! 👋"), 17f, navy, true).apply { gravity = Gravity.RIGHT }, match())
+        welcomeText.addView(label(tr("به دستیار هوشمند زادالمعاد خوش آمدید. درباره قرآن، معارف اسلامی و احکام بپرسید.", "Welcome to Zad Al-Maad. Explore the Quran, Islamic teachings and practical guidance.", "مرحباً بك في مساعد زاد المعاد. اسأل عن القرآن والمعارف الإسلامية والأحكام."), 11f, ink).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(0, dp(6), 0, 0)
+        }, match())
+        welcome.addView(welcomeText, LinearLayout.LayoutParams(0, -2, 1f))
         val robotArt = ImageView(this).apply {
             setImageResource(R.drawable.assistant_robot)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = tr("تصویر ربات دستیار هوشمند","AI assistant robot","صورة روبوت المساعد الذكي")
+            contentDescription = tr("ربات دستیار هوشمند", "AI assistant robot", "روبوت المساعد الذكي")
         }
-        hero.addView(robotArt, LinearLayout.LayoutParams(dp(220),dp(190)))
-        hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
-        hero.addView(label(tr("همراهی معنوی، در فضایی آرام و محترمانه","A calm and respectful space for spiritual guidance","مساحة هادئة ومحترمة للمرافقة الإيمانية"),10f,Color.rgb(226,239,255)),match())
-        root.addView(hero,match().apply{topMargin=dp(12);bottomMargin=dp(16)})
-        val bubble=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(14),dp(14));background=rounded(white,18,Color.rgb(222,232,242))}
-        val bubbleRobot = ImageView(this).apply { setImageResource(R.drawable.assistant_robot); scaleType=ImageView.ScaleType.FIT_CENTER; contentDescription=tr("ربات دستیار","Assistant robot","روبوت المساعد") }
-        bubble.addView(bubbleRobot,LinearLayout.LayoutParams(dp(52),dp(52)))
-        bubble.addView(label(tr("سلام! فضای گفت‌وگوی هوشمند زادالمعاد آماده شده است. قابلیت دریافت پاسخ و اتصال به هوش مصنوعی در مرحله بعد فعال خواهد شد.","Welcome! The Zad Al-Maad chat space is ready. AI responses and model connectivity will be enabled in a later stage.","مرحباً! مساحة المحادثة جاهزة. سيتم تفعيل الردود الذكية والاتصال بالنموذج في مرحلة لاحقة."),12f,ink).apply{gravity=Gravity.RIGHT;setLineSpacing(dp(4).toFloat(),1f)},LinearLayout.LayoutParams(0,-2,1f))
-        root.addView(bubble,match())
-        root.addView(label(tr("پاسخ‌گویی خودکار در این نسخه هنوز فعال نیست.","Automated responses are not active in this version.","الردود التلقائية غير مفعلة في هذه النسخة."),10f,muted).apply{gravity=Gravity.CENTER;setPadding(0,dp(14),0,dp(8))},match())
-        val input=EditText(this).apply{hint=tr("به‌زودی می‌توانید پیام خود را بنویسید...","Message input will be available soon...","ستتمكن من كتابة رسالتك قريباً...");isEnabled=false;textSize=13f;setTextColor(ink);setHintTextColor(muted);background=rounded(white,16,Color.rgb(220,230,240));setPadding(dp(14),dp(14),dp(14),dp(14))}
-        root.addView(input,LinearLayout.LayoutParams(-1,dp(54)).apply{topMargin=dp(12)})
-        root.addView(label(tr("اتصال به سرویس هوش مصنوعی پس از آماده‌سازی زیرساخت پاسخ‌گویی انجام می‌شود.","AI service connectivity will be added when the response backend is ready.","سيتم ربط خدمة الذكاء الاصطناعي عند تجهيز البنية الخاصة بالردود."),9f,muted).apply{gravity=Gravity.CENTER;setPadding(dp(6),dp(8),dp(6),0)},match())
+        welcome.addView(robotArt, LinearLayout.LayoutParams(dp(116), dp(124)))
+        body.addView(welcome, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+
+        val notice = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            background = rounded(white, 17, Color.rgb(218, 231, 248))
+        }
+        notice.addView(label("ⓘ", 20f, blue, true), LinearLayout.LayoutParams(dp(32), -2))
+        notice.addView(label(tr("پاسخ‌های این دستیار پس از اتصال به سرویس هوش مصنوعی فعال می‌شوند.", "Automated answers will be enabled once the AI service is connected.", "سيتم تفعيل الردود الآلية بعد ربط خدمة الذكاء الاصطناعي."), 10f, muted).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(3).toFloat(), 1f)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        body.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+
+        body.addView(label(tr("نمونهٔ گفت‌وگو", "Conversation preview", "مثال للمحادثة"), 14f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(18), 0, dp(8))
+        }, match())
+        val question = label(tr("برای آرامش دل چه دعایی بخوانم؟", "Which prayer can I read for peace of heart?", "ما الدعاء الذي أقرؤه لطمأنينة القلب؟"), 12f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = rounded(Color.rgb(218, 233, 255), 18, Color.rgb(200, 221, 250))
+        }
+        body.addView(question, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(4); marginStart = dp(35)
+        })
+        val answer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = rounded(white, 20, Color.rgb(221, 232, 246))
+        }
+        answer.addView(label(tr("برای آرامش دل، این دعای قرآنی را می‌توانید بخوانید:", "For peace of heart, you may recite this Quranic supplication:", "لطمأنينة القلب، يمكنك قراءة هذا الدعاء القرآني:"), 12f, ink).apply {
+            gravity = Gravity.RIGHT
+        }, match())
+        answer.addView(label("﴿رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي﴾", 17f, Color.rgb(20, 62, 166), true).apply {
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(dp(5), dp(13), dp(5), dp(13))
+            typeface = Typeface.create("serif", Typeface.BOLD)
+        }, match())
+        answer.addView(label(tr("پروردگارا! سینه‌ام را گشاده دار و کارم را برایم آسان گردان.", "My Lord, expand my breast and make my task easy for me.", "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي."), 12f, ink).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(4).toFloat(), 1f)
+        }, match())
+        answer.addView(label(tr("سوره طه، آیات ۲۵ و ۲۶  •  نمونه پاسخ", "Surah Taha, verses 25–26  •  Sample answer", "سورة طه، الآيتان ٢٥ و٢٦  •  إجابة نموذجية"), 10f, blue, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, 0)
+        }, match())
+        body.addView(answer, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(9); marginEnd = dp(20)
+        })
+
+        body.addView(label(tr("موضوعات کاربردی", "Explore topics", "موضوعات مقترحة"), 14f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(18), 0, dp(9))
+        }, match())
+        val topicNames = listOf(
+            tr("تفسیر یک آیه", "Verse explanation", "تفسير آية"),
+            tr("دعای آرامش", "Prayer for peace", "دعاء السكينة"),
+            tr("احکام نماز", "Prayer rulings", "أحكام الصلاة"),
+            tr("معنای یک ذکر", "Dhikr meaning", "معنى الذكر")
+        )
+        topicNames.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+            pair.forEach { topic ->
+                row.addView(label("✧  $topic", 11f, navy, true).apply {
+                    gravity = Gravity.CENTER
+                    background = rounded(white, 17, Color.rgb(215, 229, 248))
+                    setPadding(dp(5), dp(13), dp(5), dp(13))
+                }, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(4); marginEnd = dp(4); bottomMargin = dp(8)
+                })
+            }
+            body.addView(row, match())
+        }
+
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val composer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = rounded(white, 22, Color.rgb(212, 226, 246))
+            elevation = dp(4).toFloat()
+        }
+        val input = EditText(this).apply {
+            hint = tr("پاسخ‌گویی به‌زودی فعال می‌شود...", "Chat will be available soon...", "ستتوفر المحادثة قريباً...")
+            isEnabled = false
+            textSize = 12f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            background = rounded(Color.rgb(246, 249, 255), 18)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        composer.addView(input, LinearLayout.LayoutParams(0, dp(50), 1f))
+        composer.addView(label("➤", 21f, white, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(blue, 50)
+        }, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginStart = dp(8) })
+        root.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(dp(12), dp(7), dp(12), dp(10))
+        })
         setContentView(root)
     }
 

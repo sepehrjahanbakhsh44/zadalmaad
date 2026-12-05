@@ -915,6 +915,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.53" -> tr(
+            "• تثبیت امضای برنامه برای امکان نصب نسخه‌های جدید روی نسخه قبلی بدون حذف برنامه",
+            "• Stabilized app signing so future versions can install over the previous version",
+            "• تثبيت توقيع التطبيق لتثبيت الإصدارات الجديدة فوق السابقة دون حذف التطبيق"
+        )
         "0.1.52" -> tr(
             "• کوچک‌تر شدن تصویر ربات در صفحه اصلی و وسط‌چین شدن متن کنار آن",
             "• Reduced the robot image on the home screen and centered the adjacent text",

@@ -1215,6 +1215,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.54" -> tr(
+            "• بازطراحی کامل صفحه تغییرات نسخه مطابق طرح تأییدشده؛ افزودن تصویر ربات، نشان نسخه، ردیف‌های تصویری و دکمه متوجه شدم درون کادر",
+            "• Redesigned the release-notes screen to match the approved reference, with the assistant robot, version badge, illustrated update rows and an in-frame confirmation button",
+            "• إعادة تصميم صفحة ملاحظات الإصدار وفق التصميم المعتمد مع صورة الروبوت وشارة الإصدار وصفوف مرئية وزر التأكيد داخل الإطار"
+        )
         "0.1.48" -> tr(
             "• ایجاد فاصلهٔ بیشتر میان تصویر ربات و عنوان دستیار هوشمند برای چیدمان متعادل‌تر\n• هماهنگ‌سازی فونت دکمهٔ «متوجه شدم» با فونت نوشته‌های پنجره و بازطراحی کادر تغییرات نسخه با ظاهر حرفه‌ای‌تر",
             "• Added more breathing room between the robot image and assistant title for a balanced layout\n• Matched the “Got it” button typography to the release-note text and refined the update dialog with a more polished card design",
@@ -1305,56 +1310,128 @@ class MainActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
             background = GradientDrawable().apply {
-                setColor(white)
-                cornerRadius = dp(26).toFloat()
-                setStroke(dp(1), Color.rgb(205, 220, 237))
+                setColor(Color.rgb(248, 250, 255))
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2), Color.rgb(174, 190, 255))
             }
         }
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 39, 91), Color.rgb(10, 91, 166), Color.rgb(28, 137, 213))).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.rgb(92, 174, 235))
-            }
-        }
-        hero.addView(label("✧", 27f, Color.rgb(255, 224, 153), true), match())
-        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 17f, white, true), match())
-        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, Color.rgb(255, 226, 164)), match())
-        panel.addView(hero, match())
 
-        panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 15f, navy, true).apply {
+        // Reference-matched hero: robot on the left, title and version on the right.
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(12), dp(12), dp(12), dp(8))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(20, 52, 213), Color.rgb(83, 147, 255), Color.rgb(244, 247, 255))).apply {
+                cornerRadius = dp(24).toFloat()
+            }
+        }
+        val heroCopy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(4), dp(8), dp(4), dp(8))
+        }
+        heroCopy.addView(label(tr("تغییرات نسخه", "Release notes", "تغييرات الإصدار"), 23f,
+            Color.rgb(13, 24, 79), true).apply {
             gravity = Gravity.RIGHT
-            setPadding(0, dp(14), 0, dp(9))
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+            includeFontPadding = false
         }, match())
+        val versionBadge = label(persianDigits("🚀  $version"), 19f, Color.rgb(35, 40, 190), true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            background = rounded(Color.rgb(218, 218, 255), 28)
+        }
+        heroCopy.addView(versionBadge, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(12)
+        })
+        heroCopy.addView(label(tr("بهبودها و امکانات جدید", "New features and improvements", "تحسينات وميزات جديدة"),
+            12f, Color.rgb(76, 83, 132)).apply { gravity = Gravity.RIGHT }, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(9)
+        })
+        hero.addView(heroCopy, LinearLayout.LayoutParams(0, dp(172), 1f))
+        val robot = ImageView(this).apply {
+            setImageResource(R.drawable.assistant_robot)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = tr("ربات دستیار زادالمعاد", "Zad Al-Maad assistant robot", "روبوت مساعد زاد المعاد")
+        }
+        hero.addView(robot, LinearLayout.LayoutParams(dp(142), dp(172)))
+        panel.addView(hero, LinearLayout.LayoutParams(-1, dp(190)))
+
+        val sectionHeader = TextView(this).apply {
+            text = tr("چه تغییراتی داشته‌ایم؟", "What has changed?", "ما التغييرات الجديدة؟") + "   ✨"
+            textSize = 16f
+            setTextColor(white)
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(69, 173, 255), Color.rgb(48, 34, 221))).apply {
+                cornerRadius = dp(18).toFloat()
+            }
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+        }
+        panel.addView(sectionHeader, LinearLayout.LayoutParams(-1, dp(58)).apply {
+            topMargin = dp(8)
+            bottomMargin = dp(8)
+        })
 
         val notesList = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), 0, dp(4), 0)
         }
-        releaseNotesFor(version).split("\\n").filter { it.isNotBlank() }.forEach { line ->
+        val icons = listOf("▧", "Aa", "★", "⚙", "✦")
+        val subtitles = listOf(
+            tr("برای ظاهر بهتر و خوانایی بیشتر", "For a cleaner, more readable look", "لمظهر أوضح وأسهل قراءة"),
+            tr("با سایر متن برنامه", "Consistent with the app typography", "متناسق مع خطوط التطبيق"),
+            tr("با ظاهر زیباتر و مدرن‌تر", "With a more polished modern style", "بمظهر أجمل وأكثر حداثة"),
+            tr("بهبود تجربه استفاده", "A smoother user experience", "تحسين تجربة الاستخدام"),
+            tr("جزئیات تکمیلی رابط کاربری", "Additional interface refinements", "تحسينات إضافية للواجهة")
+        )
+        releaseNotesFor(version).split("\\n").filter { it.isNotBlank() }.forEachIndexed { index, rawLine ->
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(11), dp(12), dp(11))
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(248, 251, 255))
-                    cornerRadius = dp(14).toFloat()
-                    setStroke(dp(1), Color.rgb(222, 233, 245))
-                }
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(8), dp(9), dp(8), dp(9))
+                background = rounded(Color.argb(110, 255, 255, 255), 16)
             }
-            item.addView(View(this).apply { background = rounded(gold, 4) },
-                LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
-            item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply {
+            val icon = TextView(this).apply {
+                text = icons[index % icons.size]
+                textSize = if (index % icons.size == 1) 20f else 25f
+                setTextColor(if (index % 2 == 0) Color.rgb(28, 91, 225) else Color.rgb(84, 66, 221))
+                gravity = Gravity.CENTER
+                background = rounded(Color.rgb(222, 230, 255), 18, Color.rgb(195, 207, 255))
+            }
+            item.addView(icon, LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart = dp(10) })
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            copy.addView(label(rawLine.removePrefix("• ").trim(), 13f, Color.rgb(18, 22, 38), true).apply {
                 gravity = Gravity.RIGHT
-                setLineSpacing(dp(3).toFloat(), 1.05f)
+                setLineSpacing(dp(2).toFloat(), 1.0f)
                 includeFontPadding = false
-                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            notesList.addView(item, match().apply { bottomMargin = dp(8) })
+                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+            }, match())
+            copy.addView(label(subtitles[index % subtitles.size], 11f, Color.rgb(83, 88, 132)).apply {
+                gravity = Gravity.RIGHT
+                includeFontPadding = false
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            item.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+            notesList.addView(item, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(3)
+            })
+            if (index < releaseNotesFor(version).split("\\n").filter { it.isNotBlank() }.lastIndex) {
+                notesList.addView(View(this).apply { setBackgroundColor(Color.rgb(225, 228, 250)) },
+                    LinearLayout.LayoutParams(-1, dp(1)).apply {
+                        topMargin = dp(2)
+                        bottomMargin = dp(2)
+                    })
+            }
         }
 
         val notesScroll = ScrollView(this).apply {
@@ -1363,21 +1440,37 @@ class MainActivity : Activity() {
             addView(notesList)
         }
         val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
-        val notesHeight = (screenHeightDp * 0.30f).toInt().coerceIn(130, 260)
+        val notesHeight = (screenHeightDp * 0.34f).toInt().coerceIn(150, 300)
         panel.addView(notesScroll, LinearLayout.LayoutParams(-1, dp(notesHeight)))
 
-        val confirm = label(tr("متوجه شدم", "Got it", "حسناً"), 14f, white, true).apply {
+        val buttonFrame = LinearLayout(this).apply {
             gravity = Gravity.CENTER
-            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = rounded(Color.rgb(245, 246, 255), 22, Color.rgb(229, 232, 255))
+        }
+        val confirm = TextView(this).apply {
+            text = tr("متوجه شدم", "Got it", "حسناً") + "     ✓"
+            textSize = 20f
+            setTextColor(white)
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(111, 76, 220), Color.rgb(31, 100, 220))).apply {
-                cornerRadius = dp(18).toFloat()
+                intArrayOf(Color.rgb(145, 66, 246), Color.rgb(16, 91, 235))).apply {
+                cornerRadius = dp(42).toFloat()
+                setStroke(dp(2), Color.rgb(99, 164, 255))
             }
+            elevation = dp(5).toFloat()
             isClickable = true
             isFocusable = true
             setPadding(dp(16), dp(13), dp(16), dp(13))
         }
-        panel.addView(confirm, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(7) })
+        buttonFrame.addView(confirm, LinearLayout.LayoutParams(-1, dp(66)).apply {
+            leftMargin = dp(4)
+            rightMargin = dp(4)
+        })
+        panel.addView(buttonFrame, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(7)
+        })
 
         val dialog = AlertDialog.Builder(this).setView(panel).create()
         confirm.setOnClickListener {
@@ -1389,7 +1482,7 @@ class MainActivity : Activity() {
         }
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.94f).toInt(), -2)
         }
         dialog.show()
     }

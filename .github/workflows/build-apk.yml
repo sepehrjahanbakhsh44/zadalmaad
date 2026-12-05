@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - version-0.1.50-robot-smaller
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -84,8 +85,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100049
-                  versionName = "0.1.49"
+                  versionCode = 100050
+                  versionName = "0.1.50"
               }
           }
           EOF

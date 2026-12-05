@@ -318,9 +318,11 @@ class MainActivity : Activity() {
             }
             isClickable = true; isFocusable = true; setOnClickListener { showSmartAssistantChat() }
         }
-        reminder.addView(label("🤖", 28f, navy, true).apply {
-            background = rounded(Color.rgb(222,239,255), 15, Color.rgb(191,216,240)); setPadding(dp(9), dp(8), dp(9), dp(8))
-        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply { marginStart = dp(12) })
+        reminder.addView(ImageView(this).apply {
+            setImageResource(R.drawable.assistant_robot)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = tr("ربات دستیار هوشمند","AI assistant robot","روبوت المساعد الذكي")
+        }, LinearLayout.LayoutParams(dp(62), dp(62)).apply { marginStart = dp(10) })
         val assistantCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
         assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to open the chat space", "اضغط لفتح مساحة المحادثة"), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(5), 0, 0) }, match())
@@ -889,11 +891,18 @@ class MainActivity : Activity() {
         top.addView(label("‹  "+tr("بازگشت","Back","رجوع"),14f,navy,true).apply{setPadding(dp(10),dp(8),dp(10),dp(8));isClickable=true;setOnClickListener{showingQuickAccessPage=false;showHome()}},FrameLayout.LayoutParams(-2,dp(44),Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("دستیار هوشمند","AI Assistant","المساعد الذكي"),18f,navy,true),FrameLayout.LayoutParams(-1,dp(44),Gravity.CENTER));root.addView(top,match())
         val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(20),dp(22),dp(20),dp(22));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,112),Color.rgb(20,119,207))).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),gold)}}
-        hero.addView(label("🤖",42f,white,true),match());hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),match())
+        val robotArt = ImageView(this).apply {
+            setImageResource(R.drawable.assistant_robot)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = tr("تصویر ربات دستیار هوشمند","AI assistant robot","صورة روبوت المساعد الذكي")
+        }
+        hero.addView(robotArt, LinearLayout.LayoutParams(dp(220),dp(190)))
+        hero.addView(label(tr("دستیار هوشمند زادالمعاد","Zad Al-Maad AI Assistant","مساعد زاد المعاد الذكي"),17f,white,true),match())
         hero.addView(label(tr("همراهی معنوی، در فضایی آرام و محترمانه","A calm and respectful space for spiritual guidance","مساحة هادئة ومحترمة للمرافقة الإيمانية"),10f,Color.rgb(226,239,255)),match())
         root.addView(hero,match().apply{topMargin=dp(12);bottomMargin=dp(16)})
         val bubble=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(14),dp(14));background=rounded(white,18,Color.rgb(222,232,242))}
-        bubble.addView(label("🤖",23f,navy),LinearLayout.LayoutParams(dp(42),dp(42)))
+        val bubbleRobot = ImageView(this).apply { setImageResource(R.drawable.assistant_robot); scaleType=ImageView.ScaleType.FIT_CENTER; contentDescription=tr("ربات دستیار","Assistant robot","روبوت المساعد") }
+        bubble.addView(bubbleRobot,LinearLayout.LayoutParams(dp(52),dp(52)))
         bubble.addView(label(tr("سلام! فضای گفت‌وگوی هوشمند زادالمعاد آماده شده است. قابلیت دریافت پاسخ و اتصال به هوش مصنوعی در مرحله بعد فعال خواهد شد.","Welcome! The Zad Al-Maad chat space is ready. AI responses and model connectivity will be enabled in a later stage.","مرحباً! مساحة المحادثة جاهزة. سيتم تفعيل الردود الذكية والاتصال بالنموذج في مرحلة لاحقة."),12f,ink).apply{gravity=Gravity.RIGHT;setLineSpacing(dp(4).toFloat(),1f)},LinearLayout.LayoutParams(0,-2,1f))
         root.addView(bubble,match())
         root.addView(label(tr("پاسخ‌گویی خودکار در این نسخه هنوز فعال نیست.","Automated responses are not active in this version.","الردود التلقائية غير مفعلة في هذه النسخة."),10f,muted).apply{gravity=Gravity.CENTER;setPadding(0,dp(14),0,dp(8))},match())
@@ -904,6 +913,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.47" -> tr(
+            "• جایگزینی شکلک ربات دستیار هوشمند با تصویر ربات سفید و آبیِ الهام‌گرفته از طرح ارائه‌شده؛ بهبود نمایش تصویر در صفحه دستیار و کارت ورود",
+            "• Replaced the AI assistant emoji with a friendly white-and-blue robot illustration inspired by the supplied reference; improved its display on the assistant screen and entry card",
+            "• استبدال رمز المساعد بصورة روبوت ودود بالأبيض والأزرق مستوحاة من الصورة المرجعية، وتحسين عرضها في صفحة المساعد وبطاقة الدخول"
+        )
         "0.1.46" -> tr(
             """• افزودن امکان ثبت و حذف ذکرهای دلخواه و اصلاح فاصله‌گذاری و نشان انتخاب در فهرست اذکار
 • اصلاح چیدمان شمارنده و نمایش کامل راهنمای زیر آن

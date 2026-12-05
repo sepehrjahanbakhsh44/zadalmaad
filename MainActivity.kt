@@ -148,208 +148,237 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
-        window.statusBarColor = navy
+        window.statusBarColor = Color.rgb(8, 39, 133)
+        window.navigationBarColor = Color.rgb(246, 248, 255)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(canvas)
+            setBackgroundColor(Color.rgb(239, 244, 255))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-
         val scroll = ScrollView(this).apply {
             isFillViewport = false
             overScrollMode = View.OVER_SCROLL_NEVER
-            setBackgroundColor(canvas)
+            setBackgroundColor(Color.rgb(239, 244, 255))
         }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(22))
+            setPadding(dp(16), 0, dp(16), dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
-        // Premium blue identity header
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(22))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(8, 61, 143), Color.rgb(20, 119, 218), Color.rgb(7, 77, 157))
-            ).apply { cornerRadii = floatArrayOf(0f,0f,0f,0f,dp(26).toFloat(),dp(26).toFloat(),dp(26).toFloat(),dp(26).toFloat()) }
+        // Deep-blue curved brand header inspired by the supplied reference.
+        val header = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 28, 112), Color.rgb(8, 65, 190), Color.rgb(16, 104, 221))).apply {
+                cornerRadii = floatArrayOf(0f,0f,0f,0f,dp(72).toFloat(),dp(72).toFloat(),dp(72).toFloat(),dp(72).toFloat())
+            }
+            setPadding(dp(16), dp(8), dp(16), dp(14))
         }
-
-        // Center the brand against the full blue header, independently of the language action.
+        val headerContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
         val top = FrameLayout(this)
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        brand.addView(label("زادالمعاد", 25f, white, true).apply {
+        brand.addView(label("زادالمعاد", 29f, white, true).apply {
             typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
             gravity = Gravity.CENTER
-        })
-        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(232, 243, 255)).apply {
-            gravity = Gravity.CENTER
-            maxLines = 1
             includeFontPadding = false
         })
-        top.addView(brand, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
-        ).apply { leftMargin = dp(44); rightMargin = dp(44) })
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(actionIcon("⌕", tr("جستجو", "Search", "بحث")) { showSearchPopup() }.apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
-        header.addView(top, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
-        ))
-
-        // Search is opened from the header and floats above the home screen.
-        page.addView(header, match())
-
-        // Quick category chips
-        val categories = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            clipToPadding = false
-        }
-        val chipRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(16), 0, dp(18))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        listOf(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), tr("ادعیه", "Prayers", "الأدعية"), tr("اذکار", "Remembrances", "الأذكار"), tr("مناسبت‌ها", "Occasions", "المناسبات"), tr("عبادات", "Worship", "العبادات")).forEachIndexed { index, item ->
-            val chip = label(item, 12f, if (index == 0) white else navy, true).apply {
+        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 14f,
+            Color.rgb(236, 245, 255), true).apply { gravity = Gravity.CENTER })
+        top.addView(brand, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply {
+            leftMargin = dp(58); rightMargin = dp(58)
+        })
+        fun headerAction(symbol: String, description: String, action: () -> Unit): View =
+            TextView(this).apply {
+                text = symbol
+                textSize = 25f
                 gravity = Gravity.CENTER
-                setPadding(dp(18), dp(10), dp(18), dp(10))
-                background = rounded(if (index == 0) blue else white, 22,
-                    if (index == 0) gold else Color.rgb(225, 235, 243))
+                setTextColor(white)
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(35, 255, 255, 255))
+                    cornerRadius = dp(40).toFloat()
+                    setStroke(dp(1), Color.argb(120, 160, 205, 255))
+                }
+                contentDescription = description
                 isClickable = true
-                setOnClickListener { toast(item) }
+                isFocusable = true
+                setOnClickListener { action() }
             }
-            val p = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply {
-                marginStart = dp(6); marginEnd = dp(6)
-            }
-            chipRow.addView(chip, p)
-        }
-        categories.addView(chipRow)
-        page.addView(categories, match())
+        top.addView(headerAction("⌕", tr("جستجو", "Search", "بحث")) { showSearchPopup() },
+            FrameLayout.LayoutParams(dp(42), dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(headerAction("◎", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() },
+            FrameLayout.LayoutParams(dp(42), dp(42), Gravity.END or Gravity.CENTER_VERTICAL))
+        headerContent.addView(top, LinearLayout.LayoutParams(-1, dp(106)))
+        header.addView(headerContent, FrameLayout.LayoutParams(-1, -1))
+        page.addView(header, LinearLayout.LayoutParams(-1, dp(158)))
 
-        // Daily Quran verse card with a moonlit photographic background.
-        val featured = FrameLayout(this).apply {
-            background = rounded(Color.rgb(5, 24, 58), 22, gold)
-            clipToOutline = true
-            elevation = dp(4).toFloat()
+        // Horizontal category shortcuts.
+        val categoryScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val moonImage = ImageView(this).apply {
+        val categoryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(16), 0, dp(17))
+        }
+        val categories = listOf(
+            Triple("📖", tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran"),
+            Triple("🙏", tr("ادعیه", "Prayers", "الأدعية"), "prayers"),
+            Triple("📿", tr("اذکار", "Remembrances", "الأذكار"), "dhikr"),
+            Triple("▦", tr("مناسبت‌ها", "Occasions", "المناسبات"), "calendar"),
+            Triple("🕌", tr("عبادات", "Worship", "العبادات"), "worship")
+        )
+        categories.forEachIndexed { index, item ->
+            val chip = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(12), dp(8), dp(12), dp(8))
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    if (index == 0) intArrayOf(Color.rgb(18, 117, 244), Color.rgb(8, 54, 209))
+                    else intArrayOf(Color.rgb(255,255,255), Color.rgb(240,246,255))).apply {
+                    cornerRadius = dp(26).toFloat()
+                    setStroke(dp(1), Color.rgb(211, 226, 255))
+                }
+                elevation = dp(3).toFloat()
+                isClickable = true
+                setOnClickListener {
+                    when(item.third) {
+                        "quran" -> showQuranPage()
+                        "dhikr" -> showDhikrCounter()
+                        "calendar" -> showCalendarPage()
+                        "prayers" -> showQuickAccessPage()
+                        else -> showQuickAccessPage()
+                    }
+                }
+            }
+            chip.addView(label(item.first, 19f, if (index == 0) white else Color.rgb(15, 91, 195), true))
+            chip.addView(label(item.second, 11f, if (index == 0) white else navy, true).apply {
+                setPadding(dp(5), 0, 0, 0)
+            })
+            categoryRow.addView(chip, LinearLayout.LayoutParams(-2, dp(43)).apply {
+                marginStart = dp(5); marginEnd = dp(5)
+            })
+        }
+        categoryScroll.addView(categoryRow)
+        page.addView(categoryScroll, LinearLayout.LayoutParams(-1, -2))
+
+        // Daily verse feature card with existing moonlit artwork.
+        val featured = FrameLayout(this).apply {
+            background = rounded(Color.rgb(5, 24, 58), 24, Color.rgb(170, 203, 255))
+            clipToOutline = true
+            elevation = dp(5).toFloat()
+        }
+        featured.addView(ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             setImageResource(R.drawable.verse_moon)
-            contentDescription = tr("ماه درخشان در آسمان شب", "Bright moon in the night sky", "قمر مضيء في سماء الليل")
-        }
-        featured.addView(moonImage, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
-        ))
-        val shade = View(this).apply {
+            contentDescription = tr("ماه و مسجد در آسمان شب", "Moon and mosque at night", "القمر والمسجد ليلاً")
+        }, FrameLayout.LayoutParams(-1, -1))
+        featured.addView(View(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.argb(238, 3, 18, 48), Color.argb(28, 3, 18, 48)))
-        }
-        featured.addView(shade, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
-        ))
-        val verseHeading = label(tr("آیه امروز", "Verse of the day", "آية اليوم"), 15f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.RIGHT
-        }
-        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 15f, Color.rgb(255, 242, 211), true).apply {
-            gravity = Gravity.RIGHT
-            textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(2).toFloat(), 1.0f)
-            maxLines = 2
-        }
-        val verseTranslation = label("", 11f, white).apply {
-            gravity = Gravity.RIGHT
-            textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(1).toFloat(), 1.0f)
-            maxLines = 2
-        }
-        val verseReference = label("", 10f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.RIGHT
-        }
-        val verseAttribution = label(
-            tr("ترجمه: مرکز رواد، نسخه ۱.۱.۳ • منبع: QuranEnc.com",
-               "Translation: Rowwad Center, v1.0.21 • Source: QuranEnc.com",
-               "المصدر: QuranEnc.com"),
-            8f, Color.rgb(205, 220, 241)
-        ).apply { gravity = Gravity.RIGHT }
-        val featureText = LinearLayout(this).apply {
+                intArrayOf(Color.argb(215, 3, 18, 56), Color.argb(35, 3, 18, 56)))
+        }, FrameLayout.LayoutParams(-1, -1))
+        val verseColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(0, dp(8), 0, dp(8))
-            addView(verseHeading, match())
-            addView(verseArabic, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(8) })
-            addView(verseTranslation, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(7) })
-            addView(verseReference, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(6) })
-            addView(verseAttribution, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(4) })
         }
-        val textWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density * 0.70f).toInt()
-        featured.addView(featureText, FrameLayout.LayoutParams(
-            dp(textWidth.coerceAtLeast(220)), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT
-        ).apply { leftMargin = dp(16); rightMargin = dp(64) })
-        val featuredParams = match().apply {
-            height = dp(174)
-            bottomMargin = dp(18)
+        verseColumn.addView(label("📖  " + tr("آیه امروز", "Verse of the day", "آية اليوم"), 16f,
+            Color.rgb(255, 204, 91), true).apply { gravity = Gravity.RIGHT })
+        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."),
+            20f, white, true).apply {
+            gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            maxLines = 2
+            setLineSpacing(dp(3).toFloat(), 1f)
         }
-        page.addView(featured, featuredParams)
+        val verseTranslation = label("", 13f, white).apply {
+            gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            maxLines = 2
+        }
+        val verseReference = label("", 11f, Color.rgb(224, 235, 255)).apply { gravity = Gravity.CENTER }
+        verseColumn.addView(verseArabic, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(13) })
+        verseColumn.addView(verseTranslation, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        verseColumn.addView(verseReference, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        featured.addView(verseColumn, FrameLayout.LayoutParams((resources.displayMetrics.widthPixels / resources.displayMetrics.density * 0.59f).toInt().let { dp(it) }, -1,
+            Gravity.END).apply { rightMargin = dp(18); leftMargin = dp(8) })
+        page.addView(featured, LinearLayout.LayoutParams(-1, dp(202)).apply { bottomMargin = dp(18) })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        val reminder = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255,253,247), Color.rgb(239,247,255))).apply {
-                cornerRadius = dp(19).toFloat(); setStroke(dp(1), Color.rgb(224,211,177))
+        // Wide assistant banner with the same robot artwork used throughout the app.
+        val assistant = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(226, 242, 255), Color.rgb(255,255,255), Color.rgb(204,232,255))).apply {
+                cornerRadius = dp(25).toFloat()
+                setStroke(dp(1), Color.rgb(207, 225, 255))
             }
-            isClickable = true; isFocusable = true; setOnClickListener { showSmartAssistantChat() }
+            clipToOutline = true
+            elevation = dp(4).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showSmartAssistantChat() }
         }
-        reminder.addView(ImageView(this).apply {
+        val assistantCopy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(18), dp(12), dp(4), dp(12))
+        }
+        assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad Smart Assistant", "مساعد زاد المعاد الذكي"),
+            18f, Color.rgb(8, 32, 113), true).apply { gravity = Gravity.RIGHT })
+        assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to enter the chat", "اضغط للدخول إلى المحادثة"),
+            13f, Color.rgb(13, 61, 143), true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(8), 0, 0)
+        })
+        val enter = TextView(this).apply {
+            text = "➜"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(white)
+            background = rounded(Color.rgb(20, 77, 222), 40)
+        }
+        assistantCopy.addView(enter, LinearLayout.LayoutParams(dp(52), dp(52)).apply { topMargin = dp(12) })
+        assistant.addView(assistantCopy, FrameLayout.LayoutParams((resources.displayMetrics.widthPixels / resources.displayMetrics.density * 0.61f).toInt().let { dp(it) }, -1, Gravity.START))
+        assistant.addView(ImageView(this).apply {
             setImageResource(R.drawable.assistant_robot)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = tr("ربات دستیار هوشمند","AI assistant robot","روبوت المساعد الذكي")
-        }, LinearLayout.LayoutParams(dp(62), dp(62)).apply { marginStart = dp(10) })
-        val assistantCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
-        assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to open the chat space", "اضغط لفتح مساحة المحادثة"), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(5), 0, 0) }, match())
-        reminder.addView(assistantCopy, LinearLayout.LayoutParams(0, -2, 1f))
-        reminder.addView(label("‹", 25f, blue, true), LinearLayout.LayoutParams(dp(24), -2))
-        page.addView(reminder, match().apply { bottomMargin = dp(18) })
+            contentDescription = tr("ربات دستیار هوشمند زادالمعاد", "Zad Al-Maad assistant robot", "روبوت مساعد زاد المعاد")
+        }, FrameLayout.LayoutParams(dp(168), dp(188), Gravity.END or Gravity.BOTTOM))
+        page.addView(assistant, LinearLayout.LayoutParams(-1, dp(198)).apply { bottomMargin = dp(22) })
 
-        page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
-            gravity = Gravity.RIGHT
-            setPadding(dp(2), 0, dp(2), dp(12))
-        }, match())
+        // Quick access title with thin decorative rules.
+        val quickTitle = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val ruleColor = Color.rgb(160, 183, 245)
+        quickTitle.addView(View(this).apply { setBackgroundColor(ruleColor) },
+            LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginEnd = dp(14) })
+        quickTitle.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 20f, Color.rgb(10, 31, 111), true))
+        quickTitle.addView(View(this).apply { setBackgroundColor(ruleColor) },
+            LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(14) })
+        page.addView(quickTitle, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
 
         val tiles = listOf(
-            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "۞", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
-            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "✧", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
-            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "☾", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
-            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "✦", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
-            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "▦", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
-            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "◉", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
-        )
-        val tileGradients = listOf(
-            intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174)),
-            intArrayOf(Color.rgb(18, 76, 111), Color.rgb(25, 132, 151)),
-            intArrayOf(Color.rgb(65, 45, 105), Color.rgb(111, 69, 145)),
-            intArrayOf(Color.rgb(103, 61, 38), Color.rgb(155, 101, 48)),
-            intArrayOf(Color.rgb(29, 75, 85), Color.rgb(43, 125, 119)),
-            intArrayOf(Color.rgb(55, 66, 105), Color.rgb(86, 103, 151))
+            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "📖", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
+            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "📄", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
+            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "🙏", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
+            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "🕌", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
+            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "🗓️", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
+            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "📿", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
         )
         tiles.chunked(2).forEachIndexed { rowIndex, pair ->
             val row = LinearLayout(this).apply {
@@ -362,75 +391,62 @@ class MainActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
-                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    setPadding(dp(10), dp(8), dp(10), dp(8))
                     background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                        intArrayOf(Color.WHITE, Color.rgb(239, 246, 255))).apply {
-                        cornerRadius = dp(20).toFloat()
-                        setStroke(dp(1), Color.rgb(205, 222, 247))
+                        intArrayOf(Color.rgb(255,255,255), Color.rgb(240,245,255))).apply {
+                        cornerRadius = dp(21).toFloat()
+                        setStroke(dp(1), Color.rgb(207, 222, 255))
                     }
                     elevation = dp(4).toFloat()
                     isClickable = true
                     isFocusable = true
                     setOnClickListener {
-                        val usageKey = when (tile.title) {
-                            tr("قرآن کریم", "Holy Quran", "القرآن الكريم") -> "quran"
-                            tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير") -> "tafsir"
-                            tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات") -> "prayers"
-                            tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات") -> "worship"
-                            tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات") -> "calendar"
-                            else -> "dhikr"
+                        val usageKey = when (tileIndex) {
+                            0 -> "quran"; 1 -> "tafsir"; 2 -> "prayers"
+                            3 -> "worship"; 4 -> "calendar"; else -> "dhikr"
                         }
                         recordUsage(usageKey)
-                        if (usageKey == "dhikr") showDhikrCounter()
-                        else if (usageKey == "calendar") showCalendarPage()
-                        else if (usageKey == "quran") showQuranPage()
-                        else showQuickAccessPage()
+                        when (usageKey) {
+                            "dhikr" -> showDhikrCounter()
+                            "calendar" -> showCalendarPage()
+                            "quran" -> showQuranPage()
+                            else -> showQuickAccessPage()
+                        }
                     }
                 }
-                val icon = label(tile.symbol, 26f, Color.rgb(16, 91, 181), true).apply {
+                card.addView(label(tile.symbol, 34f, Color.rgb(20, 95, 205), true).apply {
                     gravity = Gravity.CENTER
-                    background = rounded(Color.rgb(226, 239, 255), 17, Color.rgb(205, 225, 250))
-                }
-                card.addView(icon, LinearLayout.LayoutParams(dp(56), dp(56)))
-                val tileCopy = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(10), 0, 0, 0)
-                }
-                tileCopy.addView(label(tile.title, 13f, navy, true).apply {
-                    gravity = Gravity.RIGHT
+                    background = rounded(Color.rgb(231, 240, 255), 40)
+                }, LinearLayout.LayoutParams(dp(72), dp(72)))
+                card.addView(label(tile.title, 15f, Color.rgb(8, 25, 82), true).apply {
+                    gravity = Gravity.CENTER
                     maxLines = 2
-                }, match())
-                tileCopy.addView(label(tile.subtitle, 9f, muted).apply {
-                    gravity = Gravity.RIGHT
-                    setPadding(0, dp(4), 0, 0)
-                    maxLines = 1
-                }, match())
-                card.addView(tileCopy, LinearLayout.LayoutParams(0, -2, 1f))
-                val p = LinearLayout.LayoutParams(0, dp(94), 1f).apply {
-                    marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
-                }
-                row.addView(card, p)
+                    setPadding(dp(8), 0, dp(4), 0)
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(card, LinearLayout.LayoutParams(0, dp(104), 1f).apply {
+                    marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(10)
+                })
             }
-            page.addView(row, match())
+            page.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
-
-        page.addView(label(tr("زادالمعاد  •  طراحی توسط سپهر جهانبخش", "Zad Al-Maad • Designed by Sepehr Jahanbakhsh", "زاد المعاد • تصميم سپهر جهانبخش"), 11f, muted).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, dp(14), 0, dp(8))
-        }, match())
+        page.addView(View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(162, 199, 255), Color.rgb(203, 190, 255), Color.rgb(162, 199, 255)))
+        }, LinearLayout.LayoutParams(-1, dp(12)).apply { topMargin = dp(3) })
 
         scroll.addView(page)
-        root.addView(scroll, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // Fixed bottom navigation
+        // Bottom navigation: Home remains visibly selected.
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(6), dp(8), dp(6))
-            background = rounded(white, 22, Color.rgb(224, 233, 245))
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(250, 251, 255))
+                cornerRadii = floatArrayOf(dp(24).toFloat(),dp(24).toFloat(),dp(24).toFloat(),dp(24).toFloat(),0f,0f,0f,0f)
+                setStroke(dp(1), Color.rgb(223, 231, 255))
+            }
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -439,52 +455,31 @@ class MainActivity : Activity() {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(4), dp(5), dp(4), dp(5))
-                background = rounded(if (item.third) Color.rgb(231, 240, 255) else white, 18)
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                background = rounded(if (item.third) Color.rgb(230, 238, 255) else Color.TRANSPARENT, 20)
                 isClickable = true
                 setOnClickListener {
-                    if (item.second == tr("تقویم", "Calendar", "التقويم")) {
-                        recordUsage("calendar")
-                        showCalendarPage()
-                    } else if (item.second == tr("درباره ما", "About us", "من نحن")) {
-                        showAboutPage()
-                    } else toast(item.second)
+                    when (item.second) {
+                        tr("تقویم", "Calendar", "التقويم") -> { recordUsage("calendar"); showCalendarPage() }
+                        tr("درباره ما", "About us", "من نحن") -> showAboutPage()
+                        else -> if (!item.third) toast(item.second)
+                    }
                 }
             }
-            cell.addView(label(item.first, 22f, if (item.third) blue else muted, true))
-            cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third))
-            nav.addView(cell, LinearLayout.LayoutParams(0, dp(56), 1f))
+            cell.addView(label(item.first, 25f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), true))
+            cell.addView(label(item.second, 11f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), item.third))
+            nav.addView(cell, LinearLayout.LayoutParams(0, dp(62), 1f))
         }
-        root.addView(nav, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
-        ))
-        // Reveal the home screen with a restrained, staggered entrance.
-        // The small upward motion and fade create depth without slowing navigation.
+        root.addView(nav, LinearLayout.LayoutParams(-1, dp(78)))
         for (index in 0 until page.childCount) {
-            page.getChildAt(index).apply {
-                alpha = 0f
-                translationY = dp(14).toFloat()
-            }
+            page.getChildAt(index).apply { alpha = 0f; translationY = dp(10).toFloat() }
         }
-        nav.alpha = 0f
-        nav.translationY = dp(8).toFloat()
         setContentView(root)
         for (index in 0 until page.childCount) {
-            page.getChildAt(index).animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay(index * 42L)
-                .setDuration(460)
-                .setInterpolator(DecelerateInterpolator(1.7f))
-                .start()
+            page.getChildAt(index).animate().alpha(1f).translationY(0f)
+                .setStartDelay(index * 28L).setDuration(380)
+                .setInterpolator(DecelerateInterpolator(1.6f)).start()
         }
-        nav.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setStartDelay(180)
-            .setDuration(420)
-            .setInterpolator(DecelerateInterpolator(1.7f))
-            .start()
         showReleaseNotes()
     }
 

@@ -84,8 +84,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100053
-                  versionName = "0.1.53"
+                  versionCode = 100054
+                  versionName = "0.1.54"
               }
           }
           EOF
@@ -101,6 +101,7 @@ jobs:
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
 # Build v0.1.47 release with assistant robot artwork
+# Build v0.1.54 with approved release-notes dialog redesign
 
 # Build APK with premium home cards and dedicated Quran Arabic typography
 

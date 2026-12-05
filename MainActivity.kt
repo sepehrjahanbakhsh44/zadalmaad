@@ -827,16 +827,60 @@ class MainActivity : Activity() {
                 }.show()
         }
         quranSearch.setOnClickListener {
-            val options = arrayOf(tr("انتخاب سوره", "Choose surah", "اختر سورة"), tr("شماره آیه", "Ayah number", "رقم الآية"), tr("شماره صفحه", "Page number", "رقم الصفحة"), tr("شماره جزء", "Juz number", "رقم الجزء"), tr("شماره حزب", "Hizb number", "رقم الحزب"))
-            AlertDialog.Builder(this).setTitle(tr("جست‌وجو در قرآن کریم", "Find in the Holy Quran", "البحث في القرآن الكريم")).setItems(options) { _, which ->
-                when (which) {
-                    0 -> AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة")).setItems(surahNames) { _, index -> loadSurah(index + 1) }.show()
-                    1 -> promptQuranNumber("ayah")
-                    2 -> promptQuranNumber("page")
-                    3 -> promptQuranNumber("juz")
-                    4 -> promptQuranNumber("hizb")
+            val options = arrayOf(
+                tr("انتخاب سوره", "Choose a surah", "اختر سورة"),
+                tr("رفتن به آیه", "Go to ayah", "الانتقال إلى الآية"),
+                tr("رفتن به صفحه", "Go to page", "الانتقال إلى الصفحة"),
+                tr("رفتن به جزء", "Go to juz", "الانتقال إلى الجزء"),
+                tr("رفتن به حزب", "Go to hizb", "الانتقال إلى الحزب")
+            )
+            val panel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(18), dp(18), dp(18), dp(16))
+                background = rounded(Color.rgb(248, 251, 255), 24, Color.rgb(207, 220, 235))
+            }
+            val hero = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(18), dp(14), dp(18))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(5, 43, 102), Color.rgb(17, 112, 190), Color.rgb(8, 75, 150))).apply {
+                    cornerRadius = dp(19).toFloat()
+                    setStroke(dp(1), gold)
                 }
-            }.show()
+            }
+            hero.addView(label("۞", 30f, Color.rgb(255, 224, 153), true), match())
+            hero.addView(label(tr("جست‌وجو در قرآن کریم", "Explore the Holy Quran", "استكشف القرآن الكريم"), 17f, white, true), match())
+            hero.addView(label(tr("مستقیم به بخش دلخواه بروید", "Jump directly to a location", "انتقل مباشرة إلى الموضع المطلوب"), 10f, Color.rgb(225, 239, 255)), match())
+            panel.addView(hero, match())
+            val searchDialog = AlertDialog.Builder(this).setView(panel).create()
+            options.forEachIndexed { index, caption ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(15), dp(12), dp(15), dp(12))
+                    background = rounded(Color.WHITE, 15, Color.rgb(219, 229, 239))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        searchDialog.dismiss()
+                        when (index) {
+                            0 -> AlertDialog.Builder(this@MainActivity).setTitle(tr("انتخاب سوره", "Choose surah", "اختر سورة")).setItems(surahNames) { _, selected -> loadSurah(selected + 1) }.show()
+                            1 -> promptQuranNumber("ayah")
+                            2 -> promptQuranNumber("page")
+                            3 -> promptQuranNumber("juz")
+                            else -> promptQuranNumber("hizb")
+                        }
+                    }
+                }
+                row.addView(label(listOf("۞", "۝", "▤", "◈", "◇")[index], 21f, gold, true), LinearLayout.LayoutParams(dp(38), dp(38)))
+                row.addView(label(caption, 14f, navy, true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(label("‹", 22f, blue, true))
+                panel.addView(row, LinearLayout.LayoutParams(-1, dp(58)).apply { topMargin = dp(8) })
+            }
+            searchDialog.show()
+            searchDialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            searchDialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), -2)
         }
         surahPicker.setOnClickListener { AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة")).setItems(surahNames) { _, which -> loadSurah(which + 1) }.show() }
         loadSurah(1)

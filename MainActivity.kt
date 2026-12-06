@@ -401,12 +401,12 @@ class MainActivity : Activity() {
         }, match())
 
         val tiles = listOf(
-            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "۞", tr("تلاوت و مطالعه", "Recitation and reading", "التلاوة والقراءة")),
-            Tile(tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير"), "✧", tr("معانی آیات", "Meanings of verses", "معاني الآيات")),
-            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "☾", tr("مناجات و زیارت", "Supplications and visits", "المناجاة والزيارة")),
-            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "✦", tr("راهنمای اعمال", "Worship guidance", "دليل العبادات")),
-            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "▦", tr("روزهای ویژه", "Special days", "الأيام الخاصة")),
-            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "◉", tr("ذکر و صلوات", "Dhikr and Salawat", "الذكر والصلوات"))
+            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "", ""),
+            Tile(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "", ""),
+            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "", ""),
+            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "", ""),
+            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "", ""),
+            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "", "")
         )
         val tileGradients = listOf(
             intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174)),
@@ -440,7 +440,7 @@ class MainActivity : Activity() {
                     setOnClickListener {
                         val usageKey = when (tile.title) {
                             tr("قرآن کریم", "Holy Quran", "القرآن الكريم") -> "quran"
-                            tr("ترجمه و تفسیر", "Translation & Tafsir", "الترجمة والتفسير") -> "tafsir"
+                            tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني") -> "stories"
                             tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات") -> "prayers"
                             tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات") -> "worship"
                             tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات") -> "calendar"
@@ -453,17 +453,12 @@ class MainActivity : Activity() {
                         else showQuickAccessPage()
                     }
                 }
-                val icon = label(tile.symbol, 27f, Color.rgb(255, 226, 164)).apply {
+                card.addView(label(tile.title, 16f, white, true).apply {
                     gravity = Gravity.CENTER
-                    background = rounded(Color.argb(34, 255, 255, 255), 17,
-                        Color.argb(115, 255, 226, 164))
-                }
-                card.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
-                card.addView(label(tile.title, 14f, white, true).apply {
-                    setPadding(0, dp(9), 0, dp(3))
-                })
-                card.addView(label(tile.subtitle, 10f, Color.rgb(224, 237, 249)))
-                val p = LinearLayout.LayoutParams(0, dp(144), 1f).apply {
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                    setPadding(dp(4), dp(8), dp(4), dp(8))
+                }, LinearLayout.LayoutParams(-1, -1))
+                val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
                 row.addView(card, p)
@@ -664,15 +659,16 @@ class MainActivity : Activity() {
             isFocusable = true
         }
         root.addView(quranSearch, LinearLayout.LayoutParams(-1, dp(40)).apply { bottomMargin = dp(8) })
-        val surahBanner = label("", 22f, Color.rgb(45, 37, 26), true).apply {
+        val surahBanner = label("", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             typeface = quranArabicTypeface
             setPadding(dp(12), dp(13), dp(12), dp(13))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(31, 82, 143), Color.rgb(225, 190, 112), Color.rgb(31, 82, 143))).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174), Color.rgb(7, 48, 105))).apply {
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(2), Color.rgb(196, 158, 79))
+                setStroke(dp(2), Color.rgb(205, 164, 79))
             }
+            elevation = dp(3).toFloat()
         }
         root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(66)).apply { bottomMargin = dp(10) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
@@ -717,12 +713,20 @@ class MainActivity : Activity() {
             text = when (language) { "en" -> "Translation source: QuranEnc.com"; "ar" -> "المصدر: QuranEnc.com"; else -> "منبع ترجمه: QuranEnc.com" }
             setPadding(0, dp(12), 0, 0)
         }, match())
-        val pageFooter = label("", 17f, gold, true).apply {
+        val pageFooter = label("", 15f, Color.rgb(255, 231, 184), true).apply {
             gravity = Gravity.CENTER
-            setPadding(0, dp(24), 0, dp(12))
-            typeface = quranArabicTypeface
+            setPadding(dp(28), dp(11), dp(28), dp(11))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(8, 48, 105), Color.rgb(19, 105, 174))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(205, 164, 79))
+            }
+            elevation = dp(3).toFloat()
         }
-        body.addView(pageFooter, match())
+        body.addView(pageFooter, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER
+            topMargin = dp(12)
+        })
         val navigation = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -778,7 +782,7 @@ class MainActivity : Activity() {
                 if (language != "ar" && translated.isNotBlank()) {
                     if (translationPage.isNotEmpty()) translationPage.append("\n\n")
                     val name = surahObject?.optString("name", "") ?: ""
-                    translationPage.append(persianDigits(name + "، " + ayahNumber)).append(" ـ ").append(translated)
+                    translationPage.append(persianDigits(ayahNumber.toString())).append(" ـ ").append(translated)
                 }
             }
             arabic.text = arabicPage
@@ -788,7 +792,7 @@ class MainActivity : Activity() {
                 persianDigits(surahNames[firstSurah - 1] + "  •  " + tr("آیات", "Ayahs", "آيات") + " " + firstAyah + "–" + lastAyah)
             else
                 persianDigits(surahNames[firstSurah - 1] + " " + firstAyah + "  تا  " + surahNames[lastSurah - 1] + " " + lastAyah)
-            pageFooter.text = "۞  " + tr("صفحهٔ ", "Page ", "صفحة ") + persianDigits(currentPage.toString()) + "  ۞"
+            pageFooter.text = tr("صفحهٔ ", "Page ", "صفحة ") + persianDigits(currentPage.toString())
             previous.isEnabled = currentPage > 1
             next.isEnabled = currentPage < 604
             previous.alpha = if (previous.isEnabled) 1f else 0.4f
@@ -855,7 +859,7 @@ class MainActivity : Activity() {
                             val firstSurahNumber = first?.optJSONObject("surah")?.optInt("number", 1) ?: 1
                             surah = firstSurahNumber.coerceIn(1, 114)
                             surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
-                            surahBanner.text = "۞     " + surahNames[surah - 1] + "     ۞"
+                            surahBanner.text = surahNames[surah - 1]
                             val firstJuz = first?.optInt("juz", 1) ?: 1
                             if (firstJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(firstJuz.toString()) + "   ↕"
                             renderPage()
@@ -876,7 +880,7 @@ class MainActivity : Activity() {
         fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
             surah = number.coerceIn(1, 114)
             surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
-            surahBanner.text = "۞     " + surahNames[surah - 1] + "     ۞"
+            surahBanner.text = surahNames[surah - 1]
             arabic.text = tr("در حال یافتن صفحه سوره...", "Finding surah page...", "جارٍ تحديد صفحة السورة...")
             translation.text = ""
             Thread {

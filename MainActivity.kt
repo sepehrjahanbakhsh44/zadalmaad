@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -511,8 +512,8 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▦", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
+        listOf(Triple("home", tr("خانه", "Home", "الرئيسية"), true), Triple("calendar", tr("تقویم", "Calendar", "التقويم"), false),
+            Triple("about", tr("درباره ما", "About us", "من نحن"), false), Triple("game", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -528,7 +529,8 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            cell.addView(label(item.first, 22f, if (item.third) blue else muted, true))
+            cell.addView(navigationIcon(item.first), LinearLayout.LayoutParams(dp(30), dp(30)))
+
             cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third))
             nav.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f))
         }
@@ -565,6 +567,92 @@ class MainActivity : Activity() {
         showReleaseNotes()
     }
 
+
+    private fun navigationIcon(kind: String): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        private fun fill(color: Int) {
+            paint.style = Paint.Style.FILL
+            paint.color = color
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            val u = minOf(width, height).toFloat() * 0.88f
+
+            when (kind) {
+                "home" -> {
+                    // Warm roof, blue walls, sunny door and pale windows.
+                    fill(Color.rgb(255, 174, 76))
+                    canvas.drawRoundRect(RectF(cx + u*.20f, cy-u*.43f, cx+u*.34f, cy-u*.15f), u*.035f, u*.035f, paint)
+                    val roof = Path().apply {
+                        moveTo(cx-u*.47f, cy-u*.015f)
+                        lineTo(cx-u*.39f, cy-u*.12f)
+                        lineTo(cx, cy-u*.48f)
+                        lineTo(cx+u*.39f, cy-u*.12f)
+                        lineTo(cx+u*.47f, cy-u*.015f)
+                        close()
+                    }
+                    fill(Color.rgb(245, 132, 66))
+                    canvas.drawPath(roof, paint)
+                    fill(Color.rgb(55, 145, 224))
+                    canvas.drawRoundRect(RectF(cx-u*.34f, cy-u*.08f, cx+u*.34f, cy+u*.42f), u*.06f, u*.06f, paint)
+                    fill(Color.rgb(255, 220, 119))
+                    canvas.drawRoundRect(RectF(cx-u*.085f, cy+u*.16f, cx+u*.085f, cy+u*.42f), u*.035f, u*.035f, paint)
+                    fill(Color.rgb(224, 247, 255))
+                    canvas.drawRoundRect(RectF(cx-u*.25f, cy+u*.035f, cx-u*.10f, cy+u*.18f), u*.025f, u*.025f, paint)
+                    canvas.drawRoundRect(RectF(cx+u*.10f, cy+u*.035f, cx+u*.25f, cy+u*.18f), u*.025f, u*.025f, paint)
+                    fill(Color.rgb(255, 183, 72))
+                    canvas.drawCircle(cx+u*.045f, cy+u*.29f, u*.018f, paint)
+                }
+                "calendar" -> {
+                    fill(Color.rgb(54, 145, 218))
+                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy+u*.40f), u*.12f, u*.12f, paint)
+                    fill(Color.rgb(250, 119, 99))
+                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy-u*.10f), u*.12f, u*.12f, paint)
+                    fill(Color.rgb(255, 224, 125))
+                    canvas.drawRoundRect(RectF(cx-u*.25f, cy-u*.49f, cx-u*.14f, cy-u*.20f), u*.05f, u*.05f, paint)
+                    canvas.drawRoundRect(RectF(cx+u*.14f, cy-u*.49f, cx+u*.25f, cy-u*.20f), u*.05f, u*.05f, paint)
+                    val dots = intArrayOf(Color.WHITE, Color.WHITE, Color.rgb(255,220,125), Color.WHITE, Color.rgb(255,220,125), Color.WHITE)
+                    var index = 0
+                    for (row in 0..1) for (col in 0..2) {
+                        fill(dots[index++])
+                        val x = cx-u*.23f+col*u*.23f
+                        val y = cy+u*.025f+row*u*.20f
+                        canvas.drawRoundRect(RectF(x-u*.055f,y-u*.045f,x+u*.055f,y+u*.045f),u*.025f,u*.025f,paint)
+                    }
+                }
+                "about" -> {
+                    fill(Color.rgb(25, 137, 125))
+                    canvas.drawCircle(cx, cy+u*.025f, u*.43f, paint)
+                    fill(Color.rgb(54, 190, 160))
+                    canvas.drawCircle(cx, cy-u*.015f, u*.37f, paint)
+                    fill(Color.WHITE)
+                    canvas.drawCircle(cx, cy-u*.17f, u*.055f, paint)
+                    paint.style = Paint.Style.STROKE
+                    paint.color = Color.WHITE
+                    paint.strokeWidth = u*.105f
+                    paint.strokeCap = Paint.Cap.ROUND
+                    canvas.drawLine(cx, cy-u*.015f, cx, cy+u*.22f, paint)
+                    paint.style = Paint.Style.FILL
+                    canvas.drawRoundRect(RectF(cx-u*.13f,cy+u*.18f,cx+u*.13f,cy+u*.27f),u*.045f,u*.045f,paint)
+                }
+                else -> {
+                    fill(Color.rgb(116, 92, 205))
+                    canvas.drawRoundRect(RectF(cx-u*.46f,cy-u*.27f,cx+u*.46f,cy+u*.29f),u*.22f,u*.22f,paint)
+                    fill(Color.WHITE)
+                    canvas.drawRoundRect(RectF(cx-u*.31f,cy-u*.045f,cx-u*.09f,cy+u*.045f),u*.025f,u*.025f,paint)
+                    canvas.drawRoundRect(RectF(cx-u*.245f,cy-u*.11f,cx-u*.155f,cy+u*.11f),u*.025f,u*.025f,paint)
+                    fill(Color.rgb(255,205,87))
+                    canvas.drawCircle(cx+u*.20f,cy-u*.055f,u*.075f,paint)
+                    fill(Color.rgb(255,112,111))
+                    canvas.drawCircle(cx+u*.32f,cy+u*.09f,u*.075f,paint)
+                }
+            }
+        }
+    }
 
     private fun showSearchPopup() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }
@@ -2598,298 +2686,3 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         hero.addView(label("✧", 34f, Color.rgb(255,224,153), true), match())
         hero.addView(label("زادالمعاد", 28f, white, true).apply { typeface = loadLalezar() }, match())
-        hero.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 13f, Color.rgb(230,242,255)), match())
-        hero.addView(label(tr("روایتی از ایمان، اندیشه و همراهی", "A journey of faith, reflection and companionship", "رحلة إيمان وتأمل ورفقة"), 10f, Color.rgb(255,226,164)), match())
-        content.addView(hero, match())
-        content.addView(label(tr("داستان شکل‌گیری زادالمعاد", "The story of Zad Al-Maad", "قصة زاد المعاد"), 16f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(20), 0, dp(10)) }, match())
-        val story = listOf(
-            "زادالمعاد با یک ایده ساده شکل گرفت: فراهم کردن همراهی معنوی و دسترسی آسان به محتوای ارزشمند دینی در زندگی روزمره.",
-            "هدف این بود که قرآن، دعاها، اذکار، مناسبت‌ها و راهنمای عبادات در محیطی منظم و خوش‌ساخت کنار یکدیگر قرار بگیرند.",
-            "این برنامه برای کوتاه‌تر کردن فاصله میان علاقه‌مندان به معارف اسلامی و منابع کاربردی و قابل استفاده طراحی شد.",
-            "سادگی در دسترسی، خوانایی متن‌ها و آرامش بصری از اصول مهم طراحی زادالمعاد بوده‌اند.",
-            "در مسیر ساخت، تلاش شد تجربه‌ای فراهم شود که هم برای استفاده روزانه مناسب باشد و هم مسیر رشد و یادگیری را آسان کند.",
-            "تقویم شمسی و قمری، آیه روز و ابزارهای یادآوری، برای پیوند دادن زمان روزمره با لحظه‌های معنوی در نظر گرفته شده‌اند.",
-            "پشت این تجربه، ماه‌ها تلاش شبانه‌روزی، آزمون، بازبینی و بهبود مستمر قرار دارد.",
-            "این مسیر چندماهه با پیگیری و کوشش سپهر جهانبخش پیش رفته تا ایده اولیه به محصولی قابل استفاده تبدیل شود.",
-            "زادالمعاد همچنان با نگاه به بازخورد کاربران و نیازهای واقعی آنان توسعه پیدا می‌کند.",
-            "امید ما این است که این برنامه همراهی کوچک اما ماندگار برای لحظه‌های تلاوت، دعا، یاد خدا و آرامش شما باشد."
-        )
-        story.forEachIndexed { index, paragraph ->
-            val card = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)); background = rounded(white, 15, Color.rgb(228,235,242)); elevation = dp(1).toFloat() }
-            card.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -1))
-            card.addView(label(paragraph, 14f, ink).apply {
-                gravity = Gravity.RIGHT
-                setLineSpacing(dp(4).toFloat(), 1.05f)
-                typeface = loadSahel()
-                includeFontPadding = true
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        }
-        content.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 13f, navy, true).apply { setPadding(0, dp(14), 0, dp(10)) }, match())
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
-    }
-
-    private fun showCalendarPage() {
-        showingQuickAccessPage = true
-        recordUsage("calendar")
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("تقویم و مناسبت‌ها", "Calendar & occasions", "التقويم والمناسبات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        root.addView(top, match())
-        if (Build.VERSION.SDK_INT < 24) {
-            root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            setContentView(root); return
-        }
-        val scroll = ScrollView(this).apply { isFillViewport = true }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
-        val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
-        val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
-        val lunarLocale = android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura")
-        val today = java.util.Date()
-        val offset = intArrayOf(0)
-        var selectedDate = today
-        val reminders = getSharedPreferences("calendar_reminders", MODE_PRIVATE)
-        fun key(date: java.util.Date) = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(date)
-        fun events(date: java.util.Date): List<String> {
-            val p = android.icu.util.Calendar.getInstance(solarLocale).apply { time = date }
-            val h = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = date }
-            val sm = p.get(android.icu.util.Calendar.MONTH) + 1
-            val sd = p.get(android.icu.util.Calendar.DAY_OF_MONTH)
-            val lm = h.get(android.icu.util.Calendar.MONTH) + 1
-            val ld = h.get(android.icu.util.Calendar.DAY_OF_MONTH)
-            val out = mutableListOf<String>()
-            if (sm == 1 && sd == 1) out.add("نوروز")
-            if (sm == 1 && sd == 13) out.add("روز طبیعت")
-            when (lm to ld) {
-                1 to 1 -> out.add("آغاز سال قمری")
-                1 to 10 -> out.add("عاشورای حسینی")
-                2 to 20 -> out.add("اربعین حسینی")
-                3 to 17 -> out.add("میلاد پیامبر اکرم (ص)")
-                7 to 13 -> out.add("ولادت امام علی (ع)")
-                8 to 15 -> out.add("ولادت امام مهدی (عج)")
-                9 to 1 -> out.add("آغاز ماه مبارک رمضان")
-                9 to 21 -> out.add("شهادت امیرالمؤمنین (ع)")
-                10 to 1 -> out.add("عید سعید فطر")
-                12 to 10 -> out.add("عید قربان")
-                12 to 18 -> out.add("عید غدیر خم")
-            }
-            return out
-        }
-        fun renderMonth() {
-            content.removeAllViews()
-            val monthCal = android.icu.util.Calendar.getInstance(solarLocale).apply {
-                time = today; set(android.icu.util.Calendar.DAY_OF_MONTH, 1); add(android.icu.util.Calendar.MONTH, offset[0])
-            }
-            val month = monthCal.get(android.icu.util.Calendar.MONTH)
-            val year = monthCal.get(android.icu.util.Calendar.YEAR)
-            val chosenSolar = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
-            val chosenLunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = selectedDate }
-            val hero = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(14), dp(16), dp(14))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7,48,112), Color.rgb(20,119,207), Color.rgb(8,75,151))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
-                elevation = dp(4).toFloat()
-            }
-            hero.addView(label(tr("تاریخ انتخاب‌شده", "Selected date", "التاريخ المحدد"), 11f, Color.rgb(224,239,255)), match())
-            hero.addView(label(persianDigits(chosenSolar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + solarNames[chosenSolar.get(android.icu.util.Calendar.MONTH)] + " " + persianDigits(chosenSolar.get(android.icu.util.Calendar.YEAR).toString()), 20f, white, true), match())
-            hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(255,226,164), true), match())
-            content.addView(hero, match())
-            val monthBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, dp(12), 0, dp(7)) }
-            fun arrow(symbol: String, delta: Int) = label(symbol, 24f, navy, true).apply {
-                background = rounded(white, 13, Color.rgb(224,232,241)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
-                setOnClickListener { offset[0] += delta; renderMonth() }
-            }
-            monthBar.addView(arrow("›", 1), LinearLayout.LayoutParams(dp(46), dp(40)))
-            monthBar.addView(label(solarNames[month] + " " + persianDigits(year.toString()), 16f, navy, true), LinearLayout.LayoutParams(0, dp(40), 1f))
-            monthBar.addView(arrow("‹", -1), LinearLayout.LayoutParams(dp(46), dp(40)))
-            content.addView(monthBar, match())
-            val weekdays = arrayOf("ش","ی","د","س","چ","پ","ج")
-            val weekRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-            weekdays.forEach { weekRow.addView(label(it, 11f, muted, true), LinearLayout.LayoutParams(0, dp(30), 1f)) }
-            content.addView(weekRow, match())
-            val first = (monthCal.get(android.icu.util.Calendar.DAY_OF_WEEK) - android.icu.util.Calendar.SATURDAY + 7) % 7
-            val days = monthCal.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH)
-            val cells = ((first + days + 6) / 7) * 7
-            var day = 1
-            for (week in 0 until cells / 7) {
-                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-                for (col in 0..6) {
-                    val idx = week * 7 + col
-                    val cell: View = if (idx < first || day > days) label("", 12f, muted) else {
-                        val n = day++
-                        val dcal = monthCal.clone() as android.icu.util.Calendar
-                        dcal.set(android.icu.util.Calendar.DAY_OF_MONTH, n)
-                        val d = dcal.time
-                        val lunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = d }
-                        val selected = key(d) == key(selectedDate)
-                        val todayCell = key(d) == key(today)
-                        val hasReminder = !reminders.getString(key(d), "").isNullOrBlank()
-                        LinearLayout(this).apply {
-                            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
-                            background = rounded(if (selected) Color.rgb(222,239,255) else white, 10, if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
-                            isClickable = true
-                            addView(label(persianDigits(n.toString()), 14f, if (selected) blue else ink, true), match())
-                            addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
-                            if (hasReminder) addView(View(this@MainActivity).apply { background = rounded(gold, 3) }, LinearLayout.LayoutParams(dp(16), dp(2)))
-                            setOnClickListener { selectedDate = d; renderMonth() }
-                        }
-                    }
-                    row.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(2); marginEnd = dp(2); bottomMargin = dp(3) })
-                }
-                content.addView(row, match())
-            }
-            content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  نقطه: یادآور", "Large: Solar  •  Small: lunar  •  Dot: reminder", "الكبير: شمسي  •  الصغير: هجري  •  النقطة: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
-            val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(white, 18, Color.rgb(225,233,241)) }
-            panel.addView(label(tr("مناسبت‌ها و یادآوری روز", "Daily occasions & reminder", "مناسبات وتذكير اليوم"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
-            val todaysEvents = events(selectedDate)
-            val saved = reminders.getString(key(selectedDate), "") ?: ""
-            if (todaysEvents.isEmpty() && saved.isBlank()) panel.addView(label(tr("مناسبتی برای این روز ثبت نشده است.", "No occasion is listed for this date.", "لا توجد مناسبة مدرجة لهذا اليوم."), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(9), 0, 0) }, match())
-            todaysEvents.forEach { event -> panel.addView(label("✦  " + event, 12f, ink, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match()) }
-            if (saved.isNotBlank()) panel.addView(label("◷  " + saved, 12f, blue, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match())
-            val add = label((if (saved.isBlank()) "＋  " else "✎  ") + tr("ثبت یا ویرایش یادآوری", "Add or edit reminder", "إضافة أو تعديل تذكير"), 12f, blue, true).apply {
-                background = rounded(Color.rgb(235,246,255), 13, Color.rgb(202,225,246)); setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true
-                setOnClickListener {
-                    val dialogPanel = LinearLayout(this@MainActivity).apply {
-                        orientation = LinearLayout.VERTICAL
-                        setPadding(dp(20), dp(18), dp(20), dp(16))
-                        background = rounded(white, 24, Color.rgb(224, 232, 241))
-                    }
-                    val dialogHero = LinearLayout(this@MainActivity).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER
-                        setPadding(dp(14), dp(17), dp(14), dp(17))
-                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                            intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207))).apply {
-                            cornerRadius = dp(19).toFloat()
-                            setStroke(dp(1), gold)
-                        }
-                    }
-                    dialogHero.addView(label("◷", 28f, Color.rgb(255, 226, 164), true), match())
-                    dialogHero.addView(label(tr("یادآوری روزانه شما", "Your personal reminder", "تذكيرك الشخصي"), 17f, white, true).apply {
-                        typeface = loadSahel()
-                    }, match())
-                    val solarForDialog = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
-                    val dateTitle = persianDigits(solarForDialog.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " +
-                        solarNames[solarForDialog.get(android.icu.util.Calendar.MONTH)] + " " +
-                        persianDigits(solarForDialog.get(android.icu.util.Calendar.YEAR).toString())
-                    dialogHero.addView(label(dateTitle, 12f, Color.rgb(230, 242, 255)), match())
-                    dialogPanel.addView(dialogHero, match())
-                    dialogPanel.addView(label(tr("متن یادآوری", "Reminder text", "نص التذكير"), 14f, navy, true).apply {
-                        gravity = Gravity.RIGHT
-                        typeface = loadSahel()
-                        setPadding(0, dp(17), 0, dp(8))
-                    }, match())
-                    val input = EditText(this@MainActivity).apply {
-                        setText(saved)
-                        hint = tr("برای این روز یادداشتی بنویسید...", "Write a note for this day...", "اكتب ملاحظة لهذا اليوم...")
-                        minLines = 3
-                        maxLines = 5
-                        textSize = 15f
-                        gravity = Gravity.TOP or Gravity.RIGHT
-                        setTextColor(ink)
-                        setHintTextColor(muted)
-                        typeface = loadSahel()
-                        setPadding(dp(14), dp(13), dp(14), dp(13))
-                        background = rounded(Color.rgb(246, 250, 254), 15, Color.rgb(210, 225, 239))
-                    }
-                    dialogPanel.addView(input, LinearLayout.LayoutParams(-1, -2))
-                    dialogPanel.addView(label(tr("یادآوری فقط روی همین دستگاه ذخیره می‌شود.", "This reminder is saved on this device only.", "يُحفظ هذا التذكير على هذا الجهاز فقط."), 10f, muted).apply {
-                        gravity = Gravity.RIGHT
-                        setPadding(0, dp(9), 0, 0)
-                    }, match())
-                    val reminderDialog = AlertDialog.Builder(this@MainActivity)
-                        .setView(dialogPanel)
-                        .setPositiveButton(tr("ذخیره یادآوری", "Save reminder", "حفظ التذكير")) { _, _ ->
-                            val value = input.text.toString().trim()
-                            if (value.isBlank()) reminders.edit().remove(key(selectedDate)).apply()
-                            else reminders.edit().putString(key(selectedDate), value).apply()
-                            renderMonth()
-                        }
-                        .setNegativeButton(if (saved.isNotBlank()) tr("حذف", "Delete", "حذف") else tr("انصراف", "Cancel", "إلغاء")) { _, _ ->
-                            if (saved.isNotBlank()) {
-                                reminders.edit().remove(key(selectedDate)).apply()
-                                renderMonth()
-                            }
-                        }
-                        .create()
-                    reminderDialog.setOnShowListener {
-                        reminderDialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(blue)
-                        reminderDialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(if (saved.isNotBlank()) Color.rgb(190, 65, 65) else muted)
-                    }
-                    reminderDialog.show()
-                }
-            }
-            panel.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-            content.addView(panel, match())
-        }
-        renderMonth()
-        setContentView(root)
-    }
-
-    private fun loadSahel(): Typeface = bodyTypeface
-
-    private fun toast(value: String) {
-        Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
-
-    private fun match() = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-    )
-
-    private fun rounded(color: Int, radius: Int, stroke: Int? = null) =
-        GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(radius).toFloat()
-            if (stroke != null) setStroke(dp(1), stroke)
-        }
-
-    private fun westernDigits(value: String): String = value.map { ch ->
-        when (ch) {
-            '۰' -> '0'; '۱' -> '1'; '۲' -> '2'; '۳' -> '3'; '۴' -> '4'
-            '۵' -> '5'; '۶' -> '6'; '۷' -> '7'; '۸' -> '8'; '۹' -> '9'
-            '٠' -> '0'; '١' -> '1'; '٢' -> '2'; '٣' -> '3'; '٤' -> '4'
-            '٥' -> '5'; '٦' -> '6'; '٧' -> '7'; '٨' -> '8'; '٩' -> '9'
-            else -> ch
-        }
-    }.joinToString("")
-
-    private fun persianDigits(value: String): String {
-        if (language != "fa") return value
-        val digits = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
-        return value.map { ch -> if (ch in '0'..'9') digits[ch - '0'] else ch }.joinToString("")
-    }
-
-    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
-        TextView(this).apply {
-            text = persianDigits(value)
-            textSize = size
-            setTextColor(color)
-            gravity = Gravity.CENTER
-            setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
-            includeFontPadding = false
-        }
-
-    private fun actionIcon(symbol: String, description: String, action: () -> Unit) =
-        label(symbol, 24f, white, true).apply {
-            contentDescription = description
-            gravity = Gravity.CENTER
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
-            isClickable = true
-            setOnClickListener { action() }
-        }
-}

@@ -3538,13 +3538,21 @@ private object CalendarDateNotification {
         }
         paint.color = android.graphics.Color.rgb(17, 103, 207)
         canvas.drawCircle(center, center, size * 0.517f, paint)
-        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        paint.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
         paint.textAlign = android.graphics.Paint.Align.CENTER
-        paint.textSize = if (day.length >= 2) size * 0.5655f else size * 0.696f
+        // 65% larger than v0.1.86's two-digit text size; compress only horizontally
+        // when needed so the enlarged Persian day number stays inside the blue circle.
+        paint.textSize = if (day.length >= 2) size * 0.933075f else size * 1.1484f
         paint.color = android.graphics.Color.WHITE
         val metrics = paint.fontMetrics
         val baseline = center - (metrics.ascent + metrics.descent) / 2f
+        val textWidth = paint.measureText(day)
+        val availableWidth = size * 0.88f
+        val horizontalScale = if (textWidth > availableWidth) availableWidth / textWidth else 1f
+        canvas.save()
+        canvas.scale(horizontalScale, 1f, center, baseline)
         canvas.drawText(day, center, baseline, paint)
+        canvas.restore()
         return bitmap
     }
 
@@ -3562,11 +3570,15 @@ private object CalendarDateNotification {
         else android.app.Notification.Builder(context)
         val details = "تاریخ شمسی\n$solarDate\nتاریخ قمری\n$lunarDate"
         val solarDay = solarDate.substringBefore("|").trim().ifBlank { solarDate.take(2) }
-        // The small icon is only the app's calendar glyph; the single numbered badge
-        // is the large icon, which Android places at the trailing edge of the notification.
+        // Android requires a small-icon slot. Supply a fully transparent bitmap so
+        // no calendar/emoji glyph or second circle appears; keep only the numbered
+        // blue large icon in the notification content.
         val badgeBitmap = dayBadgeBitmap(solarDay, 128)
+        val transparentSmallIcon = android.graphics.Bitmap.createBitmap(
+            64, 64, android.graphics.Bitmap.Config.ARGB_8888
+        )
         val notificationBuilder = builder
-        notificationBuilder.setSmallIcon(android.R.drawable.ic_menu_my_calendar)
+        notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(transparentSmallIcon))
         notificationBuilder.setLargeIcon(badgeBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")

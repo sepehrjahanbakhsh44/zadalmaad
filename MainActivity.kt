@@ -3498,12 +3498,11 @@ private object CalendarDateNotification {
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
         val details = "تاریخ شمسی\n$solarDate\nتاریخ قمری\n$lunarDate"
-        val notification = builder
+        val notificationBuilder = builder
             .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
             .setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText("شمسی  |  $solarDate")
-            .setSubText("تقویم روزانه")
             .setStyle(android.app.Notification.BigTextStyle()
                 .setBigContentTitle("زادالمعاد  •  $weekday")
                 .bigText(details)
@@ -3516,7 +3515,8 @@ private object CalendarDateNotification {
             .setCategory(android.app.Notification.CATEGORY_REMINDER)
             .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
             .setPriority(android.app.Notification.PRIORITY_LOW)
-            .build()
+        if (android.os.Build.VERSION.SDK_INT >= 24) notificationBuilder.setSubText("تقویم روزانه")
+        val notification = notificationBuilder.build()
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(NOTIFICATION_ID, notification)
     }

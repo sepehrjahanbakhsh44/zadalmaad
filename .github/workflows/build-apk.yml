@@ -168,20 +168,27 @@ jobs:
                   })
           if len(flat) != 6236:
               raise SystemExit("Unexpected Quran ayah count: " + str(len(flat)))
-          translations = {}
-          for edition, key in (("persian","persian_ih"),("english","english_rwwad")):
-              table = {}
-              for sn in range(1,115):
-                  payload = get_json(f"https://quranenc.com/api/v1/translation/sura/{key}/{sn}")
-                  rows = payload.get("result", [])
+          from concurrent.futures import ThreadPoolExecutor
+          def fetch_translation(args):
+              edition, key, sn = args
+              payload = get_json(f"https://quranenc.com/api/v1/translation/sura/{key}/{sn}")
+              rows = payload.get("result", [])
+              return edition, sn, rows
+          translations = {"persian": {}, "english": {}}
+          requests = [(edition, key, sn)
+                      for edition, key in (("persian","persian_ih"),("english","english_rwwad"))
+                      for sn in range(1,115)]
+          with ThreadPoolExecutor(max_workers=16) as pool:
+              for edition, sn, rows in pool.map(fetch_translation, requests):
+                  table = translations[edition]
                   for row in rows:
                       aya = str(row.get("aya","")).strip()
                       text = str(row.get("translation","")).strip()
                       if aya and text:
                           table[f"{sn}:{aya}"] = text
+          for edition, table in translations.items():
               if len(table) < 6000:
                   raise SystemExit(f"Incomplete {edition} translation: {len(table)}")
-              translations[edition] = table
           with open("app/src/main/assets/quran_offline.json","w",encoding="utf-8") as out:
               json.dump({"ayahs":flat, **translations},out,ensure_ascii=False,separators=(",",":"))
           with open("app/src/main/assets/QURAN_DATA_SOURCES.txt","w",encoding="utf-8") as out:

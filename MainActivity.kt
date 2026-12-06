@@ -1892,7 +1892,7 @@ class MainActivity : Activity() {
         val search = EditText(this).apply {
             hint = tr("جست‌وجو در عنوان، پرسش و پاسخ...", "Search titles, questions and answers...", "ابحث في العناوين والأسئلة والأجوبة...")
             textSize = 13f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(ink)
             setHintTextColor(muted)
             typeface = bodyTypeface

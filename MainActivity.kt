@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
     }
     private fun offlineAyahs(): org.json.JSONArray = offlineQuranData.optJSONArray("ayahs") ?: org.json.JSONArray()
-    private fun offlineTranslationMap(): JSONObject = offlineQuranData.optJSONObject(if (language == "en") "english" else "persian") ?: JSONObject()
+    private fun offlineTranslationMap(): JSONObject = if (language == "ar") JSONObject() else offlineQuranData.optJSONObject(if (language == "en") "english" else "persian") ?: JSONObject()
     private fun offlineVerse(surahNumber: Int, ayahNumber: Int): JSONObject? {
         val ayahs = offlineAyahs()
         for (i in 0 until ayahs.length()) {
@@ -1805,9 +1805,9 @@ class MainActivity : Activity() {
     }
     private fun releaseNotesFor(version: String): String = when (version) {
         "0.1.73" -> tr(
-            "• بازنویسی متن تغییرات نسخه بر اساس قابلیت‌ها و اصلاحات واقعی همان انتشار\n• وسط‌چین شدن عنوان و توضیح «کیهان، همراه قرآنی هوشمند» در صفحه دستیار هوشمند\n• افزودن بسم‌الله‌الرحمن‌الرحیم در ابتدای صفحه مطالعه هر دعا و زیارت",
-            "• Updated release notes to describe the actual changes in each release\n• Centered Kihaan’s smart Quran companion title and description on the assistant screen\n• Added the Bismillah opening to each prayer and ziyarat detail page",
-            "• تحديث ملاحظات الإصدار لتصف التغييرات الفعلية لكل إصدار\n• توسيط عنوان كيهان ووصفه في صفحة المساعد الذكي\n• إضافة البسملة في بداية صفحة تفاصيل كل دعاء وزيارة"
+            "• قرار گرفتن متن کامل قرآن، ترجمه فارسی و انگلیسی و اطلاعات صفحات و اجزاء درون APK؛ مطالعه قرآن و آیه روزانه بدون اینترنت\n• افزودن متن کامل و ترجمه فارسی ۹ دعای منتخب و زیارت از منبع مفاتیح‌الجنان به‌صورت آفلاین، با نمایش بسم‌الله در ابتدای متن\n• وسط‌چین شدن عنوان و توضیح «کیهان، همراه قرآنی هوشمند» در صفحه دستیار\n• به‌روزرسانی توضیحات تغییرات نسخه بر اساس اصلاحات واقعی هر انتشار",
+            "• Bundled the complete Quran, Persian and English translations, and page/juz metadata in the APK for offline reading and daily verses\n• Added nine complete selected prayers and ziyarat with Persian translations from Mafatih al-Jinan, available offline with Bismillah\n• Centered the Kihaan smart Quran companion heading and description\n• Updated release notes to reflect actual release changes",
+            "• تضمين القرآن كاملاً وترجمتيه الفارسية والإنجليزية وبيانات الصفحات والأجزاء داخل ملف APK للقراءة دون اتصال\n• إضافة تسعة أدعية وزيارات مختارة كاملة مع ترجمتها الفارسية من مفاتيح الجنان، متاحة دون اتصال مع البسملة\n• توسيط عنوان ووصف كيهان المرافق القرآني الذكي\n• تحديث ملاحظات الإصدار لتعكس التغييرات الفعلية"
         )
         "0.1.68" -> tr(
             "• بازطراحی مطالعه قرآن بر اساس صفحات واقعی مصحف؛ نمایش جداگانه آیات هر صفحه، پیمایش صفحه‌به‌صفحه و درج شماره صفحه در پایین مصحف",

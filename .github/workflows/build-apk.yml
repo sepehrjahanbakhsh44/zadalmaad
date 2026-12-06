@@ -9,6 +9,7 @@ on:
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text
       - version-0.1.54-ui-polish
+      - version-0.1.60-constant-ticker
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -111,8 +112,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100059
-                  versionName = "0.1.59"
+                  versionCode = 100060
+                  versionName = "0.1.60"
               }
           }
           EOF

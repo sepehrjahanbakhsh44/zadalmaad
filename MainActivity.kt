@@ -7,6 +7,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Build
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.drawable.ColorDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -89,31 +92,53 @@ class MainActivity : Activity() {
             contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
             isClickable = true
             isFocusable = true
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                if (isDarkTheme) intArrayOf(Color.rgb(31, 48, 77), Color.rgb(10, 25, 50))
-                else intArrayOf(Color.rgb(255, 232, 173), Color.rgb(221, 169, 77))).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(1), Color.rgb(255, 232, 177))
-            }
-            elevation = dp(4).toFloat()
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
-        val symbol = TextView(this).apply {
-            text = if (isDarkTheme) "☀" else "☾"
-            textSize = 25f
-            gravity = Gravity.CENTER
-            setTextColor(if (isDarkTheme) Color.rgb(255, 224, 151) else Color.rgb(9, 49, 103))
-            isClickable = false
+        val icon = object : View(this) {
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                style = Paint.Style.FILL
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+            }
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f
+                val cy = height / 2f
+                val r = dp(8).toFloat()
+                if (isDarkTheme) {
+                    // A clean crescent, drawn as a single vector-like path.
+                    val crescent = Path().apply {
+                        moveTo(cx + r * 0.34f, cy - r * 1.05f)
+                        cubicTo(cx - r * 0.55f, cy - r * 0.92f, cx - r * 0.82f, cy + r * 0.12f, cx - r * 0.18f, cy + r * 0.82f)
+                        cubicTo(cx + r * 0.34f, cy + r * 1.18f, cx + r * 0.98f, cy + r * 0.76f, cx + r * 1.02f, cy + r * 0.12f)
+                        cubicTo(cx + r * 0.76f, cy + r * 0.48f, cx + r * 0.27f, cy + r * 0.43f, cx + r * 0.03f, cy + r * 0.05f)
+                        cubicTo(cx - r * 0.23f, cy - r * 0.37f, cx - r * 0.06f, cy - r * 0.82f, cx + r * 0.34f, cy - r * 1.05f)
+                        close()
+                    }
+                    canvas.drawPath(crescent, paint)
+                } else {
+                    paint.strokeWidth = dp(1.7).toFloat()
+                    paint.style = Paint.Style.STROKE
+                    for (i in 0 until 8) {
+                        val angle = Math.PI * i / 4.0
+                        val inner = r * 1.28f
+                        val outer = r * 1.72f
+                        canvas.drawLine(
+                            cx + kotlin.math.cos(angle).toFloat() * inner,
+                            cy + kotlin.math.sin(angle).toFloat() * inner,
+                            cx + kotlin.math.cos(angle).toFloat() * outer,
+                            cy + kotlin.math.sin(angle).toFloat() * outer,
+                            paint
+                        )
+                    }
+                    paint.style = Paint.Style.FILL
+                    canvas.drawCircle(cx, cy, r, paint)
+                }
+            }
         }
-        button.addView(symbol, FrameLayout.LayoutParams(-1, -1))
-        val sparkle = TextView(this).apply {
-            text = if (isDarkTheme) "✦" else "✧"
-            textSize = 10f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            isClickable = false
-        }
-        button.addView(sparkle, FrameLayout.LayoutParams(dp(14), dp(14), Gravity.TOP or Gravity.END))
+        button.addView(icon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
         return button
     }
 
@@ -273,7 +298,9 @@ class MainActivity : Activity() {
         top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(themeToggleButton(), FrameLayout.LayoutParams(dp(46), dp(46), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(themeToggleButton().apply {
+            translationY = -dp(3).toFloat()
+        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
@@ -1286,6 +1313,14 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.63" -> tr(
+            "• بازطراحی نماد تغییر حالت شب و روز با طرح برداری حرفه‌ای ماه و خورشید
+• یکسان‌سازی اندازه ۳۶dp، قاب و محل قرارگیری کلید تغییر حالت شب و روز با کلید تغییر زبان در سربرگ صفحه اصلی",
+            "• Replaced the night/day toggle artwork with a crisp custom moon-and-sun vector-style icon
+• Matched its 36dp size, frame and header placement precisely to the language button",
+            "• إعادة تصميم رمز الوضع الليلي والنهاري برسم متجهي أنيق للقمر والشمس
+• توحيد حجمه 36dp وإطاره وموضعه تماماً مع زر تغيير اللغة في رأس الصفحة الرئيسية"
+        )
         "0.1.62" -> tr(
             "• کوچک‌شدن ۳۰ درصدی محتوای آیکون برنامه نسبت به نسخه ۰.۱.۶۱، با حفظ مرکزیت، طرح و پس‌زمینه",
             "• Reduced the launcher artwork by 30% from v0.1.61 while preserving its centered layout, design and background",

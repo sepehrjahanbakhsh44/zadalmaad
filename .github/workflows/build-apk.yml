@@ -13,6 +13,7 @@ on:
       - version-0.1.72-prayers-navigation-quran-header
       - version-0.1.73-release-notes-assistant-prayers
       - version-0.1.77-offline-game-stories-version
+      - version-0.1.78-3d-navigation-icons
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -39,16 +40,14 @@ jobs:
         with:
           path: ~/.android/zad-al-maad-debug.keystore
           key: zad-al-maad-android-debug-signing-key-v1
-      - name: Ensure persistent Android signing key exists
+      - name: Verify restored v0.1.77 persistent signing key
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -s "$HOME/.android/zad-al-maad-debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/zad-al-maad-debug.keystore" \
-              -storepass android -alias zadalmaad \
-              -keypass android -dname "CN=ZadAlMaad Android,O=ZadAlMaad,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          test -s "$HOME/.android/zad-al-maad-debug.keystore" || {
+            echo "ERROR: The original v0.1.77 signing key was not restored. Refusing to generate a replacement key."
+            exit 1
+          }
+          keytool -list -keystore "$HOME/.android/zad-al-maad-debug.keystore" \
+            -storepass android -alias zadalmaad >/dev/null
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork
@@ -241,13 +240,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100077
-                  versionName = "0.1.77"
+                  versionCode = 100078
+                  versionName = "0.1.78"
               }
           }
           EOF
-          grep -q 'versionCode = 100077' app/build.gradle.kts
-          grep -q 'versionName = "0.1.77"' app/build.gradle.kts
+          grep -q 'versionCode = 100078' app/build.gradle.kts
+          grep -q 'versionName = "0.1.78"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

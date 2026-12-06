@@ -2266,9 +2266,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
     private fun releaseNotesFor(version: String): String = when (version) {
         "0.1.79" -> tr(
-            "• تبدیل آیکون تغییر حالت شب و روز به نماد سه‌بعدی ماه و خورشید با سایه، برجستگی و نورپردازی؛ حفظ عملکرد و ذخیره انتخاب کاربر\\n• تبدیل آیکون تغییر زبان به کره زمین سه‌بعدی با خطوط طول و عرض جغرافیایی و جلوه براق؛ حفظ انتخاب زبان فارسی، انگلیسی و عربی\\n• حفظ آیکون‌های سه‌بعدی نوار پایین از نسخه ۰٫۱٫۷۸ و تمام محتوای قبلی برنامه",
-            "• Redesigned the dark/light mode control as a 3D sun-and-moon icon with depth, highlights and shadows while preserving its behavior and saved preference\\n• Redesigned the language control as a glossy 3D globe with latitude and longitude lines; Persian, English and Arabic selection remains unchanged\\n• Retained the 3D bottom navigation icons from 0.1.78 and all existing app content",
-            "• إعادة تصميم زر الوضع الليلي والنهاري بأيقونة ثلاثية الأبعاد للشمس والقمر مع الظلال والإضاءة مع الحفاظ على الوظيفة والإعداد المحفوظ\\n• إعادة تصميم زر اللغة ككرة أرضية ثلاثية الأبعاد لامعة مع خطوط الطول والعرض مع الحفاظ على اللغات الفارسية والإنجليزية والعربية\\n• الإبقاء على أيقونات التنقل ثلاثية الأبعاد من الإصدار 0.1.78 وجميع محتويات التطبيق السابقة"
+            "• تبدیل آیکون تغییر حالت شب و روز به نماد سه‌بعدی ماه و خورشید با سایه، برجستگی و نورپردازی؛ حفظ عملکرد و ذخیره انتخاب کاربر\n• تبدیل آیکون تغییر زبان به کره زمین سه‌بعدی با خطوط طول و عرض جغرافیایی و جلوه براق؛ حفظ انتخاب زبان فارسی، انگلیسی و عربی\n• حفظ آیکون‌های سه‌بعدی نوار پایین از نسخه ۰٫۱٫۷۸ و تمام محتوای قبلی برنامه",
+            "• Redesigned the dark/light mode control as a 3D sun-and-moon icon with depth, highlights and shadows while preserving its behavior and saved preference\n• Redesigned the language control as a glossy 3D globe with latitude and longitude lines; Persian, English and Arabic selection remains unchanged\n• Retained the 3D bottom navigation icons from 0.1.78 and all existing app content",
+            "• إعادة تصميم زر الوضع الليلي والنهاري بأيقونة ثلاثية الأبعاد للشمس والقمر مع الظلال والإضاءة مع الحفاظ على الوظيفة والإعداد المحفوظ\n• إعادة تصميم زر اللغة ككرة أرضية ثلاثية الأبعاد لامعة مع خطوط الطول والعرض مع الحفاظ على اللغات الفارسية والإنجليزية والعربية\n• الإبقاء على أيقونات التنقل ثلاثية الأبعاد من الإصدار 0.1.78 وجميع محتويات التطبيق السابقة"
         )
 
         "0.1.80" -> tr(

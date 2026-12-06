@@ -5,15 +5,9 @@ on:
   push:
     branches:
       - main
-      - version-0.1.50-robot-smaller
-      - version-0.1.51-robot-shift-right
-      - version-0.1.52-home-robot-smaller-centered-text
-      - version-0.1.68-mushaf-page-layout
-      - version-0.1.71-stories-reading-refinement
-      - version-0.1.72-prayers-navigation-quran-header
-      - version-0.1.73-release-notes-assistant-prayers
-      - version-0.1.77-offline-game-stories-version
       - version-0.1.54-ui-polish
+      - version-78
+      - version-79
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -39,16 +33,10 @@ jobs:
         with:
           path: ~/.android/zad-al-maad-debug.keystore
           key: zad-al-maad-android-debug-signing-key-v1
-      - name: Ensure persistent Android signing key exists
+      - name: Verify restored version-52 signing key
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -s "$HOME/.android/zad-al-maad-debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/zad-al-maad-debug.keystore" \
-              -storepass android -alias zadalmaad \
-              -keypass android -dname "CN=ZadAlMaad Android,O=ZadAlMaad,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          test -s "$HOME/.android/zad-al-maad-debug.keystore" || { echo "::error::The original v0.1.52 signing key was not restored from the GitHub Actions cache. Refusing to create a different key because that would break app updates."; exit 1; }
+          keytool -list -keystore "$HOME/.android/zad-al-maad-debug.keystore" -storepass android -alias zadalmaad
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork
@@ -58,6 +46,10 @@ jobs:
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
+          mkdir -p app/src/main/assets
+          curl -fL --retry 3 --retry-all-errors -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36" -H "Referer: https://www.leader.ir/fa/book/2" "https://www.leader.ir/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA" -o app/src/main/assets/fiqh_source.epub
+          unzip -t app/src/main/assets/fiqh_source.epub >/dev/null
+          test -s app/src/main/assets/fiqh_source.epub
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
@@ -71,140 +63,15 @@ jobs:
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
-          # Reduce launcher artwork by 30% relative to v0.1.61, preserving the original art and centered alignment.
-          mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi
-          cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
-          <inset xmlns:android="http://schemas.android.com/apk/res/android"
-              android:drawable="@drawable/zadalmaad_art"
-              android:insetLeft="19.2%"
-              android:insetTop="19.2%"
-              android:insetRight="19.2%"
-              android:insetBottom="19.2%" />
-          EOF
+          # Provide a density-independent launcher icon from the supplied artwork.
+          mkdir -p app/src/main/res/mipmap-anydpi
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
-          <inset xmlns:android="http://schemas.android.com/apk/res/android"
-              android:drawable="@drawable/zadalmaad_launcher_foreground"
-              android:insetLeft="0%"
-              android:insetTop="0%"
-              android:insetRight="0%"
-              android:insetBottom="0%" />
+          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+              android:src="@drawable/zadalmaad_art"
+              android:gravity="center" />
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
-          test -s app/src/main/res/drawable/zadalmaad_launcher_foreground.xml
-          # Adaptive launcher artwork and Android 12+ splash-screen icon use the same reduced foreground.
-          mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/values-v31
-          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/launcher_background" />
-              <foreground android:drawable="@drawable/zadalmaad_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-          cat > app/src/main/res/values/launcher_colors.xml <<'EOF'
-          <resources>
-              <color name="launcher_background">#083D8F</color>
-          </resources>
-          EOF
-          cat > app/src/main/res/values/styles.xml <<'EOF'
-          <resources>
-              <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:colorAccent">#1167CF</item>
-                  <item name="android:windowActionModeOverlay">true</item>
-              </style>
-              <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
-                  <item name="android:colorAccent">#D5A64E</item>
-                  <item name="android:windowActionModeOverlay">true</item>
-              </style>
-          </resources>
-          EOF
-          cat > app/src/main/res/values-v31/styles.xml <<'EOF'
-          <resources>
-              <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:colorAccent">#1167CF</item>
-                  <item name="android:windowSplashScreenBackground">#FFFFFF</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">#FFFFFF</item>
-                  <item name="android:windowSplashScreenAnimationDuration">350</item>
-              </style>
-              <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
-                  <item name="android:colorAccent">#D5A64E</item>
-                  <item name="android:windowSplashScreenBackground">#121926</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">#121926</item>
-                  <item name="android:windowSplashScreenAnimationDuration">350</item>
-              </style>
-          </resources>
-          EOF
-      - name: Bundle complete Quran and translations for offline use
-        working-directory: zad_al_maad_android
-        run: |
-          mkdir -p app/src/main/assets
-          python3 - <<'PY'
-          import json, time, urllib.request
-          def get_json(url):
-              last = None
-              for attempt in range(5):
-                  try:
-                      req = urllib.request.Request(url, headers={"User-Agent":"ZadAlMaad-Offline-Quran/1.0"})
-                      with urllib.request.urlopen(req, timeout=40) as response:
-                          return json.loads(response.read().decode("utf-8"))
-                  except Exception as exc:
-                      last = exc
-                      time.sleep(2 + attempt * 2)
-              raise last
-          q = get_json("https://api.alquran.cloud/v1/quran/quran-uthmani")
-          ayahs = q.get("data", {}).get("surahs", [])
-          flat = []
-          for surah in ayahs:
-              meta = {"number": surah["number"], "name": surah["name"], "englishName": surah.get("englishName","")}
-              for a in surah.get(" ayahs", surah.get("ayahs", [])):
-                  flat.append({
-                      "number": a.get("number"),
-                      "numberInSurah": a.get("numberInSurah"),
-                      "text": a.get("text",""),
-                      "page": a.get("page",1),
-                      "juz": a.get("juz",1),
-                      "hizbQuarter": a.get("hizbQuarter",1),
-                      "surah": meta
-                  })
-          if len(flat) != 6236:
-              raise SystemExit("Unexpected Quran ayah count: " + str(len(flat)))
-          from concurrent.futures import ThreadPoolExecutor
-          def fetch_translation(args):
-              edition, key, sn = args
-              payload = get_json(f"https://quranenc.com/api/v1/translation/sura/{key}/{sn}")
-              rows = payload.get("result", [])
-              return edition, sn, rows
-          translations = {"persian": {}, "english": {}}
-          requests = [(edition, key, sn)
-                      for edition, key in (("persian","persian_ih"),("english","english_rwwad"))
-                      for sn in range(1,115)]
-          with ThreadPoolExecutor(max_workers=16) as pool:
-              for edition, sn, rows in pool.map(fetch_translation, requests):
-                  table = translations[edition]
-                  for row in rows:
-                      aya = str(row.get("aya","")).strip()
-                      text = str(row.get("translation","")).strip()
-                      if aya and text:
-                          table[f"{sn}:{aya}"] = text
-          for edition, table in translations.items():
-              if len(table) < 6000:
-                  raise SystemExit(f"Incomplete {edition} translation: {len(table)}")
-          with open("app/src/main/assets/quran_offline.json","w",encoding="utf-8") as out:
-              json.dump({"ayahs":flat, **translations},out,ensure_ascii=False,separators=(",",":"))
-          with open("app/src/main/assets/QURAN_DATA_SOURCES.txt","w",encoding="utf-8") as out:
-              out.write("Arabic Uthmani text and page/juz metadata: AlQuran Cloud API (Quran edition quran-uthmani).\n")
-              out.write("Persian translation: QuranEnc, persian_ih, Rowwad Translation Center, version 1.1.3. English translation: QuranEnc, english_rwwad.\n")
-              out.write("This bundled data is used locally; the Quran reading and daily verse do not require network access.\n")
-          print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
-          PY
-          test -s app/src/main/assets/quran_offline.json
-          python3 -m py_compile ../scripts/build_offline_prayers.py
-          python3 ../scripts/build_offline_prayers.py
-          curl -fL --retry 3 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
-          echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
-          test -s app/src/main/assets/prayers_offline.json
-          test -s app/src/main/assets/MAFATIH_LICENSE.txt
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
@@ -241,13 +108,11 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100077
-                  versionName = "0.1.77"
+                  versionCode = 100079
+                  versionName = "0.1.79"
               }
           }
           EOF
-          grep -q 'versionCode = 100077' app/build.gradle.kts
-          grep -q 'versionName = "0.1.77"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -260,6 +125,10 @@ jobs:
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
 # Build v0.1.47 release with assistant robot artwork
+# Build v0.1.55 with home screen redesigned from supplied reference
+# Build v0.1.56 with right-hand reference layout corrections
+# Build v0.1.57 with redesigned release notes dialog
+# Build v0.1.54 with approved release-notes dialog redesign
 
 # Build APK with premium home cards and dedicated Quran Arabic typography
 

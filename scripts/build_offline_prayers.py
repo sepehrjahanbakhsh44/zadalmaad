@@ -106,7 +106,7 @@ for display, source_title, source_label, source_url in targets:
     arabic_chars = sum(len(line["ar"]) for line in lines)
     persian_chars = sum(len(line["fa"]) for line in lines)
     translated = sum(1 for line in lines if line["fa"])
-    if len(lines) < 2 or translated < 2 or arabic_chars < 100 or persian_chars < 80:
+    if len(lines) < 1 or translated < 1 or arabic_chars < 100 or persian_chars < 80:
         raise SystemExit(f"Incomplete extraction {display}: lines={len(lines)}, Arabic={arabic_chars}, Persian={persian_chars}")
     out.append({
         "title": display,

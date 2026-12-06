@@ -1166,6 +1166,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.80" -> tr(
+            "• بازطراحی آیکون‌های خانه، تقویم و درباره ما با جزئیات دوبعدی و رنگ‌های شاد، هماهنگ با سبک آیکون بازی؛ بدون تغییر در عملکرد بخش‌ها",
+            "• Refined the Home, Calendar and About icons with colorful 2D details matching the Games icon style, while preserving all navigation behavior",
+            "• تحسين أيقونات الرئيسية والتقويم ومن نحن بتفاصيل ملونة ثنائية الأبعاد تتناسق مع أيقونة الألعاب، مع الحفاظ على وظائف التنقل"
+        )
         "0.1.78" -> tr(
             "• تبدیل احکام و عبادات به کتابخانه واقعی آفلاین با متن کامل منبع، دسته‌بندی موضوعی و جست‌وجو در پرسش‌ها و پاسخ‌ها\n• افزودن کتاب رسمی اجوبة‌الاستفتائات به بسته نصب برنامه؛ مطالعه پس از نصب بدون اینترنت\n• طراحی آیکون‌های دوبعدی و رنگی اختصاصی برای خانه، تقویم، درباره ما و بازی\n• حفظ پیام اختصاصی صفحه بازی برای محمد یاسین و هم‌سن‌وسال‌های او",
             "• Turned rulings and worship into a full offline library with topic categories and question-and-answer search\n• Bundled the official Ajwibat al-Istifta'at book so reading works without internet after installation\n• Added custom colorful 2D icons for Home, Calendar, About and Game\n• Preserved the dedicated message on the game page",
@@ -2361,52 +2366,92 @@ class MainActivity : Activity() {
 
     private fun navigationIcon(kind: String): View = object : View(this) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        private fun fill(color: Int) {
+            paint.style = Paint.Style.FILL
+            paint.color = color
+            paint.strokeWidth = dp(2).toFloat()
+        }
+
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val cx = width / 2f
             val cy = height / 2f
             val u = minOf(width, height).toFloat() * 0.88f
-            fun fill(color: Int) { paint.style = Paint.Style.FILL; paint.color = color; paint.strokeWidth = dp(2).toFloat() }
+
             when (kind) {
                 "home" -> {
+                    // Bright, layered little house: orange roof, blue walls and sunny details.
+                    fill(Color.rgb(255, 190, 83))
+                    canvas.drawRoundRect(RectF(cx + u*.20f, cy-u*.43f, cx+u*.34f, cy-u*.12f), u*.035f, u*.035f, paint)
                     val roof = Path().apply {
-                        moveTo(cx - u * .43f, cy - u * .02f)
-                        lineTo(cx, cy - u * .42f)
-                        lineTo(cx + u * .43f, cy - u * .02f)
+                        moveTo(cx-u*.48f, cy-u*.015f)
+                        lineTo(cx-u*.39f, cy-u*.12f)
+                        lineTo(cx, cy-u*.49f)
+                        lineTo(cx+u*.39f, cy-u*.12f)
+                        lineTo(cx+u*.48f, cy-u*.015f)
                         close()
                     }
-                    fill(Color.rgb(244, 139, 62)); canvas.drawPath(roof, paint)
-                    fill(Color.rgb(43, 132, 218))
-                    canvas.drawRoundRect(RectF(cx - u * .32f, cy - u * .06f, cx + u * .32f, cy + u * .40f), u * .05f, u * .05f, paint)
-                    fill(Color.WHITE)
-                    canvas.drawRoundRect(RectF(cx - u * .08f, cy + u * .14f, cx + u * .08f, cy + u * .40f), u * .035f, u * .035f, paint)
+                    fill(Color.rgb(244, 133, 65))
+                    canvas.drawPath(roof, paint)
+                    fill(Color.rgb(48, 139, 218))
+                    canvas.drawRoundRect(RectF(cx-u*.35f, cy-u*.08f, cx+u*.35f, cy+u*.43f), u*.065f, u*.065f, paint)
+                    fill(Color.rgb(255, 222, 125))
+                    canvas.drawRoundRect(RectF(cx-u*.085f, cy+u*.16f, cx+u*.085f, cy+u*.43f), u*.035f, u*.035f, paint)
+                    fill(Color.rgb(224, 247, 255))
+                    canvas.drawRoundRect(RectF(cx-u*.255f, cy+u*.035f, cx-u*.105f, cy+u*.18f), u*.025f, u*.025f, paint)
+                    canvas.drawRoundRect(RectF(cx+u*.105f, cy+u*.035f, cx+u*.255f, cy+u*.18f), u*.025f, u*.025f, paint)
+                    fill(Color.rgb(255, 177, 69))
+                    canvas.drawCircle(cx+u*.045f, cy+u*.29f, u*.018f, paint)
                 }
                 "calendar" -> {
-                    fill(Color.rgb(48, 139, 211))
-                    canvas.drawRoundRect(RectF(cx - u * .39f, cy - u * .36f, cx + u * .39f, cy + u * .38f), u * .12f, u * .12f, paint)
-                    fill(Color.rgb(244, 123, 92))
-                    canvas.drawRoundRect(RectF(cx - u * .39f, cy - u * .36f, cx + u * .39f, cy - u * .12f), u * .12f, u * .12f, paint)
-                    fill(Color.WHITE)
-                    for (row in 0..1) for (col in 0..2) canvas.drawCircle(cx - u * .22f + col * u * .22f, cy + u * .02f + row * u * .19f, u * .045f, paint)
-                    fill(Color.rgb(255, 220, 117))
-                    canvas.drawRoundRect(RectF(cx - u * .23f, cy - u * .47f, cx - u * .13f, cy - u * .24f), u * .05f, u * .05f, paint)
-                    canvas.drawRoundRect(RectF(cx + u * .13f, cy - u * .47f, cx + u * .23f, cy - u * .24f), u * .05f, u * .05f, paint)
+                    // Rounded calendar tile with coral header, golden rings and colorful date marks.
+                    fill(Color.rgb(36, 112, 184))
+                    canvas.drawRoundRect(RectF(cx-u*.41f, cy-u*.34f, cx+u*.41f, cy+u*.42f), u*.12f, u*.12f, paint)
+                    fill(Color.rgb(54, 153, 222))
+                    canvas.drawRoundRect(RectF(cx-u*.38f, cy-u*.36f, cx+u*.38f, cy+u*.37f), u*.11f, u*.11f, paint)
+                    fill(Color.rgb(247, 119, 96))
+                    canvas.drawRoundRect(RectF(cx-u*.38f, cy-u*.36f, cx+u*.38f, cy-u*.105f), u*.10f, u*.10f, paint)
+                    fill(Color.rgb(255, 222, 125))
+                    canvas.drawRoundRect(RectF(cx-u*.245f, cy-u*.49f, cx-u*.14f, cy-u*.20f), u*.05f, u*.05f, paint)
+                    canvas.drawRoundRect(RectF(cx+u*.14f, cy-u*.49f, cx+u*.245f, cy-u*.20f), u*.05f, u*.05f, paint)
+                    val dates = intArrayOf(Color.WHITE, Color.WHITE, Color.rgb(255,220,125), Color.WHITE, Color.rgb(255,220,125), Color.WHITE)
+                    var index = 0
+                    for (row in 0..1) for (col in 0..2) {
+                        fill(dates[index++])
+                        val x = cx-u*.23f+col*u*.23f
+                        val y = cy+u*.025f+row*u*.20f
+                        canvas.drawRoundRect(RectF(x-u*.055f,y-u*.045f,x+u*.055f,y+u*.045f),u*.025f,u*.025f,paint)
+                    }
                 }
                 "about" -> {
-                    fill(Color.rgb(39, 169, 147)); canvas.drawCircle(cx, cy, u * .42f, paint)
+                    // Friendly layered information badge, drawn in the same flat game-like palette.
+                    fill(Color.rgb(20, 119, 111))
+                    canvas.drawCircle(cx, cy+u*.025f, u*.44f, paint)
+                    fill(Color.rgb(43, 183, 155))
+                    canvas.drawCircle(cx, cy-u*.015f, u*.38f, paint)
+                    fill(Color.rgb(112, 224, 194))
+                    canvas.drawCircle(cx-u*.13f, cy-u*.16f, u*.10f, paint)
                     fill(Color.WHITE)
-                    paint.textAlign = Paint.Align.CENTER
-                    paint.textSize = u * .62f
-                    canvas.drawText("i", cx, cy + u * .23f, paint)
+                    canvas.drawCircle(cx, cy-u*.17f, u*.055f, paint)
+                    paint.style = Paint.Style.STROKE
+                    paint.color = Color.WHITE
+                    paint.strokeWidth = u*.105f
+                    paint.strokeCap = Paint.Cap.ROUND
+                    canvas.drawLine(cx, cy-u*.015f, cx, cy+u*.20f, paint)
+                    paint.style = Paint.Style.FILL
+                    canvas.drawRoundRect(RectF(cx-u*.13f,cy+u*.17f,cx+u*.13f,cy+u*.27f),u*.045f,u*.045f,paint)
                 }
                 else -> {
                     fill(Color.rgb(116, 92, 205))
-                    canvas.drawRoundRect(RectF(cx - u * .46f, cy - u * .27f, cx + u * .46f, cy + u * .29f), u * .22f, u * .22f, paint)
+                    canvas.drawRoundRect(RectF(cx-u*.46f,cy-u*.27f,cx+u*.46f,cy+u*.29f),u*.22f,u*.22f,paint)
                     fill(Color.WHITE)
-                    canvas.drawRoundRect(RectF(cx - u * .31f, cy - u * .045f, cx - u * .09f, cy + u * .045f), u * .025f, u * .025f, paint)
-                    canvas.drawRoundRect(RectF(cx - u * .245f, cy - u * .11f, cx - u * .155f, cy + u * .11f), u * .025f, u * .025f, paint)
-                    fill(Color.rgb(255, 205, 87)); canvas.drawCircle(cx + u * .20f, cy - u * .055f, u * .075f, paint)
-                    fill(Color.rgb(255, 112, 111)); canvas.drawCircle(cx + u * .32f, cy + u * .09f, u * .075f, paint)
+                    canvas.drawRoundRect(RectF(cx-u*.31f,cy-u*.045f,cx-u*.09f,cy+u*.045f),u*.025f,u*.025f,paint)
+                    canvas.drawRoundRect(RectF(cx-u*.245f,cy-u*.11f,cx-u*.155f,cy+u*.11f),u*.025f,u*.025f,paint)
+                    fill(Color.rgb(255,205,87))
+                    canvas.drawCircle(cx+u*.20f,cy-u*.055f,u*.075f,paint)
+                    fill(Color.rgb(255,112,111))
+                    canvas.drawCircle(cx+u*.32f,cy+u*.09f,u*.075f,paint)
                 }
             }
         }

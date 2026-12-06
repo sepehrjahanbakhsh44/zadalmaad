@@ -95,7 +95,7 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
-        // A refined contrast glyph replaces the previous moon/sun artwork.
+        // v0.1.66: refined contrast glyph replaces the previous moon/sun artwork.
         // Its split disc communicates appearance settings without using a night symbol.
         val icon = object : View(this) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

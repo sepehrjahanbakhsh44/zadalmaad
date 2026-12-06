@@ -191,6 +191,11 @@ jobs:
           print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
           PY
           test -s app/src/main/assets/quran_offline.json
+          python3 ../scripts/build_offline_prayers.py
+          curl -fL --retry 3 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
+          echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
+          test -s app/src/main/assets/prayers_offline.json
+          test -s app/src/main/assets/MAFATIH_LICENSE.txt
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |

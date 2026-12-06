@@ -109,8 +109,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100079
-                  versionName = "0.1.79"
+                  versionCode = 100080
+                  versionName = "0.1.80"
               }
           }
           EOF
@@ -130,6 +130,8 @@ jobs:
 # Build v0.1.56 with right-hand reference layout corrections
 # Build v0.1.57 with redesigned release notes dialog
 # Build v0.1.54 with approved release-notes dialog redesign
+
+# Build APK v0.1.80 with refined colorful 2D bottom navigation icons
 
 # Build APK with premium home cards and dedicated Quran Arabic typography
 

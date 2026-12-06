@@ -954,13 +954,44 @@ class MainActivity : Activity() {
                 "juz" -> tr("رفتن به جزء", "Go to juz", "الانتقال إلى الجزء")
                 else -> tr("رفتن به حزب", "Go to hizb", "الانتقال إلى الحزب")
             }
+            val panel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(18), dp(18), dp(18), dp(8))
+                background = rounded(Color.rgb(249, 251, 255), 22, Color.rgb(207, 220, 235))
+            }
+            val hero = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(5, 43, 102), Color.rgb(17, 108, 190), Color.rgb(8, 73, 147))).apply {
+                    cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), gold)
+                }
+            }
+            hero.addView(label("۞", 24f, Color.rgb(255, 224, 153), true), match())
+            hero.addView(label(title, 16f, white, true), match())
+            val guidance = when (kind) {
+                "ayah" -> tr("شماره سوره و آیه را با دونقطه وارد کنید", "Enter surah and ayah separated by a colon", "أدخل رقم السورة والآية مفصولين بنقطتين")
+                "page" -> tr("شماره صفحه‌ای از ۱ تا ۶۰۴", "Page number from 1 to 604", "رقم الصفحة من ١ إلى ٦٠٤")
+                "juz" -> tr("شماره جزء از ۱ تا ۳۰", "Juz number from 1 to 30", "رقم الجزء من ١ إلى ٣٠")
+                else -> tr("شماره حزب از ۱ تا ۶۰", "Hizb number from 1 to 60", "رقم الحزب من ١ إلى ٦٠")
+            }
+            hero.addView(label(guidance, 10f, Color.rgb(225, 239, 255)), match())
+            panel.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
             val field = EditText(this).apply {
                 hint = if (kind == "ayah") "مثلاً ۲:۲۵۵" else when (kind) { "page" -> "۱ تا ۶۰۴"; "juz" -> "۱ تا ۳۰"; else -> "۱ تا ۶۰" }
                 inputType = if (kind == "ayah") android.text.InputType.TYPE_CLASS_TEXT else android.text.InputType.TYPE_CLASS_NUMBER
-                textSize = 16f; gravity = Gravity.CENTER; setPadding(dp(14), dp(12), dp(14), dp(12))
+                textSize = 17f
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = rounded(Color.WHITE, 13, Color.rgb(215, 225, 237))
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                isSingleLine = true
             }
-            AlertDialog.Builder(this).setTitle(title).setView(field).setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
-                .setPositiveButton(tr("برو", "Go", "اذهب")) { _, _ ->
+            panel.addView(field, LinearLayout.LayoutParams(-1, dp(52)))
+            AlertDialog.Builder(this).setView(panel).setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
+                .setPositiveButton(tr("رفتن به موقعیت", "Go to location", "انتقال إلى الموضع")) { _, _ ->
                     val value = westernDigits(field.text.toString().trim()).replace('：', ':')
                     if (kind == "ayah") {
                         val parts = value.split(":")
@@ -968,7 +999,7 @@ class MainActivity : Activity() {
                         val an = parts.getOrNull(1)?.toIntOrNull() ?: 0
                         if (sn in 1..114 && an > 0) loadSurah(sn, false, an - 1) else toast("قالب آیه را مانند ۲:۲۵۵ وارد کنید.")
                     } else locateByQuranIndex(kind, value.toIntOrNull() ?: 0)
-                }.show()
+                }.show().also { it.window?.setBackgroundDrawableResource(android.R.color.transparent) }
         }
         quranSearch.setOnClickListener {
             val options = arrayOf(

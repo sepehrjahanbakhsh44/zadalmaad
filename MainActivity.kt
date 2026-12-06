@@ -783,6 +783,32 @@ class MainActivity : Activity() {
                 } finally { connection?.disconnect() }
             }.start()
         }
+        fun syncQuranPosition() {
+            if (ayat.length() == 0) return
+            val selectedSurah = surah
+            val selectedAyah = ayat.optJSONObject(ayah)?.optString("aya")?.toIntOrNull() ?: (ayah + 1)
+            Thread {
+                try {
+                    val url = URL("https://api.alquran.cloud/v1/ayah/$selectedSurah:$selectedAyah/quran-uthmani")
+                    val connection = (url.openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 10000; readTimeout = 12000; requestMethod = "GET"
+                    }
+                    val data = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }).optJSONObject("data")
+                    connection.disconnect()
+                    val foundPage = data?.optInt("page", 0) ?: 0
+                    val foundJuz = data?.optInt("juz", 0) ?: 0
+                    runOnUiThread {
+                        if (!isFinishing && showingQuickAccessPage && surah == selectedSurah) {
+                            if (foundPage in 1..604) {
+                                currentPage = foundPage
+                                pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(foundPage.toString()) + "   ↕"
+                            }
+                            if (foundJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(foundJuz.toString()) + "   ↕"
+                        }
+                    }
+                } catch (_: Exception) { }
+            }.start()
+        }
         render = {
             if (ayat.length() > 0) {
                 ayah = ayah.coerceIn(0, ayat.length() - 1)
@@ -829,6 +855,7 @@ class MainActivity : Activity() {
                         scroll.smoothScrollTo(0, verseCard.top + arabic.top + layout.getLineTop(line))
                     }
                 }
+                syncQuranPosition()
             }
         }
         fun locateByQuranIndex(kind: String, number: Int) {

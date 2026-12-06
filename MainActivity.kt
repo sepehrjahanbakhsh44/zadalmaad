@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private var isDarkTheme: Boolean = false
     private var showingQuickAccessPage: Boolean = false
     private var currentSubPage: String = ""
+    private var worshipSelectedChapterIndex: Int? = null
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
@@ -240,7 +241,17 @@ class MainActivity : Activity() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
             "prayer_detail" -> showPrayersPage()
-            "stories", "quran", "prayers", "worship", "game" -> {
+            "worship" -> {
+                if (worshipSelectedChapterIndex != null) {
+                    worshipSelectedChapterIndex = null
+                    showWorshipPage()
+                } else {
+                    currentSubPage = ""
+                    showingQuickAccessPage = false
+                    showHome()
+                }
+            }
+            "stories", "quran", "prayers", "game" -> {
                 currentSubPage = ""
                 showingQuickAccessPage = false
                 showHome()
@@ -903,9 +914,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label(tr("فضای بازی زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد"),
             20f, white, true).apply { setPadding(0, dp(12), 0, dp(8)) }, match())
         content.addView(label(
-            tr("این بخش برای بازی‌های زادالمعاد آماده شده است. شیوه و قوانین بازی را پس از دریافت توضیحات شما پیاده‌سازی می‌کنیم.",
-                "This area is reserved for Zad Al-Maad games. Gameplay and rules will be implemented after your instructions.",
-                "هذا القسم مخصص لألعاب زاد المعاد. ستتم برمجة طريقة اللعب وقواعدها بعد تلقي تعليماتك."),
+            tr("این بخش بخاطر دوست عزیزم محمد یاسین جان طراحی شده تا هم قرآن را حفظ کند و هم فضای سالمی برای بازی داشته باشد.",
+                "This section was designed for my dear friend Mohammad Yasin, so he can memorize the Quran and enjoy a healthy space for games.",
+                "صُمم هذا القسم من أجل صديقي العزيز محمد ياسين، ليحفظ القرآن ويجد مساحة آمنة ومفيدة للعب."),
             13f, Color.rgb(230, 242, 255)
         ).apply {
             gravity = Gravity.CENTER
@@ -1162,7 +1173,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
             setPadding(dp(4), dp(8), dp(4), dp(8))
             isClickable = true
-            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
+            setOnClickListener { onBackPressed() }
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
@@ -1203,7 +1214,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
             }
             hero.addView(label("متن کامل آفلاین اجوبة الاستفتائات", 18f, white, true), match())
-            hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای", 12f, Color.rgb(255,235,202)), match())
+            hero.addView(label("امام شهید آیت‌الله العظمی سیدعلی حسینی خامنه‌ای", 12f, Color.rgb(255,235,202)), match())
             val chapterCount = stats?.optInt("chapters", chapters.size) ?: chapters.size
             val topicCount = stats?.optInt("topics", chapters.map { it.topics.size }.sum()) ?: chapters.map { it.topics.size }.sum()
             val contentCount = stats?.optInt("contentEntries", 0) ?: 0
@@ -1238,6 +1249,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         lateinit var renderChapter: (Int, String) -> Unit
 
         fun renderChapterList(rawQuery: String) {
+            worshipSelectedChapterIndex = null
             val query = rawQuery.trim().lowercase()
             content.removeAllViews()
             addIntro()
@@ -1281,6 +1293,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         renderChapter = fun(index: Int, filter: String) {
             val chapter = chapters.getOrNull(index) ?: return
+            worshipSelectedChapterIndex = index
             val query = filter.trim().lowercase()
             content.removeAllViews()
 
@@ -2394,6 +2407,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.82" -> tr(
+            "• به‌روزرسانی عنوان صاحب اثر در بخش احکام و عبادات به «امام شهید آیت‌الله العظمی سیدعلی حسینی خامنه‌ای»\n• اصلاح بازگشت در احکام و عبادات تا از صفحه موضوعات به فهرست فصل‌ها و سپس به صفحه اصلی برگردد\n• افزودن پیام اختصاصی محمد یاسین جان به صفحه بازی",
+            "• Updated the attribution in Rulings & Worship to “Martyr Imam Grand Ayatollah Sayyid Ali Hosseini Khamenei”\n• Fixed Back navigation in Rulings & Worship to return from a chapter to the chapter list before Home\n• Added a dedication to Mohammad Yasin on the Games page",
+            "• تحديث نسبة الكتاب في قسم الأحكام والعبادات إلى «الإمام الشهيد آية الله العظمى السيد علي الحسيني الخامنئي»\n• إصلاح زر الرجوع في قسم الأحكام والعبادات للعودة من الباب إلى قائمة الأبواب قبل الصفحة الرئيسية\n• إضافة إهداء إلى محمد ياسين في صفحة الألعاب"
+        )
+
         "0.1.79" -> tr(
             "• تبدیل آیکون تغییر حالت شب و روز به نماد سه‌بعدی ماه و خورشید با سایه، برجستگی و نورپردازی؛ حفظ عملکرد و ذخیره انتخاب کاربر\n• تبدیل آیکون تغییر زبان به کره زمین سه‌بعدی با خطوط طول و عرض جغرافیایی و جلوه براق؛ حفظ انتخاب زبان فارسی، انگلیسی و عربی\n• حفظ آیکون‌های سه‌بعدی نوار پایین از نسخه ۰٫۱٫۷۸ و تمام محتوای قبلی برنامه",
             "• Redesigned the dark/light mode control as a 3D sun-and-moon icon with depth, highlights and shadows while preserving its behavior and saved preference\n• Redesigned the language control as a glossy 3D globe with latitude and longitude lines; Persian, English and Arabic selection remains unchanged\n• Retained the 3D bottom navigation icons from 0.1.78 and all existing app content",

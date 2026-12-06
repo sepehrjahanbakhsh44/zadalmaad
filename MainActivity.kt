@@ -108,16 +108,17 @@ class MainActivity : Activity() {
                 val cy = height / 2f
                 val r = dp(8).toFloat()
                 if (isDarkTheme) {
-                    // A clean crescent, drawn as a single vector-like path.
+                    // Geometric crescent: a smooth circular silhouette with a precise inner cut-out.
                     val crescent = Path().apply {
-                        moveTo(cx + r * 0.34f, cy - r * 1.05f)
-                        cubicTo(cx - r * 0.55f, cy - r * 0.92f, cx - r * 0.82f, cy + r * 0.12f, cx - r * 0.18f, cy + r * 0.82f)
-                        cubicTo(cx + r * 0.34f, cy + r * 1.18f, cx + r * 0.98f, cy + r * 0.76f, cx + r * 1.02f, cy + r * 0.12f)
-                        cubicTo(cx + r * 0.76f, cy + r * 0.48f, cx + r * 0.27f, cy + r * 0.43f, cx + r * 0.03f, cy + r * 0.05f)
-                        cubicTo(cx - r * 0.23f, cy - r * 0.37f, cx - r * 0.06f, cy - r * 0.82f, cx + r * 0.34f, cy - r * 1.05f)
-                        close()
+                        fillType = Path.FillType.EVEN_ODD
+                        addCircle(cx, cy, r * 1.02f, Path.Direction.CW)
+                        addCircle(cx + r * 0.48f, cy - r * 0.24f, r * 0.88f, Path.Direction.CW)
                     }
                     canvas.drawPath(crescent, paint)
+                    // Three restrained stars balance the crescent without crowding the icon.
+                    canvas.drawCircle(cx + r * 0.94f, cy - r * 0.72f, r * 0.105f, paint)
+                    canvas.drawCircle(cx + r * 1.30f, cy - r * 0.12f, r * 0.085f, paint)
+                    canvas.drawCircle(cx + r * 0.58f, cy - r * 1.18f, r * 0.075f, paint)
                 } else {
                     paint.strokeWidth = 1.7f * resources.displayMetrics.density
                     paint.style = Paint.Style.STROKE
@@ -872,6 +873,80 @@ class MainActivity : Activity() {
                 } catch (_: Exception) { runOnUiThread { progress.dismiss(); toast("دریافت محل قرآن ممکن نشد؛ اتصال اینترنت را بررسی کنید.") } }
             }.start()
         }
+        fun showSurahPicker() {
+            val panel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(18), dp(18), dp(18), dp(14))
+                background = rounded(Color.rgb(249, 251, 255), 24, Color.rgb(207, 220, 235))
+            }
+            val hero = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(5, 43, 102), Color.rgb(17, 108, 190), Color.rgb(8, 73, 147))).apply {
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), gold)
+                }
+            }
+            hero.addView(label("۞", 26f, Color.rgb(255, 224, 153), true), match())
+            hero.addView(label(tr("فهرست سوره‌های قرآن", "Quran surah index", "فهرس سور القرآن"), 17f, white, true), match())
+            hero.addView(label(tr("سوره مورد نظر را جست‌وجو یا انتخاب کنید", "Search or select a surah", "ابحث عن السورة المطلوبة أو اخترها"), 10f, Color.rgb(225, 239, 255)), match())
+            panel.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+            val search = EditText(this).apply {
+                hint = tr("جست‌وجوی نام یا شماره سوره", "Search by surah name or number", "ابحث باسم السورة أو رقمها")
+                textSize = 14f
+                singleLine = true
+                gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = rounded(Color.WHITE, 13, Color.rgb(215, 225, 237))
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            }
+            panel.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
+            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val scroll = ScrollView(this).apply {
+                addView(list)
+                isFillViewport = false
+            }
+            panel.addView(scroll, LinearLayout.LayoutParams(-1, dp(390)))
+            val dialog = AlertDialog.Builder(this).setView(panel).create()
+            fun populateSurahs(query: String) {
+                list.removeAllViews()
+                val normalized = westernDigits(query.trim()).lowercase()
+                surahNames.forEachIndexed { index, name ->
+                    val number = index + 1
+                    if (normalized.isEmpty() || name.lowercase().contains(normalized) || number.toString().contains(normalized)) {
+                        val row = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            layoutDirection = View.LAYOUT_DIRECTION_RTL
+                            setPadding(dp(12), dp(8), dp(12), dp(8))
+                            background = rounded(if (number == surah) Color.rgb(235, 244, 255) else Color.WHITE, 12,
+                                if (number == surah) blue else Color.rgb(229, 235, 242))
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener { dialog.dismiss(); loadSurah(number) }
+                        }
+                        row.addView(label(persianDigits(number.toString()), 12f, blue, true).apply { gravity = Gravity.CENTER },
+                            LinearLayout.LayoutParams(dp(34), dp(34)))
+                        row.addView(label(name, 14f, navy, true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
+                            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+                        row.addView(label(if (number == surah) "✓" else "›", 18f, if (number == surah) blue else muted, true))
+                        list.addView(row, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(5) })
+                    }
+                }
+            }
+            populateSurahs("")
+            search.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { populateSurahs(s?.toString() ?: "") }
+                override fun afterTextChanged(s: android.text.Editable?) {}
+            })
+            dialog.show()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), -2)
+        }
+
         fun promptQuranNumber(kind: String) {
             val title = when (kind) {
                 "ayah" -> tr("رفتن به آیه (شماره سوره:آیه)", "Go to ayah (surah:ayah)", "الانتقال إلى الآية")
@@ -934,7 +1009,7 @@ class MainActivity : Activity() {
                     setOnClickListener {
                         searchDialog.dismiss()
                         when (index) {
-                            0 -> AlertDialog.Builder(this@MainActivity).setTitle(tr("انتخاب سوره", "Choose surah", "اختر سورة")).setItems(surahNames) { _, selected -> loadSurah(selected + 1) }.show()
+                            0 -> showSurahPicker()
                             1 -> promptQuranNumber("ayah")
                             2 -> promptQuranNumber("page")
                             3 -> promptQuranNumber("juz")

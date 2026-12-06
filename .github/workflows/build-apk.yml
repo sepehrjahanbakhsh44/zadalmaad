@@ -79,13 +79,8 @@ jobs:
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            VERSION_CODE=100085
-            VERSION_NAME=0.1.85
-          else
-            VERSION_CODE=100080
-            VERSION_NAME=0.1.80
-          fi
+          VERSION_CODE=100085
+          VERSION_NAME=0.1.85
           cat > app/build.gradle.kts <<EOF
           plugins {
               id("com.android.application")

@@ -248,13 +248,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100086
-                  versionName = "0.1.86"
+                  versionCode = 100087
+                  versionName = "0.1.87"
               }
           }
           EOF
-          grep -q 'versionCode = 100086' app/build.gradle.kts
-          grep -q 'versionName = "0.1.86"' app/build.gradle.kts
+          grep -q 'versionCode = 100087' app/build.gradle.kts
+          grep -q 'versionName = "0.1.87"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -280,4 +280,4 @@ jobs:
 
 # Build APK v0.1.82: update martyr imam attribution, worship back navigation and Mohammad Yasin dedication.
 
-# Build APK v0.1.86 with a single enlarged right-side Persian day badge.
+# Build APK v0.1.86 with a number-only right-side Persian day badge; transparent small icon and 65% larger number.

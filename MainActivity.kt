@@ -1207,7 +1207,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val chapterCount = stats?.optInt("chapters", chapters.size) ?: chapters.size
             val topicCount = stats?.optInt("topics", chapters.map { it.topics.size }.sum()) ?: chapters.map { it.topics.size }.sum()
             val contentCount = stats?.optInt("contentEntries", 0) ?: 0
-            hero.addView(label(persianDigits(chapterCount.toString()) + " فصل  •  " + persianDigits(topicCount.toString()) + " عنوان  •  " + persianDigits(contentCount.toString()) + " متن پرسش‌وپاسخ"), 11f, Color.rgb(255,235,202)), match())
+            hero.addView(label(persianDigits(chapterCount.toString()) + " فصل  •  " + persianDigits(topicCount.toString()) + " عنوان  •  " + persianDigits(contentCount.toString()) + " متن پرسش‌وپاسخ", 11f, Color.rgb(255,235,202)), match())
             content.addView(hero, match())
 
             val notice = label(

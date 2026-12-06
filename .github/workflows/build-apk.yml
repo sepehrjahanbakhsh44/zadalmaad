@@ -12,6 +12,7 @@ on:
       - version-0.1.71-stories-reading-refinement
       - version-0.1.72-prayers-navigation-quran-header
       - version-0.1.73-release-notes-assistant-prayers
+      - version-0.1.77-offline-game-stories-version
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -240,11 +241,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100075
-                  versionName = "0.1.75"
+                  versionCode = 100077
+                  versionName = "0.1.77"
               }
           }
           EOF
+          grep -q 'versionCode = 100077' app/build.gradle.kts
+          grep -q 'versionName = "0.1.77"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

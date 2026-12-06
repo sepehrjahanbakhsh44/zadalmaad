@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
             "prayer_detail" -> showPrayersPage()
-            "stories", "quran", "prayers", "worship" -> {
+            "stories", "quran", "prayers", "worship", "game" -> {
                 currentSubPage = ""
                 showingQuickAccessPage = false
                 showHome()
@@ -512,7 +512,7 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▦", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("♙", tr("کاربری", "Profile", "الحساب"), false)).forEach { item ->
+            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -523,7 +523,9 @@ class MainActivity : Activity() {
                         showCalendarPage()
                     } else if (item.second == tr("درباره ما", "About us", "من نحن")) {
                         showAboutPage()
-                    } else toast(item.second)
+                    } else if (item.second == tr("بازی", "Games", "الألعاب")) {
+                        showGamePage()
+                    }
                 }
             }
             cell.addView(label(item.first, 22f, if (item.third) blue else muted, true))
@@ -680,8 +682,71 @@ class MainActivity : Activity() {
         QuranStory("دعای اصحاب کهف","ایمان و پایداری","جوانان کهف پیش از پناه بردن به غار دعا کردند که رحمت و راه درست نصیبشان شود؛ نمونه توکل در تصمیم بزرگ."),
         QuranStory("توبه سه مؤمن در ماجرای تبوک","ایمان و پایداری","سه مؤمن با صداقت به خطای خود اعتراف کردند و پس از دوره‌ای دشوار، توبه‌شان پذیرفته شد."),
         QuranStory("هجرت پیامبر و غار ثور","پیامبران و اقوام","در مسیر هجرت، پیامبر و همراهش در غار پناه گرفتند. پیامبر به همراه خود آرامش داد و یادآور شد خدا با آنان است."),
-        QuranStory("صلح حدیبیه","ایمان و پایداری","مسلمانان با وجود ممانعت از زیارت خانه خدا پیمانی بستند که قرآن آن را فتحی آشکار خواند؛ گاهی حکمت فراتر از برداشت فوری است.")
+        QuranStory("صلح حدیبیه","ایمان و پایداری","مسلمانان با وجود ممانعت از زیارت خانه خدا پیمانی بستند که قرآن آن را فتحی آشکار خواند؛ گاهی حکمت فراتر از برداشت فوری است."),
+QuranStory("شعیب و مردم مدین","پیامبران و اقوام","شعیب مردم مدین را به یکتاپرستی، رعایت پیمانه و وزن و پرهیز از کم‌فروشی دعوت کرد؛ اما گروهی دعوت او را نپذیرفتند."),
+        QuranStory("شعیب و اصحاب ایکه","پیامبران و اقوام","قرآن از دعوت شعیب به اصحاب ایکه و هشدار او درباره کم‌فروشی و فساد یاد می‌کند و سرانجام تکذیب‌کنندگان را بیان می‌کند."),
+        QuranStory("الیاس و پرستش بعل","پیامبران و اقوام","الیاس قوم خود را از پرستش بعل بازداشت و به پرستش خداوند، پروردگار خود و نیاکانشان فراخواند."),
+        QuranStory("هاروت و ماروت در بابل","نشانه‌های الهی","آیه‌ای از سوره بقره از هاروت و ماروت در بابل و ماجرای آموزش آزمون‌گونه سحر یاد می‌کند و بر کفر نورزیدن هشدار می‌دهد."),
+        QuranStory("بنی‌اسرائیل و درخواست دیدن خدا","پیامبران و اقوام","در قرآن از درخواست گروهی از بنی‌اسرائیل برای دیدن آشکار خدا و نیز دعای موسی و زنده‌شدن آنان پس از صاعقه یاد شده است.")
     )
+
+
+    private fun showGamePage() {
+        currentSubPage = "game"
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(20))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            isClickable = true
+            setOnClickListener {
+                currentSubPage = ""
+                showingQuickAccessPage = false
+                showHome()
+            }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("بازی", "Games", "الألعاب"), 19f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(22), dp(28), dp(22), dp(28))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 39, 91), Color.rgb(13, 101, 166), Color.rgb(17, 130, 148))).apply {
+                cornerRadius = dp(25).toFloat()
+                setStroke(dp(1), gold)
+            }
+            elevation = dp(4).toFloat()
+        }
+        content.addView(label("🎮", 38f, Color.rgb(255, 226, 164), true), match())
+        content.addView(label(tr("فضای بازی زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد"),
+            20f, white, true).apply { setPadding(0, dp(12), 0, dp(8)) }, match())
+        content.addView(label(
+            tr("این بخش برای بازی‌های زادالمعاد آماده شده است. شیوه و قوانین بازی را پس از دریافت توضیحات شما پیاده‌سازی می‌کنیم.",
+                "This area is reserved for Zad Al-Maad games. Gameplay and rules will be implemented after your instructions.",
+                "هذا القسم مخصص لألعاب زاد المعاد. ستتم برمجة طريقة اللعب وقواعدها بعد تلقي تعليماتك."),
+            13f, Color.rgb(230, 242, 255)
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setLineSpacing(dp(5).toFloat(), 1.1f)
+        }, match())
+        root.addView(content, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(28)
+        })
+        setContentView(root)
+    }
 
     private fun showQuranicStoriesPage() {
         currentSubPage = "stories"
@@ -1065,6 +1130,11 @@ class MainActivity : Activity() {
             "توبه سه مؤمن در ماجرای تبوک" -> listOf(Triple(9,118,118))
             "هجرت پیامبر و غار ثور" -> listOf(Triple(9,40,40))
             "صلح حدیبیه" -> listOf(Triple(48,1,29))
+            "شعیب و مردم مدین" -> listOf(Triple(7,85,93), Triple(11,84,95), Triple(29,36,37))
+            "شعیب و اصحاب ایکه" -> listOf(Triple(26,176,191), Triple(15,78,79))
+            "الیاس و پرستش بعل" -> listOf(Triple(37,123,132))
+            "هاروت و ماروت در بابل" -> listOf(Triple(2,102,102))
+            "بنی‌اسرائیل و درخواست دیدن خدا" -> listOf(Triple(2,55,56), Triple(7,155,156))
             else -> emptyList()
         }
         return ranges.flatMap { (surah, first, last) -> (first..last).map { surah to it } }
@@ -2028,6 +2098,11 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.77" -> tr(
+            "• اصلاح مسیر ساخت APK؛ شماره نسخه در تنظیمات ساخت، اطلاعات نصب‌شده و صفحه تغییرات روی ۰٫۱٫۷۷ هماهنگ شده است\n• جایگزینی گزینه «کاربری» با «بازی» و افزودن صفحه مستقل و آماده توسعه بازی‌ها؛ منطق بازی پس از دریافت قوانین شما افزوده می‌شود\n• افزودن پنج روایت قرآنی جدید با نمایش متن عربی و ترجمه فارسی آیات و ارجاع دقیق سوره و آیه به‌صورت آفلاین\n• حفظ فهرست ۱۱ فصل و موضوعات احکام و عبادات به‌صورت آفلاین؛ متن کامل استفتائات تا زمان احراز مجوز بازنشر در برنامه کپی نمی‌شود",
+            "• Fixed the APK build pipeline so build metadata, installed version and release notes consistently report 0.1.77\n• Replaced the Profile tab with Games and added a dedicated game landing page; gameplay will follow your rules and instructions\n• Added five Quran narratives with exact Arabic verses, Persian translations and references, available offline\n• Kept the 11-chapter Fiqh and Worship index offline; full official Q&A text is not copied into the app without confirmed republication permission",
+            "• إصلاح مسار بناء APK لتتطابق بيانات البناء والإصدار المثبت وملاحظات الإصدار على 0.1.77\n• استبدال تبويب الحساب بالألعاب وإضافة صفحة مستقلة جاهزة للتطوير؛ ستضاف آلية اللعب بعد تلقي تعليماتك\n• إضافة خمس قصص قرآنية مع الآيات العربية وترجمتها الفارسية ومراجعها الدقيقة دون اتصال\n• الإبقاء على فهرس أبواب الفقه والعبادات الأحد عشر دون اتصال، وعدم نسخ النص الكامل للاستفتاءات دون التحقق من إذن إعادة النشر"
+        )
         "0.1.76" -> tr(
             "• اصلاح عنوان‌ها و ارجاع‌های مربوط به آیت‌الله العظمی امام خامنه‌ای با افزودن عنوان «رهبر شهید» در جای مناسب\n• آفلاین‌سازی نمایهٔ ۱۱ فصل و موضوعات بخش احکام و عبادات؛ مشاهدهٔ فهرست و موضوعات بدون اینترنت، با حفظ پیوند منبع رسمی برای متن کامل استفتائات",
             "• Updated references to Grand Ayatollah Imam Khamenei with the appropriate designation “Martyr Leader”\n• Made the 11-chapter Fiqh and Worship index and its topic lists available offline; the official full-text Q&A source remains online",
@@ -2400,8 +2475,8 @@ class MainActivity : Activity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.36"
-    } catch (_: Exception) { "0.1.37" }
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "نامشخص"
+    } catch (_: Exception) { "نامشخص" }
 
     private fun loadLalezar(): Typeface =
         Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")

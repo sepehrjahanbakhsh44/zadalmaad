@@ -12,7 +12,6 @@ on:
       - version-0.1.71-stories-reading-refinement
       - version-0.1.72-prayers-navigation-quran-header
       - version-0.1.73-release-notes-assistant-prayers
-      - version-0.1.75-quran-stories-prayers-fiqh
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -194,7 +193,7 @@ jobs:
               json.dump({"ayahs":flat, **translations},out,ensure_ascii=False,separators=(",",":"))
           with open("app/src/main/assets/QURAN_DATA_SOURCES.txt","w",encoding="utf-8") as out:
               out.write("Arabic Uthmani text and page/juz metadata: AlQuran Cloud API (Quran edition quran-uthmani).\n")
-              out.write("Persian translation: QuranEnc, persian_ih. English translation: QuranEnc, english_rwwad.\n")
+              out.write("Persian translation: QuranEnc, persian_ih, Rowwad Translation Center, version 1.1.3. English translation: QuranEnc, english_rwwad.\n")
               out.write("This bundled data is used locally; the Quran reading and daily verse do not require network access.\n")
           print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
           PY

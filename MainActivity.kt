@@ -717,6 +717,12 @@ class MainActivity : Activity() {
             text = when (language) { "en" -> "Translation source: QuranEnc.com"; "ar" -> "المصدر: QuranEnc.com"; else -> "منبع ترجمه: QuranEnc.com" }
             setPadding(0, dp(12), 0, 0)
         }, match())
+        val pageFooter = label("", 17f, gold, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(24), 0, dp(12))
+            typeface = quranArabicTypeface
+        }
+        body.addView(pageFooter, match())
         val navigation = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -1600,6 +1606,11 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.68" -> tr(
+            "• بازطراحی مطالعه قرآن بر اساس صفحات واقعی مصحف؛ نمایش جداگانه آیات هر صفحه، پیمایش صفحه‌به‌صفحه و درج شماره صفحه در پایین مصحف",
+            "• Rebuilt Quran reading around the actual Mushaf page layout, showing only each page's verses with page-by-page navigation and a page number footer",
+            "• إعادة بناء قراءة القرآن وفق صفحات المصحف الفعلية، مع عرض آيات كل صفحة على حدة والتنقل صفحةً بصفحة وإظهار رقم الصفحة أسفل المصحف"
+        )
         "0.1.66" -> tr(
             "• جایگزینی نماد ماه و خورشید با آیکون حرفه‌ای و مینیمال تنظیمات نمایش؛ قابلیت تغییر حالت شب و روز حفظ شده است",
             "• Replaced the moon/sun artwork with a refined, minimal appearance-settings icon while preserving the dark/light toggle",

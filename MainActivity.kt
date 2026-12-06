@@ -450,7 +450,7 @@ class MainActivity : Activity() {
                         if (usageKey == "dhikr") showDhikrCounter()
                         else if (usageKey == "calendar") showCalendarPage()
                         else if (usageKey == "quran") showQuranPage()
-                        else showQuickAccessPage()
+                        else if (usageKey == "stories") showQuranicStoriesPage()\n                        else showQuickAccessPage()
                     }
                 }
                 card.addView(label(tile.title, 16f, white, true).apply {
@@ -466,7 +466,7 @@ class MainActivity : Activity() {
             page.addView(row, match())
         }
 
-        page.addView(label(tr("زادالمعاد  •  طراحی توسط سپهر جهانبخش", "Zad Al-Maad • Designed by Sepehr Jahanbakhsh", "زاد المعاد • تصميم سپهر جهانبخش"), 11f, muted).apply {
+        page.addView(label(tr("زادالمعاد  •  طراحی توسط سپهر جهانبخش", "Zad Al-Maad • Designed by Sepehr Jahanbakhsh", "زاد المعاد • تصميم سپهر جهانبخش") + "  •  " + tr("نسخه ", "Version ", "الإصدار ") + appVersionName(), 11f, muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(14), 0, dp(8))
         }, match())
@@ -594,6 +594,135 @@ class MainActivity : Activity() {
         }.start()
     }
 
+
+    private data class QuranStory(val title: String, val category: String, val summary: String)
+
+    private fun quranStories(): List<QuranStory> = listOf(
+        QuranStory("آفرینش آدم و سجده فرشتگان","آفرینش","خداوند آفرینش انسان را به فرشتگان خبر داد و آنان را به سجده فرمان داد. فرشتگان اطاعت کردند، اما ابلیس از روی تکبر سرپیچی کرد. این روایت بر کرامت انسان و خطر خودبزرگ‌بینی تأکید دارد."),\n        QuranStory("آدم و حوا در بهشت","آفرینش","آدم و همسرش از نزدیک شدن به درختی نهی شدند؛ وسوسه شیطان سبب لغزش آنان شد، اما با اعتراف و توبه، رحمت الهی را خواستند و خدا توبه‌شان را پذیرفت."),\n        QuranStory("هابيل و قابيل","پیامبران و اقوام","دو فرزند آدم قربانی پیشکش کردند؛ قربانی یکی پذیرفته شد و دیگری از حسادت برادرش را کشت. خداوند با فرستادن کلاغ چگونگی پوشاندن پیکر را به او آموخت."),\n        QuranStory("کشتی نوح","پیامبران و اقوام","نوح سال‌ها قوم خود را دعوت کرد. به فرمان خدا کشتی ساخته شد و مؤمنان و جفت‌هایی از جانوران در آن جای گرفتند. طوفان آمد و نجات در ایمان و اطاعت بود."),\n        QuranStory("نوح و پسرش","پیامبران و اقوام","هنگام طوفان، نوح فرزندش را به کشتی فراخواند؛ اما او به کوه دل بست و موج میانشان جدایی افکند. داستان، مسئولیت فردی و اهمیت ایمان را نشان می‌دهد."),\n        QuranStory("هود و قوم عاد","پیامبران و اقوام","هود قوم نیرومند عاد را به یکتاپرستی و کنار گذاشتن غرور دعوت کرد. آنان هشدار را نپذیرفتند و تندبادی سهمگین فرا رسید."),\n        QuranStory("صالح و ناقه الهی","پیامبران و اقوام","صالح برای قوم ثمود نشانه‌ای روشن آورد: ماده‌شتر الهی. سرکشان آن را پی کردند و از فرمان پیامبر روی گرداندند؛ عاقبت عذاب فرا رسید."),\n        QuranStory("ابراهیم و شکستن بت‌ها","پیامبران و اقوام","ابراهیم با اندیشه و گفت‌وگو، بی‌جان بودن بت‌ها را به قومش نشان داد و آنان را به خردورزی و پرستش خدای یگانه فراخواند."),\n        QuranStory("ابراهیم در آتش","پیامبران و اقوام","مخالفان، ابراهیم را در آتش افکندند. خداوند به آتش فرمان داد برای او سرد و سلامت باشد و نقشه آنان بی‌اثر ماند."),\n        QuranStory("ابراهیم و اسماعیل؛ بنای کعبه","پیامبران و اقوام","ابراهیم و اسماعیل پایه‌های خانه کعبه را بالا بردند و از پروردگار خواستند این خدمت را بپذیرد؛ نمونه‌ای از اخلاص در عبادت."),\n        QuranStory("آزمون ابراهیم و اسماعیل","پیامبران و اقوام","ابراهیم مأموریتی دشوار را در رؤیا دید و با فرزندش در میان گذاشت. هر دو تسلیم فرمان خدا شدند و قربانی بزرگی جایگزین شد."),\n        QuranStory("مهمانان ابراهیم","پیامبران و اقوام","فرشتگان در چهره مهمان به خانه ابراهیم آمدند. او شتابان پذیرایی کرد و آنان بشارت فرزند و خبر مأموریت خود را دادند."),\n        QuranStory("لوط و قوم گناهکار","پیامبران و اقوام","لوط قوم خود را از رفتارهای زشت بازداشت، اما آنان اندرز را نپذیرفتند. سرانجام لوط و مؤمنان نجات یافتند."),\n        QuranStory("یوسف؛ رؤیای یازده ستاره","پیامبران و اقوام","یوسف نوجوان خوابی دید که خورشید و ماه و یازده ستاره برایش سجده می‌کردند. یعقوب از او خواست خواب را برای برادران بازگو نکند."),\n        QuranStory("یوسف و چاه","پیامبران و اقوام","برادران یوسف از حسادت او را در چاه افکندند. کاروانی او را یافت و به مصر برد؛ یعقوب با صبر نیکو به رحمت خدا امید داشت."),\n        QuranStory("یوسف در خانه عزیز مصر","پیامبران و اقوام","یوسف در معرض وسوسه قرار گرفت، اما پاکدامنی را برگزید و به خدا پناه برد؛ نمونه‌ای از استواری اخلاقی در خلوت."),\n        QuranStory("یوسف و زندان","پیامبران و اقوام","یوسف با وجود بی‌گناهی به زندان افتاد. خواب دو زندانی را تعبیر کرد و فرصت را برای دعوت به توحید به کار گرفت."),\n        QuranStory("یوسف و خواب پادشاه","پیامبران و اقوام","یوسف خواب پادشاه مصر را به سال‌های فراوانی و خشکسالی تعبیر کرد و برنامه ذخیره محصول پیشنهاد داد؛ دانش و تدبیر مردم را نجات داد."),\n        QuranStory("دیدار دوباره یوسف و خانواده","پیامبران و اقوام","یوسف برادران را بخشید و پیراهنش را برای پدر فرستاد. یعقوب بینایی خود را بازیافت و خانواده دوباره گرد هم آمدند."),\n        QuranStory("موسی در گهواره","پیامبران و اقوام","مادر موسی کودک را در صندوق نهاد و به رود سپرد. صندوق به کاخ فرعون رسید و موسی دوباره به آغوش مادر بازگشت."),\n        QuranStory("موسی و آتش طور","پیامبران و اقوام","موسی در راه آتشی دید و نزدیک شد؛ آنجا ندای الهی را شنید و به رسالت برگزیده شد. عصا و دست روشن نشانه‌های مأموریت او بودند."),\n        QuranStory("موسی و فرعون","پیامبران و اقوام","موسی و هارون فرعون را به رهایی بنی‌اسرائیل و ایمان دعوت کردند. فرعون تکبر ورزید و نشانه‌ها را انکار کرد."),\n        QuranStory("موسی و ساحران","پیامبران و اقوام","ساحران دریافتند نشانه موسی جادو نیست و ایمان آوردند. آنان تهدید فرعون را به بهای پایداری در ایمان پذیرفتند."),\n        QuranStory("شکافته شدن دریا","پیامبران و اقوام","موسی قوم خود را از مصر بیرون برد. خداوند دریا را شکافت و بنی‌اسرائیل گذشتند؛ فرعون و سپاهش در آب گرفتار شدند."),\n        QuranStory("موسی و خضر","پیامبران و اقوام","موسی برای آموختن دانشی ویژه همراه خضر شد. رخدادهای شگفت با توضیح خضر معنای دیگری یافت؛ درس فروتنی در آموختن."),\n        QuranStory("گوساله‌پرستی بنی‌اسرائیل","پیامبران و اقوام","در غیاب موسی، گروهی فریب سامری را خوردند و گوساله‌ای ساختند. موسی بازگشت و آنان را از انحراف بازداشت."),\n        QuranStory("داوود و جالوت","پیامبران و اقوام","داوود جوان با توکل و شجاعت در برابر جالوت ایستاد و پیروز شد؛ پیروزی به ایمان وابسته است، نه بزرگی سپاه."),\n        QuranStory("سلیمان و مورچه","پیامبران و اقوام","مورچه‌ای سپاه سلیمان را از آسیب رسیدن به مورچگان آگاه کرد. سلیمان سخن او را شنید و شکر نعمت به جا آورد."),\n        QuranStory("سلیمان و هدهد","پیامبران و اقوام","هدهد از سرزمین سبا خبر آورد که مردمانش خورشید را می‌پرستند. سلیمان نامه‌ای حکیمانه فرستاد و آنان را به توحید دعوت کرد."),\n        QuranStory("ملکه سبا و تخت شگفت‌انگیز","پیامبران و اقوام","ملکه سبا با دیدن نشانه‌های حکمت سلیمان از غرور سلطنت فاصله گرفت، حقیقت را شناخت و به خدای یگانه ایمان آورد."),\n        QuranStory("ایوب و صبر در بیماری","پیامبران و اقوام","ایوب با رنجی طولانی روبه‌رو شد، اما با ادب دعا کرد. خداوند رنج او را برطرف ساخت و رحمت و برکت را بازگرداند."),\n        QuranStory("یونس در شکم ماهی","پیامبران و اقوام","یونس در تاریکی‌ها خدا را خواند و به خطای خود اعتراف کرد. خداوند دعایش را پذیرفت و نجاتش داد."),\n        QuranStory("زکریا و دعای فرزند","پیامبران و اقوام","زکریا در سالخوردگی با امید از خداوند فرزندی پاک خواست. فرشتگان او را به یحیی بشارت دادند."),\n        QuranStory("مریم و روزی محراب","بانوان و الگوها","زکریا هر بار به محراب مریم وارد می‌شد، نزد او روزی ویژه‌ای می‌یافت. مریم آن را از جانب خدا می‌دانست."),\n        QuranStory("بشارت تولد عیسی","بانوان و الگوها","فرشته به مریم بشارت فرزندی پاک داد. تولد عیسی نشانه‌ای از قدرت آفرینش الهی شد."),\n        QuranStory("تولد عیسی و درخت خرما","بانوان و الگوها","مریم در تنهایی به کنار درخت خرما پناه برد. به او آرامش داده شد و از خرما و آب بهره گرفت."),\n        QuranStory("سخن گفتن عیسی در گهواره","بانوان و الگوها","عیسی در گهواره به فرمان خدا سخن گفت و بندگی و پیامبری خود را اعلام کرد؛ نشانه‌ای برای آشکار شدن پاکدامنی مریم."),\n        QuranStory("اصحاب کهف","ایمان و پایداری","جوانانی برای حفظ ایمان به غاری پناه بردند. خداوند آنان را سالیان دراز به خوابی عمیق فرو برد و سپس بیدار کرد."),\n        QuranStory("باغداران ناسپاس","ایمان و پایداری","صاحبان باغ تصمیم گرفتند محصول را دور از چشم نیازمندان برداشت کنند. آفت باغ را فراگرفت و آنان به خطای خود پی بردند."),\n        QuranStory("دو صاحب باغ","ایمان و پایداری","مردی ثروتمند به باغ‌هایش مغرور شد و قیامت را بعید دانست. دوست مؤمنش او را به یاد خدا انداخت؛ سرانجام باغ‌ها نابود شد."),\n        QuranStory("لقمان و سفارش‌های حکیمانه","حکمت و اخلاق","لقمان به فرزندش سفارش کرد شرک نورزد، نماز برپا دارد، به نیکی دعوت کند و شکیبا باشد؛ نقشه‌ای برای زندگی اخلاقی."),\n        QuranStory("ذوالقرنین و سد یأجوج و مأجوج","ایمان و پایداری","ذوالقرنین با کمک مردم سدی استوار ساخت تا آنان را از آسیب یأجوج و مأجوج حفظ کند و موفقیت را لطف پروردگار دانست."),\n        QuranStory("قارون و گنج‌هایش","پیامبران و اقوام","قارون به ثروت خود مغرور شد و آن را حاصل دانش خویش پنداشت. سرانجام خود و خانه‌اش در زمین فرو رفتند."),\n        QuranStory("اصحاب فیل","نشانه‌های الهی","سپاهی برای آسیب به خانه خدا حرکت کرد، اما نقشه‌اش ناکام ماند. این سوره از حفاظت الهی و ناتوانی قدرت متکبر می‌گوید."),\n        QuranStory("اصحاب سبت","پیامبران و اقوام","گروهی با حیله می‌خواستند فرمان تعطیلی ماهیگیری در شنبه را دور بزنند. داستان، ظاهر‌سازی در برابر فرمان الهی را نکوهش می‌کند."),\n        QuranStory("مائده آسمانی حواریون","پیامبران و اقوام","حواریون از عیسی نشانه‌ای آسمانی خواستند. عیسی دعا کرد و درباره مسئولیت سنگین پس از دریافت نشانه هشدار داد."),\n        QuranStory("مؤمن آل فرعون","ایمان و پایداری","مردی مؤمن از خاندان فرعون با استدلال قوم را اندرز داد و از موسی دفاع کرد؛ نمونه‌ای از شجاعت اخلاقی."),\n        QuranStory("اصحاب اخدود","ایمان و پایداری","مؤمنانی به سبب ایمان گرفتار آزار و گودال‌های آتش شدند. پایداری آنان در برابر ظلم در قرآن یاد شده است."),\n        QuranStory("اصحاب قریه و پیام‌آوران","ایمان و پایداری","مردی از دورترین نقطه شهر شتابان آمد و قومش را به پیروی از پیام‌آوران دعوت کرد؛ او پاداشی نمی‌خواست."),\n        QuranStory("مردی که از کنار شهر ویران گذشت","نشانه‌های الهی","مردی از کنار شهری ویران گذشت و از زنده شدن مردگان شگفت‌زده شد. خداوند او را مدتی میراند و سپس زنده کرد."),\n        QuranStory("گاو بنی‌اسرائیل","پیامبران و اقوام","در ماجرای قتلی ناشناخته، بنی‌اسرائیل مأمور شدند گاوی را ذبح کنند. پرسش‌های پیاپی کار را بر آنان دشوار کرد."),\n        QuranStory("آزمون طالوت و رودخانه","ایمان و پایداری","طالوت سپاه را کنار رودخانه آزمود. گروه اندکی پایدار ماندند و پیروزی به استقامت و اعتماد وابسته شد."),\n        QuranStory("اصحاب رس","پیامبران و اقوام","قرآن از اصحاب رس در شمار اقوامی یاد می‌کند که پیامبران را تکذیب کردند؛ سرگذشت منکران پیشین مایه عبرت است."),\n        QuranStory("سبأ و سیل عَرِم","پیامبران و اقوام","مردم سبأ از باغ‌ها و نعمت‌ها برخوردار بودند، اما روی گرداندند. سیل عرم سرزمین آبادشان را دگرگون کرد."),\n        QuranStory("دعای اصحاب کهف","ایمان و پایداری","جوانان کهف پیش از پناه بردن به غار دعا کردند که رحمت و راه درست نصیبشان شود؛ نمونه توکل در تصمیم بزرگ."),\n        QuranStory("توبه سه مؤمن در ماجرای تبوک","ایمان و پایداری","سه مؤمن با صداقت به خطای خود اعتراف کردند و پس از دوره‌ای دشوار، توبه‌شان پذیرفته شد."),\n        QuranStory("هجرت پیامبر و غار ثور","پیامبران و اقوام","در مسیر هجرت، پیامبر و همراهش در غار پناه گرفتند. پیامبر به همراه خود آرامش داد و یادآور شد خدا با آنان است."),\n        QuranStory("صلح حدیبیه","ایمان و پایداری","مسلمانان با وجود ممانعت از زیارت خانه خدا پیمانی بستند که قرآن آن را فتحی آشکار خواند؛ گاهی حکمت فراتر از برداشت فوری است.")
+    )
+
+    private fun showQuranicStoriesPage() {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(dp(16), dp(10), dp(16), dp(16)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(24)) }
+        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val stories = quranStories()
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(24), dp(20), dp(22))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4,31,76), Color.rgb(12,91,157), Color.rgb(15,126,150))).apply { cornerRadius = dp(26).toFloat(); setStroke(dp(1), gold) }
+            elevation = dp(5).toFloat()
+        }
+        hero.addView(label("حکایت‌های نور و هدایت", 21f, white, true), match())
+        hero.addView(label(tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"), 11f, Color.rgb(230,242,255)), match())
+        hero.addView(label(persianDigits(stories.size.toString()) + "  " + tr("روایت منتخب", "selected stories", "قصة مختارة"), 12f, Color.rgb(255,226,164), true), match())
+        content.addView(hero, match())
+        content.addView(label(tr("موضوع داستان را انتخاب کنید", "Choose a story topic", "اختر موضوع القصة"), 15f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(9)) }, match())
+        val categories = listOf("همه", "پیامبران و اقوام", "آفرینش", "بانوان و الگوها", "ایمان و پایداری", "حکمت و اخلاق", "نشانه‌های الهی")
+        val categoryScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        categoryScroll.addView(categoryRow); content.addView(categoryScroll, LinearLayout.LayoutParams(-1, dp(46)))
+        val listTitle = label("", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(17), 0, dp(8)) }
+        content.addView(listTitle, match())
+        val cards = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(cards, match())
+        var selectedCategory = "همه"
+        fun renderStories() {
+            cards.removeAllViews()
+            val filtered = if (selectedCategory == "همه") stories else stories.filter { it.category == selectedCategory }
+            listTitle.text = persianDigits(filtered.size.toString()) + "  " + tr("داستان برای مطالعه", "stories to explore", "قصة للقراءة")
+            filtered.forEachIndexed { index, story ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(13), dp(13), dp(13))
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(242,248,253))).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(220,231,241)) }
+                    elevation = dp(2).toFloat(); isClickable = true; isFocusable = true
+                    setOnClickListener { showQuranStoryDetail(story, index + 1) }
+                }
+                val number = FrameLayout(this).apply {
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8,56,120), Color.rgb(23,126,174))).apply { cornerRadius = dp(13).toFloat() }
+                    addView(label(persianDigits((index + 1).toString()), 14f, white, true), FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
+                }
+                card.addView(number, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(11) })
+                val copy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
+                copy.addView(label(story.title, 13f, navy, true).apply { gravity = Gravity.RIGHT; maxLines = 2 }, match())
+                copy.addView(label(story.category, 10f, Color.rgb(15,126,150), true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(5), 0, 0) }, match())
+                card.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+                card.addView(label("‹", 24f, gold, true), LinearLayout.LayoutParams(dp(24), dp(36)))
+                cards.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            }
+        }
+        fun renderCategories() {
+            categoryRow.removeAllViews()
+            categories.forEach { category ->
+                val chip = label(category, 10f, if (category == selectedCategory) white else navy, true).apply {
+                    setPadding(dp(13), dp(8), dp(13), dp(8))
+                    background = rounded(if (category == selectedCategory) Color.rgb(8,67,137) else Color.WHITE, 18, if (category == selectedCategory) gold else Color.rgb(210,224,237))
+                    isClickable = true
+                    setOnClickListener { selectedCategory = category; renderCategories(); renderStories() }
+                }
+                categoryRow.addView(chip, LinearLayout.LayoutParams(-2, dp(38)).apply { marginEnd = dp(6) })
+            }
+        }
+        renderCategories(); renderStories()
+        setContentView(root)
+    }
+
+    private fun showQuranStoryDetail(story: QuranStory, number: Int) {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(dp(16), dp(10), dp(16), dp(18)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("همه داستان‌ها", "All stories", "كل القصص"), 12f, navy, true).apply {
+            setPadding(dp(9), dp(8), dp(9), dp(8)); isClickable = true; setOnClickListener { showQuranicStoriesPage() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("روایت قرآنی", "Quranic narrative", "قصة قرآنية"), 17f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(24)) }
+        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(24), dp(20), dp(24))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166), Color.rgb(17,130,148))).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), gold) }
+            elevation = dp(4).toFloat()
+        }
+        hero.addView(label(tr("داستان شماره ", "Story ", "القصة ") + persianDigits(number.toString()), 11f, Color.rgb(255,226,164), true), match())
+        hero.addView(label(story.title, 21f, white, true).apply { setPadding(0, dp(8), 0, dp(8)); setLineSpacing(dp(4).toFloat(), 1.05f) }, match())
+        hero.addView(label(story.category, 11f, Color.rgb(225,241,255)), match())
+        content.addView(hero, match())
+        content.addView(label(tr("روایت داستان", "The story", "أحداث القصة"), 16f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(22), 0, dp(9)) }, match())
+        val narrative = TextView(this).apply {
+            text = story.summary; textSize = 15f; setTextColor(ink); gravity = Gravity.RIGHT; textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(8).toFloat(), 1.12f); setPadding(dp(17), dp(18), dp(17), dp(18)); typeface = bodyTypeface
+            background = rounded(Color.WHITE, 18, Color.rgb(222,232,241))
+        }
+        content.addView(narrative, match())
+        content.addView(label(tr("پیام داستان", "Reflection", "العبرة"), 15f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(8)) }, match())
+        val lesson = when (story.category) {
+            "آفرینش" -> "فروتنی، توبه و شناخت جایگاه انسان در برابر پروردگار."
+            "بانوان و الگوها" -> "پاکدامنی، توکل و اعتماد به وعده‌های الهی."
+            "حکمت و اخلاق" -> "دانش و اخلاق زمانی ارزشمندند که در رفتار روزانه آشکار شوند."
+            "ایمان و پایداری" -> "در دشواری‌ها، صداقت و پایداری راه روشن‌تری پیش روی انسان می‌گذارد."
+            "نشانه‌های الهی" -> "با اندیشه در نشانه‌ها، به قدرت و حکمت پروردگار توجه کنیم."
+            else -> "ایمان، صبر و عمل صالح، محورهای اصلی این روایت قرآنی هستند."
+        }
+        content.addView(label(lesson, 13f, ink).apply { gravity = Gravity.RIGHT; setPadding(dp(16), dp(15), dp(16), dp(15)); background = rounded(Color.rgb(239,247,252), 16, Color.rgb(211,228,240)); setLineSpacing(dp(4).toFloat(), 1.05f) }, match())
+        setContentView(root)
+    }
+
     private fun showQuranPage() {
         showingQuickAccessPage = true
         recordUsage("quran")
@@ -651,15 +780,7 @@ class MainActivity : Activity() {
         selectors.addView(pagePicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
         root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8); bottomMargin = dp(7) })
-        val quranSearch = label("⌕  " + tr("جست‌وجو در قرآن", "Search Quran", "البحث في القرآن"), 13f, blue, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            background = rounded(Color.rgb(242, 247, 252), 12, Color.rgb(220, 229, 238))
-            isClickable = true
-            isFocusable = true
-        }
-        root.addView(quranSearch, LinearLayout.LayoutParams(-1, dp(40)).apply { bottomMargin = dp(8) })
-        val surahBanner = label("", 22f, Color.WHITE, true).apply {
+val surahBanner = label("", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             typeface = quranArabicTypeface
             setPadding(dp(12), dp(13), dp(12), dp(13))

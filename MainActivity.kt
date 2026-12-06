@@ -139,7 +139,8 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
-            "stories", "quran", "prayers", "prayer_detail" -> {
+            "prayer_detail" -> showPrayersPage()
+            "stories", "quran", "prayers" -> {
                 currentSubPage = ""
                 showingQuickAccessPage = false
                 showHome()

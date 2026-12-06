@@ -12,7 +12,6 @@ on:
       - version-78
       - version-79
       - version-0.1.52-home-robot-smaller-centered-text
-      - version-0.1.85-colorful-navigation-icons
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -80,7 +79,9 @@ jobs:
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
-          cat > app/build.gradle.kts <<'EOF'
+          VERSION_CODE=100085
+          VERSION_NAME=0.1.85
+          cat > app/build.gradle.kts <<EOF
           plugins {
               id("com.android.application")
               id("org.jetbrains.kotlin.android")
@@ -113,11 +114,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100085
-                  versionName = "0.1.85"
+                  versionCode = ${VERSION_CODE}
+                  versionName = "${VERSION_NAME}"
               }
           }
           EOF
+          grep -q "versionCode = ${VERSION_CODE}" app/build.gradle.kts
+          grep -q "versionName = \"${VERSION_NAME}\"" app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

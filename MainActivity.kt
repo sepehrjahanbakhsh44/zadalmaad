@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -511,8 +512,8 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▦", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
+        listOf(Triple("home", tr("خانه", "Home", "الرئيسية"), true), Triple("calendar", tr("تقویم", "Calendar", "التقويم"), false),
+            Triple("about", tr("درباره ما", "About us", "من نحن"), false), Triple("game", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -528,7 +529,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            cell.addView(label(item.first, 22f, if (item.third) blue else muted, true))
+            cell.addView(navigationIcon(item.first), LinearLayout.LayoutParams(dp(30), dp(30)))
             cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third))
             nav.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f))
         }
@@ -565,6 +566,92 @@ class MainActivity : Activity() {
         showReleaseNotes()
     }
 
+
+    private fun navigationIcon(kind: String): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        private fun fill(color: Int) {
+            paint.style = Paint.Style.FILL
+            paint.color = color
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            val u = minOf(width, height).toFloat() * 0.88f
+
+            when (kind) {
+                "home" -> {
+                    // Warm roof, blue walls, sunny door and pale windows.
+                    fill(Color.rgb(255, 174, 76))
+                    canvas.drawRoundRect(RectF(cx + u*.20f, cy-u*.43f, cx+u*.34f, cy-u*.15f), u*.035f, u*.035f, paint)
+                    val roof = Path().apply {
+                        moveTo(cx-u*.47f, cy-u*.015f)
+                        lineTo(cx-u*.39f, cy-u*.12f)
+                        lineTo(cx, cy-u*.48f)
+                        lineTo(cx+u*.39f, cy-u*.12f)
+                        lineTo(cx+u*.47f, cy-u*.015f)
+                        close()
+                    }
+                    fill(Color.rgb(245, 132, 66))
+                    canvas.drawPath(roof, paint)
+                    fill(Color.rgb(55, 145, 224))
+                    canvas.drawRoundRect(RectF(cx-u*.34f, cy-u*.08f, cx+u*.34f, cy+u*.42f), u*.06f, u*.06f, paint)
+                    fill(Color.rgb(255, 220, 119))
+                    canvas.drawRoundRect(RectF(cx-u*.085f, cy+u*.16f, cx+u*.085f, cy+u*.42f), u*.035f, u*.035f, paint)
+                    fill(Color.rgb(224, 247, 255))
+                    canvas.drawRoundRect(RectF(cx-u*.25f, cy+u*.035f, cx-u*.10f, cy+u*.18f), u*.025f, u*.025f, paint)
+                    canvas.drawRoundRect(RectF(cx+u*.10f, cy+u*.035f, cx+u*.25f, cy+u*.18f), u*.025f, u*.025f, paint)
+                    fill(Color.rgb(255, 183, 72))
+                    canvas.drawCircle(cx+u*.045f, cy+u*.29f, u*.018f, paint)
+                }
+                "calendar" -> {
+                    fill(Color.rgb(54, 145, 218))
+                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy+u*.40f), u*.12f, u*.12f, paint)
+                    fill(Color.rgb(250, 119, 99))
+                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy-u*.10f), u*.12f, u*.12f, paint)
+                    fill(Color.rgb(255, 224, 125))
+                    canvas.drawRoundRect(RectF(cx-u*.25f, cy-u*.49f, cx-u*.14f, cy-u*.20f), u*.05f, u*.05f, paint)
+                    canvas.drawRoundRect(RectF(cx+u*.14f, cy-u*.49f, cx+u*.25f, cy-u*.20f), u*.05f, u*.05f, paint)
+                    val dots = intArrayOf(Color.WHITE, Color.WHITE, Color.rgb(255,220,125), Color.WHITE, Color.rgb(255,220,125), Color.WHITE)
+                    var index = 0
+                    for (row in 0..1) for (col in 0..2) {
+                        fill(dots[index++])
+                        val x = cx-u*.23f+col*u*.23f
+                        val y = cy+u*.025f+row*u*.20f
+                        canvas.drawRoundRect(RectF(x-u*.055f,y-u*.045f,x+u*.055f,y+u*.045f),u*.025f,u*.025f,paint)
+                    }
+                }
+                "about" -> {
+                    fill(Color.rgb(25, 137, 125))
+                    canvas.drawCircle(cx, cy+u*.025f, u*.43f, paint)
+                    fill(Color.rgb(54, 190, 160))
+                    canvas.drawCircle(cx, cy-u*.015f, u*.37f, paint)
+                    fill(Color.WHITE)
+                    canvas.drawCircle(cx, cy-u*.17f, u*.055f, paint)
+                    paint.style = Paint.Style.STROKE
+                    paint.color = Color.WHITE
+                    paint.strokeWidth = u*.105f
+                    paint.strokeCap = Paint.Cap.ROUND
+                    canvas.drawLine(cx, cy-u*.015f, cx, cy+u*.22f, paint)
+                    paint.style = Paint.Style.FILL
+                    canvas.drawRoundRect(RectF(cx-u*.13f,cy+u*.18f,cx+u*.13f,cy+u*.27f),u*.045f,u*.045f,paint)
+                }
+                else -> {
+                    fill(Color.rgb(116, 92, 205))
+                    canvas.drawRoundRect(RectF(cx-u*.46f,cy-u*.27f,cx+u*.46f,cy+u*.29f),u*.22f,u*.22f,paint)
+                    fill(Color.WHITE)
+                    canvas.drawRoundRect(RectF(cx-u*.31f,cy-u*.045f,cx-u*.09f,cy+u*.045f),u*.025f,u*.025f,paint)
+                    canvas.drawRoundRect(RectF(cx-u*.245f,cy-u*.11f,cx-u*.155f,cy+u*.11f),u*.025f,u*.025f,paint)
+                    fill(Color.rgb(255,205,87))
+                    canvas.drawCircle(cx+u*.20f,cy-u*.055f,u*.075f,paint)
+                    fill(Color.rgb(255,112,111))
+                    canvas.drawCircle(cx+u*.32f,cy+u*.09f,u*.075f,paint)
+                }
+            }
+        }
+    }
 
     private fun showSearchPopup() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }

@@ -13,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -311,7 +312,8 @@ class MainActivity : Activity() {
             verseArabic.translationX = -textWidth
             verseArabic.animate()
                 .translationX(tickerTrack.width.toFloat())
-                .setDuration((travel * 22f).toLong().coerceIn(9000L, 26000L))
+                .setDuration((travel / resources.displayMetrics.density * 22f).toLong().coerceAtLeast(1000L))
+                .setInterpolator(LinearInterpolator())
                 .withEndAction { runVerseTicker() }
                 .start()
         }
@@ -1199,6 +1201,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.60" -> tr(
+            "• ثابت شدن سرعت حرکت نوار آیه امروز با سرعت یکنواخت و بدون شتاب‌گیری تدریجی",
+            "• Fixed the daily verse ticker at a constant, linear speed with no gradual acceleration",
+            "• تثبيت سرعة شريط آية اليوم بحركة خطية منتظمة دون تسارع تدريجي"
+        )
         "0.1.59" -> tr(
             "• جایگزینی آیکون جست‌وجوی سربرگ با کلید تغییر حالت شب و روز در سراسر برنامه\n• اصلاح انتخاب تصادفی آیه امروز و نمایش نام فارسی سوره با درنظرگرفتن حافظهٔ اجرای روزانه\n• بازطراحی پاسخ‌گویی کیهان برای درک پرسش طبیعی و پاسخ مرتبط، بدون محدودیت واژه‌های کلیدی یا افشای جزئیات داخلی برنامه\n• افزودن جست‌وجوی قرآن بر اساس سوره، آیه، صفحه، جزء و حزب و نمایش پیوسته آیات در صفحه‌ای با حال‌وهوای مصحف",
             "• Replaced the header search icon with an app-wide dark/light mode toggle\n• Fixed per-launch random daily verses and Persian surah names\n• Improved Kihaan to understand natural questions without keyword gating or exposing app internals\n• Added Quran navigation by surah, ayah, page, juz and hizb, with continuous Mushaf-style reading",

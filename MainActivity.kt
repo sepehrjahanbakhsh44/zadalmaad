@@ -879,7 +879,7 @@ class MainActivity : Activity() {
         content.addView(hero, match())
         content.addView(label("متن عربی و ترجمه فارسی، سطر به سطر", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
         val arabicFont = Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf")
-        lines.forEach { (arabicText, translationText) ->
+        (listOf("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" to "به نام خداوند بخشنده مهربان.") + lines).forEach { (arabicText, translationText) ->
             val lineCard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(15), dp(15), dp(15), dp(14))
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(246,250,253))).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(1), Color.rgb(225,234,243)) }
@@ -1724,15 +1724,28 @@ class MainActivity : Activity() {
             }
             elevation = dp(5).toFloat()
         }
+        hero.orientation = LinearLayout.VERTICAL
+        hero.gravity = Gravity.CENTER
         hero.addView(ImageView(this).apply {
             setImageResource(R.drawable.assistant_robot)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "کیهان"
-        }, LinearLayout.LayoutParams(dp(54), dp(54)))
-        val heroText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
-        heroText.addView(label(tr("کیهان، همراه قرآنی شما", "Kihaan, your Quran companion", "كيهان، رفيقك القرآني"), 14f, white, true).apply { gravity = Gravity.RIGHT })
-        heroText.addView(label(tr("پاسخ‌گو به پرسش‌های اسلامی و قرآنی", "Here for Islamic and Quranic questions", "للأسئلة الإسلامية والقرآنية"), 10f, Color.rgb(226,239,255)).apply { gravity = Gravity.RIGHT; setPadding(0, dp(4), 0, 0) })
-        hero.addView(heroText, LinearLayout.LayoutParams(0, -2, 1f))
+        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply { bottomMargin = dp(7) })
+        val heroText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        heroText.addView(label(tr("کیهان، همراه قرآنی هوشمند", "Kihaan, your smart Quran companion", "كيهان، رفيقك القرآني الذكي"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, LinearLayout.LayoutParams(-1, -2))
+        heroText.addView(label(tr("پاسخ‌گو به پرسش‌های اسلامی و قرآنی", "Here for Islamic and Quranic questions", "للأسئلة الإسلامية والقرآنية"), 10f, Color.rgb(226,239,255)).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(0, dp(4), 0, 0)
+        }, LinearLayout.LayoutParams(-1, -2))
+        hero.addView(heroText, LinearLayout.LayoutParams(-1, -2))
         root.addView(hero, match().apply { topMargin = dp(8); bottomMargin = dp(10) })
 
         val scroll = ScrollView(this).apply {
@@ -1909,6 +1922,11 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.73" -> tr(
+            "• بازنویسی متن تغییرات نسخه بر اساس قابلیت‌ها و اصلاحات واقعی همان انتشار\n• وسط‌چین شدن عنوان و توضیح «کیهان، همراه قرآنی هوشمند» در صفحه دستیار هوشمند\n• افزودن بسم‌الله‌الرحمن‌الرحیم در ابتدای صفحه مطالعه هر دعا و زیارت",
+            "• Updated release notes to describe the actual changes in each release\n• Centered Kihaan’s smart Quran companion title and description on the assistant screen\n• Added the Bismillah opening to each prayer and ziyarat detail page",
+            "• تحديث ملاحظات الإصدار لتصف التغييرات الفعلية لكل إصدار\n• توسيط عنوان كيهان ووصفه في صفحة المساعد الذكي\n• إضافة البسملة في بداية صفحة تفاصيل كل دعاء وزيارة"
+        )
         "0.1.68" -> tr(
             "• بازطراحی مطالعه قرآن بر اساس صفحات واقعی مصحف؛ نمایش جداگانه آیات هر صفحه، پیمایش صفحه‌به‌صفحه و درج شماره صفحه در پایین مصحف",
             "• Rebuilt Quran reading around the actual Mushaf page layout, showing only each page's verses with page-by-page navigation and a page number footer",

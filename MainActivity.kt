@@ -861,7 +861,14 @@ class MainActivity : Activity() {
                     val first = json.optJSONObject("data")?.optJSONArray("ayahs")?.optJSONObject(0)
                     val sn = first?.optJSONObject("surah")?.optInt("number", 0) ?: 0
                     val an = first?.optInt("numberInSurah", 0) ?: 0
-                    runOnUiThread { progress.dismiss(); if (sn in 1..114 && an > 0) loadSurah(sn, false, an - 1) else toast("محل مورد نظر پیدا نشد.") }
+                    runOnUiThread {
+                        progress.dismiss()
+                        if (sn in 1..114 && an > 0) {
+                            if (kind == "page") pagePicker.text = "⌄  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString())
+                            if (kind == "juz") juzPicker.text = "⌄  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(number.toString())
+                            loadSurah(sn, false, an - 1)
+                        } else toast("محل مورد نظر پیدا نشد.")
+                    }
                 } catch (_: Exception) { runOnUiThread { progress.dismiss(); toast("دریافت محل قرآن ممکن نشد؛ اتصال اینترنت را بررسی کنید.") } }
             }.start()
         }

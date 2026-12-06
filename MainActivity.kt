@@ -1,6 +1,8 @@
 package ir.sepehr.zadalmaad
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.app.AlertDialog
 import android.os.Bundle
 import android.os.Handler
@@ -864,6 +866,71 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun quranStoryVerseRefs(title: String): List<Pair<Int, Int>> {
+        val ranges: List<Triple<Int, Int, Int>> = when (title) {
+            "آفرینش آدم و سجده فرشتگان" -> listOf(Triple(2,30,34), Triple(7,11,18), Triple(15,28,43), Triple(38,71,85))
+            "آدم و حوا در بهشت" -> listOf(Triple(2,35,39), Triple(7,19,25), Triple(20,115,123))
+            "هابيل و قابيل" -> listOf(Triple(5,27,31))
+            "کشتی نوح" -> listOf(Triple(11,25,49), Triple(23,23,30))
+            "نوح و پسرش" -> listOf(Triple(11,42,47))
+            "هود و قوم عاد" -> listOf(Triple(7,65,72), Triple(11,50,60), Triple(26,123,140))
+            "صالح و ناقه الهی" -> listOf(Triple(7,73,79), Triple(11,61,68), Triple(26,141,159))
+            "ابراهیم و شکستن بت‌ها" -> listOf(Triple(21,51,67))
+            "ابراهیم در آتش" -> listOf(Triple(21,68,70), Triple(37,97,98))
+            "ابراهیم و اسماعیل؛ بنای کعبه" -> listOf(Triple(2,124,129), Triple(14,35,41))
+            "آزمون ابراهیم و اسماعیل" -> listOf(Triple(37,99,111))
+            "مهمانان ابراهیم" -> listOf(Triple(11,69,76), Triple(15,51,60), Triple(51,24,37))
+            "لوط و قوم گناهکار" -> listOf(Triple(11,77,83), Triple(26,160,175), Triple(29,28,35))
+            "یوسف؛ رؤیای یازده ستاره" -> listOf(Triple(12,4,6))
+            "یوسف و چاه" -> listOf(Triple(12,7,18))
+            "یوسف در خانه عزیز مصر" -> listOf(Triple(12,21,35))
+            "یوسف و زندان" -> listOf(Triple(12,36,42))
+            "یوسف و خواب پادشاه" -> listOf(Triple(12,43,57))
+            "دیدار دوباره یوسف و خانواده" -> listOf(Triple(12,58,101))
+            "موسی در گهواره" -> listOf(Triple(20,37,40), Triple(28,7,13))
+            "موسی و آتش طور" -> listOf(Triple(20,9,24), Triple(27,7,14))
+            "موسی و فرعون" -> listOf(Triple(20,43,79), Triple(28,36,42))
+            "موسی و ساحران" -> listOf(Triple(7,109,126), Triple(20,56,73))
+            "شکافته شدن دریا" -> listOf(Triple(26,52,68), Triple(10,90,92))
+            "موسی و خضر" -> listOf(Triple(18,60,82))
+            "گوساله‌پرستی بنی‌اسرائیل" -> listOf(Triple(7,148,154), Triple(20,83,98))
+            "داوود و جالوت" -> listOf(Triple(2,246,251))
+            "سلیمان و مورچه" -> listOf(Triple(27,15,19))
+            "سلیمان و هدهد" -> listOf(Triple(27,20,28))
+            "ملکه سبا و تخت شگفت‌انگیز" -> listOf(Triple(27,29,44))
+            "ایوب و صبر در بیماری" -> listOf(Triple(21,83,84), Triple(38,41,44))
+            "یونس در شکم ماهی" -> listOf(Triple(21,87,88), Triple(37,139,148))
+            "زکریا و دعای فرزند" -> listOf(Triple(3,38,41), Triple(19,2,15), Triple(21,89,90))
+            "مریم و روزی محراب" -> listOf(Triple(3,37,37))
+            "بشارت تولد عیسی" -> listOf(Triple(3,42,47), Triple(19,16,21))
+            "تولد عیسی و درخت خرما" -> listOf(Triple(19,22,26))
+            "سخن گفتن عیسی در گهواره" -> listOf(Triple(19,27,33))
+            "اصحاب کهف" -> listOf(Triple(18,9,26))
+            "باغداران ناسپاس" -> listOf(Triple(68,17,33))
+            "دو صاحب باغ" -> listOf(Triple(18,32,44))
+            "لقمان و سفارش‌های حکیمانه" -> listOf(Triple(31,12,19))
+            "ذوالقرنین و سد یأجوج و مأجوج" -> listOf(Triple(18,83,98))
+            "قارون و گنج‌هایش" -> listOf(Triple(28,76,82))
+            "اصحاب فیل" -> listOf(Triple(105,1,5))
+            "اصحاب سبت" -> listOf(Triple(7,163,166), Triple(2,65,66))
+            "مائده آسمانی حواریون" -> listOf(Triple(5,112,115))
+            "مؤمن آل فرعون" -> listOf(Triple(40,28,45))
+            "اصحاب اخدود" -> listOf(Triple(85,4,10))
+            "اصحاب قریه و پیام‌آوران" -> listOf(Triple(36,13,27))
+            "مردی که از کنار شهر ویران گذشت" -> listOf(Triple(2,259,259))
+            "گاو بنی‌اسرائیل" -> listOf(Triple(2,67,73))
+            "آزمون طالوت و رودخانه" -> listOf(Triple(2,246,252))
+            "اصحاب رس" -> listOf(Triple(25,38,38), Triple(50,12,14))
+            "سبأ و سیل عَرِم" -> listOf(Triple(34,15,19))
+            "دعای اصحاب کهف" -> listOf(Triple(18,10,16))
+            "توبه سه مؤمن در ماجرای تبوک" -> listOf(Triple(9,118,118))
+            "هجرت پیامبر و غار ثور" -> listOf(Triple(9,40,40))
+            "صلح حدیبیه" -> listOf(Triple(48,1,29))
+            else -> emptyList()
+        }
+        return ranges.flatMap { (surah, first, last) -> (first..last).map { surah to it } }
+    }
+
     private fun showQuranStoryDetail(story: QuranStory, number: Int) {
         currentSubPage = "story_detail"
         showingQuickAccessPage = true
@@ -890,37 +957,55 @@ class MainActivity : Activity() {
         hero.addView(label(story.title, 21f, white, true).apply { setPadding(0, dp(8), 0, dp(8)); setLineSpacing(dp(4).toFloat(), 1.05f) }, match())
         hero.addView(label(story.category, 11f, Color.rgb(225,241,255)), match())
         content.addView(hero, match())
-        content.addView(label(tr("روایت داستان", "The story", "أحداث القصة"), 16f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(22), 0, dp(9)) }, match())
-        val narrative = TextView(this).apply {
-            text = story.summary + "\n\n" + when (story.category) {
-                "آفرینش" -> "درنگ در روایت: این ماجرا ما را به ریشه‌های آفرینش و جایگاه انسان در برابر خداوند بازمی‌گرداند. در فراز و فرود داستان، تفاوت میان دانستن و فروتنی، و نیز ارزش بازگشت صادقانه پس از لغزش آشکار می‌شود. پیام روایت آن است که کرامت انسان با مسئولیت‌پذیری، شناخت حد و مرز خویش و امید به رحمت الهی معنا پیدا می‌کند."
-                "بانوان و الگوها" -> "درنگ در روایت: این بخش از داستان‌های قرآن، تجربه انسانیِ امید، پاکدامنی و اعتماد به خدا را در موقعیت‌هایی دشوار به تصویر می‌کشد. شخصیت داستان با تکیه بر ایمان، در برابر قضاوت‌ها و نگرانی‌ها استوار می‌ماند. روایت یادآوری می‌کند که ارزش انسان به ظاهر شرایط و نگاه دیگران وابسته نیست؛ آنچه اهمیت دارد صداقت دل و پایداری در راه درست است."
-                "حکمت و اخلاق" -> "درنگ در روایت: قرآن در کنار نقل ماجرا، شیوه درست اندیشیدن و رفتار کردن را نیز به ما می‌آموزد. حکمت زمانی در زندگی اثر می‌گذارد که از دانسته‌ها فراتر رود و در گفتار، انتخاب‌ها و رفتار با دیگران دیده شود. این داستان دعوتی است به تأمل پیش از تصمیم، مهربانی در برخورد و پذیرفتن مسئولیت نتیجه کارها."
-                "ایمان و پایداری" -> "درنگ در روایت: مسیر ایمان همیشه هموار نیست و گاهی انسان باید میان آسایش زودگذر و وفاداری به حقیقت یکی را برگزیند. این روایت نشان می‌دهد پایداری به معنای نادیده گرفتن دشواری‌ها نیست؛ یعنی در دل سختی، امید و درستکاری را حفظ کنیم و از یاری خدا ناامید نشویم. گشایش ممکن است دیر برسد، اما صداقت و استقامت بی‌ارزش نمی‌ماند."
-                "نشانه‌های الهی" -> "درنگ در روایت: رخدادهای این داستان فرصتی برای دیدن نشانه‌های قدرت و حکمت خداوند در جهان است. قرآن از ما می‌خواهد تنها به ظاهر اتفاق‌ها بسنده نکنیم، بلکه درباره علت‌ها، پیامدها و مسئولیت خود بیندیشیم. نگاه عبرت‌آموز، انسان را از غرور دور می‌کند و به سپاسگزاری، فروتنی و مراقبت از نعمت‌ها فرامی‌خواند."
-                else -> "درنگ در روایت: ماجرای پیامبران و امت‌های پیشین، تنها گزارشی از گذشته نیست؛ آینه‌ای برای انتخاب‌های امروز ماست. دعوت به حق، گفت‌وگو با مردم، صبر در برابر مخالفت و اعتماد به خدا از محورهایی است که در این روایت می‌توان درباره آن‌ها اندیشید. سرگذشت پیشینیان یادآور می‌شود که قدرت و ثروت پایدار نیست و آنچه برای انسان می‌ماند، ایمان و کردار اوست."
-            } + "\n\n" + when (story.category) {
-                "آفرینش" -> "برای زندگی امروز: هر انسانی ممکن است دچار اشتباه شود؛ مهم آن است که خطا را توجیه نکند، مسئولیت آن را بپذیرد و راه اصلاح را در پیش بگیرد. فروتنی، شکرگزاری و مهربانی با آفریدگان، از درس‌هایی است که می‌توان از این روایت به زندگی روزمره آورد."
-                "بانوان و الگوها" -> "برای زندگی امروز: در زمانه فشار و قضاوت، می‌توان با حفظ آرامش، پاکی نیت و اعتماد به خدا تصمیم درست گرفت. این داستان ما را به احترام، انصاف و پرهیز از داوری شتاب‌زده درباره دیگران دعوت می‌کند."
-                "حکمت و اخلاق" -> "برای زندگی امروز: پیش از سخن گفتن یا تصمیم گرفتن مکث کنیم، به پیامد رفتارمان بیندیشیم و خیرخواهی را در عمل نشان دهیم. اخلاق قرآنی در رفتار روزانه با خانواده، همکاران و جامعه معنا پیدا می‌کند."
-                "ایمان و پایداری" -> "برای زندگی امروز: هنگام روبه‌رو شدن با دشواری، می‌توان قدم‌های کوچک اما درست برداشت، از همراهی انسان‌های نیک بهره گرفت و امید را حفظ کرد. پایداری یعنی در سختی نیز از انصاف و حقیقت دست نکشیم."
-                "نشانه‌های الهی" -> "برای زندگی امروز: نعمت‌ها را بدیهی ندانیم، در برابر طبیعت و دیگر انسان‌ها مسئولانه رفتار کنیم و از هر رخداد فرصتی برای یادگیری بسازیم. سپاسگزاری واقعی در مراقبت و استفاده درست از نعمت‌ها دیده می‌شود."
-                else -> "برای زندگی امروز: از خود بپرسیم اگر در موقعیت شخصیت‌های این داستان بودیم چه انتخابی می‌کردیم. راستگویی، وفای به عهد، مهربانی و پایداری در کار درست، راه‌هایی هستند که پیام روایت را به رفتار روزمره تبدیل می‌کنند."
-            }; textSize = 15f; setTextColor(ink); gravity = Gravity.RIGHT; textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(8).toFloat(), 1.12f); setPadding(dp(17), dp(18), dp(17), dp(18)); typeface = bodyTypeface
-            background = rounded(Color.WHITE, 18, Color.rgb(222,232,241))
+        content.addView(label(tr("متن روایت بر پایه آیات قرآن", "The account, directly from Quranic verses", "نص القصة من الآيات القرآنية"), 16f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(22), 0, dp(9)) }, match())
+        val refs = quranStoryVerseRefs(story.title)
+        val translationMap = offlineTranslationMap()
+        if (refs.isEmpty()) {
+            content.addView(label("برای این عنوان، نشانی آیات در نسخه منبع ثبت نشده است؛ بنابراین متنی به داستان افزوده نشده است.", 14f, ink).apply {
+                gravity = Gravity.RIGHT
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+                background = rounded(Color.WHITE, 16, Color.rgb(222,232,241))
+            }, match())
+        } else {
+            refs.forEach { ref ->
+                val surahNumber = ref.first
+                val ayahNumber = ref.second
+                val verse = offlineVerse(surahNumber, ayahNumber)
+                val translated = translationMap.optString("$surahNumber:$ayahNumber")
+                if (verse != null && translated.isNotBlank()) {
+                    val card = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(15), dp(13), dp(15), dp(14))
+                        background = rounded(Color.WHITE, 16, Color.rgb(222,232,241))
+                    }
+                    card.addView(label(surahName(surahNumber) + " • آیه " + persianDigits(ayahNumber.toString()), 11f, Color.rgb(15,126,150), true).apply {
+                        gravity = Gravity.RIGHT
+                    }, match())
+                    card.addView(label(verse.optString("text"), 19f, navy, true).apply {
+                        gravity = Gravity.RIGHT
+                        textDirection = View.TEXT_DIRECTION_RTL
+                        typeface = quranArabicTypeface
+                        setLineSpacing(dp(5).toFloat(), 1.12f)
+                        setPadding(0, dp(10), 0, dp(9))
+                    }, match())
+                    card.addView(label(translated, 14f, ink).apply {
+                        gravity = Gravity.RIGHT
+                        textDirection = View.TEXT_DIRECTION_RTL
+                        setLineSpacing(dp(5).toFloat(), 1.12f)
+                    }, match())
+                    content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+                }
+            }
         }
-        content.addView(narrative, match())
-        content.addView(label(tr("پیام داستان", "Reflection", "العبرة"), 15f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(8)) }, match())
-        val lesson = when (story.category) {
-            "آفرینش" -> "فروتنی، توبه و شناخت جایگاه انسان در برابر پروردگار."
-            "بانوان و الگوها" -> "پاکدامنی، توکل و اعتماد به وعده‌های الهی."
-            "حکمت و اخلاق" -> "دانش و اخلاق زمانی ارزشمندند که در رفتار روزانه آشکار شوند."
-            "ایمان و پایداری" -> "در دشواری‌ها، صداقت و پایداری راه روشن‌تری پیش روی انسان می‌گذارد."
-            "نشانه‌های الهی" -> "با اندیشه در نشانه‌ها، به قدرت و حکمت پروردگار توجه کنیم."
-            else -> "ایمان، صبر و عمل صالح، محورهای اصلی این روایت قرآنی هستند."
-        }
-        content.addView(label(lesson, 13f, ink).apply { gravity = Gravity.RIGHT; setPadding(dp(16), dp(15), dp(16), dp(15)); background = rounded(Color.rgb(239,247,252), 16, Color.rgb(211,228,240)); setLineSpacing(dp(4).toFloat(), 1.05f) }, match())
+        content.addView(label(
+            "منبع: متن قرآن عثمانی و ترجمهٔ فارسی مرکز ترجمهٔ رواد، منتشرشده در QuranEnc، نسخهٔ ۱.۱.۳. ترجمهٔ آیات بدون بازنویسی نمایش داده می‌شود.",
+            11f, muted
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+            background = rounded(Color.rgb(239,247,252), 14, Color.rgb(211,228,240))
+        }, match())
         setContentView(root)
     }
 

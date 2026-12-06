@@ -884,8 +884,10 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         progress.dismiss()
                         if (sn in 1..114 && an > 0) {
-                            if (kind == "page") currentPage = number
-                            pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
+                            if (kind == "page") {
+                                currentPage = number
+                                pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
+                            }
                             if (kind == "juz") juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(number.toString()) + "   ↕"
                             loadSurah(sn, false, an - 1)
                         } else toast("محل مورد نظر پیدا نشد.")

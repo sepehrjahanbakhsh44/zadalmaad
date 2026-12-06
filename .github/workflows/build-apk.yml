@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
+      - version-0.1.77-offline-game-stories-version
   push:
     branches:
       - main

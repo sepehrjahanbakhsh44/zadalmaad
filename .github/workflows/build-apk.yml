@@ -11,6 +11,7 @@ on:
       - version-0.1.68-mushaf-page-layout
       - version-0.1.71-stories-reading-refinement
       - version-0.1.72-prayers-navigation-quran-header
+      - version-0.1.73-release-notes-assistant-prayers
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -133,6 +134,63 @@ jobs:
               </style>
           </resources>
           EOF
+      - name: Bundle complete Quran and translations for offline use
+        working-directory: zad_al_maad_android
+        run: |
+          mkdir -p app/src/main/assets
+          python3 - <<'PY'
+          import json, time, urllib.request
+          def get_json(url):
+              last = None
+              for attempt in range(5):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent":"ZadAlMaad-Offline-Quran/1.0"})
+                      with urllib.request.urlopen(req, timeout=40) as response:
+                          return json.loads(response.read().decode("utf-8"))
+                  except Exception as exc:
+                      last = exc
+                      time.sleep(2 + attempt * 2)
+              raise last
+          q = get_json("https://api.alquran.cloud/v1/quran/quran-uthmani")
+          ayahs = q.get("data", {}).get("surahs", [])
+          flat = []
+          for surah in ayahs:
+              meta = {"number": surah["number"], "name": surah["name"], "englishName": surah.get("englishName","")}
+              for a in surah.get(" ayahs", surah.get("ayahs", [])):
+                  flat.append({
+                      "number": a.get("number"),
+                      "numberInSurah": a.get("numberInSurah"),
+                      "text": a.get("text",""),
+                      "page": a.get("page",1),
+                      "juz": a.get("juz",1),
+                      "hizbQuarter": a.get("hizbQuarter",1),
+                      "surah": meta
+                  })
+          if len(flat) != 6236:
+              raise SystemExit("Unexpected Quran ayah count: " + str(len(flat)))
+          translations = {}
+          for edition, key in (("persian","persian_ih"),("english","english_rwwad")):
+              table = {}
+              for sn in range(1,115):
+                  payload = get_json(f"https://quranenc.com/api/v1/translation/sura/{key}/{sn}")
+                  rows = payload.get("result", [])
+                  for row in rows:
+                      aya = str(row.get("aya","")).strip()
+                      text = str(row.get("translation","")).strip()
+                      if aya and text:
+                          table[f"{sn}:{aya}"] = text
+              if len(table) < 6000:
+                  raise SystemExit(f"Incomplete {edition} translation: {len(table)}")
+              translations[edition] = table
+          with open("app/src/main/assets/quran_offline.json","w",encoding="utf-8") as out:
+              json.dump({"ayahs":flat, **translations},out,ensure_ascii=False,separators=(",",":"))
+          with open("app/src/main/assets/QURAN_DATA_SOURCES.txt","w",encoding="utf-8") as out:
+              out.write("Arabic Uthmani text and page/juz metadata: AlQuran Cloud API (Quran edition quran-uthmani).\n")
+              out.write("Persian translation: QuranEnc, persian_ih. English translation: QuranEnc, english_rwwad.\n")
+              out.write("This bundled data is used locally; the Quran reading and daily verse do not require network access.\n")
+          print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
+          PY
+          test -s app/src/main/assets/quran_offline.json
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
@@ -169,8 +227,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100072
-                  versionName = "0.1.72"
+                  versionCode = 100073
+                  versionName = "0.1.73"
               }
           }
           EOF

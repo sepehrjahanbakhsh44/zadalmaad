@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private var isDarkTheme: Boolean = false
     private var showingQuickAccessPage: Boolean = false
     private var currentSubPage: String = ""
+    private var worshipSelectedChapterIndex: Int? = null
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
@@ -54,6 +55,9 @@ class MainActivity : Activity() {
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
     private val offlineQuranData: JSONObject by lazy {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
+    }
+    private val offlineFiqhBook: JSONObject by lazy {
+        assets.open("fiqh_book_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
     }
     private fun offlineAyahs(): org.json.JSONArray = offlineQuranData.optJSONArray("ayahs") ?: org.json.JSONArray()
     private fun offlineTranslationMap(): JSONObject = if (language == "ar") JSONObject() else offlineQuranData.optJSONObject(if (language == "en") "english" else "persian") ?: JSONObject()
@@ -78,6 +82,174 @@ class MainActivity : Activity() {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
         showSplash()
+    }
+
+    private fun hasCalendarNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    override fun onResume() {
+        super.onResume()
+        val introCompleted = getSharedPreferences("app_settings", MODE_PRIVATE)
+            .getBoolean("calendar_permission_prompt_completed", false)
+        if (hasCalendarNotificationPermission() && (Build.VERSION.SDK_INT >= 33 || introCompleted))
+            CalendarDateNotification.schedule(this)
+        else CalendarDateNotification.cancel(this)
+    }
+
+    private fun ensureExactMidnightAccess() {
+        if (Build.VERSION.SDK_INT < 31) return
+        val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
+        if (alarmManager.canScheduleExactAlarms()) return
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (prefs.getBoolean("calendar_exact_midnight_prompted", false)) return
+        prefs.edit().putBoolean("calendar_exact_midnight_prompted", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle("به‌روزرسانی دقیق در نیمه‌شب")
+            .setMessage("برای به‌روزرسانی اعلان دقیقاً ساعت ۰۰:۰۰، دسترسی «هشدارها و یادآورها» را فعال کنید. اگر این دسترسی را ندهید، اندروید از زمان‌بندی تقریبی استفاده می‌کند.")
+            .setPositiveButton("رفتن به تنظیمات") { _, _ ->
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                } catch (_: Exception) { }
+            }
+            .setNegativeButton("فعلاً نه", null)
+            .show()
+    }
+
+    private fun showNotificationPermissionIntroThenHome() {
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val introCompleted = prefs.getBoolean("calendar_permission_prompt_completed", false)
+        if (introCompleted) {
+            if (hasCalendarNotificationPermission()) {
+                ensureExactMidnightAccess()
+                CalendarDateNotification.schedule(this)
+            }
+            showHome()
+        } else if (Build.VERSION.SDK_INT >= 33 && hasCalendarNotificationPermission()) {
+            prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
+            ensureExactMidnightAccess()
+            CalendarDateNotification.schedule(this)
+            showHome()
+        } else {
+            showNotificationPermissionScreen()
+        }
+    }
+
+    private fun showNotificationPermissionScreen() {
+        window.statusBarColor = Color.rgb(7, 42, 99)
+        window.navigationBarColor = Color.rgb(7, 42, 99)
+        window.decorView.systemUiVisibility = 0
+        val root = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 35, 83), Color.rgb(13, 91, 166), Color.rgb(7, 48, 112)))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(28), dp(24), dp(28))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val emblem = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 224, 155), Color.rgb(205, 164, 79))).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.argb(180, 255, 255, 255))
+            }
+            elevation = dp(8).toFloat()
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(android.R.drawable.ic_menu_my_calendar)
+            setColorFilter(Color.rgb(8, 58, 126))
+            contentDescription = tr("نماد تقویم", "Calendar icon", "رمز التقويم")
+        }
+        emblem.addView(icon, FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
+        content.addView(emblem, LinearLayout.LayoutParams(dp(92), dp(92)).apply { bottomMargin = dp(22) })
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(22), dp(24), dp(22), dp(22))
+            background = rounded(Color.WHITE, 25, Color.rgb(225, 235, 246))
+            elevation = dp(8).toFloat()
+        }
+        card.addView(label(tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"), 20f, navy, true).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }, match())
+        card.addView(label(tr(
+            "با اجازهٔ اعلان، تاریخ روز را هر روز به‌صورت خودکار و در یک اعلان ثابت دریافت می‌کنید.",
+            "Allow notifications to keep today's date updated automatically in a persistent daily notification.",
+            "اسمح بالإشعارات لتصلك تواريخ اليوم تلقائياً كل يوم ضمن إشعار ثابت."
+        ), 13f, ink).apply {
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(5).toFloat(), 1.08f)
+            setPadding(0, dp(12), 0, dp(15))
+        }, match())
+        listOf(
+            tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة"),
+            tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00"),
+            tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج")
+        ).forEach { item ->
+            val line = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(0, dp(5), 0, dp(5))
+            }
+            line.addView(label("✓", 14f, Color.rgb(28, 143, 102), true), LinearLayout.LayoutParams(dp(28), -2))
+            line.addView(label(item, 11f, ink), LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(line, match())
+        }
+        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(22) })
+
+        val enable = label(tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            background = rounded(Color.rgb(15, 119, 205), 17, Color.rgb(255, 221, 151))
+            elevation = dp(3).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                    .putBoolean("calendar_permission_prompt_completed", true).apply()
+                if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+                } else {
+                    ensureExactMidnightAccess()
+                    CalendarDateNotification.schedule(this@MainActivity)
+                    showHome()
+                }
+            }
+        }
+        content.addView(enable, LinearLayout.LayoutParams(-1, -2))
+        content.addView(label(tr("فعلاً نه، بعداً", "Not now", "ليس الآن"), 12f, Color.rgb(226, 239, 255)).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(14), dp(18), dp(10))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                    .putBoolean("calendar_permission_prompt_completed", true).apply()
+                CalendarDateNotification.cancel(this@MainActivity)
+                showHome()
+            }
+        }, match())
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 8301) {
+            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                ensureExactMidnightAccess()
+                CalendarDateNotification.schedule(this)
+            }
+            else CalendarDateNotification.cancel(this)
+            showHome()
+        }
     }
 
     override fun setContentView(view: View) {
@@ -112,40 +284,121 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
-        // v0.1.66: refined contrast glyph replaces the previous moon/sun artwork.
-        // Its split disc communicates appearance settings without using a night symbol.
         val icon = object : View(this) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
-                val cx = width / 2f
-                val cy = height / 2f
-                val r = dp(8).toFloat()
-                paint.style = Paint.Style.FILL
                 canvas.save()
-                canvas.clipRect(cx - r, cy - r, cx, cy + r)
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.restore()
+                canvas.scale(width / 64f, height / 64f)
+                paint.style = Paint.Style.FILL
+                paint.shader = null
+                paint.color = Color.argb(75, 0, 0, 0)
+                canvas.drawOval(9f, 53f, 56f, 62f, paint)
+                paint.setShadowLayer(5f, 1f, 4f, Color.argb(95, 0, 0, 0))
+                paint.shader = android.graphics.LinearGradient(10f, 7f, 54f, 56f,
+                    if (isDarkTheme) Color.rgb(38, 63, 112) else Color.rgb(126, 211, 255),
+                    if (isDarkTheme) Color.rgb(9, 25, 65) else Color.rgb(27, 105, 198),
+                    android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.clearShadowLayer()
+                paint.shader = null
                 paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(2).toFloat()
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.drawLine(cx, cy - r + dp(1).toFloat(), cx, cy + r - dp(1).toFloat(), paint)
-                paint.strokeWidth = dp(2).toFloat()
-                val rayStart = r + dp(2).toFloat()
-                val rayEnd = rayStart + dp(2).toFloat()
-                canvas.drawLine(cx + dp(1).toFloat(), cy - rayStart, cx + dp(1).toFloat(), cy - rayEnd, paint)
-                canvas.drawLine(cx + rayStart, cy - dp(1).toFloat(), cx + rayEnd, cy - dp(1).toFloat(), paint)
-                canvas.drawLine(cx + dp(1).toFloat(), cy + rayStart, cx + dp(1).toFloat(), cy + rayEnd, paint)
+                paint.strokeWidth = 2.2f
+                paint.color = Color.argb(210, 224, 242, 255)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.style = Paint.Style.FILL
+                if (isDarkTheme) {
+                    paint.color = Color.rgb(255, 210, 93)
+                    for (a in 0 until 8) {
+                        val angle = Math.toRadians((a * 45).toDouble())
+                        val x1 = 32f + kotlin.math.cos(angle).toFloat() * 14f
+                        val y1 = 30f + kotlin.math.sin(angle).toFloat() * 14f
+                        val x2 = 32f + kotlin.math.cos(angle).toFloat() * 19f
+                        val y2 = 30f + kotlin.math.sin(angle).toFloat() * 19f
+                        paint.strokeWidth = 2.8f
+                        paint.strokeCap = Paint.Cap.ROUND
+                        canvas.drawLine(x1, y1, x2, y2, paint)
+                    }
+                    paint.style = Paint.Style.FILL
+                    paint.setShadowLayer(3f, 1f, 2f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(21f, 17f, 43f, 45f,
+                        Color.rgb(255, 250, 190), Color.rgb(244, 145, 43), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(32f, 30f, 10f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.argb(150, 255, 255, 255)
+                    canvas.drawCircle(28f, 26f, 3f, paint)
+                } else {
+                    paint.setShadowLayer(3f, 1f, 3f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(17f, 13f, 45f, 48f,
+                        Color.rgb(255, 255, 226), Color.rgb(239, 177, 69), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(29f, 29f, 15f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.rgb(48, 132, 213)
+                    canvas.drawCircle(37f, 23f, 13f, paint)
+                    paint.color = Color.argb(170, 255, 255, 255)
+                    canvas.drawCircle(23f, 20f, 3f, paint)
+                    paint.color = Color.rgb(255, 235, 169)
+                    canvas.drawCircle(47f, 14f, 2f, paint)
+                    canvas.drawCircle(15f, 39f, 1.8f, paint)
+                }
+                canvas.restore()
             }
         }
-        button.addView(icon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+        button.addView(icon, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         return button
     }
 
+    private fun languageToggleButton(): View {
+        val button = FrameLayout(this).apply {
+            contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
+            isClickable = true
+            isFocusable = true
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            setOnClickListener { showLanguagePicker() }
+        }
+        button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        return button
+    }
+
+    private fun globeIconView(size: Int): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            paint.style = Paint.Style.FILL
+            paint.shader = null
+            paint.color = Color.argb(75, 0, 0, 0)
+            canvas.drawOval(10f, 54f, 55f, 61f, paint)
+            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
+            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
+                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.shader = null
+            paint.clearShadowLayer()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.rgb(255, 218, 126)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.strokeWidth = 2.6f
+            paint.color = Color.argb(225, 224, 247, 255)
+            canvas.drawOval(21f, 7f, 43f, 53f, paint)
+            canvas.drawOval(10f, 20f, 54f, 40f, paint)
+            canvas.drawLine(10f, 30f, 54f, 30f, paint)
+            paint.style = Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
+                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawOval(15f, 11f, 29f, 23f, paint)
+            paint.shader = null
+            paint.color = Color.argb(155, 255, 255, 255)
+            canvas.drawCircle(24f, 14f, 2.2f, paint)
+            canvas.restore()
+        }
+    }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
     private fun toggleTheme() {
         isDarkTheme = !isDarkTheme
         getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
@@ -156,7 +409,17 @@ class MainActivity : Activity() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
             "prayer_detail" -> showPrayersPage()
-            "stories", "quran", "prayers", "worship", "game" -> {
+            "worship" -> {
+                if (worshipSelectedChapterIndex != null) {
+                    worshipSelectedChapterIndex = null
+                    showWorshipPage()
+                } else {
+                    currentSubPage = ""
+                    showingQuickAccessPage = false
+                    showHome()
+                }
+            }
+            "stories", "quran", "prayers", "game" -> {
                 currentSubPage = ""
                 showingQuickAccessPage = false
                 showHome()
@@ -252,7 +515,7 @@ class MainActivity : Activity() {
                 .setDuration(620)
                 .setInterpolator(DecelerateInterpolator(1.6f))
                 .withEndAction {
-                    Handler(mainLooper).postDelayed({ showHome() }, 1050)
+                    Handler(mainLooper).postDelayed({ showNotificationPermissionIntroThenHome() }, 1050)
                 }
                 .start()
         }, 650)
@@ -306,7 +569,7 @@ class MainActivity : Activity() {
         top.addView(brand, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
         ).apply { leftMargin = dp(44); rightMargin = dp(44) })
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
+        top.addView(languageToggleButton().apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
         top.addView(themeToggleButton().apply {
@@ -568,90 +831,89 @@ class MainActivity : Activity() {
 
 
     private fun navigationIcon(kind: String): View = object : View(this) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        private fun fill(color: Int) {
-            paint.style = Paint.Style.FILL
-            paint.color = color
-        }
-
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val cx = width / 2f
-            val cy = height / 2f
-            val u = minOf(width, height).toFloat() * 0.88f
-
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            fun fill(color: Int, radius: Float = 0f, shadow: Boolean = false) {
+                p.shader = null; p.style = Paint.Style.FILL; p.color = color
+                p.clearShadowLayer()
+                if (shadow) p.setShadowLayer(4f, 1f, 4f, Color.argb(75, 12, 31, 65))
+            }
+            fun gradient(top: Int, bottom: Int) {
+                p.clearShadowLayer(); p.style = Paint.Style.FILL
+                p.shader = android.graphics.LinearGradient(8f, 5f, 52f, 58f, top, bottom, android.graphics.Shader.TileMode.CLAMP)
+            }
+            fun path(points: Array<Pair<Float, Float>>) {
+                val shape = Path()
+                shape.moveTo(points[0].first, points[0].second)
+                for (i in 1 until points.size) shape.lineTo(points[i].first, points[i].second)
+                shape.close()
+                canvas.drawPath(shape, p)
+            }
+            // Soft contact shadow anchors each raised icon.
+            fill(Color.argb(35, 18, 38, 68))
+            canvas.drawOval(9f, 53f, 56f, 62f, p)
             when (kind) {
                 "home" -> {
-                    // Warm roof, blue walls, sunny door and pale windows.
-                    fill(Color.rgb(255, 174, 76))
-                    canvas.drawRoundRect(RectF(cx + u*.20f, cy-u*.43f, cx+u*.34f, cy-u*.15f), u*.035f, u*.035f, paint)
-                    val roof = Path().apply {
-                        moveTo(cx-u*.47f, cy-u*.015f)
-                        lineTo(cx-u*.39f, cy-u*.12f)
-                        lineTo(cx, cy-u*.48f)
-                        lineTo(cx+u*.39f, cy-u*.12f)
-                        lineTo(cx+u*.47f, cy-u*.015f)
-                        close()
-                    }
-                    fill(Color.rgb(245, 132, 66))
-                    canvas.drawPath(roof, paint)
-                    fill(Color.rgb(55, 145, 224))
-                    canvas.drawRoundRect(RectF(cx-u*.34f, cy-u*.08f, cx+u*.34f, cy+u*.42f), u*.06f, u*.06f, paint)
-                    fill(Color.rgb(255, 220, 119))
-                    canvas.drawRoundRect(RectF(cx-u*.085f, cy+u*.16f, cx+u*.085f, cy+u*.42f), u*.035f, u*.035f, paint)
-                    fill(Color.rgb(224, 247, 255))
-                    canvas.drawRoundRect(RectF(cx-u*.25f, cy+u*.035f, cx-u*.10f, cy+u*.18f), u*.025f, u*.025f, paint)
-                    canvas.drawRoundRect(RectF(cx+u*.10f, cy+u*.035f, cx+u*.25f, cy+u*.18f), u*.025f, u*.025f, paint)
-                    fill(Color.rgb(255, 183, 72))
-                    canvas.drawCircle(cx+u*.045f, cy+u*.29f, u*.018f, paint)
+                    gradient(Color.rgb(255, 190, 75), Color.rgb(218, 91, 39)); p.setShadowLayer(4f, 1f, 3f, Color.argb(80,0,0,0))
+                    path(arrayOf(8f to 29f, 31f to 8f, 55f to 29f, 49f to 35f, 31f to 19f, 14f to 35f))
+                    p.shader = null; p.clearShadowLayer()
+                    gradient(Color.rgb(91, 190, 255), Color.rgb(25, 99, 205))
+                    path(arrayOf(15f to 30f, 31f to 16f, 48f to 30f, 48f to 50f, 15f to 50f))
+                    fill(Color.rgb(15, 67, 145)); canvas.drawRoundRect(27f, 34f, 37f, 50f, 3f, 3f, p)
+                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(19f, 34f, 25f, 41f, 1.5f, 1.5f, p)
+                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(39f, 34f, 44f, 41f, 1.5f, 1.5f, p)
+                    fill(Color.argb(100,255,255,255)); p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+                    canvas.drawLine(18f, 31f, 31f, 20f, p); canvas.drawLine(31f,20f,44f,31f,p)
                 }
                 "calendar" -> {
-                    fill(Color.rgb(54, 145, 218))
-                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy+u*.40f), u*.12f, u*.12f, paint)
-                    fill(Color.rgb(250, 119, 99))
-                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy-u*.10f), u*.12f, u*.12f, paint)
-                    fill(Color.rgb(255, 224, 125))
-                    canvas.drawRoundRect(RectF(cx-u*.25f, cy-u*.49f, cx-u*.14f, cy-u*.20f), u*.05f, u*.05f, paint)
-                    canvas.drawRoundRect(RectF(cx+u*.14f, cy-u*.49f, cx+u*.25f, cy-u*.20f), u*.05f, u*.05f, paint)
-                    val dots = intArrayOf(Color.WHITE, Color.WHITE, Color.rgb(255,220,125), Color.WHITE, Color.rgb(255,220,125), Color.WHITE)
-                    var index = 0
-                    for (row in 0..1) for (col in 0..2) {
-                        fill(dots[index++])
-                        val x = cx-u*.23f+col*u*.23f
-                        val y = cy+u*.025f+row*u*.20f
-                        canvas.drawRoundRect(RectF(x-u*.055f,y-u*.045f,x+u*.055f,y+u*.045f),u*.025f,u*.025f,paint)
+                    gradient(Color.rgb(255, 117, 112), Color.rgb(185, 43, 71)); p.setShadowLayer(4f,1f,3f,Color.argb(75,0,0,0))
+                    canvas.drawRoundRect(9f, 15f, 55f, 54f, 8f, 8f, p)
+                    p.shader = null; p.clearShadowLayer()
+                    gradient(Color.rgb(255, 222, 125), Color.rgb(239, 145, 55))
+                    canvas.drawRoundRect(9f, 12f, 55f, 30f, 7f, 7f, p)
+                    fill(Color.rgb(255, 249, 225)); canvas.drawRoundRect(14f, 28f, 50f, 49f, 4f, 4f, p)
+                    fill(Color.rgb(211, 69, 76))
+                    for (x in listOf(21f,32f,43f)) canvas.drawRoundRect(x-2f, 5f, x+2f, 20f, 2f, 2f, p)
+                    for (y in listOf(34f,42f)) for (x in listOf(22f,32f,42f)) {
+                        fill(if (x == 32f && y == 42f) Color.rgb(245,157,48) else Color.rgb(111,166,218))
+                        canvas.drawRoundRect(x-2.5f,y-2.5f,x+2.5f,y+2.5f,2f,2f,p)
                     }
+                    fill(Color.argb(90,255,255,255)); canvas.drawRoundRect(14f,29f,50f,32f,2f,2f,p)
                 }
                 "about" -> {
-                    fill(Color.rgb(25, 137, 125))
-                    canvas.drawCircle(cx, cy+u*.025f, u*.43f, paint)
-                    fill(Color.rgb(54, 190, 160))
-                    canvas.drawCircle(cx, cy-u*.015f, u*.37f, paint)
-                    fill(Color.WHITE)
-                    canvas.drawCircle(cx, cy-u*.17f, u*.055f, paint)
-                    paint.style = Paint.Style.STROKE
-                    paint.color = Color.WHITE
-                    paint.strokeWidth = u*.105f
-                    paint.strokeCap = Paint.Cap.ROUND
-                    canvas.drawLine(cx, cy-u*.015f, cx, cy+u*.22f, paint)
-                    paint.style = Paint.Style.FILL
-                    canvas.drawRoundRect(RectF(cx-u*.13f,cy+u*.18f,cx+u*.13f,cy+u*.27f),u*.045f,u*.045f,paint)
+                    fill(Color.rgb(15, 73, 139), 0f, true); canvas.drawCircle(32f,32f,25f,p)
+                    gradient(Color.rgb(115, 214, 255), Color.rgb(30, 104, 198)); p.setShadowLayer(3f,1f,3f,Color.argb(70,0,0,0))
+                    canvas.drawCircle(31f,29f,22f,p)
+                    fill(Color.rgb(255, 221, 130)); canvas.drawCircle(31f,29f,15f,p)
+                    fill(Color.rgb(32, 99, 166)); canvas.drawCircle(31f,29f,12f,p)
+                    fill(Color.WHITE); canvas.drawRoundRect(28.5f,27f,33.5f,39f,2.5f,2.5f,p)
+                    canvas.drawCircle(31f,21f,2.8f,p)
+                    fill(Color.argb(110,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                    canvas.drawArc(13f,10f,51f,48f,205f,105f,false,p)
                 }
-                else -> {
-                    fill(Color.rgb(116, 92, 205))
-                    canvas.drawRoundRect(RectF(cx-u*.46f,cy-u*.27f,cx+u*.46f,cy+u*.29f),u*.22f,u*.22f,paint)
-                    fill(Color.WHITE)
-                    canvas.drawRoundRect(RectF(cx-u*.31f,cy-u*.045f,cx-u*.09f,cy+u*.045f),u*.025f,u*.025f,paint)
-                    canvas.drawRoundRect(RectF(cx-u*.245f,cy-u*.11f,cx-u*.155f,cy+u*.11f),u*.025f,u*.025f,paint)
-                    fill(Color.rgb(255,205,87))
-                    canvas.drawCircle(cx+u*.20f,cy-u*.055f,u*.075f,paint)
-                    fill(Color.rgb(255,112,111))
-                    canvas.drawCircle(cx+u*.32f,cy+u*.09f,u*.075f,paint)
+                "game" -> {
+                    gradient(Color.rgb(142, 236, 171), Color.rgb(30, 151, 111)); p.setShadowLayer(4f,1f,3f,Color.argb(80,0,0,0))
+                    val body = Path().apply {
+                        moveTo(18f,20f); quadTo(9f,20f,7f,31f); lineTo(4f,45f); quadTo(3f,55f,13f,54f)
+                        lineTo(23f,44f); lineTo(41f,44f); lineTo(51f,54f); quadTo(61f,55f,60f,45f)
+                        lineTo(57f,31f); quadTo(55f,20f,46f,20f); close()
+                    }
+                    canvas.drawPath(body,p); p.shader=null; p.clearShadowLayer()
+                    fill(Color.rgb(16, 105, 83)); canvas.drawRoundRect(14f,30f,30f,34f,2f,2f,p); canvas.drawRoundRect(20f,24f,24f,40f,2f,2f,p)
+                    fill(Color.rgb(255, 231, 123)); canvas.drawCircle(43f,30f,4f,p)
+                    fill(Color.rgb(255, 117, 111)); canvas.drawCircle(50f,37f,3.5f,p)
+                    fill(Color.argb(100,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                    canvas.drawArc(8f,19f,55f,54f,195f,145f,false,p)
                 }
             }
+            canvas.restore()
         }
     }
+
 
     private fun showSearchPopup() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }
@@ -820,9 +1082,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label(tr("فضای بازی زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد"),
             20f, white, true).apply { setPadding(0, dp(12), 0, dp(8)) }, match())
         content.addView(label(
-            tr("این بخش برای بازی‌های زادالمعاد آماده شده است. شیوه و قوانین بازی را پس از دریافت توضیحات شما پیاده‌سازی می‌کنیم.",
-                "This area is reserved for Zad Al-Maad games. Gameplay and rules will be implemented after your instructions.",
-                "هذا القسم مخصص لألعاب زاد المعاد. ستتم برمجة طريقة اللعب وقواعدها بعد تلقي تعليماتك."),
+            tr("این بخش بخاطر دوست عزیزم محمد یاسین جان طراحی شده تا هم قرآن را حفظ کند و هم فضای سالمی برای بازی داشته باشد.",
+                "This section was designed for my dear friend Mohammad Yasin, so he can memorize the Quran and enjoy a healthy space for games.",
+                "صُمم هذا القسم من أجل صديقي العزيز محمد ياسين، ليحفظ القرآن ويجد مساحة آمنة ومفيدة للعب."),
             13f, Color.rgb(230, 242, 255)
         ).apply {
             gravity = Gravity.CENTER
@@ -1049,23 +1311,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        data class FiqhChapter(val title: String, val topics: List<String>)
-        val chapters = listOf(
-            FiqhChapter("احکام تقلید و مرجعیت", listOf("راه‌های احتیاط، اجتهاد و تقلید", "شرایط تقلید و تشخیص اعلم", "عدول از مجتهد", "بقای بر تقلید میت", "مرجعیت و رهبری", "ولایت فقیه و حکم حاکم")),
-            FiqhChapter("طهارت و نجاست", listOf("احکام آب‌ها", "تخلی و آداب آن", "وضو", "مسّ نام‌ها و آیات الهی", "غسل جنابت", "غسل‌های دیگر", "تیمم", "نجاسات و مطهرات", "وسواس و درمان آن")),
-            FiqhChapter("احکام بانوان و اموات", listOf("احکام بانوان", "احکام محتضر", "غسل و کفن و دفن میت", "نماز میت")),
-            FiqhChapter("احکام نماز", listOf("وقت و قبله", "لباس و مکان نمازگزار", "اذان و اقامه", "قرائت و ذکرها", "رکوع و سجود", "مبطلات نماز", "شکیات و سجده سهو", "نماز قضا", "نماز جماعت و جمعه", "نماز مسافر", "نماز آیات و نوافل")),
-            FiqhChapter("احکام روزه", listOf("شرایط وجوب و صحت روزه", "مبطلات روزه", "بقای بر جنابت", "روزه بیمار و سالمند", "زن باردار و شیرده", "قضا و کفاره", "رؤیت هلال")),
-            FiqhChapter("خمس و زکات و انفال", listOf("سال خمسی و مؤونه", "درآمد و حقوق", "هدیه و جایزه", "ارث و مهریه", "سرمایه و ابزار کسب", "سهم سادات و موارد مصرف", "انفال")),
-            FiqhChapter("حج و زیارت", listOf("استطاعت", "احرام و تروک آن", "طواف و نماز طواف", "سعی و تقصیر", "وقوف عرفات و مشعر", "اعمال منا")),
-            FiqhChapter("معاملات و امور مالی", listOf("خرید و فروش", "ربا و بانک", "اجاره و رهن", "قرض و دین", "ضمان و حواله", "شرکت و مضاربه", "بیمه", "وقف و وصیت", "غصب و امانت")),
-            FiqhChapter("کسب‌وکار و مسائل اجتماعی", listOf("کسب‌های حرام", "رشوه و احتکار", "حقوق تألیف و نشر", "تجارت با غیرمسلمان", "امر به معروف و نهی از منکر", "جهاد", "قوانین و مقررات دولتی")),
-            FiqhChapter("پزشکی و مسائل نوپدید", listOf("درمان و مراجعه پزشکی", "اعمال پزشکی", "پیوند اعضا", "باروری و مسائل پزشکی", "آموزش پزشکی")),
-            FiqhChapter("پوشش، هنر و امور متفرقه", listOf("لباس شهرت و پوشش", "موسیقی و ابزار آن", "شطرنج و آلات قمار", "نقاشی و مجسمه‌سازی", "هیپنوتیزم", "دعانویسی و استخاره", "عزاداری و مناسبت‌ها"))
-        )
+
+        data class FiqhTopic(val title: String, val content: String)
+        data class FiqhChapter(val title: String, val topics: List<FiqhTopic>)
+
+        // Keep the archive in memory, but create topic/body views only on demand.
+        val book = offlineFiqhBook
+        val chapterArray = book.optJSONArray("chapters") ?: org.json.JSONArray()
+        val stats = book.optJSONObject("stats")
+        val chapters = ArrayList<FiqhChapter>(chapterArray.length())
+        for (i in 0 until chapterArray.length()) {
+            val item = chapterArray.optJSONObject(i) ?: continue
+            val topicsJson = item.optJSONArray("topics") ?: org.json.JSONArray()
+            val topics = ArrayList<FiqhTopic>(topicsJson.length())
+            for (j in 0 until topicsJson.length()) {
+                val topic = topicsJson.optJSONObject(j) ?: continue
+                topics.add(FiqhTopic(topic.optString("title"), topic.optString("content")))
+            }
+            chapters.add(FiqhChapter(item.optString("title"), topics))
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(16))
+            setPadding(dp(16), dp(10), dp(16), dp(12))
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -1073,87 +1341,209 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
             setPadding(dp(4), dp(8), dp(4), dp(8))
             isClickable = true
-            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
+            setOnClickListener { onBackPressed() }
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label("احکام و عبادات", 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        top.addView(label(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         root.addView(top, match())
+
+        val search = EditText(this).apply {
+            hint = tr("جست‌وجو در متن همه پرسش‌ها و پاسخ‌ها", "Search all questions and answers", "ابحث في جميع الأسئلة والأجوبة")
+            textSize = 13f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            typeface = bodyTypeface
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            background = rounded(Color.WHITE, 14, Color.rgb(218, 228, 238))
+        }
+        root.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7); bottomMargin = dp(9) })
+
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(3), 0, dp(22))
+        }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(20), dp(18), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
-        }
-        hero.addView(label("آرشیو موضوعی استفتائات", 20f, white, true), match())
-        hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای، رهبر شهید انقلاب اسلامی", 12f, Color.rgb(255,235,202)), match())
-        hero.addView(label("فهرست آفلاین فصل‌ها و موضوعات کتاب اجوبة الاستفتائات", 11f, Color.rgb(255,235,202)), match())
-        content.addView(hero, match())
-        val notice = label("نمایهٔ فصل‌ها و موضوعات این بخش، شامل ۱۱ فصل و فهرست موضوعات هر فصل، کاملاً داخل برنامه ذخیره شده و بدون اینترنت قابل مشاهده است. برای مطالعهٔ متن کامل پرسش‌وپاسخ‌ها و جست‌وجوی متن رسمی، اتصال اینترنت لازم است؛ متن کامل کتاب بدون مجوز بازنشر در APK قرار نگرفته است. این آرشیو تاریخی است و جایگزین فتوای مرجع تقلید فعلی شما نیست.", 12f, ink).apply {
-            gravity = Gravity.RIGHT
-            setPadding(dp(14), dp(13), dp(14), dp(13))
-            setLineSpacing(dp(4).toFloat(), 1.05f)
-            background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
-        }
-        content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(14) })
-        chapters.forEachIndexed { index, chapter ->
-            val card = LinearLayout(this).apply {
+
+        fun addIntro() {
+            val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(14), dp(13), dp(14), dp(13))
-                background = rounded(Color.WHITE, 16, Color.rgb(222,232,241))
-                elevation = dp(1).toFloat()
-                isClickable = true
-                isFocusable = true
+                gravity = Gravity.CENTER
+                setPadding(dp(18), dp(18), dp(18), dp(16))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), gold)
+                }
             }
-            val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            heading.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -2))
-            heading.addView(label(chapter.title, 14f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
-            heading.addView(label("⌄", 18f, blue, true))
-            card.addView(heading, match())
-            val topicText = label(chapter.topics.joinToString("  •  "), 12f, ink).apply {
+            hero.addView(label("متن کامل آفلاین اجوبة الاستفتائات", 18f, white, true), match())
+            hero.addView(label("امام شهید آیت‌الله العظمی سیدعلی حسینی خامنه‌ای", 12f, Color.rgb(255,235,202)), match())
+            val chapterCount = stats?.optInt("chapters", chapters.size) ?: chapters.size
+            val topicCount = stats?.optInt("topics", chapters.map { it.topics.size }.sum()) ?: chapters.map { it.topics.size }.sum()
+            val contentCount = stats?.optInt("contentEntries", 0) ?: 0
+            hero.addView(label(persianDigits(chapterCount.toString()) + " فصل  •  " + persianDigits(topicCount.toString()) + " عنوان  •  " + persianDigits(contentCount.toString()) + " متن پرسش‌وپاسخ", 11f, Color.rgb(255,235,202)), match())
+            content.addView(hero, match())
+
+            val notice = label(
+                "متن کتاب داخل برنامه ذخیره شده و مطالعه و جست‌وجوی آن بدون اینترنت انجام می‌شود. برای سبک و سریع ماندن صفحه، متن هر موضوع فقط پس از انتخاب آن ساخته و نمایش داده می‌شود. این مجموعه آرشیوی از متن منبع است و جایگزین مراجعه به مرجع تقلید فعلی شما نیست.",
+                11f, ink
+            ).apply {
                 gravity = Gravity.RIGHT
-                setLineSpacing(dp(4).toFloat(), 1.05f)
-                setPadding(dp(30), dp(10), dp(4), dp(4))
-                visibility = View.GONE
+                setPadding(dp(13), dp(11), dp(13), dp(11))
+                setLineSpacing(dp(3).toFloat(), 1.03f)
+                background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
             }
-            card.addView(topicText, match())
-            val officialLink = label("مشاهده استفتائات این فصل در منبع رسمی  ←", 11f, blue, true).apply {
-                gravity = Gravity.RIGHT
-                setPadding(dp(30), dp(10), dp(4), dp(2))
-                visibility = View.GONE
+            content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(9) })
+        }
+
+        fun addSource() {
+            val source = label("منبع کتاب: پایگاه رسمی Leader.ir  •  نسخهٔ آفلاین ذخیره‌شده در برنامه", 10f, muted).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(16), dp(8), dp(8))
                 isClickable = true
                 setOnClickListener {
-                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/145"))) }
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/2/اجوبة‌الاستفتائات"))) }
                     catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
                 }
             }
-            card.addView(officialLink, match())
-            var expanded = false
-            card.setOnClickListener {
-                expanded = !expanded
-                topicText.visibility = if (expanded) View.VISIBLE else View.GONE
-                officialLink.visibility = if (expanded) View.VISIBLE else View.GONE
-            }
-            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            content.addView(source, match())
         }
-        val source = label("مشاهده متن رسمی اجوبة الاستفتائات در پایگاه دفتر حفظ و نشر آثار رهبر شهید آیت‌الله خامنه‌ای", 13f, blue, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(16), dp(12), dp(16))
-            background = rounded(Color.WHITE, 14, Color.rgb(205,220,237))
-            isClickable = true
-            setOnClickListener {
-                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/145"))) }
-                catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
+
+        lateinit var renderChapter: (Int, String) -> Unit
+
+        fun renderChapterList(rawQuery: String) {
+            worshipSelectedChapterIndex = null
+            val query = rawQuery.trim().lowercase()
+            content.removeAllViews()
+            addIntro()
+            var matchingCount = 0
+
+            chapters.forEachIndexed { index, chapter ->
+                val matches = if (query.isEmpty()) emptyList() else chapter.topics.filter {
+                    it.title.lowercase().contains(query) || it.content.lowercase().contains(query)
+                }
+                val chapterMatches = query.isEmpty() || chapter.title.lowercase().contains(query) || matches.isNotEmpty()
+                if (!chapterMatches) return@forEachIndexed
+                val count = if (query.isEmpty()) chapter.topics.size else matches.size
+                matchingCount += matches.size
+
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(14), dp(14), dp(14))
+                    background = rounded(Color.WHITE, 15, Color.rgb(220,231,241))
+                    elevation = dp(1).toFloat()
+                    isClickable = true
+                    isFocusable = true
+                }
+                card.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -2))
+                card.addView(label(chapter.title, 13f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+                card.addView(label(persianDigits(count.toString() + " عنوان  ›"), 10f, muted))
+                card.setOnClickListener { renderChapter(index, query) }
+                content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
             }
+
+            if (query.isNotEmpty()) {
+                val msg = if (matchingCount == 0) "نتیجه‌ای برای «" + rawQuery + "» پیدا نشد." else
+                    "در " + persianDigits(matchingCount.toString()) + " عنوان نتیجه پیدا شد؛ برای مشاهده، فصل مربوط را لمس کنید."
+                content.addView(label(msg, 11f, muted).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(12), dp(8), dp(8))
+                }, match())
+            }
+            addSource()
         }
-        content.addView(source, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        content.addView(label("مأخذ ساختار فصل‌ها: کتاب اجوبة الاستفتائات، اثر آیت‌الله سیدعلی خامنه‌ای، رهبر شهید؛ فهرست موضوعات بر اساس نسخه کتاب‌شناختی و آرشیو رسمی.", 10f, muted).apply {
-            gravity = Gravity.RIGHT
-            setPadding(dp(8), dp(12), dp(8), dp(6))
-        }, match())
+
+        renderChapter = fun(index: Int, filter: String) {
+            val chapter = chapters.getOrNull(index) ?: return
+            worshipSelectedChapterIndex = index
+            val query = filter.trim().lowercase()
+            content.removeAllViews()
+
+            val chapterTop = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(4), dp(8), dp(4), dp(12))
+            }
+            val listBack = label("‹  " + tr("فهرست فصل‌ها", "All chapters", "جميع الأبواب"), 12f, blue, true).apply {
+                isClickable = true
+                setOnClickListener { renderChapterList(search.text?.toString() ?: "") }
+            }
+            chapterTop.addView(listBack, LinearLayout.LayoutParams(0, -2, 1f))
+            chapterTop.addView(label(persianDigits((index + 1).toString() + " از " + chapters.size.toString()), 10f, muted))
+            content.addView(chapterTop, match())
+            content.addView(label(chapter.title, 17f, navy, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
+            val visibleTopics = if (query.isEmpty()) chapter.topics else chapter.topics.filter {
+                it.title.lowercase().contains(query) || it.content.lowercase().contains(query)
+            }
+            visibleTopics.forEach { topic ->
+                if (topic.title.isBlank() && topic.content.isBlank()) return@forEach
+                val topicCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(11), dp(12), dp(11))
+                    background = rounded(Color.WHITE, 13, Color.rgb(224,233,242))
+                }
+                val heading = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                heading.addView(label(topic.title.ifBlank { "بدون عنوان" }, 12f, blue, true), LinearLayout.LayoutParams(0, -2, 1f))
+                val arrow = label("⌄", 17f, gold, true)
+                heading.addView(arrow)
+                topicCard.addView(heading, match())
+
+                var body: TextView? = null
+                var expanded = false
+                fun toggleBody() {
+                    if (!expanded) {
+                        val textView = label(topic.content, 12f, ink).apply {
+                            gravity = Gravity.RIGHT
+                            textDirection = View.TEXT_DIRECTION_RTL
+                            setTextIsSelectable(true)
+                            setLineSpacing(dp(5).toFloat(), 1.05f)
+                            setPadding(dp(4), dp(11), dp(4), dp(4))
+                        }
+                        body = textView
+                        topicCard.addView(textView, match())
+                        expanded = true
+                        arrow.text = "⌃"
+                    } else {
+                        body?.let { topicCard.removeView(it) }
+                        body = null
+                        expanded = false
+                        arrow.text = "⌄"
+                    }
+                }
+                topicCard.setOnClickListener { toggleBody() }
+                content.addView(topicCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+            }
+            if (visibleTopics.isEmpty()) {
+                content.addView(label("در این فصل موضوعی مطابق عبارت جست‌وجو پیدا نشد.", 11f, muted), match())
+            }
+            addSource()
+            scroll.post { scroll.scrollTo(0, 0) }
+        }
+
+        renderChapterList("")
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        var pendingSearch: Runnable? = null
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                pendingSearch?.let { handler.removeCallbacks(it) }
+                val value = s?.toString() ?: ""
+                val task = Runnable { renderChapterList(value) }
+                pendingSearch = task
+                handler.postDelayed(task, 280)
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
         setContentView(root)
     }
 
@@ -2185,10 +2575,43 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.86" -> tr(
+            "• حذف نشان عدددار تکراری از اعلان و نمایش تنها یک دایرهٔ عدددار در سمت راست؛ بزرگ‌تر شدن عدد داخل دایره ۴۵ درصد و قطر دایره ۱۰ درصد",
+            "• Removed the duplicate numbered badge and kept one numbered circle at the right edge; enlarged the number by 45% and the circle by 10%",
+            "• إزالة الشارة الرقمية المكررة والإبقاء على دائرة رقمية واحدة في الجهة اليمنى؛ تكبير الرقم بنسبة ٤٥٪ والدائرة بنسبة ١٠٪"
+        )
+        "0.1.85" -> tr(
+            "• نمایش عدد روز شمسی به‌جای شکلک در نشان دایره‌ای آبی اعلان و نمایش تاریخ به ترتیب روز | ماه | سال، مانند ۱۶ | آذر | ۱۴۰۵",
+            "• Replaced the notification symbol with the Solar Hijri day number in a blue circular badge and formatted the date as day | month | year",
+            "• استبدال رمز الإشعار برقم اليوم الشمسي داخل دائرة زرقاء، وتنسيق التاريخ بالترتيب يوم | شهر | سنة"
+        )
+        "0.1.84" -> tr(
+            "• نمایش صفحهٔ حرفه‌ای معرفی اعلان و درخواست مجوز بلافاصله پس از صفحهٔ خوش‌آمدگویی؛ امکان فعال‌سازی یا رد درخواست",
+            "• Added a polished notification-permission introduction immediately after the welcome screen, with enable and not-now actions",
+            "• إضافة شاشة أنيقة للتعريف بالإشعارات وطلب الإذن مباشرة بعد شاشة الترحيب، مع خياري التفعيل والتأجيل"
+        )
+        "0.1.83" -> tr(
+            "• افزودن اعلان ثابت تقویم زادالمعاد شامل تاریخ شمسی، تاریخ قمری و نام روز؛ به‌روزرسانی روزانه ساعت ۶ صبح و فعال‌سازی پس از اعطای مجوز اعلان",
+            "• Added a persistent Zad Al-Maad calendar notification with Solar Hijri date, lunar date and weekday; daily update at 6 AM after notification permission is granted",
+            "• إضافة إشعار تقويم ثابت لزاد المعاد يتضمن التاريخ الشمسي والقمري واسم اليوم، مع تحديث يومي الساعة السادسة صباحاً بعد منح إذن الإشعارات"
+        )
+
+        "0.1.82" -> tr(
+            "• به‌روزرسانی عنوان صاحب اثر در بخش احکام و عبادات به «امام شهید آیت‌الله العظمی سیدعلی حسینی خامنه‌ای»\n• اصلاح بازگشت در احکام و عبادات تا از صفحه موضوعات به فهرست فصل‌ها و سپس به صفحه اصلی برگردد\n• افزودن پیام اختصاصی محمد یاسین جان به صفحه بازی",
+            "• Updated the attribution in Rulings & Worship to “Martyr Imam Grand Ayatollah Sayyid Ali Hosseini Khamenei”\n• Fixed Back navigation in Rulings & Worship to return from a chapter to the chapter list before Home\n• Added a dedication to Mohammad Yasin on the Games page",
+            "• تحديث نسبة الكتاب في قسم الأحكام والعبادات إلى «الإمام الشهيد آية الله العظمى السيد علي الحسيني الخامنئي»\n• إصلاح زر الرجوع في قسم الأحكام والعبادات للعودة من الباب إلى قائمة الأبواب قبل الصفحة الرئيسية\n• إضافة إهداء إلى محمد ياسين في صفحة الألعاب"
+        )
+
+        "0.1.79" -> tr(
+            "• تبدیل آیکون تغییر حالت شب و روز به نماد سه‌بعدی ماه و خورشید با سایه، برجستگی و نورپردازی؛ حفظ عملکرد و ذخیره انتخاب کاربر\n• تبدیل آیکون تغییر زبان به کره زمین سه‌بعدی با خطوط طول و عرض جغرافیایی و جلوه براق؛ حفظ انتخاب زبان فارسی، انگلیسی و عربی\n• حفظ آیکون‌های سه‌بعدی نوار پایین از نسخه ۰٫۱٫۷۸ و تمام محتوای قبلی برنامه",
+            "• Redesigned the dark/light mode control as a 3D sun-and-moon icon with depth, highlights and shadows while preserving its behavior and saved preference\n• Redesigned the language control as a glossy 3D globe with latitude and longitude lines; Persian, English and Arabic selection remains unchanged\n• Retained the 3D bottom navigation icons from 0.1.78 and all existing app content",
+            "• إعادة تصميم زر الوضع الليلي والنهاري بأيقونة ثلاثية الأبعاد للشمس والقمر مع الظلال والإضاءة مع الحفاظ على الوظيفة والإعداد المحفوظ\n• إعادة تصميم زر اللغة ككرة أرضية ثلاثية الأبعاد لامعة مع خطوط الطول والعرض مع الحفاظ على اللغات الفارسية والإنجليزية والعربية\n• الإبقاء على أيقونات التنقل ثلاثية الأبعاد من الإصدار 0.1.78 وجميع محتويات التطبيق السابقة"
+        )
+
         "0.1.80" -> tr(
-            "• هماهنگ‌سازی آیکون‌های خانه، تقویم و درباره ما با سبک دوبعدی و رنگی آیکون بازی؛ حفظ عملکرد و چیدمان نوار پایین",
-            "• Matched the Home, Calendar and About icons to the colorful 2D Games icon style while preserving navigation behavior and bottom-bar layout",
-            "• توحيد أيقونات الرئيسية والتقويم ومن نحن مع أسلوب أيقونة الألعاب الملون ثنائي الأبعاد مع الحفاظ على وظائف التنقل وتخطيط الشريط السفلي"
+            "• هماهنگ‌سازی آیکون‌های خانه، تقویم و درباره ما با سبک دوبعدی و رنگی آیکون بازی؛ حفظ عملکرد و چیدمان نوار پایین\n• افزودن متن کامل کتاب اجوبة الاستفتائات شامل ۵۶ فصل و ۱۸۳ عنوان محتوایی به حافظه داخلی برنامه؛ مطالعه و جست‌وجوی پرسش‌ها و پاسخ‌ها بدون اینترنت\n• افزودن جست‌وجوی سراسری در متن پرسش‌ها و پاسخ‌ها و نمایش موضوعی متن کامل هر بخش، با حفظ عبارت‌های منبع و ذکر مأخذ رسمی",
+            "• Matched the Home, Calendar and About icons to the colorful 2D Games icon style while preserving navigation behavior and bottom-bar layout\n• Bundled the complete Ajwibat al-Istifta’at book (56 chapters and 183 content entries) in app storage for offline reading and search\n• Added full-text search across the book’s questions and answers and expandable topic-by-topic reading, preserving the source wording and attribution",
+            "• توحيد أيقونات الرئيسية والتقويم ومن نحن مع أسلوب أيقونة الألعاب الملون ثنائي الأبعاد مع الحفاظ على وظائف التنقل وتخطيط الشريط السفلي\n• تضمين كتاب أجوبة الاستفتاءات كاملاً، في 56 باباً و183 مادة، داخل التطبيق للقراءة والبحث دون اتصال بالإنترنت\n• إضافة البحث الكامل في الأسئلة والأجوبة وعرض النصوص بحسب الموضوع مع الحفاظ على نص المصدر وبياناته"
         )
         "0.1.77" -> tr(
             "• اصلاح مسیر ساخت APK؛ شماره نسخه در تنظیمات ساخت، اطلاعات نصب‌شده و صفحه تغییرات روی ۰٫۱٫۷۷ هماهنگ شده است\n• جایگزینی گزینه «کاربری» با «بازی» و افزودن صفحه مستقل و آماده توسعه بازی‌ها؛ منطق بازی پس از دریافت قوانین شما افزوده می‌شود\n• افزودن پنج روایت قرآنی جدید با نمایش متن عربی و ترجمه فارسی آیات و ارجاع دقیق سوره و آیه به‌صورت آفلاین\n• حفظ فهرست ۱۱ فصل و موضوعات احکام و عبادات به‌صورت آفلاین؛ متن کامل استفتائات تا زمان احراز مجوز بازنشر در برنامه کپی نمی‌شود",
@@ -2593,7 +3016,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setStroke(dp(1), gold)
             }
         }
-        hero.addView(label("🌐", 26f, Color.rgb(255, 226, 164)), match())
+        hero.addView(globeIconView(dp(42)), LinearLayout.LayoutParams(dp(42), dp(42)).apply { gravity = Gravity.CENTER })
         hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
         hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
         panel.addView(hero, match())
@@ -2984,4 +3407,216 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             setOnClickListener { action() }
         }
+}
+
+/**
+ * Posts one ongoing calendar notification and keeps its daily 06:00 alarm alive.
+ * Notification permission is mandatory; exact-alarm access is optional and an
+ * inexact idle-safe fallback is used when Android does not grant it.
+ */
+private object CalendarDateNotification {
+    private const val CHANNEL_ID = "zad_almaad_daily_calendar"
+    private const val NOTIFICATION_ID = 8301
+    private const val REQUEST_CODE = 8301
+    private const val ACTION_DAILY = "ir.sepehr.zadalmaad.ACTION_DAILY_CALENDAR"
+
+    fun schedule(context: android.content.Context) {
+        if (!notificationsAllowed(context)) {
+            cancel(context)
+            return
+        }
+        createChannel(context)
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (manager.getNotificationChannel(CHANNEL_ID)?.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
+                cancel(context)
+                return
+            }
+        }
+        postToday(context)
+        val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        val pending = alarmPendingIntent(context)
+        alarmManager.cancel(pending)
+        val now = System.currentTimeMillis()
+        val nextMidnight = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+            if (timeInMillis <= now) add(java.util.Calendar.DAY_OF_YEAR, 1)
+        }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31 && alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            } else if (android.os.Build.VERSION.SDK_INT >= 23) {
+                alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            } else {
+                alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            }
+        } catch (_: SecurityException) {
+            if (android.os.Build.VERSION.SDK_INT >= 23)
+                alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            else alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+        }
+    }
+
+    fun cancel(context: android.content.Context) {
+        val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        alarmManager.cancel(alarmPendingIntent(context))
+        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.cancel(NOTIFICATION_ID)
+    }
+
+    private fun notificationsAllowed(context: android.content.Context): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return false
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (!manager.areNotificationsEnabled()) return false
+        }
+        return true
+    }
+
+    private fun alarmPendingIntent(context: android.content.Context): android.app.PendingIntent {
+        val intent = android.content.Intent(context, CalendarDateAlarmReceiver::class.java).setAction(ACTION_DAILY)
+        val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+        return android.app.PendingIntent.getBroadcast(context, REQUEST_CODE, intent, flags)
+    }
+
+    private fun createChannel(context: android.content.Context) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            val channel = android.app.NotificationChannel(
+                CHANNEL_ID, "تقویم روزانه زادالمعاد", android.app.NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "نمایش تاریخ شمسی و قمری؛ به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰"
+                setShowBadge(false)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun dateLines(): Triple<String, String, String> {
+        val today = java.util.Date()
+        if (android.os.Build.VERSION.SDK_INT < 24) {
+            fun faDigits(value: String): String {
+                val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+                return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
+            }
+            val weekday = java.text.SimpleDateFormat("EEEE", java.util.Locale("fa", "IR")).format(today)
+            val date = faDigits(java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.US).format(today))
+            return Triple(weekday, "تاریخ میلادی: $date", "تقویم قمری در این نسخه در دسترس نیست")
+        }
+        val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
+        val lunarLocale = android.icu.util.ULocale("fa_IR@calendar=islamic-umalqura")
+        val weekday = android.icu.text.SimpleDateFormat("EEEE", solarLocale).apply {
+            timeZone = android.icu.util.TimeZone.getDefault()
+        }.format(today)
+        val solarDate = android.icu.text.SimpleDateFormat("d|MMMM|yyyy", solarLocale).apply {
+            timeZone = android.icu.util.TimeZone.getDefault()
+        }.format(today)
+        val lunarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", lunarLocale).apply {
+            timeZone = android.icu.util.TimeZone.getDefault()
+        }.format(today)
+        fun faDigits(value: String): String {
+            val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+            return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
+        }
+        return Triple(weekday, faDigits(solarDate).replace("|", " | "), faDigits(lunarDate))
+    }
+
+    private fun dayBadgeBitmap(day: String, size: Int): android.graphics.Bitmap {
+        // Keep 10% breathing room around a badge whose circle is 10% larger.
+        val bitmapSize = (size * 1.1f).toInt()
+        val bitmap = android.graphics.Bitmap.createBitmap(bitmapSize, bitmapSize, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val center = bitmapSize / 2f
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.FILL
+        }
+        paint.color = android.graphics.Color.rgb(17, 103, 207)
+        canvas.drawCircle(center, center, size * 0.517f, paint)
+        paint.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        // 65% larger than v0.1.86's two-digit text size; compress only horizontally
+        // when needed so the enlarged Persian day number stays inside the blue circle.
+        paint.textSize = if (day.length >= 2) size * 0.933075f else size * 1.1484f
+        paint.color = android.graphics.Color.WHITE
+        val metrics = paint.fontMetrics
+        val baseline = center - (metrics.ascent + metrics.descent) / 2f
+        val textWidth = paint.measureText(day)
+        val availableWidth = size * 0.88f
+        val horizontalScale = if (textWidth > availableWidth) availableWidth / textWidth else 1f
+        canvas.save()
+        canvas.scale(horizontalScale, 1f, center, baseline)
+        canvas.drawText(day, center, baseline, paint)
+        canvas.restore()
+        return bitmap
+    }
+
+    private fun postToday(context: android.content.Context) {
+        if (!notificationsAllowed(context)) return
+        val (weekday, solarDate, lunarDate) = dateLines()
+        val openApp = android.app.PendingIntent.getActivity(
+            context, 8302,
+            android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+        )
+        val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
+            android.app.Notification.Builder(context, CHANNEL_ID)
+        else android.app.Notification.Builder(context)
+        val details = "تاریخ شمسی\n$solarDate\nتاریخ قمری\n$lunarDate"
+        val solarDay = solarDate.substringBefore("|").trim().ifBlank { solarDate.take(2) }
+        // Android requires a small-icon slot. Supply a fully transparent bitmap so
+        // no calendar/emoji glyph or second circle appears; keep only the numbered
+        // blue large icon in the notification content.
+        val badgeBitmap = dayBadgeBitmap(solarDay, 128)
+        val transparentSmallIcon = android.graphics.Bitmap.createBitmap(
+            64, 64, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val notificationBuilder = builder
+        notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(transparentSmallIcon))
+        notificationBuilder.setLargeIcon(badgeBitmap)
+        notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
+            .setContentTitle("زادالمعاد  •  $weekday")
+            .setContentText("شمسی  |  $solarDate")
+            .setStyle(android.app.Notification.BigTextStyle()
+                .setBigContentTitle("زادالمعاد  •  $weekday")
+                .bigText(details)
+                .setSummaryText("تقویم شمسی و قمری"))
+            .setContentIntent(openApp)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setCategory(android.app.Notification.CATEGORY_REMINDER)
+            .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+            .setPriority(android.app.Notification.PRIORITY_LOW)
+        if (android.os.Build.VERSION.SDK_INT >= 24) notificationBuilder.setSubText("تقویم روزانه")
+        val notification = notificationBuilder.build()
+        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.notify(NOTIFICATION_ID, notification)
+    }
+}
+
+class CalendarDateAlarmReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
+        CalendarDateNotification.schedule(context)
+    }
+}
+
+class CalendarDateBootReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
+        val action = intent?.action ?: return
+        if (action == android.content.Intent.ACTION_BOOT_COMPLETED ||
+            action == android.content.Intent.ACTION_MY_PACKAGE_REPLACED ||
+            action == android.content.Intent.ACTION_TIME_CHANGED ||
+            action == android.content.Intent.ACTION_TIMEZONE_CHANGED ||
+            action == android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+            CalendarDateNotification.schedule(context)
+        }
+    }
 }

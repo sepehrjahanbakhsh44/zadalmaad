@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     private var language: String = "fa"
     private var isDarkTheme: Boolean = false
     private var showingQuickAccessPage: Boolean = false
+    private var currentSubPage: String = ""
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
@@ -136,11 +137,18 @@ class MainActivity : Activity() {
     }
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (showingQuickAccessPage) {
-            showingQuickAccessPage = false
-            showHome()
-        } else {
-            super.onBackPressed()
+        when (currentSubPage) {
+            "story_detail" -> showQuranicStoriesPage()
+            "prayer_detail" -> showPrayersPage()
+            "stories", "quran", "prayers" -> {
+                currentSubPage = ""
+                showingQuickAccessPage = false
+                showHome()
+            }
+            else -> if (showingQuickAccessPage) {
+                showingQuickAccessPage = false
+                showHome()
+            } else super.onBackPressed()
         }
     }
 
@@ -451,6 +459,7 @@ class MainActivity : Activity() {
                         else if (usageKey == "calendar") showCalendarPage()
                         else if (usageKey == "quran") showQuranPage()
                         else if (usageKey == "stories") showQuranicStoriesPage()
+                        else if (usageKey == "prayers") showPrayersPage()
                         else showQuickAccessPage()
                     }
                 }
@@ -659,6 +668,7 @@ class MainActivity : Activity() {
     )
 
     private fun showQuranicStoriesPage() {
+        currentSubPage = "stories"
         showingQuickAccessPage = true
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
@@ -735,7 +745,161 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+
+    private fun showPrayersPage() {
+        currentSubPage = "prayers"
+        showingQuickAccessPage = true
+        recordUsage("prayers")
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        data class PrayerItem(val title: String, val category: String, val lines: List<Pair<String, String>>)
+        val items = listOf(
+            PrayerItem("دعای فرج", "دعا", listOf(
+                "اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ" to "خداوندا، برای ولیّ خود، حجت بن حسن، نگهدار و یاور باش.",
+                "صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ" to "درودهای تو بر او و پدرانش باد.",
+                "فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ" to "در این ساعت و در همه ساعت‌ها.",
+                "وَلِيًّا وَحَافِظًا وَقَائِدًا وَنَاصِرًا" to "سرپرست، نگهبان، پیشوا و یاور او باش.",
+                "وَدَلِيلًا وَعَيْنًا" to "و راهنما و دیده‌بان او باش.",
+                "حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعًا" to "تا او را از روی میل و فرمان‌برداری در زمینت جای دهی.",
+                "وَتُمَتِّعَهُ فِيهَا طَوِيلًا" to "و او را برای زمانی طولانی در آن بهره‌مند سازی."
+            )),
+            PrayerItem("دعای توسل", "دعا", listOf(
+                "اللَّهُمَّ إِنَّا نَسْأَلُكَ وَنَتَوَجَّهُ إِلَيْكَ بِنَبِيِّكَ نَبِيِّ الرَّحْمَةِ" to "خداوندا، از تو درخواست می‌کنیم و به‌سوی تو روی می‌آوریم، به‌واسطه پیامبرت، پیامبر رحمت.",
+                "يَا أَبَا الْقَاسِمِ يَا رَسُولَ اللَّهِ يَا إِمَامَ الرَّحْمَةِ" to "ای ابوالقاسم، ای فرستاده خدا، ای پیشوای رحمت.",
+                "يَا سَيِّدَنَا وَمَوْلَانَا إِنَّا تَوَجَّهْنَا وَاسْتَشْفَعْنَا بِكَ إِلَى اللَّهِ" to "ای سرور و مولای ما، ما به‌وسیله تو به خدا روی آورده و طلب شفاعت می‌کنیم.",
+                "وَقَدَّمْنَاكَ بَيْنَ يَدَيْ حَاجَاتِنَا" to "و تو را پیشاپیش حاجت‌هایمان قرار داده‌ایم."
+            )),
+            PrayerItem("دعای کمیل", "دعا", listOf(
+                "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ" to "خداوندا، به رحمتت که همه چیز را فراگرفته از تو درخواست می‌کنم.",
+                "وَبِقُوَّتِكَ الَّتِي قَهَرْتَ بِهَا كُلَّ شَيْءٍ" to "و به نیرویی که با آن بر هر چیز چیره شده‌ای.",
+                "وَبِجَبَرُوتِكَ الَّتِي غَلَبْتَ بِهَا كُلَّ شَيْءٍ" to "و به فرمانروایی مطلقت که با آن بر همه چیز غلبه کرده‌ای.",
+                "وَبِعِزَّتِكَ الَّتِي لَا يَقُومُ لَهَا شَيْءٌ" to "و به عزتت که هیچ چیز در برابر آن تاب ایستادگی ندارد."
+            )),
+            PrayerItem("دعای عهد", "دعا", listOf(
+                "اللَّهُمَّ رَبَّ النُّورِ الْعَظِيمِ" to "خداوندا، ای پروردگار نور بزرگ.",
+                "وَرَبَّ الْكُرْسِيِّ الرَّفِيعِ" to "و پروردگار کرسی بلندمرتبه.",
+                "وَرَبَّ الْبَحْرِ الْمَسْجُورِ" to "و پروردگار دریای افروخته.",
+                "وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالزَّبُورِ" to "و نازل‌کننده تورات و انجیل و زبور."
+            )),
+            PrayerItem("مناجات شعبانیه", "مناجات", listOf(
+                "إِلَهِي هَبْ لِي كَمَالَ الِانْقِطَاعِ إِلَيْكَ" to "خدای من، کمال گسستن از هرچه جز توست و پیوستن به خودت را به من ببخش.",
+                "وَأَنِرْ أَبْصَارَ قُلُوبِنَا بِضِيَاءِ نَظَرِهَا إِلَيْكَ" to "و دیدگان دل‌های ما را با نور نگاهشان به سوی خود روشن کن.",
+                "حَتَّى تَخْرِقَ أَبْصَارُ الْقُلُوبِ حُجُبَ النُّورِ" to "تا دیده‌های دل، پرده‌های نور را بشکافند.",
+                "فَتَصِلَ إِلَى مَعْدِنِ الْعَظَمَةِ" to "و به سرچشمه عظمت و بزرگی برسند."
+            )),
+            PrayerItem("زیارت عاشورا", "زیارت", listOf(
+                "السَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ" to "سلام بر تو ای اباعبدالله.",
+                "السَّلَامُ عَلَيْكَ يَا ابْنَ رَسُولِ اللَّهِ" to "سلام بر تو ای فرزند رسول خدا.",
+                "السَّلَامُ عَلَيْكَ يَا ابْنَ أَمِيرِ الْمُؤْمِنِينَ وَابْنَ سَيِّدِ الْوَصِيِّينَ" to "سلام بر تو ای فرزند امیرمؤمنان و فرزند سرور جانشینان.",
+                "السَّلَامُ عَلَيْكَ يَا ابْنَ فَاطِمَةَ سَيِّدَةِ نِسَاءِ الْعَالَمِينَ" to "سلام بر تو ای فرزند فاطمه، سرور زنان جهان."
+            )),
+            PrayerItem("زیارت امین‌الله", "زیارت", listOf(
+                "السَّلَامُ عَلَيْكَ يَا أَمِينَ اللَّهِ فِي أَرْضِهِ" to "سلام بر تو ای امین خدا در زمینش.",
+                "وَحُجَّتَهُ عَلَى عِبَادِهِ" to "و حجت او بر بندگانش.",
+                "السَّلَامُ عَلَيْكَ يَا أَمِيرَ الْمُؤْمِنِينَ" to "سلام بر تو ای امیرمؤمنان.",
+                "أَشْهَدُ أَنَّكَ جَاهَدْتَ فِي اللَّهِ حَقَّ جِهَادِهِ" to "گواهی می‌دهم که در راه خدا آن‌گونه که شایسته بود جهاد کردی."
+            )),
+            PrayerItem("زیارت وارث", "زیارت", listOf(
+                "السَّلَامُ عَلَيْكَ يَا وَارِثَ آدَمَ صَفْوَةِ اللَّهِ" to "سلام بر تو ای وارث آدم، برگزیده خدا.",
+                "السَّلَامُ عَلَيْكَ يَا وَارِثَ نُوحٍ نَبِيِّ اللَّهِ" to "سلام بر تو ای وارث نوح، پیامبر خدا.",
+                "السَّلَامُ عَلَيْكَ يَا وَارِثَ إِبْرَاهِيمَ خَلِيلِ اللَّهِ" to "سلام بر تو ای وارث ابراهیم، دوست خدا.",
+                "السَّلَامُ عَلَيْكَ يَا وَارِثَ مُوسَى كَلِيمِ اللَّهِ" to "سلام بر تو ای وارث موسی، هم‌سخن خدا."
+            )),
+            PrayerItem("زیارت جامعه کبیره", "زیارت", listOf(
+                "السَّلَامُ عَلَيْكُمْ يَا أَهْلَ بَيْتِ النُّبُوَّةِ" to "سلام بر شما ای خاندان نبوت.",
+                "وَمَوْضِعَ الرِّسَالَةِ" to "و جایگاه رسالت.",
+                "وَمُخْتَلَفَ الْمَلَائِكَةِ" to "و محل رفت‌وآمد فرشتگان.",
+                "وَمَهْبِطَ الْوَحْيِ" to "و فرودگاه وحی."
+            ))
+        )
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            setPadding(dp(4), dp(8), dp(4), dp(8)); isClickable = true
+            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
+        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(23), dp(20), dp(22))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166), Color.rgb(17,130,148))).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), gold) }
+        }
+        hero.addView(label("گنجینه دعا و نیایش", 21f, white, true), match())
+        hero.addView(label("دعاها و زیارت‌های برگزیده برای انس روزانه", 12f, Color.rgb(230,242,255)), match())
+        content.addView(hero, match())
+        content.addView(label("برای مطالعه، دعا یا زیارت مورد نظر را انتخاب کنید", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
+        items.forEachIndexed { index, item ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(14), dp(13), dp(14))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(242,248,253))).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(220,231,241)) }
+                elevation = dp(2).toFloat(); isClickable = true; isFocusable = true
+                setOnClickListener { showPrayerDetail(item.title, item.category, item.lines) }
+            }
+            val num = FrameLayout(this).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8,56,120), Color.rgb(23,126,174))).apply { cornerRadius = dp(13).toFloat() }
+                addView(label(persianDigits((index + 1).toString()), 14f, white, true), FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
+            }
+            card.addView(num, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(11) })
+            card.addView(label(item.title, 14f, navy, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(label("←", 22f, gold, true), LinearLayout.LayoutParams(dp(28), dp(36)))
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        setContentView(root)
+    }
+
+    private fun showPrayerDetail(title: String, category: String, lines: List<Pair<String, String>>) {
+        currentSubPage = "prayer_detail"
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("همه ادعیه و زیارات", "All prayers & ziyarat", "كل الأدعية والزيارات"), 12f, navy, true).apply {
+            setPadding(dp(4), dp(8), dp(4), dp(8)); isClickable = true
+            setOnClickListener { showPrayersPage() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(title, 17f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(24)) }
+        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(22), dp(20), dp(20))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166), Color.rgb(17,130,148))).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), gold) }
+        }
+        hero.addView(label(title, 21f, white, true), match())
+        hero.addView(label(category, 12f, Color.rgb(230,242,255)), match())
+        content.addView(hero, match())
+        content.addView(label("متن عربی و ترجمه فارسی، سطر به سطر", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
+        val arabicFont = Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf")
+        lines.forEach { (arabicText, translationText) ->
+            val lineCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(15), dp(15), dp(15), dp(14))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(246,250,253))).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(1), Color.rgb(225,234,243)) }
+            }
+            lineCard.addView(TextView(this).apply {
+                text = arabicText; textSize = 23f; setTextColor(navy); gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_RTL
+                typeface = arabicFont; setLineSpacing(dp(5).toFloat(), 1.08f); setPadding(dp(4), dp(3), dp(4), dp(8))
+            }, match())
+            lineCard.addView(View(this).apply { setBackgroundColor(Color.rgb(226,234,242)) }, LinearLayout.LayoutParams(-1, dp(1)))
+            lineCard.addView(TextView(this).apply {
+                text = translationText; textSize = 13f; setTextColor(ink); gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_RTL
+                typeface = bodyTypeface; setLineSpacing(dp(4).toFloat(), 1.05f); setPadding(dp(4), dp(9), dp(4), dp(2))
+            }, match())
+            content.addView(lineCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        setContentView(root)
+    }
+
     private fun showQuranStoryDetail(story: QuranStory, number: Int) {
+        currentSubPage = "story_detail"
         showingQuickAccessPage = true
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
@@ -795,6 +959,7 @@ class MainActivity : Activity() {
     }
 
     private fun showQuranPage() {
+        currentSubPage = "quran"
         showingQuickAccessPage = true
         recordUsage("quran")
         window.statusBarColor = canvas
@@ -812,20 +977,17 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹   " + tr("بازگشت", "Back", "رجوع"), 13f, white, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            background = rounded(Color.argb(42, 255, 255, 255), 18, Color.argb(190, 255, 255, 255))
-            elevation = dp(2).toFloat()
+        val back = label("‹   " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(8), dp(4), dp(8))
             isClickable = true
             isFocusable = true
             contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
+            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5, 43, 102), Color.rgb(17, 108, 190), Color.rgb(8, 73, 147))).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), gold) }
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 20f, white, true), FrameLayout.LayoutParams(-1, dp(52), Gravity.CENTER).apply { leftMargin = dp(76); rightMargin = dp(76) })
-        root.addView(top, LinearLayout.LayoutParams(-1, dp(58)).apply { bottomMargin = dp(8) })
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 20f, navy, true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER).apply { leftMargin = dp(76); rightMargin = dp(76) })
+        root.addView(top, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(10), dp(5), dp(10))

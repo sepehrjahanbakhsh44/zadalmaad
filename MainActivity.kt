@@ -112,40 +112,121 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
-        // v0.1.66: refined contrast glyph replaces the previous moon/sun artwork.
-        // Its split disc communicates appearance settings without using a night symbol.
         val icon = object : View(this) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
-                val cx = width / 2f
-                val cy = height / 2f
-                val r = dp(8).toFloat()
-                paint.style = Paint.Style.FILL
                 canvas.save()
-                canvas.clipRect(cx - r, cy - r, cx, cy + r)
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.restore()
+                canvas.scale(width / 64f, height / 64f)
+                paint.style = Paint.Style.FILL
+                paint.shader = null
+                paint.color = Color.argb(75, 0, 0, 0)
+                canvas.drawOval(9f, 53f, 56f, 62f, paint)
+                paint.setShadowLayer(5f, 1f, 4f, Color.argb(95, 0, 0, 0))
+                paint.shader = android.graphics.LinearGradient(10f, 7f, 54f, 56f,
+                    if (isDarkTheme) Color.rgb(38, 63, 112) else Color.rgb(126, 211, 255),
+                    if (isDarkTheme) Color.rgb(9, 25, 65) else Color.rgb(27, 105, 198),
+                    android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.clearShadowLayer()
+                paint.shader = null
                 paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(2).toFloat()
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.drawLine(cx, cy - r + dp(1).toFloat(), cx, cy + r - dp(1).toFloat(), paint)
-                paint.strokeWidth = dp(2).toFloat()
-                val rayStart = r + dp(2).toFloat()
-                val rayEnd = rayStart + dp(2).toFloat()
-                canvas.drawLine(cx + dp(1).toFloat(), cy - rayStart, cx + dp(1).toFloat(), cy - rayEnd, paint)
-                canvas.drawLine(cx + rayStart, cy - dp(1).toFloat(), cx + rayEnd, cy - dp(1).toFloat(), paint)
-                canvas.drawLine(cx + dp(1).toFloat(), cy + rayStart, cx + dp(1).toFloat(), cy + rayEnd, paint)
+                paint.strokeWidth = 2.2f
+                paint.color = Color.argb(210, 224, 242, 255)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.style = Paint.Style.FILL
+                if (isDarkTheme) {
+                    paint.color = Color.rgb(255, 210, 93)
+                    for (a in 0 until 8) {
+                        val angle = Math.toRadians((a * 45).toDouble())
+                        val x1 = 32f + kotlin.math.cos(angle).toFloat() * 14f
+                        val y1 = 30f + kotlin.math.sin(angle).toFloat() * 14f
+                        val x2 = 32f + kotlin.math.cos(angle).toFloat() * 19f
+                        val y2 = 30f + kotlin.math.sin(angle).toFloat() * 19f
+                        paint.strokeWidth = 2.8f
+                        paint.strokeCap = Paint.Cap.ROUND
+                        canvas.drawLine(x1, y1, x2, y2, paint)
+                    }
+                    paint.style = Paint.Style.FILL
+                    paint.setShadowLayer(3f, 1f, 2f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(21f, 17f, 43f, 45f,
+                        Color.rgb(255, 250, 190), Color.rgb(244, 145, 43), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(32f, 30f, 10f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.argb(150, 255, 255, 255)
+                    canvas.drawCircle(28f, 26f, 3f, paint)
+                } else {
+                    paint.setShadowLayer(3f, 1f, 3f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(17f, 13f, 45f, 48f,
+                        Color.rgb(255, 255, 226), Color.rgb(239, 177, 69), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(29f, 29f, 15f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.rgb(48, 132, 213)
+                    canvas.drawCircle(37f, 23f, 13f, paint)
+                    paint.color = Color.argb(170, 255, 255, 255)
+                    canvas.drawCircle(23f, 20f, 3f, paint)
+                    paint.color = Color.rgb(255, 235, 169)
+                    canvas.drawCircle(47f, 14f, 2f, paint)
+                    canvas.drawCircle(15f, 39f, 1.8f, paint)
+                }
+                canvas.restore()
             }
         }
-        button.addView(icon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+        button.addView(icon, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         return button
     }
 
+    private fun languageToggleButton(): View {
+        val button = FrameLayout(this).apply {
+            contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
+            isClickable = true
+            isFocusable = true
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            setOnClickListener { showLanguagePicker() }
+        }
+        button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        return button
+    }
+
+    private fun globeIconView(size: Int): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            paint.style = Paint.Style.FILL
+            paint.shader = null
+            paint.color = Color.argb(75, 0, 0, 0)
+            canvas.drawOval(10f, 54f, 55f, 61f, paint)
+            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
+            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
+                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.shader = null
+            paint.clearShadowLayer()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.rgb(255, 218, 126)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.strokeWidth = 2.6f
+            paint.color = Color.argb(225, 224, 247, 255)
+            canvas.drawOval(21f, 7f, 43f, 53f, paint)
+            canvas.drawOval(10f, 20f, 54f, 40f, paint)
+            canvas.drawLine(10f, 30f, 54f, 30f, paint)
+            paint.style = Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
+                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawOval(15f, 11f, 29f, 23f, paint)
+            paint.shader = null
+            paint.color = Color.argb(155, 255, 255, 255)
+            canvas.drawCircle(24f, 14f, 2.2f, paint)
+            canvas.restore()
+        }
+    }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
     private fun toggleTheme() {
         isDarkTheme = !isDarkTheme
         getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
@@ -306,7 +387,7 @@ class MainActivity : Activity() {
         top.addView(brand, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
         ).apply { leftMargin = dp(44); rightMargin = dp(44) })
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
+        top.addView(languageToggleButton().apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
         top.addView(themeToggleButton().apply {
@@ -568,90 +649,89 @@ class MainActivity : Activity() {
 
 
     private fun navigationIcon(kind: String): View = object : View(this) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        private fun fill(color: Int) {
-            paint.style = Paint.Style.FILL
-            paint.color = color
-        }
-
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val cx = width / 2f
-            val cy = height / 2f
-            val u = minOf(width, height).toFloat() * 0.88f
-
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            fun fill(color: Int, radius: Float = 0f, shadow: Boolean = false) {
+                p.shader = null; p.style = Paint.Style.FILL; p.color = color
+                p.clearShadowLayer()
+                if (shadow) p.setShadowLayer(4f, 1f, 4f, Color.argb(75, 12, 31, 65))
+            }
+            fun gradient(top: Int, bottom: Int) {
+                p.clearShadowLayer(); p.style = Paint.Style.FILL
+                p.shader = android.graphics.LinearGradient(8f, 5f, 52f, 58f, top, bottom, android.graphics.Shader.TileMode.CLAMP)
+            }
+            fun path(points: Array<Pair<Float, Float>>) {
+                val shape = Path()
+                shape.moveTo(points[0].first, points[0].second)
+                for (i in 1 until points.size) shape.lineTo(points[i].first, points[i].second)
+                shape.close()
+                canvas.drawPath(shape, p)
+            }
+            // Soft contact shadow anchors each raised icon.
+            fill(Color.argb(35, 18, 38, 68))
+            canvas.drawOval(9f, 53f, 56f, 62f, p)
             when (kind) {
                 "home" -> {
-                    // Warm roof, blue walls, sunny door and pale windows.
-                    fill(Color.rgb(255, 174, 76))
-                    canvas.drawRoundRect(RectF(cx + u*.20f, cy-u*.43f, cx+u*.34f, cy-u*.15f), u*.035f, u*.035f, paint)
-                    val roof = Path().apply {
-                        moveTo(cx-u*.47f, cy-u*.015f)
-                        lineTo(cx-u*.39f, cy-u*.12f)
-                        lineTo(cx, cy-u*.48f)
-                        lineTo(cx+u*.39f, cy-u*.12f)
-                        lineTo(cx+u*.47f, cy-u*.015f)
-                        close()
-                    }
-                    fill(Color.rgb(245, 132, 66))
-                    canvas.drawPath(roof, paint)
-                    fill(Color.rgb(55, 145, 224))
-                    canvas.drawRoundRect(RectF(cx-u*.34f, cy-u*.08f, cx+u*.34f, cy+u*.42f), u*.06f, u*.06f, paint)
-                    fill(Color.rgb(255, 220, 119))
-                    canvas.drawRoundRect(RectF(cx-u*.085f, cy+u*.16f, cx+u*.085f, cy+u*.42f), u*.035f, u*.035f, paint)
-                    fill(Color.rgb(224, 247, 255))
-                    canvas.drawRoundRect(RectF(cx-u*.25f, cy+u*.035f, cx-u*.10f, cy+u*.18f), u*.025f, u*.025f, paint)
-                    canvas.drawRoundRect(RectF(cx+u*.10f, cy+u*.035f, cx+u*.25f, cy+u*.18f), u*.025f, u*.025f, paint)
-                    fill(Color.rgb(255, 183, 72))
-                    canvas.drawCircle(cx+u*.045f, cy+u*.29f, u*.018f, paint)
+                    gradient(Color.rgb(255, 190, 75), Color.rgb(218, 91, 39)); p.setShadowLayer(4f, 1f, 3f, Color.argb(80,0,0,0))
+                    path(arrayOf(8f to 29f, 31f to 8f, 55f to 29f, 49f to 35f, 31f to 19f, 14f to 35f))
+                    p.shader = null; p.clearShadowLayer()
+                    gradient(Color.rgb(91, 190, 255), Color.rgb(25, 99, 205))
+                    path(arrayOf(15f to 30f, 31f to 16f, 48f to 30f, 48f to 50f, 15f to 50f))
+                    fill(Color.rgb(15, 67, 145)); canvas.drawRoundRect(27f, 34f, 37f, 50f, 3f, 3f, p)
+                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(19f, 34f, 25f, 41f, 1.5f, 1.5f, p)
+                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(39f, 34f, 44f, 41f, 1.5f, 1.5f, p)
+                    fill(Color.argb(100,255,255,255)); p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+                    canvas.drawLine(18f, 31f, 31f, 20f, p); canvas.drawLine(31f,20f,44f,31f,p)
                 }
                 "calendar" -> {
-                    fill(Color.rgb(54, 145, 218))
-                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy+u*.40f), u*.12f, u*.12f, paint)
-                    fill(Color.rgb(250, 119, 99))
-                    canvas.drawRoundRect(RectF(cx-u*.40f, cy-u*.34f, cx+u*.40f, cy-u*.10f), u*.12f, u*.12f, paint)
-                    fill(Color.rgb(255, 224, 125))
-                    canvas.drawRoundRect(RectF(cx-u*.25f, cy-u*.49f, cx-u*.14f, cy-u*.20f), u*.05f, u*.05f, paint)
-                    canvas.drawRoundRect(RectF(cx+u*.14f, cy-u*.49f, cx+u*.25f, cy-u*.20f), u*.05f, u*.05f, paint)
-                    val dots = intArrayOf(Color.WHITE, Color.WHITE, Color.rgb(255,220,125), Color.WHITE, Color.rgb(255,220,125), Color.WHITE)
-                    var index = 0
-                    for (row in 0..1) for (col in 0..2) {
-                        fill(dots[index++])
-                        val x = cx-u*.23f+col*u*.23f
-                        val y = cy+u*.025f+row*u*.20f
-                        canvas.drawRoundRect(RectF(x-u*.055f,y-u*.045f,x+u*.055f,y+u*.045f),u*.025f,u*.025f,paint)
+                    gradient(Color.rgb(255, 117, 112), Color.rgb(185, 43, 71)); p.setShadowLayer(4f,1f,3f,Color.argb(75,0,0,0))
+                    canvas.drawRoundRect(9f, 15f, 55f, 54f, 8f, 8f, p)
+                    p.shader = null; p.clearShadowLayer()
+                    gradient(Color.rgb(255, 222, 125), Color.rgb(239, 145, 55))
+                    canvas.drawRoundRect(9f, 12f, 55f, 30f, 7f, 7f, p)
+                    fill(Color.rgb(255, 249, 225)); canvas.drawRoundRect(14f, 28f, 50f, 49f, 4f, 4f, p)
+                    fill(Color.rgb(211, 69, 76))
+                    for (x in listOf(21f,32f,43f)) canvas.drawRoundRect(x-2f, 5f, x+2f, 20f, 2f, 2f, p)
+                    for (y in listOf(34f,42f)) for (x in listOf(22f,32f,42f)) {
+                        fill(if (x == 32f && y == 42f) Color.rgb(245,157,48) else Color.rgb(111,166,218))
+                        canvas.drawRoundRect(x-2.5f,y-2.5f,x+2.5f,y+2.5f,2f,2f,p)
                     }
+                    fill(Color.argb(90,255,255,255)); canvas.drawRoundRect(14f,29f,50f,32f,2f,2f,p)
                 }
                 "about" -> {
-                    fill(Color.rgb(25, 137, 125))
-                    canvas.drawCircle(cx, cy+u*.025f, u*.43f, paint)
-                    fill(Color.rgb(54, 190, 160))
-                    canvas.drawCircle(cx, cy-u*.015f, u*.37f, paint)
-                    fill(Color.WHITE)
-                    canvas.drawCircle(cx, cy-u*.17f, u*.055f, paint)
-                    paint.style = Paint.Style.STROKE
-                    paint.color = Color.WHITE
-                    paint.strokeWidth = u*.105f
-                    paint.strokeCap = Paint.Cap.ROUND
-                    canvas.drawLine(cx, cy-u*.015f, cx, cy+u*.22f, paint)
-                    paint.style = Paint.Style.FILL
-                    canvas.drawRoundRect(RectF(cx-u*.13f,cy+u*.18f,cx+u*.13f,cy+u*.27f),u*.045f,u*.045f,paint)
+                    fill(Color.rgb(15, 73, 139), 0f, true); canvas.drawCircle(32f,32f,25f,p)
+                    gradient(Color.rgb(115, 214, 255), Color.rgb(30, 104, 198)); p.setShadowLayer(3f,1f,3f,Color.argb(70,0,0,0))
+                    canvas.drawCircle(31f,29f,22f,p)
+                    fill(Color.rgb(255, 221, 130)); canvas.drawCircle(31f,29f,15f,p)
+                    fill(Color.rgb(32, 99, 166)); canvas.drawCircle(31f,29f,12f,p)
+                    fill(Color.WHITE); canvas.drawRoundRect(28.5f,27f,33.5f,39f,2.5f,2.5f,p)
+                    canvas.drawCircle(31f,21f,2.8f,p)
+                    fill(Color.argb(110,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                    canvas.drawArc(13f,10f,51f,48f,205f,105f,false,p)
                 }
-                else -> {
-                    fill(Color.rgb(116, 92, 205))
-                    canvas.drawRoundRect(RectF(cx-u*.46f,cy-u*.27f,cx+u*.46f,cy+u*.29f),u*.22f,u*.22f,paint)
-                    fill(Color.WHITE)
-                    canvas.drawRoundRect(RectF(cx-u*.31f,cy-u*.045f,cx-u*.09f,cy+u*.045f),u*.025f,u*.025f,paint)
-                    canvas.drawRoundRect(RectF(cx-u*.245f,cy-u*.11f,cx-u*.155f,cy+u*.11f),u*.025f,u*.025f,paint)
-                    fill(Color.rgb(255,205,87))
-                    canvas.drawCircle(cx+u*.20f,cy-u*.055f,u*.075f,paint)
-                    fill(Color.rgb(255,112,111))
-                    canvas.drawCircle(cx+u*.32f,cy+u*.09f,u*.075f,paint)
+                "game" -> {
+                    gradient(Color.rgb(142, 236, 171), Color.rgb(30, 151, 111)); p.setShadowLayer(4f,1f,3f,Color.argb(80,0,0,0))
+                    val body = Path().apply {
+                        moveTo(18f,20f); quadTo(9f,20f,7f,31f); lineTo(4f,45f); quadTo(3f,55f,13f,54f)
+                        lineTo(23f,44f); lineTo(41f,44f); lineTo(51f,54f); quadTo(61f,55f,60f,45f)
+                        lineTo(57f,31f); quadTo(55f,20f,46f,20f); close()
+                    }
+                    canvas.drawPath(body,p); p.shader=null; p.clearShadowLayer()
+                    fill(Color.rgb(16, 105, 83)); canvas.drawRoundRect(14f,30f,30f,34f,2f,2f,p); canvas.drawRoundRect(20f,24f,24f,40f,2f,2f,p)
+                    fill(Color.rgb(255, 231, 123)); canvas.drawCircle(43f,30f,4f,p)
+                    fill(Color.rgb(255, 117, 111)); canvas.drawCircle(50f,37f,3.5f,p)
+                    fill(Color.argb(100,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                    canvas.drawArc(8f,19f,55f,54f,195f,145f,false,p)
                 }
             }
+            canvas.restore()
         }
     }
+
 
     private fun showSearchPopup() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }
@@ -2185,6 +2265,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.79" -> tr(
+            "• تبدیل آیکون تغییر حالت شب و روز به نماد سه‌بعدی ماه و خورشید با سایه، برجستگی و نورپردازی؛ حفظ عملکرد و ذخیره انتخاب کاربر\n• تبدیل آیکون تغییر زبان به کره زمین سه‌بعدی با خطوط طول و عرض جغرافیایی و جلوه براق؛ حفظ انتخاب زبان فارسی، انگلیسی و عربی\n• حفظ آیکون‌های سه‌بعدی نوار پایین از نسخه ۰٫۱٫۷۸ و تمام محتوای قبلی برنامه",
+            "• Redesigned the dark/light mode control as a 3D sun-and-moon icon with depth, highlights and shadows while preserving its behavior and saved preference\n• Redesigned the language control as a glossy 3D globe with latitude and longitude lines; Persian, English and Arabic selection remains unchanged\n• Retained the 3D bottom navigation icons from 0.1.78 and all existing app content",
+            "• إعادة تصميم زر الوضع الليلي والنهاري بأيقونة ثلاثية الأبعاد للشمس والقمر مع الظلال والإضاءة مع الحفاظ على الوظيفة والإعداد المحفوظ\n• إعادة تصميم زر اللغة ككرة أرضية ثلاثية الأبعاد لامعة مع خطوط الطول والعرض مع الحفاظ على اللغات الفارسية والإنجليزية والعربية\n• الإبقاء على أيقونات التنقل ثلاثية الأبعاد من الإصدار 0.1.78 وجميع محتويات التطبيق السابقة"
+        )
+
         "0.1.80" -> tr(
             "• هماهنگ‌سازی آیکون‌های خانه، تقویم و درباره ما با سبک دوبعدی و رنگی آیکون بازی؛ حفظ عملکرد و چیدمان نوار پایین",
             "• Matched the Home, Calendar and About icons to the colorful 2D Games icon style while preserving navigation behavior and bottom-bar layout",
@@ -2593,7 +2679,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setStroke(dp(1), gold)
             }
         }
-        hero.addView(label("🌐", 26f, Color.rgb(255, 226, 164)), match())
+        hero.addView(globeIconView(dp(42)), LinearLayout.LayoutParams(dp(42), dp(42)).apply { gravity = Gravity.CENTER })
         hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
         hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
         panel.addView(hero, match())

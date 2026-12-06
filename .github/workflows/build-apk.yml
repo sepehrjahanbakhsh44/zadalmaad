@@ -240,13 +240,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100080
-                  versionName = "0.1.80"
+                  versionCode = 100079
+                  versionName = "0.1.79"
               }
           }
           EOF
-          grep -q 'versionCode = 100080' app/build.gradle.kts
-          grep -q 'versionName = "0.1.80"' app/build.gradle.kts
+          grep -q 'versionCode = 100079' app/build.gradle.kts
+          grep -q 'versionName = "0.1.79"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

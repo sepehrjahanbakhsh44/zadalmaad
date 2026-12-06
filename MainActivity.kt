@@ -95,10 +95,11 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
+        // A refined contrast glyph replaces the previous moon/sun artwork.
+        // Its split disc communicates appearance settings without using a night symbol.
         val icon = object : View(this) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
-                style = Paint.Style.FILL
                 strokeCap = Paint.Cap.ROUND
                 strokeJoin = Paint.Join.ROUND
             }
@@ -106,37 +107,22 @@ class MainActivity : Activity() {
                 super.onDraw(canvas)
                 val cx = width / 2f
                 val cy = height / 2f
-                val r = dp(8).toFloat()
-                if (isDarkTheme) {
-                    // Geometric crescent: a smooth circular silhouette with a precise inner cut-out.
-                    val crescent = Path().apply {
-                        fillType = Path.FillType.EVEN_ODD
-                        addCircle(cx, cy, r * 1.02f, Path.Direction.CW)
-                        addCircle(cx + r * 0.48f, cy - r * 0.24f, r * 0.88f, Path.Direction.CW)
-                    }
-                    canvas.drawPath(crescent, paint)
-                    // Three restrained stars balance the crescent without crowding the icon.
-                    canvas.drawCircle(cx + r * 0.94f, cy - r * 0.72f, r * 0.105f, paint)
-                    canvas.drawCircle(cx + r * 1.30f, cy - r * 0.12f, r * 0.085f, paint)
-                    canvas.drawCircle(cx + r * 0.58f, cy - r * 1.18f, r * 0.075f, paint)
-                } else {
-                    paint.strokeWidth = 1.7f * resources.displayMetrics.density
-                    paint.style = Paint.Style.STROKE
-                    for (i in 0 until 8) {
-                        val angle = Math.PI * i / 4.0
-                        val inner = r * 1.28f
-                        val outer = r * 1.72f
-                        canvas.drawLine(
-                            cx + kotlin.math.cos(angle).toFloat() * inner,
-                            cy + kotlin.math.sin(angle).toFloat() * inner,
-                            cx + kotlin.math.cos(angle).toFloat() * outer,
-                            cy + kotlin.math.sin(angle).toFloat() * outer,
-                            paint
-                        )
-                    }
-                    paint.style = Paint.Style.FILL
-                    canvas.drawCircle(cx, cy, r, paint)
-                }
+                val r = dp(7.5f)
+                paint.style = Paint.Style.FILL
+                canvas.save()
+                canvas.clipRect(cx - r, cy - r, cx, cy + r)
+                canvas.drawCircle(cx, cy, r, paint)
+                canvas.restore()
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(1.7f).toFloat()
+                canvas.drawCircle(cx, cy, r, paint)
+                canvas.drawLine(cx, cy - r + dp(0.5f), cx, cy + r - dp(0.5f), paint)
+                paint.strokeWidth = dp(1.5f).toFloat()
+                val rayStart = r + dp(2.4f)
+                val rayEnd = rayStart + dp(2.1f)
+                canvas.drawLine(cx + dp(1f), cy - rayStart, cx + dp(1f), cy - rayEnd, paint)
+                canvas.drawLine(cx + rayStart, cy - dp(1f), cx + rayEnd, cy - dp(1f), paint)
+                canvas.drawLine(cx + dp(1f), cy + rayStart, cx + dp(1f), cy + rayEnd, paint)
             }
         }
         button.addView(icon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
@@ -1458,6 +1444,11 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.66" -> tr(
+            "• جایگزینی نماد ماه و خورشید با آیکون حرفه‌ای و مینیمال تنظیمات نمایش؛ قابلیت تغییر حالت شب و روز حفظ شده است",
+            "• Replaced the moon/sun artwork with a refined, minimal appearance-settings icon while preserving the dark/light toggle",
+            "• استبدال رسم القمر والشمس بأيقونة أنيقة وبسيطة لإعدادات المظهر مع الحفاظ على تبديل الوضع الليلي والنهاري"
+        )
         "0.1.64" -> tr(
             "• بازطراحی صفحه قرآن با چیدمان الهام‌گرفته از مصحف، انتخاب سریع سوره و صفحه و جزء، و نشانگرهای خوانای آیات\n• ساده‌سازی جست‌وجو و حذف بخش قاری و کنترل‌های پخش از صفحه مطالعه قرآن",
             "• Redesigned Quran reading with a Mushaf-inspired layout, quick surah/page/juz selectors and clear verse markers\n• Streamlined Quran navigation and kept reciter/audio controls off the reading screen",

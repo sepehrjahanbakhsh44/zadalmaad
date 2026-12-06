@@ -1,5 +1,0 @@
-ZadAlMaad 0.1.78
-
-- Colorful two-dimensional custom navigation icons for Home, Calendar, About, and Game.
-- Offline rulings and worship library bundled from the official Leader.ir EPUB at build time.
-- Added the requested dedication message to the Quran knowledge game.

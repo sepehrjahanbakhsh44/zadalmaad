@@ -3294,6 +3294,13 @@ private object CalendarDateNotification {
             return
         }
         createChannel(context)
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (manager.getNotificationChannel(CHANNEL_ID)?.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
+                cancel(context)
+                return
+            }
+        }
         postToday(context)
         val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
         val pending = alarmPendingIntent(context)
@@ -3321,14 +3328,20 @@ private object CalendarDateNotification {
         manager.cancel(NOTIFICATION_ID)
     }
 
-    private fun notificationsAllowed(context: android.content.Context): Boolean =
-        android.os.Build.VERSION.SDK_INT < 33 ||
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    private fun notificationsAllowed(context: android.content.Context): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return false
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (!manager.areNotificationsEnabled()) return false
+        }
+        return true
+    }
 
     private fun alarmPendingIntent(context: android.content.Context): android.app.PendingIntent {
         val intent = android.content.Intent(context, CalendarDateAlarmReceiver::class.java).setAction(ACTION_DAILY)
         val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-            if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+            (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
         return android.app.PendingIntent.getBroadcast(context, REQUEST_CODE, intent, flags)
     }
 
@@ -3373,7 +3386,7 @@ private object CalendarDateNotification {
             context, 8302,
             android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-                if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+                (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
         )
         val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.app.Notification.Builder(context, CHANNEL_ID)

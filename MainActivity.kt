@@ -1136,14 +1136,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         data class FiqhTopic(val title: String, val content: String)
         data class FiqhChapter(val title: String, val topics: List<FiqhTopic>)
 
+        // Keep the archive in memory, but create topic/body views only on demand.
         val book = offlineFiqhBook
         val chapterArray = book.optJSONArray("chapters") ?: org.json.JSONArray()
         val stats = book.optJSONObject("stats")
-        val chapters = ArrayList<FiqhChapter>()
+        val chapters = ArrayList<FiqhChapter>(chapterArray.length())
         for (i in 0 until chapterArray.length()) {
             val item = chapterArray.optJSONObject(i) ?: continue
             val topicsJson = item.optJSONArray("topics") ?: org.json.JSONArray()
-            val topics = ArrayList<FiqhTopic>()
+            val topics = ArrayList<FiqhTopic>(topicsJson.length())
             for (j in 0 until topicsJson.length()) {
                 val topic = topicsJson.optJSONObject(j) ?: continue
                 topics.add(FiqhTopic(topic.optString("title"), topic.optString("content")))
@@ -1191,114 +1192,40 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        fun renderResults(rawQuery: String) {
-            val query = rawQuery.trim()
-            content.removeAllViews()
-
+        fun addIntro() {
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(18), dp(20), dp(18), dp(18))
+                setPadding(dp(18), dp(18), dp(18), dp(16))
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply {
                     cornerRadius = dp(22).toFloat()
                     setStroke(dp(1), gold)
                 }
             }
-            hero.addView(label("متن کامل آفلاین اجوبة الاستفتائات", 19f, white, true), match())
+            hero.addView(label("متن کامل آفلاین اجوبة الاستفتائات", 18f, white, true), match())
             hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای", 12f, Color.rgb(255,235,202)), match())
             val chapterCount = stats?.optInt("chapters", chapters.size) ?: chapters.size
             val topicCount = stats?.optInt("topics", chapters.map { it.topics.size }.sum()) ?: chapters.map { it.topics.size }.sum()
             val contentCount = stats?.optInt("contentEntries", 0) ?: 0
-            hero.addView(label(
-                persianDigits("$chapterCount فصل  •  $topicCount عنوان  •  $contentCount متن پرسش‌وپاسخ"),
-                11f, Color.rgb(255,235,202)
-            ), match())
+            hero.addView(label(persianDigits(chapterCount.toString()) + " فصل  •  " + persianDigits(topicCount.toString()) + " عنوان  •  " + persianDigits(contentCount.toString()) + " متن پرسش‌وپاسخ"), 11f, Color.rgb(255,235,202)), match())
             content.addView(hero, match())
 
             val notice = label(
-                "تمام متن کتاب از فایل EPUB منبع استخراج و داخل برنامه ذخیره شده است؛ برای مشاهده و جست‌وجوی پرسش‌ها و پاسخ‌ها اینترنت لازم نیست. این مجموعه بازتاب متن منبع و یک آرشیو تاریخی است و جایگزین مراجعه به مرجع تقلید فعلی شما نیست.",
-                12f, ink
+                "متن کتاب داخل برنامه ذخیره شده و مطالعه و جست‌وجوی آن بدون اینترنت انجام می‌شود. برای سبک و سریع ماندن صفحه، متن هر موضوع فقط پس از انتخاب آن ساخته و نمایش داده می‌شود. این مجموعه آرشیوی از متن منبع است و جایگزین مراجعه به مرجع تقلید فعلی شما نیست.",
+                11f, ink
             ).apply {
                 gravity = Gravity.RIGHT
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-                setLineSpacing(dp(4).toFloat(), 1.04f)
+                setPadding(dp(13), dp(11), dp(13), dp(11))
+                setLineSpacing(dp(3).toFloat(), 1.03f)
                 background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
             }
-            content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11); bottomMargin = dp(10) })
+            content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(9) })
+        }
 
-            var matchedTopicCount = 0
-            val normalizedQuery = query.lowercase()
-            chapters.forEachIndexed { index, chapter ->
-                val matchingTopics = if (normalizedQuery.isEmpty()) chapter.topics else chapter.topics.filter {
-                    it.title.lowercase().contains(normalizedQuery) || it.content.lowercase().contains(normalizedQuery)
-                }
-                val chapterMatches = normalizedQuery.isEmpty() || chapter.title.lowercase().contains(normalizedQuery) || matchingTopics.isNotEmpty()
-                if (!chapterMatches) return@forEachIndexed
-                val visibleTopics = if (normalizedQuery.isNotEmpty() && matchingTopics.isEmpty()) chapter.topics else matchingTopics
-                matchedTopicCount += visibleTopics.count { it.content.isNotBlank() }
-
-                val chapterCard = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(13), dp(12), dp(13), dp(12))
-                    background = rounded(Color.WHITE, 16, Color.rgb(220,231,241))
-                    elevation = dp(1).toFloat()
-                }
-                val chapterHeading = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                }
-                chapterHeading.addView(label(persianDigits((index + 1).toString()), 12f, gold, true), LinearLayout.LayoutParams(dp(28), -2))
-                chapterHeading.addView(label(chapter.title, 14f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
-                chapterHeading.addView(label(persianDigits("${visibleTopics.size} عنوان"), 10f, muted))
-                chapterCard.addView(chapterHeading, match())
-
-                visibleTopics.forEach { topic ->
-                    if (topic.title.isBlank() && topic.content.isBlank()) return@forEach
-                    val topicCard = LinearLayout(this).apply {
-                        orientation = LinearLayout.VERTICAL
-                        setPadding(dp(10), dp(9), dp(10), dp(9))
-                        background = rounded(Color.rgb(246,249,252), 11, Color.rgb(229,236,243))
-                    }
-                    val topicHeading = LinearLayout(this).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.CENTER_VERTICAL
-                    }
-                    topicHeading.addView(label(topic.title, 12f, blue, true), LinearLayout.LayoutParams(0, -2, 1f))
-                    val arrow = label(if (normalizedQuery.isNotEmpty()) "⌃" else "⌄", 17f, gold, true)
-                    topicHeading.addView(arrow)
-                    topicCard.addView(topicHeading, match())
-
-                    val body = label(topic.content, 12f, ink).apply {
-                        gravity = Gravity.RIGHT
-                        textDirection = View.TEXT_DIRECTION_RTL
-                        setTextIsSelectable(true)
-                        setLineSpacing(dp(5).toFloat(), 1.06f)
-                        setPadding(dp(4), dp(11), dp(4), dp(4))
-                        visibility = if (normalizedQuery.isNotEmpty()) View.VISIBLE else View.GONE
-                    }
-                    topicCard.addView(body, match())
-                    var expanded = normalizedQuery.isNotEmpty()
-                    topicCard.setOnClickListener {
-                        expanded = !expanded
-                        body.visibility = if (expanded) View.VISIBLE else View.GONE
-                        arrow.text = if (expanded) "⌃" else "⌄"
-                    }
-                    chapterCard.addView(topicCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
-                }
-                content.addView(chapterCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-            }
-
-            if (query.isNotEmpty()) {
-                val resultText = if (matchedTopicCount == 0) "نتیجه‌ای برای «$query» پیدا نشد." else
-                    "نتایج جست‌وجو در ${persianDigits(matchedTopicCount.toString())} عنوان نمایش داده شده است."
-                content.addView(label(resultText, 11f, muted).apply {
-                    gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(12), dp(8), dp(8))
-                }, match())
-            }
+        fun addSource() {
             val source = label("منبع کتاب: پایگاه رسمی Leader.ir  •  نسخهٔ آفلاین ذخیره‌شده در برنامه", 10f, muted).apply {
                 gravity = Gravity.CENTER
-                setPadding(dp(8), dp(17), dp(8), dp(8))
+                setPadding(dp(8), dp(16), dp(8), dp(8))
                 isClickable = true
                 setOnClickListener {
                     try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/2/اجوبة‌الاستفتائات"))) }
@@ -1308,10 +1235,130 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(source, match())
         }
 
-        renderResults("")
+        fun renderChapterList(rawQuery: String) {
+            val query = rawQuery.trim().lowercase()
+            content.removeAllViews()
+            addIntro()
+            var matchingCount = 0
+
+            chapters.forEachIndexed { index, chapter ->
+                val matches = if (query.isEmpty()) emptyList() else chapter.topics.filter {
+                    it.title.lowercase().contains(query) || it.content.lowercase().contains(query)
+                }
+                val chapterMatches = query.isEmpty() || chapter.title.lowercase().contains(query) || matches.isNotEmpty()
+                if (!chapterMatches) return@forEachIndexed
+                val count = if (query.isEmpty()) chapter.topics.size else matches.size
+                matchingCount += matches.size
+
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(14), dp(14), dp(14))
+                    background = rounded(Color.WHITE, 15, Color.rgb(220,231,241))
+                    elevation = dp(1).toFloat()
+                    isClickable = true
+                    isFocusable = true
+                }
+                card.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -2))
+                card.addView(label(chapter.title, 13f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+                card.addView(label(persianDigits(count.toString() + " عنوان  ›"), 10f, muted))
+                card.setOnClickListener { renderChapter(index, query) }
+                content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+            }
+
+            if (query.isNotEmpty()) {
+                val msg = if (matchingCount == 0) "نتیجه‌ای برای «" + rawQuery + "» پیدا نشد." else
+                    "در " + persianDigits(matchingCount.toString()) + " عنوان نتیجه پیدا شد؛ برای مشاهده، فصل مربوط را لمس کنید."
+                content.addView(label(msg, 11f, muted).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(12), dp(8), dp(8))
+                }, match())
+            }
+            addSource()
+        }
+
+        fun renderChapter(index: Int, filter: String) {
+            val chapter = chapters.getOrNull(index) ?: return
+            val query = filter.trim().lowercase()
+            content.removeAllViews()
+
+            val chapterTop = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(4), dp(8), dp(4), dp(12))
+            }
+            val listBack = label("‹  " + tr("فهرست فصل‌ها", "All chapters", "جميع الأبواب"), 12f, blue, true).apply {
+                isClickable = true
+                setOnClickListener { renderChapterList(search.text?.toString() ?: "") }
+            }
+            chapterTop.addView(listBack, LinearLayout.LayoutParams(0, -2, 1f))
+            chapterTop.addView(label(persianDigits((index + 1).toString() + " از " + chapters.size.toString()), 10f, muted))
+            content.addView(chapterTop, match())
+            content.addView(label(chapter.title, 17f, navy, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
+            val visibleTopics = if (query.isEmpty()) chapter.topics else chapter.topics.filter {
+                it.title.lowercase().contains(query) || it.content.lowercase().contains(query)
+            }
+            visibleTopics.forEach { topic ->
+                if (topic.title.isBlank() && topic.content.isBlank()) return@forEach
+                val topicCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(11), dp(12), dp(11))
+                    background = rounded(Color.WHITE, 13, Color.rgb(224,233,242))
+                }
+                val heading = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                heading.addView(label(topic.title.ifBlank { "بدون عنوان" }, 12f, blue, true), LinearLayout.LayoutParams(0, -2, 1f))
+                val arrow = label("⌄", 17f, gold, true)
+                heading.addView(arrow)
+                topicCard.addView(heading, match())
+
+                var body: TextView? = null
+                var expanded = false
+                fun toggleBody() {
+                    if (!expanded) {
+                        val textView = label(topic.content, 12f, ink).apply {
+                            gravity = Gravity.RIGHT
+                            textDirection = View.TEXT_DIRECTION_RTL
+                            setTextIsSelectable(true)
+                            setLineSpacing(dp(5).toFloat(), 1.05f)
+                            setPadding(dp(4), dp(11), dp(4), dp(4))
+                        }
+                        body = textView
+                        topicCard.addView(textView, match())
+                        expanded = true
+                        arrow.text = "⌃"
+                    } else {
+                        body?.let { topicCard.removeView(it) }
+                        body = null
+                        expanded = false
+                        arrow.text = "⌄"
+                    }
+                }
+                topicCard.setOnClickListener { toggleBody() }
+                content.addView(topicCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+            }
+            if (visibleTopics.isEmpty()) {
+                content.addView(label("در این فصل موضوعی مطابق عبارت جست‌وجو پیدا نشد.", 11f, muted), match())
+            }
+            addSource()
+            scroll.post { scroll.scrollTo(0, 0) }
+        }
+
+        renderChapterList("")
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        var pendingSearch: Runnable? = null
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderResults(s?.toString() ?: "") }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                pendingSearch?.let { handler.removeCallbacks(it) }
+                val value = s?.toString() ?: ""
+                val task = Runnable { renderChapterList(value) }
+                pendingSearch = task
+                handler.postDelayed(task, 280)
+            }
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
         setContentView(root)

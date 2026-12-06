@@ -940,7 +940,7 @@ class MainActivity : Activity() {
         hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای (ره)", 12f, Color.rgb(255,235,202)), match())
         hero.addView(label("فهرست فصل‌ها و موضوعات بر اساس کتاب اجوبة الاستفتائات", 11f, Color.rgb(255,235,202)), match())
         content.addView(hero, match())
-        val notice = label("این بخش، آرشیو تاریخی دیدگاه‌های فقهی ایشان است و جایگزین فتوای مرجع تقلید فعلی شما نیست. برای متن کامل هر پاسخ، منبع رسمی را باز کنید.", 12f, ink).apply {
+        val notice = label("این صفحه نمایهٔ موضوعی است؛ متن کامل پرسش و پاسخ در پایگاه رسمی باز می‌شود و به‌دلیل حقوق نشر، متن کامل کتاب بدون مجوز ناشر داخل APK کپی نشده است. این آرشیو تاریخی است و جایگزین فتوای مرجع تقلید فعلی شما نیست.", 12f, ink).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(14), dp(13), dp(14), dp(13))
             setLineSpacing(dp(4).toFloat(), 1.05f)
@@ -968,10 +968,22 @@ class MainActivity : Activity() {
                 visibility = View.GONE
             }
             card.addView(topicText, match())
+            val officialLink = label("مشاهده استفتائات این فصل در منبع رسمی  ←", 11f, blue, true).apply {
+                gravity = Gravity.RIGHT
+                setPadding(dp(30), dp(10), dp(4), dp(2))
+                visibility = View.GONE
+                isClickable = true
+                setOnClickListener {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/145"))) }
+                    catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
+                }
+            }
+            card.addView(officialLink, match())
             var expanded = false
             card.setOnClickListener {
                 expanded = !expanded
                 topicText.visibility = if (expanded) View.VISIBLE else View.GONE
+                officialLink.visibility = if (expanded) View.VISIBLE else View.GONE
             }
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }

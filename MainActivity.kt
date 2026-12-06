@@ -13,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -345,6 +346,7 @@ class MainActivity : Activity() {
             verseArabic.animate()
                 .translationX(tickerTrack.width.toFloat())
                 .setDuration((travel / resources.displayMetrics.density * 22f).toLong().coerceAtLeast(1000L))
+                .setInterpolator(LinearInterpolator())
                 .withEndAction { runVerseTicker() }
                 .start()
         }

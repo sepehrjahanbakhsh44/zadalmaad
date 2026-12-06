@@ -908,6 +908,7 @@ class MainActivity : Activity() {
             }.start()
         }
         fun locateByQuranIndex(kind: String, number: Int) {
+            if (kind == "page") { loadMushafPage(number); return }
             val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }
             if (!valid) { toast(when (kind) { "page" -> "شماره صفحه باید بین ۱ تا ۶۰۴ باشد"; "juz" -> "شماره جزء باید بین ۱ تا ۳۰ باشد"; else -> "شماره حزب باید بین ۱ تا ۶۰ باشد" }); return }
             val endpoint = when (kind) {

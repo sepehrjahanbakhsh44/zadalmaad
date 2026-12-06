@@ -204,6 +204,14 @@ jobs:
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
           test -s app/src/main/assets/prayers_offline.json
           test -s app/src/main/assets/MAFATIH_LICENSE.txt
+      - name: Bundle complete Ajwibat al-Istifta'at archive for offline reading
+        working-directory: zad_al_maad_android
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL --retry 4 --retry-delay 3 -A "Mozilla/5.0 ZadAlMaad/0.1.80" "https://www.leader.ir/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA" -o /tmp/ajwibat-al-istiftaat.epub
+          python3 ../scripts/build_offline_fiqh.py /tmp/ajwibat-al-istiftaat.epub app/src/main/assets/fiqh_book_offline.json
+          test -s app/src/main/assets/fiqh_book_offline.json
+          python3 -c "import json; d=json.load(open('app/src/main/assets/fiqh_book_offline.json',encoding='utf-8')); assert d['stats']['chapters'] == 56 and d['stats']['contentEntries'] >= 180 and d['stats']['characters'] >= 500000; print(d['stats'])"
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
@@ -240,13 +248,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100080
-                  versionName = "0.1.80"
+                  versionCode = 100083
+                  versionName = "0.1.83"
               }
           }
           EOF
-          grep -q 'versionCode = 100080' app/build.gradle.kts
-          grep -q 'versionName = "0.1.80"' app/build.gradle.kts
+          grep -q 'versionCode = 100083' app/build.gradle.kts
+          grep -q 'versionName = "0.1.83"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -267,3 +275,9 @@ jobs:
 # Rebuild after correcting v0.1.45 Kotlin release-note strings.
 
 # v0.1.78 colorful navigation icons build; reuse this branch's original signing cache.
+
+# Build APK v0.1.81: lazy-load fiqh chapters and answers to prevent UI freezes.
+
+# Build APK v0.1.82: update martyr imam attribution, worship back navigation and Mohammad Yasin dedication.
+
+# Build APK v0.1.83 with persistent daily Solar Hijri and lunar calendar notification at 06:00.

@@ -1286,6 +1286,11 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.62" -> tr(
+            "• کوچک‌شدن ۳۰ درصدی محتوای آیکون برنامه نسبت به نسخه ۰.۱.۶۱، با حفظ مرکزیت، طرح و پس‌زمینه",
+            "• Reduced the launcher artwork by 30% from v0.1.61 while preserving its centered layout, design and background",
+            "• تصغير محتوى أيقونة التطبيق بنسبة 30٪ مقارنة بالإصدار 0.1.61 مع الحفاظ على التوسيط والتصميم والخلفية"
+        )
         "0.1.60" -> tr(
             "• طراحی دوباره و حرفه‌ای‌تر کلید تغییر حالت شب و روز با نمادهای اختصاصی و جلوه برجسته\n• تنظیم سرعت نوار آیه امروز برای حرکت یکنواخت\n• جداسازی دستورهای داخلی کیهان از پاسخ نهایی و پالایش متن خروجی\n• ارتقای ظاهر صفحه قرآن، قاب مصحف، انتخاب سوره و پنجره جست‌وجو\n• افزایش اندازه نشان برنامه در صفحه خوش‌آمد و اصلاح نمایش نشان آغاز اندروید",
             "• Refined dark/light mode icon, ticker speed, Kihaan answer isolation, Quran UI and app launch icon",

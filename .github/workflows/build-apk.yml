@@ -193,11 +193,12 @@ jobs:
               json.dump({"ayahs":flat, **translations},out,ensure_ascii=False,separators=(",",":"))
           with open("app/src/main/assets/QURAN_DATA_SOURCES.txt","w",encoding="utf-8") as out:
               out.write("Arabic Uthmani text and page/juz metadata: AlQuran Cloud API (Quran edition quran-uthmani).\n")
-              out.write("Persian translation: QuranEnc, persian_ih. English translation: QuranEnc, english_rwwad.\n")
+              out.write("Persian translation: QuranEnc, persian_ih, Rowwad Translation Center, version 1.1.3. English translation: QuranEnc, english_rwwad.\n")
               out.write("This bundled data is used locally; the Quran reading and daily verse do not require network access.\n")
           print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
           PY
           test -s app/src/main/assets/quran_offline.json
+          python3 -m py_compile ../scripts/build_offline_prayers.py
           python3 ../scripts/build_offline_prayers.py
           curl -fL --retry 3 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
@@ -239,8 +240,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100073
-                  versionName = "0.1.73"
+                  versionCode = 100075
+                  versionName = "0.1.75"
               }
           }
           EOF

@@ -55,6 +55,9 @@ class MainActivity : Activity() {
     private val offlineQuranData: JSONObject by lazy {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
     }
+    private val offlineFiqhBook: JSONObject by lazy {
+        assets.open("fiqh_book_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
+    }
     private fun offlineAyahs(): org.json.JSONArray = offlineQuranData.optJSONArray("ayahs") ?: org.json.JSONArray()
     private fun offlineTranslationMap(): JSONObject = if (language == "ar") JSONObject() else offlineQuranData.optJSONObject(if (language == "en") "english" else "persian") ?: JSONObject()
     private fun offlineVerse(surahNumber: Int, ayahNumber: Int): JSONObject? {
@@ -1129,23 +1132,28 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        data class FiqhChapter(val title: String, val topics: List<String>)
-        val chapters = listOf(
-            FiqhChapter("احکام تقلید و مرجعیت", listOf("راه‌های احتیاط، اجتهاد و تقلید", "شرایط تقلید و تشخیص اعلم", "عدول از مجتهد", "بقای بر تقلید میت", "مرجعیت و رهبری", "ولایت فقیه و حکم حاکم")),
-            FiqhChapter("طهارت و نجاست", listOf("احکام آب‌ها", "تخلی و آداب آن", "وضو", "مسّ نام‌ها و آیات الهی", "غسل جنابت", "غسل‌های دیگر", "تیمم", "نجاسات و مطهرات", "وسواس و درمان آن")),
-            FiqhChapter("احکام بانوان و اموات", listOf("احکام بانوان", "احکام محتضر", "غسل و کفن و دفن میت", "نماز میت")),
-            FiqhChapter("احکام نماز", listOf("وقت و قبله", "لباس و مکان نمازگزار", "اذان و اقامه", "قرائت و ذکرها", "رکوع و سجود", "مبطلات نماز", "شکیات و سجده سهو", "نماز قضا", "نماز جماعت و جمعه", "نماز مسافر", "نماز آیات و نوافل")),
-            FiqhChapter("احکام روزه", listOf("شرایط وجوب و صحت روزه", "مبطلات روزه", "بقای بر جنابت", "روزه بیمار و سالمند", "زن باردار و شیرده", "قضا و کفاره", "رؤیت هلال")),
-            FiqhChapter("خمس و زکات و انفال", listOf("سال خمسی و مؤونه", "درآمد و حقوق", "هدیه و جایزه", "ارث و مهریه", "سرمایه و ابزار کسب", "سهم سادات و موارد مصرف", "انفال")),
-            FiqhChapter("حج و زیارت", listOf("استطاعت", "احرام و تروک آن", "طواف و نماز طواف", "سعی و تقصیر", "وقوف عرفات و مشعر", "اعمال منا")),
-            FiqhChapter("معاملات و امور مالی", listOf("خرید و فروش", "ربا و بانک", "اجاره و رهن", "قرض و دین", "ضمان و حواله", "شرکت و مضاربه", "بیمه", "وقف و وصیت", "غصب و امانت")),
-            FiqhChapter("کسب‌وکار و مسائل اجتماعی", listOf("کسب‌های حرام", "رشوه و احتکار", "حقوق تألیف و نشر", "تجارت با غیرمسلمان", "امر به معروف و نهی از منکر", "جهاد", "قوانین و مقررات دولتی")),
-            FiqhChapter("پزشکی و مسائل نوپدید", listOf("درمان و مراجعه پزشکی", "اعمال پزشکی", "پیوند اعضا", "باروری و مسائل پزشکی", "آموزش پزشکی")),
-            FiqhChapter("پوشش، هنر و امور متفرقه", listOf("لباس شهرت و پوشش", "موسیقی و ابزار آن", "شطرنج و آلات قمار", "نقاشی و مجسمه‌سازی", "هیپنوتیزم", "دعانویسی و استخاره", "عزاداری و مناسبت‌ها"))
-        )
+
+        data class FiqhTopic(val title: String, val content: String)
+        data class FiqhChapter(val title: String, val topics: List<FiqhTopic>)
+
+        val book = offlineFiqhBook
+        val chapterArray = book.optJSONArray("chapters") ?: org.json.JSONArray()
+        val stats = book.optJSONObject("stats")
+        val chapters = ArrayList<FiqhChapter>()
+        for (i in 0 until chapterArray.length()) {
+            val item = chapterArray.optJSONObject(i) ?: continue
+            val topicsJson = item.optJSONArray("topics") ?: org.json.JSONArray()
+            val topics = ArrayList<FiqhTopic>()
+            for (j in 0 until topicsJson.length()) {
+                val topic = topicsJson.optJSONObject(j) ?: continue
+                topics.add(FiqhTopic(topic.optString("title"), topic.optString("content")))
+            }
+            chapters.add(FiqhChapter(item.optString("title"), topics))
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(16))
+            setPadding(dp(16), dp(10), dp(16), dp(12))
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -1156,84 +1164,156 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label("احکام و عبادات", 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        top.addView(label(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         root.addView(top, match())
+
+        val search = EditText(this).apply {
+            hint = tr("جست‌وجو در متن همه پرسش‌ها و پاسخ‌ها", "Search all questions and answers", "ابحث في جميع الأسئلة والأجوبة")
+            textSize = 13f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            typeface = bodyTypeface
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            background = rounded(Color.WHITE, 14, Color.rgb(218, 228, 238))
+        }
+        root.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7); bottomMargin = dp(9) })
+
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(3), 0, dp(22))
+        }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(20), dp(18), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
-        }
-        hero.addView(label("آرشیو موضوعی استفتائات", 20f, white, true), match())
-        hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای، رهبر شهید انقلاب اسلامی", 12f, Color.rgb(255,235,202)), match())
-        hero.addView(label("فهرست آفلاین فصل‌ها و موضوعات کتاب اجوبة الاستفتائات", 11f, Color.rgb(255,235,202)), match())
-        content.addView(hero, match())
-        val notice = label("نمایهٔ فصل‌ها و موضوعات این بخش، شامل ۱۱ فصل و فهرست موضوعات هر فصل، کاملاً داخل برنامه ذخیره شده و بدون اینترنت قابل مشاهده است. برای مطالعهٔ متن کامل پرسش‌وپاسخ‌ها و جست‌وجوی متن رسمی، اتصال اینترنت لازم است؛ متن کامل کتاب بدون مجوز بازنشر در APK قرار نگرفته است. این آرشیو تاریخی است و جایگزین فتوای مرجع تقلید فعلی شما نیست.", 12f, ink).apply {
-            gravity = Gravity.RIGHT
-            setPadding(dp(14), dp(13), dp(14), dp(13))
-            setLineSpacing(dp(4).toFloat(), 1.05f)
-            background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
-        }
-        content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(14) })
-        chapters.forEachIndexed { index, chapter ->
-            val card = LinearLayout(this).apply {
+
+        fun renderResults(rawQuery: String) {
+            val query = rawQuery.trim()
+            content.removeAllViews()
+
+            val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(14), dp(13), dp(14), dp(13))
-                background = rounded(Color.WHITE, 16, Color.rgb(222,232,241))
-                elevation = dp(1).toFloat()
-                isClickable = true
-                isFocusable = true
+                gravity = Gravity.CENTER
+                setPadding(dp(18), dp(20), dp(18), dp(18))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), gold)
+                }
             }
-            val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            heading.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -2))
-            heading.addView(label(chapter.title, 14f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
-            heading.addView(label("⌄", 18f, blue, true))
-            card.addView(heading, match())
-            val topicText = label(chapter.topics.joinToString("  •  "), 12f, ink).apply {
+            hero.addView(label("متن کامل آفلاین اجوبة الاستفتائات", 19f, white, true), match())
+            hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای", 12f, Color.rgb(255,235,202)), match())
+            val chapterCount = stats?.optInt("chapters", chapters.size) ?: chapters.size
+            val topicCount = stats?.optInt("topics", chapters.map { it.topics.size }.sum()) ?: chapters.map { it.topics.size }.sum()
+            val contentCount = stats?.optInt("contentEntries", 0) ?: 0
+            hero.addView(label(
+                persianDigits("$chapterCount فصل  •  $topicCount عنوان  •  $contentCount متن پرسش‌وپاسخ"),
+                11f, Color.rgb(255,235,202)
+            ), match())
+            content.addView(hero, match())
+
+            val notice = label(
+                "تمام متن کتاب از فایل EPUB منبع استخراج و داخل برنامه ذخیره شده است؛ برای مشاهده و جست‌وجوی پرسش‌ها و پاسخ‌ها اینترنت لازم نیست. این مجموعه بازتاب متن منبع و یک آرشیو تاریخی است و جایگزین مراجعه به مرجع تقلید فعلی شما نیست.",
+                12f, ink
+            ).apply {
                 gravity = Gravity.RIGHT
-                setLineSpacing(dp(4).toFloat(), 1.05f)
-                setPadding(dp(30), dp(10), dp(4), dp(4))
-                visibility = View.GONE
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                setLineSpacing(dp(4).toFloat(), 1.04f)
+                background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
             }
-            card.addView(topicText, match())
-            val officialLink = label("مشاهده استفتائات این فصل در منبع رسمی  ←", 11f, blue, true).apply {
-                gravity = Gravity.RIGHT
-                setPadding(dp(30), dp(10), dp(4), dp(2))
-                visibility = View.GONE
+            content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11); bottomMargin = dp(10) })
+
+            var matchedTopicCount = 0
+            val normalizedQuery = query.lowercase()
+            chapters.forEachIndexed { index, chapter ->
+                val matchingTopics = if (normalizedQuery.isEmpty()) chapter.topics else chapter.topics.filter {
+                    it.title.lowercase().contains(normalizedQuery) || it.content.lowercase().contains(normalizedQuery)
+                }
+                val chapterMatches = normalizedQuery.isEmpty() || chapter.title.lowercase().contains(normalizedQuery) || matchingTopics.isNotEmpty()
+                if (!chapterMatches) return@forEachIndexed
+                val visibleTopics = if (normalizedQuery.isNotEmpty() && matchingTopics.isEmpty()) chapter.topics else matchingTopics
+                matchedTopicCount += visibleTopics.count { it.content.isNotBlank() }
+
+                val chapterCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(13), dp(12), dp(13), dp(12))
+                    background = rounded(Color.WHITE, 16, Color.rgb(220,231,241))
+                    elevation = dp(1).toFloat()
+                }
+                val chapterHeading = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                chapterHeading.addView(label(persianDigits((index + 1).toString()), 12f, gold, true), LinearLayout.LayoutParams(dp(28), -2))
+                chapterHeading.addView(label(chapter.title, 14f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+                chapterHeading.addView(label(persianDigits("${visibleTopics.size} عنوان"), 10f, muted))
+                chapterCard.addView(chapterHeading, match())
+
+                visibleTopics.forEach { topic ->
+                    if (topic.title.isBlank() && topic.content.isBlank()) return@forEach
+                    val topicCard = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(10), dp(9), dp(10), dp(9))
+                        background = rounded(Color.rgb(246,249,252), 11, Color.rgb(229,236,243))
+                    }
+                    val topicHeading = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                    topicHeading.addView(label(topic.title, 12f, blue, true), LinearLayout.LayoutParams(0, -2, 1f))
+                    val arrow = label(if (normalizedQuery.isNotEmpty()) "⌃" else "⌄", 17f, gold, true)
+                    topicHeading.addView(arrow)
+                    topicCard.addView(topicHeading, match())
+
+                    val body = label(topic.content, 12f, ink).apply {
+                        gravity = Gravity.RIGHT
+                        textDirection = View.TEXT_DIRECTION_RTL
+                        setTextIsSelectable(true)
+                        setLineSpacing(dp(5).toFloat(), 1.06f)
+                        setPadding(dp(4), dp(11), dp(4), dp(4))
+                        visibility = if (normalizedQuery.isNotEmpty()) View.VISIBLE else View.GONE
+                    }
+                    topicCard.addView(body, match())
+                    var expanded = normalizedQuery.isNotEmpty()
+                    topicCard.setOnClickListener {
+                        expanded = !expanded
+                        body.visibility = if (expanded) View.VISIBLE else View.GONE
+                        arrow.text = if (expanded) "⌃" else "⌄"
+                    }
+                    chapterCard.addView(topicCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+                }
+                content.addView(chapterCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            }
+
+            if (query.isNotEmpty()) {
+                val resultText = if (matchedTopicCount == 0) "نتیجه‌ای برای «$query» پیدا نشد." else
+                    "نتایج جست‌وجو در ${persianDigits(matchedTopicCount.toString())} عنوان نمایش داده شده است."
+                content.addView(label(resultText, 11f, muted).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(12), dp(8), dp(8))
+                }, match())
+            }
+            val source = label("منبع کتاب: پایگاه رسمی Leader.ir  •  نسخهٔ آفلاین ذخیره‌شده در برنامه", 10f, muted).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(17), dp(8), dp(8))
                 isClickable = true
                 setOnClickListener {
-                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/145"))) }
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/2/اجوبة‌الاستفتائات"))) }
                     catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
                 }
             }
-            card.addView(officialLink, match())
-            var expanded = false
-            card.setOnClickListener {
-                expanded = !expanded
-                topicText.visibility = if (expanded) View.VISIBLE else View.GONE
-                officialLink.visibility = if (expanded) View.VISIBLE else View.GONE
-            }
-            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            content.addView(source, match())
         }
-        val source = label("مشاهده متن رسمی اجوبة الاستفتائات در پایگاه دفتر حفظ و نشر آثار رهبر شهید آیت‌الله خامنه‌ای", 13f, blue, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(16), dp(12), dp(16))
-            background = rounded(Color.WHITE, 14, Color.rgb(205,220,237))
-            isClickable = true
-            setOnClickListener {
-                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/145"))) }
-                catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
-            }
-        }
-        content.addView(source, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        content.addView(label("مأخذ ساختار فصل‌ها: کتاب اجوبة الاستفتائات، اثر آیت‌الله سیدعلی خامنه‌ای، رهبر شهید؛ فهرست موضوعات بر اساس نسخه کتاب‌شناختی و آرشیو رسمی.", 10f, muted).apply {
-            gravity = Gravity.RIGHT
-            setPadding(dp(8), dp(12), dp(8), dp(6))
-        }, match())
+
+        renderResults("")
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderResults(s?.toString() ?: "") }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
         setContentView(root)
     }
 

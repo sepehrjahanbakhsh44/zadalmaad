@@ -40,16 +40,10 @@ jobs:
         with:
           path: ~/.android/zad-al-maad-debug.keystore
           key: zad-al-maad-android-debug-signing-key-v1
-      - name: Ensure persistent Android signing key exists
+      - name: Verify restored version-52 signing key
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -s "$HOME/.android/zad-al-maad-debug.keystore" ]; then
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/zad-al-maad-debug.keystore" \
-              -storepass android -alias zadalmaad \
-              -keypass android -dname "CN=ZadAlMaad Android,O=ZadAlMaad,C=US" \
-              -keyalg RSA -keysize 2048 -validity 10000
-          fi
+          test -s "$HOME/.android/zad-al-maad-debug.keystore" || { echo "::error::Original v0.1.52 signing key was not restored. Refusing to generate a different key because it would break app updates."; exit 1; }
+          keytool -list -keystore "$HOME/.android/zad-al-maad-debug.keystore" -storepass android -alias zadalmaad
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork

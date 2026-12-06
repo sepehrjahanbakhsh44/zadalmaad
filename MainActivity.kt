@@ -2098,6 +2098,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.80" -> tr(
+            "• بازطراحی آیکون‌های خانه، تقویم و درباره ما با نمادهای رنگی دوبعدی هماهنگ با آیکون بازی",
+            "• Refreshed the Home, Calendar and About navigation icons with colorful 2D symbols matching the Games icon",
+            "• تحديث أيقونات الرئيسية والتقويم ومن نحن برموز ملونة ثنائية الأبعاد تتناسق مع أيقونة الألعاب"
+        )
         "0.1.77" -> tr(
             "• اصلاح مسیر ساخت APK؛ شماره نسخه در تنظیمات ساخت، اطلاعات نصب‌شده و صفحه تغییرات روی ۰٫۱٫۷۷ هماهنگ شده است\n• جایگزینی گزینه «کاربری» با «بازی» و افزودن صفحه مستقل و آماده توسعه بازی‌ها؛ منطق بازی پس از دریافت قوانین شما افزوده می‌شود\n• افزودن پنج روایت قرآنی جدید با نمایش متن عربی و ترجمه فارسی آیات و ارجاع دقیق سوره و آیه به‌صورت آفلاین\n• حفظ فهرست ۱۱ فصل و موضوعات احکام و عبادات به‌صورت آفلاین؛ متن کامل استفتائات تا زمان احراز مجوز بازنشر در برنامه کپی نمی‌شود",
             "• Fixed the APK build pipeline so build metadata, installed version and release notes consistently report 0.1.77\n• Replaced the Profile tab with Games and added a dedicated game landing page; gameplay will follow your rules and instructions\n• Added five Quran narratives with exact Arabic verses, Persian translations and references, available offline\n• Kept the 11-chapter Fiqh and Worship index offline; full official Q&A text is not copied into the app without confirmed republication permission",

@@ -107,22 +107,22 @@ class MainActivity : Activity() {
                 super.onDraw(canvas)
                 val cx = width / 2f
                 val cy = height / 2f
-                val r = dp(7.5f)
+                val r = dp(8).toFloat()
                 paint.style = Paint.Style.FILL
                 canvas.save()
                 canvas.clipRect(cx - r, cy - r, cx, cy + r)
                 canvas.drawCircle(cx, cy, r, paint)
                 canvas.restore()
                 paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(1.7f).toFloat()
+                paint.strokeWidth = dp(2).toFloat()
                 canvas.drawCircle(cx, cy, r, paint)
-                canvas.drawLine(cx, cy - r + dp(0.5f), cx, cy + r - dp(0.5f), paint)
-                paint.strokeWidth = dp(1.5f).toFloat()
-                val rayStart = r + dp(2.4f)
-                val rayEnd = rayStart + dp(2.1f)
-                canvas.drawLine(cx + dp(1f), cy - rayStart, cx + dp(1f), cy - rayEnd, paint)
-                canvas.drawLine(cx + rayStart, cy - dp(1f), cx + rayEnd, cy - dp(1f), paint)
-                canvas.drawLine(cx + dp(1f), cy + rayStart, cx + dp(1f), cy + rayEnd, paint)
+                canvas.drawLine(cx, cy - r + dp(1).toFloat(), cx, cy + r - dp(1).toFloat(), paint)
+                paint.strokeWidth = dp(2).toFloat()
+                val rayStart = r + dp(2).toFloat()
+                val rayEnd = rayStart + dp(2).toFloat()
+                canvas.drawLine(cx + dp(1).toFloat(), cy - rayStart, cx + dp(1).toFloat(), cy - rayEnd, paint)
+                canvas.drawLine(cx + rayStart, cy - dp(1).toFloat(), cx + rayEnd, cy - dp(1).toFloat(), paint)
+                canvas.drawLine(cx + dp(1).toFloat(), cy + rayStart, cx + dp(1).toFloat(), cy + rayEnd, paint)
             }
         }
         button.addView(icon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))

@@ -248,13 +248,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100083
-                  versionName = "0.1.83"
+                  versionCode = 100084
+                  versionName = "0.1.84"
               }
           }
           EOF
-          grep -q 'versionCode = 100083' app/build.gradle.kts
-          grep -q 'versionName = "0.1.83"' app/build.gradle.kts
+          grep -q 'versionCode = 100084' app/build.gradle.kts
+          grep -q 'versionName = "0.1.84"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -280,4 +280,4 @@ jobs:
 
 # Build APK v0.1.82: update martyr imam attribution, worship back navigation and Mohammad Yasin dedication.
 
-# Build APK v0.1.83 with persistent daily Solar Hijri and lunar calendar notification at 06:00.
+# Build APK v0.1.84 with permission introduction UI and midnight-updated calendar notification.

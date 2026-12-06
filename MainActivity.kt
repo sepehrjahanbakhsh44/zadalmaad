@@ -1166,6 +1166,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.85" -> tr(
+            "• حفظ و یکپارچه‌سازی آیکون‌های دوبعدی و رنگی خانه، تقویم و درباره ما با سبک آیکون بازی؛ عملکرد و مسیرهای پیمایش بدون تغییر",
+            "• Preserved and aligned the colorful 2D Home, Calendar and About icons with the game icon style; navigation behavior remains unchanged",
+            "• الحفاظ على الأيقونات الملونة ثنائية الأبعاد للرئيسية والتقويم ومن نحن بأسلوب أيقونة اللعبة، مع بقاء التنقل كما هو"
+        )
         "0.1.80" -> tr(
             "• بازطراحی آیکون‌های خانه، تقویم و درباره ما با جزئیات دوبعدی و رنگ‌های شاد، هماهنگ با سبک آیکون بازی؛ بدون تغییر در عملکرد بخش‌ها",
             "• Refined the Home, Calendar and About icons with colorful 2D details matching the Games icon style, while preserving all navigation behavior",

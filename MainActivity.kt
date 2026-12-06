@@ -511,8 +511,8 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▦", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
+        listOf(Triple("🏠", tr("خانه", "Home", "الرئيسية"), true), Triple("📅", tr("تقویم", "Calendar", "التقويم"), false),
+            Triple("💡", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER

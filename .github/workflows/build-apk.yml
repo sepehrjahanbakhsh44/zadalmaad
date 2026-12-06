@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - version-0.1.54-ui-polish
+      - version-78
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -40,6 +41,10 @@ jobs:
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
+          mkdir -p app/src/main/assets
+          curl -fL --retry 3 "https://www.leader.ir/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA" -o app/src/main/assets/fiqh_source.epub
+          unzip -t app/src/main/assets/fiqh_source.epub >/dev/null
+          test -s app/src/main/assets/fiqh_source.epub
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
@@ -85,8 +90,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100057
-                  versionName = "0.1.57"
+                  versionCode = 100078
+                  versionName = "0.1.78"
               }
           }
           EOF

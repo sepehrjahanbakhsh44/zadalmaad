@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
             "prayer_detail" -> showPrayersPage()
-            "stories", "quran", "prayers" -> {
+            "stories", "quran", "prayers", "worship" -> {
                 currentSubPage = ""
                 showingQuickAccessPage = false
                 showHome()
@@ -475,6 +475,7 @@ class MainActivity : Activity() {
                         else if (usageKey == "quran") showQuranPage()
                         else if (usageKey == "stories") showQuranicStoriesPage()
                         else if (usageKey == "prayers") showPrayersPage()
+                        else if (usageKey == "worship") showWorshipPage()
                         else showQuickAccessPage()
                     }
                 }
@@ -768,7 +769,7 @@ class MainActivity : Activity() {
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        data class PrayerItem(val title: String, val category: String, val lines: List<Pair<String, String>>)
+        data class PrayerItem(val title: String, val category: String, val lines: List<Pair<String, String>>, val source: String, val sourceUrl: String)
         val prayerData = JSONObject(assets.open("prayers_offline.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
             .optJSONArray("prayers") ?: org.json.JSONArray()
         val items = (0 until prayerData.length()).map { index ->
@@ -779,7 +780,7 @@ class MainActivity : Activity() {
                 line.optString("ar") to line.optString("fa")
             }
             val title = item.optString("title")
-            PrayerItem(title, if (title.startsWith("زیارت")) "زیارت" else if (title.startsWith("مناجات")) "مناجات" else "دعا", lines)
+            PrayerItem(title, item.optString("category", if (title.startsWith("زیارت")) "زیارت" else if (title.startsWith("مناجات")) "مناجات" else "دعا"), lines, item.optString("source"), item.optString("source_url"))
         }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
@@ -806,7 +807,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(14), dp(13), dp(14))
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(242,248,253))).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(220,231,241)) }
                 elevation = dp(2).toFloat(); isClickable = true; isFocusable = true
-                setOnClickListener { showPrayerDetail(item.title, item.category, item.lines) }
+                setOnClickListener { showPrayerDetail(item.title, item.category, item.lines, item.source, item.sourceUrl) }
             }
             val num = FrameLayout(this).apply {
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8,56,120), Color.rgb(23,126,174))).apply { cornerRadius = dp(13).toFloat() }
@@ -820,7 +821,7 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    private fun showPrayerDetail(title: String, category: String, lines: List<Pair<String, String>>) {
+    private fun showPrayerDetail(title: String, category: String, lines: List<Pair<String, String>>, source: String = "", sourceUrl: String = "") {
         currentSubPage = "prayer_detail"
         showingQuickAccessPage = true
         window.statusBarColor = canvas
@@ -845,6 +846,29 @@ class MainActivity : Activity() {
         hero.addView(label(title, 21f, white, true), match())
         hero.addView(label(category, 12f, Color.rgb(230,242,255)), match())
         content.addView(hero, match())
+        if (source.isNotBlank()) {
+            val sourceCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(13), dp(12), dp(13), dp(12))
+                background = rounded(Color.rgb(239,247,252), 14, Color.rgb(211,228,240))
+            }
+            sourceCard.addView(label("مأخذ متن: " + source, 11f, ink).apply {
+                gravity = Gravity.RIGHT
+                setLineSpacing(dp(3).toFloat(), 1.05f)
+            }, match())
+            if (sourceUrl.isNotBlank()) {
+                sourceCard.addView(label("مشاهده مشخصات منبع", 11f, blue, true).apply {
+                    gravity = Gravity.RIGHT
+                    setPadding(0, dp(8), 0, 0)
+                    isClickable = true
+                    setOnClickListener {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))) }
+                        catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
+                    }
+                }, match())
+            }
+            content.addView(sourceCard, match())
+        }
         content.addView(label("متن عربی و ترجمه فارسی، سطر به سطر", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
         val arabicFont = Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf")
         (listOf("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" to "به نام خداوند بخشنده مهربان.") + lines).forEach { (arabicText, translationText) ->
@@ -863,6 +887,109 @@ class MainActivity : Activity() {
             }, match())
             content.addView(lineCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
+        setContentView(root)
+    }
+
+    private fun showWorshipPage() {
+        currentSubPage = "worship"
+        showingQuickAccessPage = true
+        recordUsage("worship")
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        data class FiqhChapter(val title: String, val topics: List<String>)
+        val chapters = listOf(
+            FiqhChapter("احکام تقلید و مرجعیت", listOf("راه‌های احتیاط، اجتهاد و تقلید", "شرایط تقلید و تشخیص اعلم", "عدول از مجتهد", "بقای بر تقلید میت", "مرجعیت و رهبری", "ولایت فقیه و حکم حاکم")),
+            FiqhChapter("طهارت و نجاست", listOf("احکام آب‌ها", "تخلی و آداب آن", "وضو", "مسّ نام‌ها و آیات الهی", "غسل جنابت", "غسل‌های دیگر", "تیمم", "نجاسات و مطهرات", "وسواس و درمان آن")),
+            FiqhChapter("احکام بانوان و اموات", listOf("احکام بانوان", "احکام محتضر", "غسل و کفن و دفن میت", "نماز میت")),
+            FiqhChapter("احکام نماز", listOf("وقت و قبله", "لباس و مکان نمازگزار", "اذان و اقامه", "قرائت و ذکرها", "رکوع و سجود", "مبطلات نماز", "شکیات و سجده سهو", "نماز قضا", "نماز جماعت و جمعه", "نماز مسافر", "نماز آیات و نوافل")),
+            FiqhChapter("احکام روزه", listOf("شرایط وجوب و صحت روزه", "مبطلات روزه", "بقای بر جنابت", "روزه بیمار و سالمند", "زن باردار و شیرده", "قضا و کفاره", "رؤیت هلال")),
+            FiqhChapter("خمس و زکات و انفال", listOf("سال خمسی و مؤونه", "درآمد و حقوق", "هدیه و جایزه", "ارث و مهریه", "سرمایه و ابزار کسب", "سهم سادات و موارد مصرف", "انفال")),
+            FiqhChapter("حج و زیارت", listOf("استطاعت", "احرام و تروک آن", "طواف و نماز طواف", "سعی و تقصیر", "وقوف عرفات و مشعر", "اعمال منا")),
+            FiqhChapter("معاملات و امور مالی", listOf("خرید و فروش", "ربا و بانک", "اجاره و رهن", "قرض و دین", "ضمان و حواله", "شرکت و مضاربه", "بیمه", "وقف و وصیت", "غصب و امانت")),
+            FiqhChapter("کسب‌وکار و مسائل اجتماعی", listOf("کسب‌های حرام", "رشوه و احتکار", "حقوق تألیف و نشر", "تجارت با غیرمسلمان", "امر به معروف و نهی از منکر", "جهاد", "قوانین و مقررات دولتی")),
+            FiqhChapter("پزشکی و مسائل نوپدید", listOf("درمان و مراجعه پزشکی", "اعمال پزشکی", "پیوند اعضا", "باروری و مسائل پزشکی", "آموزش پزشکی")),
+            FiqhChapter("پوشش، هنر و امور متفرقه", listOf("لباس شهرت و پوشش", "موسیقی و ابزار آن", "شطرنج و آلات قمار", "نقاشی و مجسمه‌سازی", "هیپنوتیزم", "دعانویسی و استخاره", "عزاداری و مناسبت‌ها"))
+        )
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(16))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            setPadding(dp(4), dp(8), dp(4), dp(8))
+            isClickable = true
+            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label("احکام و عبادات", 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(20), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
+        }
+        hero.addView(label("آرشیو موضوعی استفتائات", 20f, white, true), match())
+        hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای (ره)", 12f, Color.rgb(255,235,202)), match())
+        hero.addView(label("فهرست فصل‌ها و موضوعات بر اساس کتاب اجوبة الاستفتائات", 11f, Color.rgb(255,235,202)), match())
+        content.addView(hero, match())
+        val notice = label("این بخش، آرشیو تاریخی دیدگاه‌های فقهی ایشان است و جایگزین فتوای مرجع تقلید فعلی شما نیست. برای متن کامل هر پاسخ، منبع رسمی را باز کنید.", 12f, ink).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            setLineSpacing(dp(4).toFloat(), 1.05f)
+            background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
+        }
+        content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(14) })
+        chapters.forEachIndexed { index, chapter ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = rounded(Color.WHITE, 16, Color.rgb(222,232,241))
+                elevation = dp(1).toFloat()
+                isClickable = true
+                isFocusable = true
+            }
+            val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            heading.addView(label(persianDigits((index + 1).toString()), 13f, gold, true), LinearLayout.LayoutParams(dp(30), -2))
+            heading.addView(label(chapter.title, 14f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+            heading.addView(label("⌄", 18f, blue, true))
+            card.addView(heading, match())
+            val topicText = label(chapter.topics.joinToString("  •  "), 12f, ink).apply {
+                gravity = Gravity.RIGHT
+                setLineSpacing(dp(4).toFloat(), 1.05f)
+                setPadding(dp(30), dp(10), dp(4), dp(4))
+                visibility = View.GONE
+            }
+            card.addView(topicText, match())
+            var expanded = false
+            card.setOnClickListener {
+                expanded = !expanded
+                topicText.visibility = if (expanded) View.VISIBLE else View.GONE
+            }
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        val source = label("مشاهده متن رسمی اجوبة الاستفتائات در پایگاه دفتر حفظ و نشر آثار آیت‌الله خامنه‌ای", 13f, blue, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(16), dp(12), dp(16))
+            background = rounded(Color.WHITE, 14, Color.rgb(205,220,237))
+            isClickable = true
+            setOnClickListener {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.leader.ir/fa/book/145"))) }
+                catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
+            }
+        }
+        content.addView(source, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        content.addView(label("مأخذ ساختار فصل‌ها: کتاب اجوبة الاستفتائات، اثر آیت‌الله سیدعلی خامنه‌ای؛ فهرست موضوعات بر اساس نسخه کتاب‌شناختی و آرشیو رسمی.", 10f, muted).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(8), dp(12), dp(8), dp(6))
+        }, match())
         setContentView(root)
     }
 

@@ -13,6 +13,7 @@ on:
       - version-0.1.72-prayers-navigation-quran-header
       - version-0.1.73-release-notes-assistant-prayers
       - version-0.1.77-offline-game-stories-version
+      - version-0.1.78
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -241,8 +242,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100077
-                  versionName = "0.1.77"
+                  versionCode = 100078
+                  versionName = "0.1.78"
               }
           }
           EOF

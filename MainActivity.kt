@@ -7,6 +7,17 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Build
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.text.Editable
+import android.text.TextWatcher
+import android.text.Html
+import java.io.File
+import java.util.zip.ZipFile
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -394,8 +405,8 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("🏠", tr("خانه", "Home", "الرئيسية"), true), Triple("🗓️", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ℹ️", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Game", "اللعبة"), false)).forEach { item ->
+        listOf(Triple("home", tr("خانه", "Home", "الرئيسية"), true), Triple("calendar", tr("تقویم", "Calendar", "التقويم"), false),
+            Triple("about", tr("درباره ما", "About us", "من نحن"), false), Triple("game", tr("بازی", "Game", "اللعبة"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -403,15 +414,15 @@ class MainActivity : Activity() {
                 background = rounded(if (item.third) Color.rgb(230, 238, 255) else Color.TRANSPARENT, 20)
                 isClickable = true
                 setOnClickListener {
-                    when (item.second) {
-                        tr("تقویم", "Calendar", "التقويم") -> { recordUsage("calendar"); showCalendarPage() }
-                        tr("درباره ما", "About us", "من نحن") -> showAboutPage()
-                        tr("بازی", "Game", "اللعبة") -> showGamePage()
-                        else -> if (!item.third) showHome()
+                    when (item.first) {
+                        "calendar" -> { recordUsage("calendar"); showCalendarPage() }
+                        "about" -> showAboutPage()
+                        "game" -> showGamePage()
+                        else -> showHome()
                     }
                 }
             }
-            cell.addView(label(item.first, 23f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), true))
+            cell.addView(navigationIcon(item.first), LinearLayout.LayoutParams(dp(29), dp(29)))
             cell.addView(label(item.second, 11f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), item.third))
             nav.addView(cell, LinearLayout.LayoutParams(0, dp(62), 1f))
         }
@@ -1155,6 +1166,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.78" -> tr(
+            "• تبدیل احکام و عبادات به کتابخانه واقعی آفلاین با متن کامل منبع، دسته‌بندی موضوعی و جست‌وجو در پرسش‌ها و پاسخ‌ها\n• افزودن کتاب رسمی اجوبة‌الاستفتائات به بسته نصب برنامه؛ مطالعه پس از نصب بدون اینترنت\n• طراحی آیکون‌های دوبعدی و رنگی اختصاصی برای خانه، تقویم، درباره ما و بازی\n• حفظ پیام اختصاصی صفحه بازی برای محمد یاسین و هم‌سن‌وسال‌های او",
+            "• Turned rulings and worship into a full offline library with topic categories and question-and-answer search\n• Bundled the official Ajwibat al-Istifta'at book so reading works without internet after installation\n• Added custom colorful 2D icons for Home, Calendar, About and Game\n• Preserved the dedicated message on the game page",
+            "• تحويل الأحكام والعبادات إلى مكتبة كاملة دون اتصال مع تصنيف وبحث في الأسئلة والأجوبة\n• تضمين كتاب أجوبة الاستفتاءات الرسمي في حزمة التطبيق للقراءة دون إنترنت بعد التثبيت\n• إضافة أيقونات ثنائية الأبعاد وملونة للرئيسية والتقويم ومن نحن واللعبة\n• الإبقاء على الرسالة الخاصة في صفحة اللعبة"
+        )
         "0.1.54" -> tr(
             "• بازطراحی کامل صفحه تغییرات نسخه مطابق طرح تأییدشده؛ افزودن تصویر ربات، نشان نسخه، ردیف‌های تصویری و دکمه متوجه شدم درون کادر",
             "• Redesigned the release-notes screen to match the approved reference, with the assistant robot, version badge, illustrated update rows and an in-frame confirmation button",
@@ -1723,6 +1739,74 @@ class MainActivity : Activity() {
      * screen. Specific rulings are intentionally not fabricated: each topic
      * points users to the official office archive for a verified ruling.
      */
+    private data class OfflineFiqhEntry(
+        val category: String,
+        val title: String,
+        val text: String
+    )
+
+    private fun ensureOfflineFiqhBook(): File {
+        val target = File(filesDir, "fiqh_source.epub")
+        if (!target.exists() || target.length() < 100_000L) {
+            assets.open("fiqh_source.epub").use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+        return target
+    }
+
+    private fun offlineXmlText(element: Element, tag: String): String {
+        val nodes = element.getElementsByTagNameNS("*", tag)
+        return if (nodes.length > 0) nodes.item(0)?.textContent?.trim().orEmpty() else ""
+    }
+
+    private fun readOfflineFiqhEntries(): List<OfflineFiqhEntry> {
+        val book = ensureOfflineFiqhBook()
+        ZipFile(book).use { archive ->
+            val ncxEntry = archive.getEntry("OEBPS/book.ncx")
+                ?: throw IllegalStateException("فهرست کتاب در بسته آفلاین پیدا نشد.")
+            val factory = DocumentBuilderFactory.newInstance().apply {
+                isNamespaceAware = true
+                try { setFeature("http://xml.org/sax/features/external-general-entities", false) } catch (_: Exception) {}
+                try { setFeature("http://xml.org/sax/features/external-parameter-entities", false) } catch (_: Exception) {}
+                try { setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) } catch (_: Exception) {}
+            }
+            val document = archive.getInputStream(ncxEntry).use { factory.newDocumentBuilder().parse(it) }
+            val nodes = document.getElementsByTagNameNS("*", "navPoint")
+            val entries = ArrayList<OfflineFiqhEntry>(nodes.length)
+            for (index in 0 until nodes.length) {
+                val element = nodes.item(index) as? Element ?: continue
+                val contentNodes = element.getElementsByTagNameNS("*", "content")
+                if (contentNodes.length == 0) continue
+                val src = (contentNodes.item(0) as? Element)?.getAttribute("src").orEmpty()
+                if (src.isBlank() || src.endsWith("no_data.html")) continue
+                val parent = element.parentNode as? Element
+                val category = if (parent != null && parent.localName == "navPoint") {
+                    offlineXmlText(parent, "navLabel").ifBlank { "سایر موضوعات" }
+                } else {
+                    "سایر موضوعات"
+                }
+                val title = offlineXmlText(element, "navLabel").ifBlank { category }
+                val archivePath = if (src.startsWith("OEBPS/")) src else "OEBPS/$src"
+                val page = archive.getEntry(archivePath) ?: continue
+                val html = archive.getInputStream(page).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val plain = (if (Build.VERSION.SDK_INT >= 24) {
+                    Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY)
+                } else {
+                    @Suppress("DEPRECATION")
+                    Html.fromHtml(html)
+                }).toString()
+                    .replace('\u00a0', ' ')
+                    .replace(Regex("[ \\t]+"), " ")
+                    .replace(Regex("\\n{3,}"), "\\n\\n")
+                    .trim()
+                if (plain.isNotBlank()) entries.add(OfflineFiqhEntry(category, title, plain))
+            }
+            if (entries.isEmpty()) throw IllegalStateException("متن موضوعات کتاب در بسته آفلاین خالی است.")
+            return entries
+        }
+    }
+
     private fun showOfflineAhkamPage() {
         showingQuickAccessPage = true
         recordUsage("worship")
@@ -1752,6 +1836,9 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(0, dp(10), 0, dp(20))
         }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -1763,63 +1850,179 @@ class MainActivity : Activity() {
             }
         }
         hero.addView(label("🕌", 30f, Color.rgb(255, 224, 153), true), match())
-        hero.addView(label(tr("راهنمای آفلاین احکام و عبادات", "Offline guide to rulings & worship", "دليل الأحكام والعبادات دون اتصال"), 17f, white, true), match())
-        hero.addView(label(tr("مرجع فقهی مورد نظر: امام شهید، آیت‌الله خامنه‌ای", "Requested jurisprudential reference: Imam Shahid, Ayatollah Khamenei", "المرجع الفقهي المطلوب: الإمام الشهيد، آية الله الخامنئي"), 11f, Color.rgb(235, 243, 255)), match())
+        hero.addView(label(tr("کتابخانه کامل آفلاین احکام و عبادات", "Complete offline rulings library", "مكتبة الأحكام والعبادات دون اتصال"), 17f, white, true), match())
+        hero.addView(label("اجوبة‌الاستفتائات  •  Leader.ir", 11f, Color.rgb(235, 243, 255)), match())
         content.addView(hero, match())
 
-        val offlineNote = label(
-            tr("این فهرست و رابط کاربری روی دستگاه اجرا می‌شود و برای باز شدن به اینترنت نیاز ندارد. برای جلوگیری از انتساب نادرست فتوا، متن حکم جزئی فقط پس از افزودن متن رسمی همراه با شماره مسئله و منبع نمایش داده خواهد شد.",
-                "This index and interface run locally and need no internet. To avoid misattributing a fatwa, specific rulings will only be shown after verified official text, question number and source are packaged.",
-                "تعمل هذه الفهرسة والواجهة محلياً دون إنترنت. ولمنع نسبة فتوى غير صحيحة، لن يُعرض الحكم التفصيلي إلا بعد إضافة النص الرسمي ورقم المسألة ومصدرها."),
-            11f, ink
-        ).apply {
-            setPadding(dp(13), dp(13), dp(13), dp(13))
-            background = rounded(Color.rgb(255, 250, 235), 16, Color.rgb(238, 220, 174))
-            setLineSpacing(dp(4).toFloat(), 1f)
-        }
-        content.addView(offlineNote, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        val status = label(tr("در حال آماده‌سازی متن کتاب برای مطالعه آفلاین...", "Preparing the offline book...", "جارٍ إعداد الكتاب للقراءة دون اتصال..."), 12f, muted)
+        status.setPadding(dp(8), dp(16), dp(8), dp(12))
+        content.addView(status, match())
+        setContentView(root)
 
-        val topics = listOf(
-            Triple("طهارت، وضو و غسل", "آب‌ها، نجاسات، وضو، غسل و تیمم", "Taharah, wudu, ghusl and tayammum"),
-            Triple("نماز", "نمازهای روزانه، نماز مسافر، نماز قضا و احکام نماز", "Daily prayers, travel prayer and missed prayers"),
-            Triple("روزه", "نیت، مبطلات، قضا و کفاره روزه", "Fasting, invalidators, make-up and expiation"),
-            Triple("خمس و زکات", "سال مالی، مؤونه، محاسبه خمس و موارد زکات", "Khums, zakat and financial year"),
-            Triple("حج و زیارت", "مناسک حج، عمره و آداب زیارت", "Hajj, Umrah and visitation"),
-            Triple("احکام معاملات و مسائل روز", "خریدوفروش، قراردادها و مسائل نوپدید", "Transactions, contracts and contemporary issues")
-        )
-        topics.forEachIndexed { index, topic ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(14), dp(13), dp(14), dp(13))
-                background = rounded(white, 17, Color.rgb(220, 231, 244))
-                elevation = dp(2).toFloat()
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle(topic.first)
-                        .setMessage(topic.second + "\n\n" + tr(
-                            "نمایه این موضوع به‌صورت آفلاین در دسترس است؛ متن فتوا و شماره مسئله رسمی هنوز به بسته محتوایی برنامه افزوده نشده است. برای حکم موردی، آرشیو استفتائات دفتر را بررسی کنید.",
-                            "This topic index is available offline; the official fatwa text and question number have not yet been added to the app's content package. Consult the office's official inquiries archive for a specific ruling.",
-                            "فهرس هذا الموضوع متاح دون اتصال؛ لم يُضف بعد نص الفتوى الرسمي ورقم المسألة إلى حزمة التطبيق. راجع أرشيف الاستفتاءات الرسمي للحكم المحدد."
-                        ))
-                        .setPositiveButton(tr("متوجه شدم", "OK", "حسناً"), null).show()
+        Thread {
+            try {
+                val entries = readOfflineFiqhEntries()
+                runOnUiThread { renderOfflineFiqhLibrary(content, entries) }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    status.text = tr(
+                        "بسته کتاب آفلاین در نسخه نصب‌شده پیدا نشد یا قابل خواندن نیست. لطفاً نسخه‌ای را نصب کنید که بسته محتوای رسمی در زمان ساخت به آن افزوده شده باشد.\\n\\nجزئیات: " + (error.message ?: "خطای نامشخص"),
+                        "The offline book package is missing or unreadable. Install a build that includes the official content package.\\n\\nDetails: " + (error.message ?: "Unknown error"),
+                        "حزمة الكتاب غير موجودة أو يتعذر قراءتها. ثبّت إصداراً يتضمن المحتوى الرسمي.\\n\\nالتفاصيل: " + (error.message ?: "خطأ غير معروف")
+                    )
+                    status.setTextColor(Color.rgb(170, 65, 55))
                 }
             }
-            card.addView(label(topic.first, 14f, navy, true), match())
-            card.addView(label(topic.second, 11f, muted).apply { setPadding(0, dp(5), 0, 0) }, match())
-            card.addView(label("●  " + persianDigits((index + 1).toString()) + "  •  " + tr("نمایه آفلاین", "Offline topic index", "فهرس دون اتصال"), 9f, blue, true)
-                .apply { setPadding(0, dp(8), 0, 0) }, match())
-            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }.start()
+    }
+
+    private fun renderOfflineFiqhLibrary(container: LinearLayout, entries: List<OfflineFiqhEntry>) {
+        container.removeAllViews()
+        container.addView(label(
+            tr("همه متن کتاب روی همین دستگاه ذخیره و جست‌وجو می‌شود؛ برای مطالعه به اینترنت نیازی نیست.",
+                "The full book is stored and searched on this device; reading does not need internet.",
+                "يُخزّن الكتاب كاملاً على هذا الجهاز ويمكن البحث فيه دون الحاجة إلى الإنترنت."),
+            11f, Color.rgb(34, 112, 82), true
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(Color.rgb(232, 248, 239), 14, Color.rgb(190, 225, 202))
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+        val search = EditText(this).apply {
+            hint = tr("جست‌وجو در عنوان، پرسش و پاسخ...", "Search titles, questions and answers...", "ابحث في العناوين والأسئلة والأجوبة...")
+            textSize = 13f
+            singleLine = true
+            setTextColor(ink)
+            setHintTextColor(muted)
+            typeface = bodyTypeface
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            setPadding(dp(13), dp(11), dp(13), dp(11))
+            background = rounded(white, 14, Color.rgb(211, 226, 241))
         }
-        content.addView(label(tr("منبع رسمی برای بررسی و تکمیل محتوای فقهی", "Official source for verifying and completing jurisprudential content", "المصدر الرسمي للتحقق من المحتوى الفقهي واستكماله"), 12f, navy, true)
-            .apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(7)) }, match())
-        content.addView(label("leader.ir  •  بخش فقه و احکام شرعی / استفتائات", 10f, blue).apply { gravity = Gravity.CENTER }, match())
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        container.addView(search, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
+        val categoryScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val categoryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        categoryScroll.addView(categoryRow)
+        container.addView(categoryScroll, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
+        val results = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        container.addView(results, match())
+        val categories = listOf(tr("همه", "All", "الكل")) + entries.map { it.category }.distinct()
+        val selectedCategory = arrayOf(categories.first())
+
+        fun renderResults() {
+            results.removeAllViews()
+            val query = search.text.toString().trim()
+            val filtered = entries.filter { entry ->
+                (selectedCategory[0] == categories.first() || entry.category == selectedCategory[0]) &&
+                    (query.isBlank() || entry.title.contains(query, true) || entry.text.contains(query, true) || entry.category.contains(query, true))
+            }
+            results.addView(label(
+                tr("${filtered.size} موضوع از ${entries.size} موضوع", "${filtered.size} of ${entries.size} topics", "${filtered.size} من ${entries.size} موضوع"),
+                10f, muted, true
+            ).apply { gravity = Gravity.RIGHT; setPadding(0, dp(2), 0, dp(8)) }, match())
+            if (filtered.isEmpty()) {
+                results.addView(label(tr("نتیجه‌ای پیدا نشد.", "No results found.", "لم يتم العثور على نتائج."), 13f, muted).apply {
+                    setPadding(dp(12), dp(20), dp(12), dp(20))
+                }, match())
+            }
+            filtered.take(250).forEach { entry ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    setPadding(dp(13), dp(12), dp(13), dp(12))
+                    background = rounded(white, 15, Color.rgb(221, 231, 242))
+                    elevation = dp(1).toFloat()
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { showOfflineFiqhDetail(entry) }
+                }
+                card.addView(label(entry.title, 13f, navy, true).apply { gravity = Gravity.RIGHT }, match())
+                card.addView(label(entry.category, 10f, blue).apply { gravity = Gravity.RIGHT; setPadding(0, dp(4), 0, 0) }, match())
+                val preview = entry.text.replace("\\n", " ").take(150)
+                card.addView(label(preview, 10f, muted).apply {
+                    gravity = Gravity.RIGHT
+                    maxLines = 2
+                    setPadding(0, dp(5), 0, 0)
+                }, match())
+                results.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            }
+        }
+
+        fun refreshChips() {
+            categoryRow.removeAllViews()
+            categories.forEach { name ->
+                val active = name == selectedCategory[0]
+                val item = label(name, 10f, if (active) white else navy, true).apply {
+                    setPadding(dp(12), dp(8), dp(12), dp(8))
+                    background = rounded(if (active) blue else white, 18, if (active) blue else Color.rgb(215, 227, 240))
+                    isClickable = true
+                    setOnClickListener { selectedCategory[0] = name; refreshChips(); renderResults() }
+                }
+                categoryRow.addView(item, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+            }
+        }
+        refreshChips()
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderResults() }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        renderResults()
+    }
+
+    private fun showOfflineFiqhDetail(entry: OfflineFiqhEntry) {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(16))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت به فهرست", "Back to topics", "العودة إلى الموضوعات"), 13f, navy, true).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            isClickable = true
+            setOnClickListener { showOfflineAhkamPage() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(entry.title, 16f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val body = TextView(this).apply {
+            text = entry.text
+            textSize = 14f
+            setTextColor(ink)
+            typeface = bodyTypeface
+            gravity = Gravity.RIGHT
+            textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(dp(5).toFloat(), 1.05f)
+            setPadding(dp(14), dp(16), dp(14), dp(16))
+            background = rounded(white, 18, Color.rgb(222, 231, 240))
+        }
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
+        root.addView(label("منبع: اجوبة‌الاستفتائات — پایگاه رسمی Leader.ir", 10f, muted).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(9), 0, 0)
+        }, match())
         setContentView(root)
     }
+
 
     private fun showGamePage() {
         showingQuickAccessPage = true
@@ -2155,6 +2358,59 @@ class MainActivity : Activity() {
             setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
             includeFontPadding = false
         }
+
+    private fun navigationIcon(kind: String): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            val u = minOf(width, height).toFloat() * 0.88f
+            fun fill(color: Int) { paint.style = Paint.Style.FILL; paint.color = color; paint.strokeWidth = dp(2).toFloat() }
+            when (kind) {
+                "home" -> {
+                    val roof = Path().apply {
+                        moveTo(cx - u * .43f, cy - u * .02f)
+                        lineTo(cx, cy - u * .42f)
+                        lineTo(cx + u * .43f, cy - u * .02f)
+                        close()
+                    }
+                    fill(Color.rgb(244, 139, 62)); canvas.drawPath(roof, paint)
+                    fill(Color.rgb(43, 132, 218))
+                    canvas.drawRoundRect(RectF(cx - u * .32f, cy - u * .06f, cx + u * .32f, cy + u * .40f), u * .05f, u * .05f, paint)
+                    fill(Color.WHITE)
+                    canvas.drawRoundRect(RectF(cx - u * .08f, cy + u * .14f, cx + u * .08f, cy + u * .40f), u * .035f, u * .035f, paint)
+                }
+                "calendar" -> {
+                    fill(Color.rgb(48, 139, 211))
+                    canvas.drawRoundRect(RectF(cx - u * .39f, cy - u * .36f, cx + u * .39f, cy + u * .38f), u * .12f, u * .12f, paint)
+                    fill(Color.rgb(244, 123, 92))
+                    canvas.drawRoundRect(RectF(cx - u * .39f, cy - u * .36f, cx + u * .39f, cy - u * .12f), u * .12f, u * .12f, paint)
+                    fill(Color.WHITE)
+                    for (row in 0..1) for (col in 0..2) canvas.drawCircle(cx - u * .22f + col * u * .22f, cy + u * .02f + row * u * .19f, u * .045f, paint)
+                    fill(Color.rgb(255, 220, 117))
+                    canvas.drawRoundRect(RectF(cx - u * .23f, cy - u * .47f, cx - u * .13f, cy - u * .24f), u * .05f, u * .05f, paint)
+                    canvas.drawRoundRect(RectF(cx + u * .13f, cy - u * .47f, cx + u * .23f, cy - u * .24f), u * .05f, u * .05f, paint)
+                }
+                "about" -> {
+                    fill(Color.rgb(39, 169, 147)); canvas.drawCircle(cx, cy, u * .42f, paint)
+                    fill(Color.WHITE)
+                    paint.textAlign = Paint.Align.CENTER
+                    paint.textSize = u * .62f
+                    canvas.drawText("i", cx, cy + u * .23f, paint)
+                }
+                else -> {
+                    fill(Color.rgb(116, 92, 205))
+                    canvas.drawRoundRect(RectF(cx - u * .46f, cy - u * .27f, cx + u * .46f, cy + u * .29f), u * .22f, u * .22f, paint)
+                    fill(Color.WHITE)
+                    canvas.drawRoundRect(RectF(cx - u * .31f, cy - u * .045f, cx - u * .09f, cy + u * .045f), u * .025f, u * .025f, paint)
+                    canvas.drawRoundRect(RectF(cx - u * .245f, cy - u * .11f, cx - u * .155f, cy + u * .11f), u * .025f, u * .025f, paint)
+                    fill(Color.rgb(255, 205, 87)); canvas.drawCircle(cx + u * .20f, cy - u * .055f, u * .075f, paint)
+                    fill(Color.rgb(255, 112, 111)); canvas.drawCircle(cx + u * .32f, cy + u * .09f, u * .075f, paint)
+                }
+            }
+        }
+    }
 
     private fun actionIcon(symbol: String, description: String, action: () -> Unit) =
         label(symbol, 24f, white, true).apply {

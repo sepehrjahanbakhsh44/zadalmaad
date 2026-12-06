@@ -1314,12 +1314,9 @@ class MainActivity : Activity() {
     }
     private fun releaseNotesFor(version: String): String = when (version) {
         "0.1.63" -> tr(
-            "• بازطراحی نماد تغییر حالت شب و روز با طرح برداری حرفه‌ای ماه و خورشید
-• یکسان‌سازی اندازه ۳۶dp، قاب و محل قرارگیری کلید تغییر حالت شب و روز با کلید تغییر زبان در سربرگ صفحه اصلی",
-            "• Replaced the night/day toggle artwork with a crisp custom moon-and-sun vector-style icon
-• Matched its 36dp size, frame and header placement precisely to the language button",
-            "• إعادة تصميم رمز الوضع الليلي والنهاري برسم متجهي أنيق للقمر والشمس
-• توحيد حجمه 36dp وإطاره وموضعه تماماً مع زر تغيير اللغة في رأس الصفحة الرئيسية"
+            "• بازطراحی نماد تغییر حالت شب و روز با طرح برداری حرفه‌ای ماه و خورشید\n• یکسان‌سازی اندازه ۳۶dp، قاب و محل قرارگیری کلید تغییر حالت شب و روز با کلید تغییر زبان در سربرگ صفحه اصلی",
+            "• Replaced the night/day toggle artwork with a crisp custom moon-and-sun vector-style icon\n• Matched its 36dp size, frame and header placement precisely to the language button",
+            "• إعادة تصميم رمز الوضع الليلي والنهاري برسم متجهي أنيق للقمر والشمس\n• توحيد حجمه 36dp وإطاره وموضعه تماماً مع زر تغيير اللغة في رأس الصفحة الرئيسية"
         )
         "0.1.62" -> tr(
             "• کوچک‌شدن ۳۰ درصدی محتوای آیکون برنامه نسبت به نسخه ۰.۱.۶۱، با حفظ مرکزیت، طرح و پس‌زمینه",

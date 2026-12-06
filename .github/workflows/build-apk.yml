@@ -12,6 +12,7 @@ on:
       - version-0.1.71-stories-reading-refinement
       - version-0.1.72-prayers-navigation-quran-header
       - version-0.1.73-release-notes-assistant-prayers
+      - version-0.1.75-quran-stories-prayers-fiqh
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -198,6 +199,7 @@ jobs:
           print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
           PY
           test -s app/src/main/assets/quran_offline.json
+          python3 -m py_compile ../scripts/build_offline_prayers.py
           python3 ../scripts/build_offline_prayers.py
           curl -fL --retry 3 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
@@ -239,8 +241,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100073
-                  versionName = "0.1.73"
+                  versionCode = 100075
+                  versionName = "0.1.75"
               }
           }
           EOF

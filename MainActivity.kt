@@ -49,6 +49,19 @@ class MainActivity : Activity() {
     private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
     private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
+    private val offlineQuranData: JSONObject by lazy {
+        assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
+    }
+    private fun offlineAyahs(): org.json.JSONArray = offlineQuranData.optJSONArray("ayahs") ?: org.json.JSONArray()
+    private fun offlineTranslationMap(): JSONObject = if (language == "ar") JSONObject() else offlineQuranData.optJSONObject(if (language == "en") "english" else "persian") ?: JSONObject()
+    private fun offlineVerse(surahNumber: Int, ayahNumber: Int): JSONObject? {
+        val ayahs = offlineAyahs()
+        for (i in 0 until ayahs.length()) {
+            val item = ayahs.optJSONObject(i) ?: continue
+            if ((item.optJSONObject("surah")?.optInt("number") ?: 0) == surahNumber && item.optInt("numberInSurah") == ayahNumber) return item
+        }
+        return null
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isDarkTheme = getSharedPreferences("app_settings", MODE_PRIVATE).getBoolean("dark_theme", false)
@@ -754,65 +767,18 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         data class PrayerItem(val title: String, val category: String, val lines: List<Pair<String, String>>)
-        val items = listOf(
-            PrayerItem("دعای فرج", "دعا", listOf(
-                "اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ" to "خداوندا، برای ولیّ خود، حجت بن حسن، نگهدار و یاور باش.",
-                "صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ" to "درودهای تو بر او و پدرانش باد.",
-                "فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ" to "در این ساعت و در همه ساعت‌ها.",
-                "وَلِيًّا وَحَافِظًا وَقَائِدًا وَنَاصِرًا" to "سرپرست، نگهبان، پیشوا و یاور او باش.",
-                "وَدَلِيلًا وَعَيْنًا" to "و راهنما و دیده‌بان او باش.",
-                "حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعًا" to "تا او را از روی میل و فرمان‌برداری در زمینت جای دهی.",
-                "وَتُمَتِّعَهُ فِيهَا طَوِيلًا" to "و او را برای زمانی طولانی در آن بهره‌مند سازی."
-            )),
-            PrayerItem("دعای توسل", "دعا", listOf(
-                "اللَّهُمَّ إِنَّا نَسْأَلُكَ وَنَتَوَجَّهُ إِلَيْكَ بِنَبِيِّكَ نَبِيِّ الرَّحْمَةِ" to "خداوندا، از تو درخواست می‌کنیم و به‌سوی تو روی می‌آوریم، به‌واسطه پیامبرت، پیامبر رحمت.",
-                "يَا أَبَا الْقَاسِمِ يَا رَسُولَ اللَّهِ يَا إِمَامَ الرَّحْمَةِ" to "ای ابوالقاسم، ای فرستاده خدا، ای پیشوای رحمت.",
-                "يَا سَيِّدَنَا وَمَوْلَانَا إِنَّا تَوَجَّهْنَا وَاسْتَشْفَعْنَا بِكَ إِلَى اللَّهِ" to "ای سرور و مولای ما، ما به‌وسیله تو به خدا روی آورده و طلب شفاعت می‌کنیم.",
-                "وَقَدَّمْنَاكَ بَيْنَ يَدَيْ حَاجَاتِنَا" to "و تو را پیشاپیش حاجت‌هایمان قرار داده‌ایم."
-            )),
-            PrayerItem("دعای کمیل", "دعا", listOf(
-                "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ" to "خداوندا، به رحمتت که همه چیز را فراگرفته از تو درخواست می‌کنم.",
-                "وَبِقُوَّتِكَ الَّتِي قَهَرْتَ بِهَا كُلَّ شَيْءٍ" to "و به نیرویی که با آن بر هر چیز چیره شده‌ای.",
-                "وَبِجَبَرُوتِكَ الَّتِي غَلَبْتَ بِهَا كُلَّ شَيْءٍ" to "و به فرمانروایی مطلقت که با آن بر همه چیز غلبه کرده‌ای.",
-                "وَبِعِزَّتِكَ الَّتِي لَا يَقُومُ لَهَا شَيْءٌ" to "و به عزتت که هیچ چیز در برابر آن تاب ایستادگی ندارد."
-            )),
-            PrayerItem("دعای عهد", "دعا", listOf(
-                "اللَّهُمَّ رَبَّ النُّورِ الْعَظِيمِ" to "خداوندا، ای پروردگار نور بزرگ.",
-                "وَرَبَّ الْكُرْسِيِّ الرَّفِيعِ" to "و پروردگار کرسی بلندمرتبه.",
-                "وَرَبَّ الْبَحْرِ الْمَسْجُورِ" to "و پروردگار دریای افروخته.",
-                "وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالزَّبُورِ" to "و نازل‌کننده تورات و انجیل و زبور."
-            )),
-            PrayerItem("مناجات شعبانیه", "مناجات", listOf(
-                "إِلَهِي هَبْ لِي كَمَالَ الِانْقِطَاعِ إِلَيْكَ" to "خدای من، کمال گسستن از هرچه جز توست و پیوستن به خودت را به من ببخش.",
-                "وَأَنِرْ أَبْصَارَ قُلُوبِنَا بِضِيَاءِ نَظَرِهَا إِلَيْكَ" to "و دیدگان دل‌های ما را با نور نگاهشان به سوی خود روشن کن.",
-                "حَتَّى تَخْرِقَ أَبْصَارُ الْقُلُوبِ حُجُبَ النُّورِ" to "تا دیده‌های دل، پرده‌های نور را بشکافند.",
-                "فَتَصِلَ إِلَى مَعْدِنِ الْعَظَمَةِ" to "و به سرچشمه عظمت و بزرگی برسند."
-            )),
-            PrayerItem("زیارت عاشورا", "زیارت", listOf(
-                "السَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ" to "سلام بر تو ای اباعبدالله.",
-                "السَّلَامُ عَلَيْكَ يَا ابْنَ رَسُولِ اللَّهِ" to "سلام بر تو ای فرزند رسول خدا.",
-                "السَّلَامُ عَلَيْكَ يَا ابْنَ أَمِيرِ الْمُؤْمِنِينَ وَابْنَ سَيِّدِ الْوَصِيِّينَ" to "سلام بر تو ای فرزند امیرمؤمنان و فرزند سرور جانشینان.",
-                "السَّلَامُ عَلَيْكَ يَا ابْنَ فَاطِمَةَ سَيِّدَةِ نِسَاءِ الْعَالَمِينَ" to "سلام بر تو ای فرزند فاطمه، سرور زنان جهان."
-            )),
-            PrayerItem("زیارت امین‌الله", "زیارت", listOf(
-                "السَّلَامُ عَلَيْكَ يَا أَمِينَ اللَّهِ فِي أَرْضِهِ" to "سلام بر تو ای امین خدا در زمینش.",
-                "وَحُجَّتَهُ عَلَى عِبَادِهِ" to "و حجت او بر بندگانش.",
-                "السَّلَامُ عَلَيْكَ يَا أَمِيرَ الْمُؤْمِنِينَ" to "سلام بر تو ای امیرمؤمنان.",
-                "أَشْهَدُ أَنَّكَ جَاهَدْتَ فِي اللَّهِ حَقَّ جِهَادِهِ" to "گواهی می‌دهم که در راه خدا آن‌گونه که شایسته بود جهاد کردی."
-            )),
-            PrayerItem("زیارت وارث", "زیارت", listOf(
-                "السَّلَامُ عَلَيْكَ يَا وَارِثَ آدَمَ صَفْوَةِ اللَّهِ" to "سلام بر تو ای وارث آدم، برگزیده خدا.",
-                "السَّلَامُ عَلَيْكَ يَا وَارِثَ نُوحٍ نَبِيِّ اللَّهِ" to "سلام بر تو ای وارث نوح، پیامبر خدا.",
-                "السَّلَامُ عَلَيْكَ يَا وَارِثَ إِبْرَاهِيمَ خَلِيلِ اللَّهِ" to "سلام بر تو ای وارث ابراهیم، دوست خدا.",
-                "السَّلَامُ عَلَيْكَ يَا وَارِثَ مُوسَى كَلِيمِ اللَّهِ" to "سلام بر تو ای وارث موسی، هم‌سخن خدا."
-            )),
-            PrayerItem("زیارت جامعه کبیره", "زیارت", listOf(
-                "السَّلَامُ عَلَيْكُمْ يَا أَهْلَ بَيْتِ النُّبُوَّةِ" to "سلام بر شما ای خاندان نبوت.",
-                "وَمَوْضِعَ الرِّسَالَةِ" to "و جایگاه رسالت.",
-                "وَمُخْتَلَفَ الْمَلَائِكَةِ" to "و محل رفت‌وآمد فرشتگان.",
-                "وَمَهْبِطَ الْوَحْيِ" to "و فرودگاه وحی."
-            ))
-        )
+        val prayerData = JSONObject(assets.open("prayers_offline.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            .optJSONArray("prayers") ?: org.json.JSONArray()
+        val items = (0 until prayerData.length()).map { index ->
+            val item = prayerData.getJSONObject(index)
+            val sourceLines = item.optJSONArray("lines") ?: org.json.JSONArray()
+            val lines = (0 until sourceLines.length()).map { lineIndex ->
+                val line = sourceLines.getJSONObject(lineIndex)
+                line.optString("ar") to line.optString("fa")
+            }
+            val title = item.optString("title")
+            PrayerItem(title, if (title.startsWith("زیارت")) "زیارت" else if (title.startsWith("مناجات")) "مناجات" else "دعا", lines)
+        }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
         val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
@@ -830,7 +796,7 @@ class MainActivity : Activity() {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166), Color.rgb(17,130,148))).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), gold) }
         }
         hero.addView(label("گنجینه دعا و نیایش", 21f, white, true), match())
-        hero.addView(label("دعاها و زیارت‌های برگزیده برای انس روزانه", 12f, Color.rgb(230,242,255)), match())
+        hero.addView(label("متن کامل دعاها و زیارت‌ها همراه با ترجمه فارسی", 12f, Color.rgb(230,242,255)), match())
         content.addView(hero, match())
         content.addView(label("برای مطالعه، دعا یا زیارت مورد نظر را انتخاب کنید", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
         items.forEachIndexed { index, item ->
@@ -879,7 +845,7 @@ class MainActivity : Activity() {
         content.addView(hero, match())
         content.addView(label("متن عربی و ترجمه فارسی، سطر به سطر", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
         val arabicFont = Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf")
-        lines.forEach { (arabicText, translationText) ->
+        (listOf("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" to "به نام خداوند بخشنده مهربان.") + lines).forEach { (arabicText, translationText) ->
             val lineCard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(15), dp(15), dp(15), dp(14))
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(246,250,253))).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(1), Color.rgb(225,234,243)) }
@@ -1157,147 +1123,63 @@ class MainActivity : Activity() {
             if (number !in 1..604) return
             currentPage = number
             pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
-            arabic.text = tr("در حال دریافت صفحه مصحف...", "Loading Mushaf page...", "جارٍ تحميل صفحة المصحف...")
-            translation.text = ""
-            reference.text = ""
-            pageFooter.text = ""
-            previous.isEnabled = number > 1
-            next.isEnabled = number < 604
-            val requestId = ++pageRequestId
-            Thread {
-                try {
-                    val pageUrl = URL("https://api.alquran.cloud/v1/page/$number/quran-uthmani")
-                    val pageConnection = (pageUrl.openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 15000; readTimeout = 20000; requestMethod = "GET"
-                    }
-                    val pageJson = JSONObject(pageConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
-                    pageConnection.disconnect()
-                    val data = pageJson.optJSONObject("data") ?: throw Exception("Missing page data")
-                    val verses = data.optJSONArray("ayahs") ?: throw Exception("Missing page ayahs")
-                    val translations = HashMap<String, String>()
-                    val surahNumbers = (0 until verses.length()).mapNotNull {
-                        verses.optJSONObject(it)?.optJSONObject("surah")?.optInt("number", 0)
-                    }.filter { it in 1..114 }.distinct()
-                    val translationKey = if (language == "en") "english_rwwad" else "persian_ih"
-                    if (language != "ar") {
-                        for (surahNumber in surahNumbers) {
-                            var translatedSurah: org.json.JSONArray? = null
-                            val cached = cache.getString("surah_\${language}_$surahNumber", null)
-                            if (cached != null) {
-                                try { translatedSurah = org.json.JSONArray(cached) } catch (_: Exception) { }
-                            }
-                            if (translatedSurah == null) {
-                                val translationUrl = URL("https://quranenc.com/api/v1/translation/sura/$translationKey/$surahNumber")
-                                val translationConnection = (translationUrl.openConnection() as HttpURLConnection).apply {
-                                    connectTimeout = 12000; readTimeout = 18000; requestMethod = "GET"
-                                }
-                                val translationJson = JSONObject(translationConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
-                                translationConnection.disconnect()
-                                translatedSurah = translationJson.optJSONArray("result") ?: org.json.JSONArray()
-                                cache.edit().putString("surah_\${language}_$surahNumber", translatedSurah.toString()).apply()
-                            }
-                            for (i in 0 until translatedSurah.length()) {
-                                val verse = translatedSurah.optJSONObject(i) ?: continue
-                                val verseNumber = verse.optString("aya")
-                                val translation = verse.optString("translation")
-                                if (verseNumber.isNotBlank()) translations["$surahNumber:$verseNumber"] = translation
-                            }
-                        }
-                    }
-                    runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage && requestId == pageRequestId) {
-                            pageAyahs = verses
-                            pageTranslationMap.clear()
-                            pageTranslationMap.putAll(translations)
-                            val first = verses.optJSONObject(0)
-                            val firstSurahNumber = first?.optJSONObject("surah")?.optInt("number", 1) ?: 1
-                            surah = firstSurahNumber.coerceIn(1, 114)
-                            surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
-                            surahBanner.text = surahNames[surah - 1]
-                            val firstJuz = first?.optInt("juz", 1) ?: 1
-                            if (firstJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(firstJuz.toString()) + "   ↕"
-                            renderPage()
-                        }
-                    }
-                } catch (_: Exception) {
-                    runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage && requestId == pageRequestId) {
-                            arabic.text = tr("دریافت صفحه قرآن ممکن نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.",
-                                "Could not load this Quran page. Check your internet connection and try again.",
-                                "تعذر تحميل صفحة القرآن. تحقق من اتصال الإنترنت وحاول مجدداً.")
-                            translation.text = ""
-                        }
+            try {
+                val all = offlineAyahs()
+                val verses = org.json.JSONArray()
+                val translations = HashMap<String, String>()
+                val translationMap = offlineTranslationMap()
+                for (i in 0 until all.length()) {
+                    val item = all.getJSONObject(i)
+                    if (item.optInt("page") == number) {
+                        verses.put(item)
+                        val surahNo = item.optJSONObject("surah")?.optInt("number") ?: 0
+                        val ayahNo = item.optInt("numberInSurah")
+                        val translated = translationMap.optString("$surahNo:$ayahNo")
+                        if (translated.isNotBlank()) translations["$surahNo:$ayahNo"] = translated
                     }
                 }
-            }.start()
+                if (verses.length() == 0) throw Exception("Offline page not found")
+                pageAyahs = verses
+                pageTranslationMap.clear()
+                pageTranslationMap.putAll(translations)
+                val first = verses.getJSONObject(0)
+                surah = (first.optJSONObject("surah")?.optInt("number") ?: 1).coerceIn(1,114)
+                surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
+                surahBanner.text = surahNames[surah - 1]
+                val firstJuz = first.optInt("juz", 1)
+                if (firstJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(firstJuz.toString())
+                renderPage()
+            } catch (_: Exception) {
+                arabic.text = tr("دادهٔ آفلاین قرآن در دسترس نیست.", "Offline Quran data is unavailable.", "بيانات القرآن دون اتصال غير متاحة.")
+                translation.text = ""
+            }
         }
         fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
             surah = number.coerceIn(1, 114)
-            surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
-            surahBanner.text = surahNames[surah - 1]
-            arabic.text = tr("در حال یافتن صفحه سوره...", "Finding surah page...", "جارٍ تحديد صفحة السورة...")
-            translation.text = ""
-            Thread {
-                try {
-                    val url = URL("https://api.alquran.cloud/v1/surah/$surah/quran-uthmani")
-                    val connection = (url.openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 15000; readTimeout = 20000; requestMethod = "GET"
-                    }
-                    val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
-                    connection.disconnect()
-                    val verses = json.optJSONObject("data")?.optJSONArray("ayahs") ?: throw Exception("Missing surah ayahs")
-                    val index = when {
-                        startAtAyah >= 0 -> startAtAyah.coerceIn(0, verses.length() - 1)
-                        startAtEnd -> verses.length() - 1
-                        else -> 0
-                    }
-                    val pageNumber = verses.optJSONObject(index)?.optInt("page", 1) ?: 1
-                    runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage) loadMushafPage(pageNumber)
-                    }
-                } catch (_: Exception) {
-                    runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage)
-                            arabic.text = tr("یافتن صفحه سوره ممکن نشد. اتصال اینترنت را بررسی کنید.",
-                                "Could not find the surah page. Check your internet connection.",
-                                "تعذر تحديد صفحة السورة. تحقق من اتصال الإنترنت.")
-                    }
-                }
-            }.start()
+            val all = offlineAyahs()
+            val matches = (0 until all.length()).mapNotNull { all.optJSONObject(it) }
+                .filter { (it.optJSONObject("surah")?.optInt("number") ?: 0) == surah }
+            if (matches.isEmpty()) { toast("اطلاعات سوره پیدا نشد."); return }
+            val chosen = when {
+                startAtAyah >= 0 -> matches.firstOrNull { it.optInt("numberInSurah") >= startAtAyah + 1 }
+                startAtEnd -> matches.last()
+                else -> matches.first()
+            } ?: matches.first()
+            loadMushafPage(chosen.optInt("page", 1))
         }
         fun locateByQuranIndex(kind: String, number: Int) {
             if (kind == "page") { loadMushafPage(number); return }
-            val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }
-            if (!valid) { toast(when (kind) { "page" -> "شماره صفحه باید بین ۱ تا ۶۰۴ باشد"; "juz" -> "شماره جزء باید بین ۱ تا ۳۰ باشد"; else -> "شماره حزب باید بین ۱ تا ۶۰ باشد" }); return }
-            val endpoint = when (kind) {
-                "page" -> "page/" + number
-                "juz" -> "juz/" + number
-                else -> "hizbQuarter/" + ((number - 1) * 4 + 1)
+            val valid = when (kind) { "juz" -> number in 1..30; else -> number in 1..60 }
+            if (!valid) { toast(when (kind) { "juz" -> "شماره جزء باید بین ۱ تا ۳۰ باشد"; else -> "شماره حزب باید بین ۱ تا ۶۰ باشد" }); return }
+            val all = offlineAyahs()
+            var target: JSONObject? = null
+            for (i in 0 until all.length()) {
+                val item = all.optJSONObject(i) ?: continue
+                if ((kind == "juz" && item.optInt("juz") == number) ||
+                    (kind == "hizb" && item.optInt("hizbQuarter") == ((number - 1) * 4 + 1))) { target = item; break }
             }
-            val progress = AlertDialog.Builder(this).setMessage(tr("در حال یافتن محل مورد نظر...", "Finding the selected location...", "جارٍ تحديد الموضع...")).create()
-            progress.show()
-            Thread {
-                try {
-                    val url = URL("https://api.alquran.cloud/v1/" + endpoint + "/quran-uthmani")
-                    val connection = (url.openConnection() as HttpURLConnection).apply { connectTimeout = 12000; readTimeout = 18000; requestMethod = "GET" }
-                    val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
-                    connection.disconnect()
-                    val first = json.optJSONObject("data")?.optJSONArray("ayahs")?.optJSONObject(0)
-                    val sn = first?.optJSONObject("surah")?.optInt("number", 0) ?: 0
-                    val an = first?.optInt("numberInSurah", 0) ?: 0
-                    runOnUiThread {
-                        progress.dismiss()
-                        if (sn in 1..114 && an > 0) {
-                            if (kind == "page") {
-                                currentPage = number
-                                pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
-                            }
-                            if (kind == "juz") juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(number.toString()) + "   ↕"
-                            loadSurah(sn, false, an - 1)
-                        } else toast("محل مورد نظر پیدا نشد.")
-                    }
-                } catch (_: Exception) { runOnUiThread { progress.dismiss(); toast("دریافت محل قرآن ممکن نشد؛ اتصال اینترنت را بررسی کنید.") } }
-            }.start()
+            if (target == null) { toast("محل مورد نظر پیدا نشد."); return }
+            loadMushafPage(target.optInt("page", 1))
         }
         previous.setOnClickListener {
             if (currentPage > 1) locateByQuranIndex("page", currentPage - 1)
@@ -1724,15 +1606,28 @@ class MainActivity : Activity() {
             }
             elevation = dp(5).toFloat()
         }
+        hero.orientation = LinearLayout.VERTICAL
+        hero.gravity = Gravity.CENTER
         hero.addView(ImageView(this).apply {
             setImageResource(R.drawable.assistant_robot)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "کیهان"
-        }, LinearLayout.LayoutParams(dp(54), dp(54)))
-        val heroText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
-        heroText.addView(label(tr("کیهان، همراه قرآنی شما", "Kihaan, your Quran companion", "كيهان، رفيقك القرآني"), 14f, white, true).apply { gravity = Gravity.RIGHT })
-        heroText.addView(label(tr("پاسخ‌گو به پرسش‌های اسلامی و قرآنی", "Here for Islamic and Quranic questions", "للأسئلة الإسلامية والقرآنية"), 10f, Color.rgb(226,239,255)).apply { gravity = Gravity.RIGHT; setPadding(0, dp(4), 0, 0) })
-        hero.addView(heroText, LinearLayout.LayoutParams(0, -2, 1f))
+        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply { bottomMargin = dp(7) })
+        val heroText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        heroText.addView(label(tr("کیهان، همراه قرآنی هوشمند", "Kihaan, your smart Quran companion", "كيهان، رفيقك القرآني الذكي"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, LinearLayout.LayoutParams(-1, -2))
+        heroText.addView(label(tr("پاسخ‌گو به پرسش‌های اسلامی و قرآنی", "Here for Islamic and Quranic questions", "للأسئلة الإسلامية والقرآنية"), 10f, Color.rgb(226,239,255)).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(0, dp(4), 0, 0)
+        }, LinearLayout.LayoutParams(-1, -2))
+        hero.addView(heroText, LinearLayout.LayoutParams(-1, -2))
         root.addView(hero, match().apply { topMargin = dp(8); bottomMargin = dp(10) })
 
         val scroll = ScrollView(this).apply {
@@ -1909,6 +1804,11 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.73" -> tr(
+            "• قرار گرفتن متن کامل قرآن، ترجمه فارسی و انگلیسی و اطلاعات صفحات و اجزاء درون APK؛ مطالعه قرآن و آیه روزانه بدون اینترنت\n• افزودن متن کامل و ترجمه فارسی ۹ دعای منتخب و زیارت از منبع مفاتیح‌الجنان به‌صورت آفلاین، با نمایش بسم‌الله در ابتدای متن\n• وسط‌چین شدن عنوان و توضیح «کیهان، همراه قرآنی هوشمند» در صفحه دستیار\n• به‌روزرسانی توضیحات تغییرات نسخه بر اساس اصلاحات واقعی هر انتشار",
+            "• Bundled the complete Quran, Persian and English translations, and page/juz metadata in the APK for offline reading and daily verses\n• Added nine complete selected prayers and ziyarat with Persian translations from Mafatih al-Jinan, available offline with Bismillah\n• Centered the Kihaan smart Quran companion heading and description\n• Updated release notes to reflect actual release changes",
+            "• تضمين القرآن كاملاً وترجمتيه الفارسية والإنجليزية وبيانات الصفحات والأجزاء داخل ملف APK للقراءة دون اتصال\n• إضافة تسعة أدعية وزيارات مختارة كاملة مع ترجمتها الفارسية من مفاتيح الجنان، متاحة دون اتصال مع البسملة\n• توسيط عنوان ووصف كيهان المرافق القرآني الذكي\n• تحديث ملاحظات الإصدار لتعكس التغييرات الفعلية"
+        )
         "0.1.68" -> tr(
             "• بازطراحی مطالعه قرآن بر اساس صفحات واقعی مصحف؛ نمایش جداگانه آیات هر صفحه، پیمایش صفحه‌به‌صفحه و درج شماره صفحه در پایین مصحف",
             "• Rebuilt Quran reading around the actual Mushaf page layout, showing only each page's verses with page-by-page navigation and a page number footer",
@@ -2242,97 +2142,27 @@ class MainActivity : Activity() {
     }
 
     private fun loadDailyVerse(arabicView: TextView, translationView: TextView, referenceView: TextView) {
-        val prefs = getSharedPreferences("daily_verse", MODE_PRIVATE)
-        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-
-        fun render(arabic: String, translation: String, reference: String) {
-            // Keep the full verse, translation, surah name and ayah number together.
-            val tickerText = listOf(arabic.trim(), translation.trim(), reference.trim())
-                .filter { it.isNotBlank() }
-                .joinToString("     ◈     ")
-            arabicView.text = persianDigits(tickerText)
-            arabicView.setHorizontallyScrolling(true)
-            arabicView.layoutParams = FrameLayout.LayoutParams(
-                kotlin.math.ceil(arabicView.paint.measureText(tickerText)).toInt() + dp(28),
-                dp(34),
-                Gravity.CENTER_VERTICAL
-            )
-            arabicView.requestLayout()
-            translationView.text = translation
-            referenceView.text = reference
-            translationView.visibility = View.GONE
-        }
-
         val coords = dailyVerseCoordinates()
-        val cacheDate = today + "-" + language + "-" + coords.first + "-" + coords.second
-        if (prefs.getString("date", "") == cacheDate) {
-            render(
-                prefs.getString("arabic", "") ?: "",
-                prefs.getString("translation", "") ?: "",
-                prefs.getString("reference", "") ?: ""
-            )
+        val verse = offlineVerse(coords.first, coords.second)
+        if (verse == null) {
+            arabicView.text = "دادهٔ آیهٔ امروز در دسترس نیست"
+            translationView.visibility = View.GONE
             return
         }
-
-        Thread {
-            var connection: java.net.HttpURLConnection? = null
-            try {
-                val translationKey = if (language == "en") "english_rwwad" else "persian_ih"
-                val url = java.net.URL(
-                    "https://quranenc.com/api/v1/translation/aya/" +
-                        translationKey + "/" + coords.first + "/" + coords.second +
-                        "?without_footnotes_symbols=1"
-                )
-                connection = (url.openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 10000
-                    readTimeout = 10000
-                    requestMethod = "GET"
-                    setRequestProperty("User-Agent", "ZadAlMaad/0.1.36")
-                }
-                val jsonText = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                val result = org.json.JSONObject(jsonText).getJSONObject("result")
-                val arabic = result.optString("arabic_text")
-                val translation = if (language == "ar") "" else result.optString("translation")
-                val surahNumber = result.optInt("sura", coords.first)
-                val ayahNumber = result.optInt("aya", coords.second)
-                val surahTitle = surahName(surahNumber)
-                val referenceNumber = "$surahNumber:$ayahNumber"
-                val reference = when (language) {
-                    "en" -> "Surah $surahTitle • Ayah $ayahNumber"
-                    "ar" -> "سورة $surahTitle • آية $ayahNumber"
-                    else -> "سوره $surahTitle • آیه $ayahNumber"
-                }
-                prefs.edit()
-                    .putString("date", cacheDate)
-                    .putString("arabic", arabic)
-                    .putString("translation", translation)
-                    .putString("reference", reference)
-                    .putString("reference_number", referenceNumber)
-                    .apply()
-                runOnUiThread {
-                    if (!isFinishing) render(arabic, translation, reference)
-                }
-            } catch (_: Exception) {
-                runOnUiThread {
-                    if (!isFinishing) {
-                        val fallbackArabic = "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"
-                        val fallbackTranslation = when (language) {
-                            "en" -> "Surely in the remembrance of Allah do hearts find comfort."
-                            "ar" -> ""
-                            else -> "آگاه باشید که دل‌ها با یاد خدا آرام می‌گیرند."
-                        }
-                        val fallbackReference = when (language) {
-                            "en" -> "Surah Ar-Ra'd • Ayah 28"
-                            "ar" -> "سورة الرعد • آية ٢٨"
-                            else -> "سوره رعد • آیه ۲۸"
-                        }
-                        render(fallbackArabic, fallbackTranslation, fallbackReference)
-                    }
-                }
-            } finally {
-                connection?.disconnect()
-            }
-        }.start()
+        val arabic = verse.optString("text")
+        val translation = offlineTranslationMap().optString(coords.first.toString() + ":" + coords.second)
+        val reference = surahName(coords.first) + " • آیه " + coords.second
+        val tickerText = listOf(arabic, translation, reference).filter { it.isNotBlank() }.joinToString("     ◈     ")
+        arabicView.text = persianDigits(tickerText)
+        arabicView.setHorizontallyScrolling(true)
+        arabicView.layoutParams = FrameLayout.LayoutParams(
+            kotlin.math.ceil(arabicView.paint.measureText(tickerText)).toInt() + dp(28),
+            dp(34), Gravity.CENTER_VERTICAL
+        )
+        arabicView.requestLayout()
+        translationView.text = translation
+        referenceView.text = reference
+        translationView.visibility = View.GONE
     }
 
     private fun appVersionName(): String = try {

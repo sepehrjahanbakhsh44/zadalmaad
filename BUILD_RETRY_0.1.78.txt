@@ -1,1 +1,0 @@
-Rebuild trigger for ZadAlMaad 0.1.78 after updating offline EPUB download request headers.

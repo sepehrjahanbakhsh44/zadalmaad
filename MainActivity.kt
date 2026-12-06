@@ -235,7 +235,8 @@ class MainActivity : Activity() {
             Triple("🙏", tr("ادعیه", "Prayers", "الأدعية"), "prayers"),
             Triple("📿", tr("اذکار", "Remembrances", "الأذكار"), "dhikr"),
             Triple("▦", tr("مناسبت‌ها", "Occasions", "المناسبات"), "calendar"),
-            Triple("🕌", tr("عبادات", "Worship", "العبادات"), "worship")
+            Triple("🕌", tr("احکام و عبادات", "Rulings & worship", "الأحكام والعبادات"), "worship"),
+            Triple("🎮", tr("بازی", "Game", "اللعبة"), "game")
         )
         categories.forEachIndexed { index, item ->
             val chip = LinearLayout(this).apply {
@@ -256,6 +257,8 @@ class MainActivity : Activity() {
                         "quran" -> showQuranPage()
                         "dhikr" -> showDhikrCounter()
                         "calendar" -> showCalendarPage()
+                        "worship" -> showOfflineAhkamPage()
+                        "game" -> showGamePage()
                         "prayers" -> showQuickAccessPage()
                         else -> showQuickAccessPage()
                     }
@@ -391,8 +394,8 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▦", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("♙", tr("کاربری", "Profile", "الحساب"), false)).forEach { item ->
+        listOf(Triple("🏠", tr("خانه", "Home", "الرئيسية"), true), Triple("🗓️", tr("تقویم", "Calendar", "التقويم"), false),
+            Triple("ℹ️", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Game", "اللعبة"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -403,11 +406,12 @@ class MainActivity : Activity() {
                     when (item.second) {
                         tr("تقویم", "Calendar", "التقويم") -> { recordUsage("calendar"); showCalendarPage() }
                         tr("درباره ما", "About us", "من نحن") -> showAboutPage()
-                        else -> if (!item.third) toast(item.second)
+                        tr("بازی", "Game", "اللعبة") -> showGamePage()
+                        else -> if (!item.third) showHome()
                     }
                 }
             }
-            cell.addView(label(item.first, 25f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), true))
+            cell.addView(label(item.first, 23f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), true))
             cell.addView(label(item.second, 11f, if (item.third) Color.rgb(24, 62, 210) else Color.rgb(62, 75, 139), item.third))
             nav.addView(cell, LinearLayout.LayoutParams(0, dp(62), 1f))
         }
@@ -1708,6 +1712,202 @@ class MainActivity : Activity() {
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         content.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 13f, navy, true).apply { setPadding(0, dp(14), 0, dp(10)) }, match())
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+    }
+
+
+    /**
+     * Entirely local worship/fiqh index. No network calls are made from this
+     * screen. Specific rulings are intentionally not fabricated: each topic
+     * points users to the official office archive for a verified ruling.
+     */
+    private fun showOfflineAhkamPage() {
+        showingQuickAccessPage = true
+        recordUsage("worship")
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(16))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("احکام و عبادات آفلاین", "Offline rulings & worship", "الأحكام والعبادات دون اتصال"), 18f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(10), 0, dp(20))
+        }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 37, 101), Color.rgb(15, 105, 190))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), gold)
+            }
+        }
+        hero.addView(label("🕌", 30f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("راهنمای آفلاین احکام و عبادات", "Offline guide to rulings & worship", "دليل الأحكام والعبادات دون اتصال"), 17f, white, true), match())
+        hero.addView(label(tr("مرجع فقهی مورد نظر: امام شهید، آیت‌الله خامنه‌ای", "Requested jurisprudential reference: Imam Shahid, Ayatollah Khamenei", "المرجع الفقهي المطلوب: الإمام الشهيد، آية الله الخامنئي"), 11f, Color.rgb(235, 243, 255)), match())
+        content.addView(hero, match())
+
+        val offlineNote = label(
+            tr("این فهرست و رابط کاربری روی دستگاه اجرا می‌شود و برای باز شدن به اینترنت نیاز ندارد. برای جلوگیری از انتساب نادرست فتوا، متن حکم جزئی فقط پس از افزودن متن رسمی همراه با شماره مسئله و منبع نمایش داده خواهد شد.",
+                "This index and interface run locally and need no internet. To avoid misattributing a fatwa, specific rulings will only be shown after verified official text, question number and source are packaged.",
+                "تعمل هذه الفهرسة والواجهة محلياً دون إنترنت. ولمنع نسبة فتوى غير صحيحة، لن يُعرض الحكم التفصيلي إلا بعد إضافة النص الرسمي ورقم المسألة ومصدرها."),
+            11f, ink
+        ).apply {
+            setPadding(dp(13), dp(13), dp(13), dp(13))
+            background = rounded(Color.rgb(255, 250, 235), 16, Color.rgb(238, 220, 174))
+            setLineSpacing(dp(4).toFloat(), 1f)
+        }
+        content.addView(offlineNote, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+
+        val topics = listOf(
+            Triple("طهارت، وضو و غسل", "آب‌ها، نجاسات، وضو، غسل و تیمم", "Taharah, wudu, ghusl and tayammum"),
+            Triple("نماز", "نمازهای روزانه، نماز مسافر، نماز قضا و احکام نماز", "Daily prayers, travel prayer and missed prayers"),
+            Triple("روزه", "نیت، مبطلات، قضا و کفاره روزه", "Fasting, invalidators, make-up and expiation"),
+            Triple("خمس و زکات", "سال مالی، مؤونه، محاسبه خمس و موارد زکات", "Khums, zakat and financial year"),
+            Triple("حج و زیارت", "مناسک حج، عمره و آداب زیارت", "Hajj, Umrah and visitation"),
+            Triple("احکام معاملات و مسائل روز", "خریدوفروش، قراردادها و مسائل نوپدید", "Transactions, contracts and contemporary issues")
+        )
+        topics.forEachIndexed { index, topic ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = rounded(white, 17, Color.rgb(220, 231, 244))
+                elevation = dp(2).toFloat()
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(topic.first)
+                        .setMessage(topic.second + "\n\n" + tr(
+                            "نمایه این موضوع به‌صورت آفلاین در دسترس است؛ متن فتوا و شماره مسئله رسمی هنوز به بسته محتوایی برنامه افزوده نشده است. برای حکم موردی، آرشیو استفتائات دفتر را بررسی کنید.",
+                            "This topic index is available offline; the official fatwa text and question number have not yet been added to the app's content package. Consult the office's official inquiries archive for a specific ruling.",
+                            "فهرس هذا الموضوع متاح دون اتصال؛ لم يُضف بعد نص الفتوى الرسمي ورقم المسألة إلى حزمة التطبيق. راجع أرشيف الاستفتاءات الرسمي للحكم المحدد."
+                        ))
+                        .setPositiveButton(tr("متوجه شدم", "OK", "حسناً"), null).show()
+                }
+            }
+            card.addView(label(topic.first, 14f, navy, true), match())
+            card.addView(label(topic.second, 11f, muted).apply { setPadding(0, dp(5), 0, 0) }, match())
+            card.addView(label("●  " + persianDigits((index + 1).toString()) + "  •  " + tr("نمایه آفلاین", "Offline topic index", "فهرس دون اتصال"), 9f, blue, true)
+                .apply { setPadding(0, dp(8), 0, 0) }, match())
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        content.addView(label(tr("منبع رسمی برای بررسی و تکمیل محتوای فقهی", "Official source for verifying and completing jurisprudential content", "المصدر الرسمي للتحقق من المحتوى الفقهي واستكماله"), 12f, navy, true)
+            .apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(7)) }, match())
+        content.addView(label("leader.ir  •  بخش فقه و احکام شرعی / استفتائات", 10f, blue).apply { gravity = Gravity.CENTER }, match())
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+    }
+
+    private fun showGamePage() {
+        showingQuickAccessPage = true
+        recordUsage("game")
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(16))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("بازی دانستنی‌های قرآنی", "Quran knowledge game", "لعبة المعلومات القرآنية"), 18f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(12), 0, dp(18))
+        }
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(22), dp(18), dp(22))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 36, 100), Color.rgb(17, 107, 207), Color.rgb(7, 67, 151))).apply {
+                cornerRadius = dp(25).toFloat()
+                setStroke(dp(1), gold)
+            }
+        }
+        hero.addView(label("🎮", 38f, Color.rgb(255, 224, 153), true), match())
+        hero.addView(label(tr("بازی و یادگیری", "Play and learn", "العب والْتعلّم"), 21f, white, true), match())
+        hero.addView(label("این قسمت را برای استفاده دوست عزیزم محمد یاسین عزیز و هم سن های او طراحی و توسعه داده ام.", 12f, Color.rgb(245, 248, 255))
+            .apply { gravity = Gravity.CENTER; setPadding(dp(5), dp(12), dp(5), dp(4)); setLineSpacing(dp(4).toFloat(), 1f) }, match())
+        content.addView(hero, match())
+        content.addView(label(tr("یک پرسش کوتاه؛ یک نکته تازه", "A quick question; a new fact", "سؤال قصير ومعلومة جديدة"), 15f, navy, true)
+            .apply { gravity = Gravity.CENTER; setPadding(0, dp(18), 0, dp(10)) }, match())
+        val question = label("", 16f, navy, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(18), dp(14), dp(18))
+            background = rounded(white, 18, Color.rgb(219, 231, 245))
+        }
+        content.addView(question, match())
+        val answerArea = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, 0) }
+        content.addView(answerArea, match())
+        val quiz = listOf(
+            Triple("اولین سوره قرآن کریم کدام است؟", listOf("سوره حمد", "سوره بقره", "سوره ناس"), 0),
+            Triple("قرآن کریم چند سوره دارد؟", listOf("۱۱۰ سوره", "۱۱۴ سوره", "۱۲۰ سوره"), 1),
+            Triple("آخرین سوره قرآن کریم کدام است؟", listOf("فلق", "کوثر", "ناس"), 2)
+        )
+        var questionIndex = 0
+        fun renderQuestion() {
+            val item = quiz[questionIndex]
+            question.text = persianDigits(item.first)
+            answerArea.removeAllViews()
+            item.second.forEachIndexed { optionIndex, option ->
+                val choice = label(option, 14f, navy, true).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(12), dp(14), dp(12), dp(14))
+                    background = rounded(Color.rgb(239, 246, 255), 15, Color.rgb(211, 226, 246))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        val correct = optionIndex == item.third
+                        Toast.makeText(this@MainActivity,
+                            if (correct) tr("آفرین! پاسخ درست است 🌟", "Correct! Well done 🌟", "أحسنت! إجابة صحيحة 🌟")
+                            else tr("این بار درست نبود؛ پاسخ صحیح: " + item.second[item.third], "Not quite. Correct answer: " + item.second[item.third], "ليست صحيحة. الإجابة: " + item.second[item.third]),
+                            Toast.LENGTH_LONG).show()
+                        questionIndex = (questionIndex + 1) % quiz.size
+                        renderQuestion()
+                    }
+                }
+                answerArea.addView(choice, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            }
+        }
+        renderQuestion()
+        content.addView(label(tr("این بازی کاملاً آفلاین است و پاسخ‌ها داخل برنامه قرار دارند.", "This game is fully offline; all questions are bundled in the app.", "هذه اللعبة تعمل دون اتصال وجميع الأسئلة مضمنة في التطبيق."), 10f, muted)
+            .apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, 0) }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)

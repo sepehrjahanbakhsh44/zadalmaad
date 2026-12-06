@@ -937,10 +937,10 @@ class MainActivity : Activity() {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(75,43,29), Color.rgb(143,91,42))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
         }
         hero.addView(label("آرشیو موضوعی استفتائات", 20f, white, true), match())
-        hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای (ره)", 12f, Color.rgb(255,235,202)), match())
-        hero.addView(label("فهرست فصل‌ها و موضوعات بر اساس کتاب اجوبة الاستفتائات", 11f, Color.rgb(255,235,202)), match())
+        hero.addView(label("آیت‌الله العظمی سیدعلی حسینی خامنه‌ای، رهبر شهید انقلاب اسلامی", 12f, Color.rgb(255,235,202)), match())
+        hero.addView(label("فهرست آفلاین فصل‌ها و موضوعات کتاب اجوبة الاستفتائات", 11f, Color.rgb(255,235,202)), match())
         content.addView(hero, match())
-        val notice = label("این صفحه نمایهٔ موضوعی است؛ متن کامل پرسش و پاسخ در پایگاه رسمی باز می‌شود و به‌دلیل حقوق نشر، متن کامل کتاب بدون مجوز ناشر داخل APK کپی نشده است. این آرشیو تاریخی است و جایگزین فتوای مرجع تقلید فعلی شما نیست.", 12f, ink).apply {
+        val notice = label("نمایهٔ فصل‌ها و موضوعات این بخش، شامل ۱۱ فصل و فهرست موضوعات هر فصل، کاملاً داخل برنامه ذخیره شده و بدون اینترنت قابل مشاهده است. برای مطالعهٔ متن کامل پرسش‌وپاسخ‌ها و جست‌وجوی متن رسمی، اتصال اینترنت لازم است؛ متن کامل کتاب بدون مجوز بازنشر در APK قرار نگرفته است. این آرشیو تاریخی است و جایگزین فتوای مرجع تقلید فعلی شما نیست.", 12f, ink).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(14), dp(13), dp(14), dp(13))
             setLineSpacing(dp(4).toFloat(), 1.05f)
@@ -987,7 +987,7 @@ class MainActivity : Activity() {
             }
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
-        val source = label("مشاهده متن رسمی اجوبة الاستفتائات در پایگاه دفتر حفظ و نشر آثار آیت‌الله خامنه‌ای", 13f, blue, true).apply {
+        val source = label("مشاهده متن رسمی اجوبة الاستفتائات در پایگاه دفتر حفظ و نشر آثار رهبر شهید آیت‌الله خامنه‌ای", 13f, blue, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(16), dp(12), dp(16))
             background = rounded(Color.WHITE, 14, Color.rgb(205,220,237))
@@ -998,7 +998,7 @@ class MainActivity : Activity() {
             }
         }
         content.addView(source, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        content.addView(label("مأخذ ساختار فصل‌ها: کتاب اجوبة الاستفتائات، اثر آیت‌الله سیدعلی خامنه‌ای؛ فهرست موضوعات بر اساس نسخه کتاب‌شناختی و آرشیو رسمی.", 10f, muted).apply {
+        content.addView(label("مأخذ ساختار فصل‌ها: کتاب اجوبة الاستفتائات، اثر آیت‌الله سیدعلی خامنه‌ای، رهبر شهید؛ فهرست موضوعات بر اساس نسخه کتاب‌شناختی و آرشیو رسمی.", 10f, muted).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(8), dp(12), dp(8), dp(6))
         }, match())
@@ -2028,10 +2028,15 @@ class MainActivity : Activity() {
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.76" -> tr(
+            "• اصلاح عنوان‌ها و ارجاع‌های مربوط به آیت‌الله العظمی امام خامنه‌ای با افزودن عنوان «رهبر شهید» در جای مناسب\n• آفلاین‌سازی نمایهٔ ۱۱ فصل و موضوعات بخش احکام و عبادات؛ مشاهدهٔ فهرست و موضوعات بدون اینترنت، با حفظ پیوند منبع رسمی برای متن کامل استفتائات",
+            "• Updated references to Grand Ayatollah Imam Khamenei with the appropriate designation “Martyr Leader”\n• Made the 11-chapter Fiqh and Worship index and its topic lists available offline; the official full-text Q&A source remains online",
+            "• تحديث الإشارات إلى آية الله العظمى الإمام الخامنئي بإضافة وصف «القائد الشهيد» في مواضعه المناسبة\n• إتاحة فهرس أبواب وموضوعات قسم الفقه والعبادات، المؤلف من ١١ باباً، دون اتصال؛ ويبقى النص الكامل للاستفتاءات متاحاً عبر المصدر الرسمي على الإنترنت"
+        )
         "0.1.75" -> tr(
-            "• حذف متن‌های تأملی و توصیه‌های ساخته‌شده از صفحه داستان‌ها؛ نمایش آیات مرتبط هر داستان با متن عربی، ترجمه دقیق فارسی و نشانی سوره و آیه از قرآن آفلاین\n• تفکیک سه متن متفاوت با عنوان‌های روشن: دعای فرج بلدالأمین، دعای فرج امام زمان «إلهی عظم البلاء» و دعای سلامتی امام زمان «اللهم کن لولیک»؛ اصلاح جایگزینی عبارت «فلان بن فلان» مطابق مفاتیح\n• گسترش مجموعه دعاها و زیارات با متون عربی و ترجمه فارسی از مفاتیح الجنان، همراه با مأخذ هر مدخل\n• افزودن آرشیو موضوعی فصل‌ها و موضوعات اجوبة الاستفتائات آیت‌الله سیدعلی خامنه‌ای (ره)، با پیوند به متن رسمی و توضیح تاریخی بودن آرشیو",
-            "• Replaced generic reflections and life-advice text in Quranic stories with the related Quran verses, Arabic text, exact Persian translation, and surah/ayah references from the offline Quran\n• Distinguished three separate texts: the Balad al-Amin relief supplication, Imam al-Mahdi relief supplication “Ilahi azuma al-bala”, and the Imam's well-being supplication “Allahumma kun liwaliyyik”; corrected the placeholder substitution according to Mafatih\n• Expanded the prayer and ziyarat library with Arabic texts, Persian translations, and source references from Mafatih al-Jinan\n• Added a topic-organized archive index for Ayatollah Sayyid Ali Khamenei's Ajwibat al-Istifta'at, linking to the official text and identifying it as a historical archive",
-            "• استبدال التأملات العامة في القصص بآيات القرآن ذات الصلة ونصها العربي وترجمتها الفارسية الدقيقة مع مراجع السورة والآية من القرآن دون اتصال\n• التمييز بين ثلاثة أدعية مختلفة للفرج وسلامة الإمام، وتصحيح استبدال عبارة «فلان بن فلان» وفق مفاتيح الجنان\n• توسيع مكتبة الأدعية والزيارات بنصوصها العربية وترجماتها الفارسية مع ذكر المصادر\n• إضافة فهرس موضوعي لأبواب أجوبة الاستفتاءات للسيد علي الخامنئي مع رابط النص الرسمي والتنبيه إلى أن الأرشيف تاريخي"
+            "• حذف متن‌های تأملی و توصیه‌های ساخته‌شده از صفحه داستان‌ها؛ نمایش آیات مرتبط هر داستان با متن عربی، ترجمه دقیق فارسی و نشانی سوره و آیه از قرآن آفلاین\n• تفکیک سه متن متفاوت با عنوان‌های روشن: دعای فرج بلدالأمین، دعای فرج امام زمان «إلهی عظم البلاء» و دعای سلامتی امام زمان «اللهم کن لولیک»؛ اصلاح جایگزینی عبارت «فلان بن فلان» مطابق مفاتیح\n• گسترش مجموعه دعاها و زیارات با متون عربی و ترجمه فارسی از مفاتیح الجنان، همراه با مأخذ هر مدخل\n• افزودن آرشیو موضوعی فصل‌ها و موضوعات اجوبة الاستفتائات آیت‌الله سیدعلی خامنه‌ای، رهبر شهید، با پیوند به متن رسمی و توضیح تاریخی بودن آرشیو",
+            "• Replaced generic reflections and life-advice text in Quranic stories with the related Quran verses, Arabic text, exact Persian translation, and surah/ayah references from the offline Quran\n• Distinguished three separate texts: the Balad al-Amin relief supplication, Imam al-Mahdi relief supplication “Ilahi azuma al-bala”, and the Imam's well-being supplication “Allahumma kun liwaliyyik”; corrected the placeholder substitution according to Mafatih\n• Expanded the prayer and ziyarat library with Arabic texts, Persian translations, and source references from Mafatih al-Jinan\n• Added a topic-organized archive index for Martyr Ayatollah Sayyid Ali Khamenei's Ajwibat al-Istifta'at, linking to the official text and identifying it as a historical archive",
+            "• استبدال التأملات العامة في القصص بآيات القرآن ذات الصلة ونصها العربي وترجمتها الفارسية الدقيقة مع مراجع السورة والآية من القرآن دون اتصال\n• التمييز بين ثلاثة أدعية مختلفة للفرج وسلامة الإمام، وتصحيح استبدال عبارة «فلان بن فلان» وفق مفاتيح الجنان\n• توسيع مكتبة الأدعية والزيارات بنصوصها العربية وترجماتها الفارسية مع ذكر المصادر\n• إضافة فهرس موضوعي لأبواب أجوبة الاستفتاءات للسيد علي الخامنئي الشهيد مع رابط النص الرسمي والتنبيه إلى أن الأرشيف تاريخي"
         )
         "0.1.73" -> tr(
             "• قرار گرفتن متن کامل قرآن، ترجمه فارسی و انگلیسی و اطلاعات صفحات و اجزاء درون APK؛ مطالعه قرآن و آیه روزانه بدون اینترنت\n• افزودن متن کامل و ترجمه فارسی ۹ دعای منتخب و زیارت از منبع مفاتیح‌الجنان به‌صورت آفلاین، با نمایش بسم‌الله در ابتدای متن\n• وسط‌چین شدن عنوان و توضیح «کیهان، همراه قرآنی هوشمند» در صفحه دستیار\n• به‌روزرسانی توضیحات تغییرات نسخه بر اساس اصلاحات واقعی هر انتشار",

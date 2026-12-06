@@ -3563,11 +3563,13 @@ private object CalendarDateNotification {
         val solarDay = solarDate.substringBefore("|").trim().ifBlank { solarDate.take(2) }
         val badgeBitmap = dayBadgeBitmap(solarDay, 128, false)
         val notificationBuilder = builder
-            .setSmallIcon(if (android.os.Build.VERSION.SDK_INT >= 23)
-                android.graphics.drawable.Icon.createWithBitmap(dayBadgeBitmap(solarDay, 96, true))
-                else android.R.drawable.ic_menu_my_calendar)
-            .setLargeIcon(badgeBitmap)
-            .setColor(android.graphics.Color.rgb(17, 103, 207))
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(dayBadgeBitmap(solarDay, 96, true)))
+        } else {
+            notificationBuilder.setSmallIcon(android.R.drawable.ic_menu_my_calendar)
+        }
+        notificationBuilder.setLargeIcon(badgeBitmap)
+        notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText("شمسی  |  $solarDate")
             .setStyle(android.app.Notification.BigTextStyle()

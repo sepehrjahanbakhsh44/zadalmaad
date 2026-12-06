@@ -2105,6 +2105,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.78" -> tr(
+            "• تبدیل آیکون‌های خانه، تقویم، درباره ما و بازی در نوار پایین به نمادهای رنگی سه‌بعدی با سایه، برجستگی و طیف‌های روشن و تیره
+• حفظ ساختار و محتوای نسخهٔ ۰٫۱٫۷۷، از جمله داده‌های آفلاین قرآن، ترجمه‌ها، دعاها و زیارت‌ها",
+            "• Redesigned the Home, Calendar, About Us and Games bottom-navigation icons as colorful 3D-style symbols with highlights, depth and soft shadows
+• Preserved the v0.1.77 app content and offline Quran, translations, prayers and ziyarat data",
+            "• تحويل أيقونات الرئيسية والتقويم ومن نحن والألعاب في شريط التنقل السفلي إلى رموز ملونة ثلاثية الأبعاد مع الإضاءة والعمق والظلال الناعمة
+• الحفاظ على محتويات الإصدار 0.1.77 وبيانات القرآن والترجمات والأدعية والزيارات دون اتصال"
+        )
         "0.1.77" -> tr(
             "• اصلاح مسیر ساخت APK؛ شماره نسخه در تنظیمات ساخت، اطلاعات نصب‌شده و صفحه تغییرات روی ۰٫۱٫۷۷ هماهنگ شده است\n• جایگزینی گزینه «کاربری» با «بازی» و افزودن صفحه مستقل و آماده توسعه بازی‌ها؛ منطق بازی پس از دریافت قوانین شما افزوده می‌شود\n• افزودن پنج روایت قرآنی جدید با نمایش متن عربی و ترجمه فارسی آیات و ارجاع دقیق سوره و آیه به‌صورت آفلاین\n• حفظ فهرست ۱۱ فصل و موضوعات احکام و عبادات به‌صورت آفلاین؛ متن کامل استفتائات تا زمان احراز مجوز بازنشر در برنامه کپی نمی‌شود",
             "• Fixed the APK build pipeline so build metadata, installed version and release notes consistently report 0.1.77\n• Replaced the Profile tab with Games and added a dedicated game landing page; gameplay will follow your rules and instructions\n• Added five Quran narratives with exact Arabic verses, Persian translations and references, available offline\n• Kept the 11-chapter Fiqh and Worship index offline; full official Q&A text is not copied into the app without confirmed republication permission",

@@ -1166,10 +1166,17 @@ class MainActivity : Activity() {
             setPadding(0, dp(28), 0, dp(10))
         }, match())
 
-        val selected = label(dhikrOptions[selectedIndex], 21f, navy, true).apply {
+        val selected = label("✧  " + dhikrOptions[selectedIndex] + "    ↕", 19f, navy, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(white, 18, Color.rgb(224, 232, 241))
-            setPadding(dp(16), dp(17), dp(16), dp(17))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.WHITE, Color.rgb(235,245,255))).apply {
+                cornerRadius = dp(19).toFloat()
+                setStroke(dp(1), Color.rgb(205,220,237))
+            }
+            elevation = dp(3).toFloat()
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            isFocusable = true
+            contentDescription = tr("انتخاب ذکر", "Choose remembrance", "اختر الذكر")
         }
         root.addView(selected, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         selected.isClickable = true

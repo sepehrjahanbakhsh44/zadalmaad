@@ -511,25 +511,32 @@ class MainActivity : Activity() {
             elevation = dp(12).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        listOf(Triple("⌂", tr("خانه", "Home", "الرئيسية"), true), Triple("▦", tr("تقویم", "Calendar", "التقويم"), false),
-            Triple("ⓘ", tr("درباره ما", "About us", "من نحن"), false), Triple("🎮", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
+        listOf(
+            Triple("home", tr("خانه", "Home", "الرئيسية"), true),
+            Triple("calendar", tr("تقویم", "Calendar", "التقويم"), false),
+            Triple("about", tr("درباره ما", "About us", "من نحن"), false),
+            Triple("game", tr("بازی", "Games", "الألعاب"), false)
+        ).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 isClickable = true
+                isFocusable = true
                 setOnClickListener {
-                    if (item.second == tr("تقویم", "Calendar", "التقويم")) {
+                    if (item.first == "calendar") {
                         recordUsage("calendar")
                         showCalendarPage()
-                    } else if (item.second == tr("درباره ما", "About us", "من نحن")) {
+                    } else if (item.first == "about") {
                         showAboutPage()
-                    } else if (item.second == tr("بازی", "Games", "الألعاب")) {
+                    } else if (item.first == "game") {
                         showGamePage()
                     }
                 }
             }
-            cell.addView(label(item.first, 22f, if (item.third) blue else muted, true))
-            cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third))
+            cell.addView(navigationIcon(item.first), LinearLayout.LayoutParams(dp(31), dp(31)))
+            cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third).apply {
+                setPadding(0, dp(2), 0, 0)
+            })
             nav.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f))
         }
         root.addView(nav, LinearLayout.LayoutParams(
@@ -2883,6 +2890,92 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
             includeFontPadding = false
         }
+
+    // v0.1.78: compact, colorful 3D-style navigation icons drawn locally.
+    // No external image assets or network requests are needed.
+    private fun navigationIcon(kind: String): View = object : View(this) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            fun fill(color: Int, radius: Float = 0f, shadow: Boolean = false) {
+                p.shader = null; p.style = Paint.Style.FILL; p.color = color
+                p.clearShadowLayer()
+                if (shadow) p.setShadowLayer(4f, 1f, 4f, Color.argb(75, 12, 31, 65))
+            }
+            fun gradient(top: Int, bottom: Int) {
+                p.clearShadowLayer(); p.style = Paint.Style.FILL
+                p.shader = android.graphics.LinearGradient(8f, 5f, 52f, 58f, top, bottom, android.graphics.Shader.TileMode.CLAMP)
+            }
+            fun path(points: Array<Pair<Float, Float>>) {
+                val shape = Path()
+                shape.moveTo(points[0].first, points[0].second)
+                for (i in 1 until points.size) shape.lineTo(points[i].first, points[i].second)
+                shape.close()
+                canvas.drawPath(shape, p)
+            }
+            // Soft contact shadow anchors each raised icon.
+            fill(Color.argb(35, 18, 38, 68))
+            canvas.drawOval(9f, 53f, 56f, 62f, p)
+            when (kind) {
+                "home" -> {
+                    gradient(Color.rgb(255, 190, 75), Color.rgb(218, 91, 39)); p.setShadowLayer(4f, 1f, 3f, Color.argb(80,0,0,0))
+                    path(arrayOf(8f to 29f, 31f to 8f, 55f to 29f, 49f to 35f, 31f to 19f, 14f to 35f))
+                    p.shader = null; p.clearShadowLayer()
+                    gradient(Color.rgb(91, 190, 255), Color.rgb(25, 99, 205))
+                    path(arrayOf(15f to 30f, 31f to 16f, 48f to 30f, 48f to 50f, 15f to 50f))
+                    fill(Color.rgb(15, 67, 145)); canvas.drawRoundRect(27f, 34f, 37f, 50f, 3f, 3f, p)
+                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(19f, 34f, 25f, 41f, 1.5f, 1.5f, p)
+                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(39f, 34f, 44f, 41f, 1.5f, 1.5f, p)
+                    fill(Color.argb(100,255,255,255)); p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+                    canvas.drawLine(18f, 31f, 31f, 20f, p); canvas.drawLine(31f,20f,44f,31f,p)
+                }
+                "calendar" -> {
+                    gradient(Color.rgb(255, 117, 112), Color.rgb(185, 43, 71)); p.setShadowLayer(4f,1f,3f,Color.argb(75,0,0,0))
+                    canvas.drawRoundRect(9f, 15f, 55f, 54f, 8f, 8f, p)
+                    p.shader = null; p.clearShadowLayer()
+                    gradient(Color.rgb(255, 222, 125), Color.rgb(239, 145, 55))
+                    canvas.drawRoundRect(9f, 12f, 55f, 30f, 7f, 7f, p)
+                    fill(Color.rgb(255, 249, 225)); canvas.drawRoundRect(14f, 28f, 50f, 49f, 4f, 4f, p)
+                    fill(Color.rgb(211, 69, 76))
+                    for (x in listOf(21f,32f,43f)) canvas.drawRoundRect(x-2f, 5f, x+2f, 20f, 2f, 2f, p)
+                    for (y in listOf(34f,42f)) for (x in listOf(22f,32f,42f)) {
+                        fill(if (x == 32f && y == 42f) Color.rgb(245,157,48) else Color.rgb(111,166,218))
+                        canvas.drawRoundRect(x-2.5f,y-2.5f,x+2.5f,y+2.5f,2f,2f,p)
+                    }
+                    fill(Color.argb(90,255,255,255)); canvas.drawRoundRect(14f,29f,50f,32f,2f,2f,p)
+                }
+                "about" -> {
+                    fill(Color.rgb(15, 73, 139), 0f, true); canvas.drawCircle(32f,32f,25f,p)
+                    gradient(Color.rgb(115, 214, 255), Color.rgb(30, 104, 198)); p.setShadowLayer(3f,1f,3f,Color.argb(70,0,0,0))
+                    canvas.drawCircle(31f,29f,22f,p)
+                    fill(Color.rgb(255, 221, 130)); canvas.drawCircle(31f,29f,15f,p)
+                    fill(Color.rgb(32, 99, 166)); canvas.drawCircle(31f,29f,12f,p)
+                    fill(Color.WHITE); canvas.drawRoundRect(28.5f,27f,33.5f,39f,2.5f,2.5f,p)
+                    canvas.drawCircle(31f,21f,2.8f,p)
+                    fill(Color.argb(110,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                    canvas.drawArc(13f,10f,51f,48f,205f,105f,false,p)
+                }
+                "game" -> {
+                    gradient(Color.rgb(142, 236, 171), Color.rgb(30, 151, 111)); p.setShadowLayer(4f,1f,3f,Color.argb(80,0,0,0))
+                    val body = Path().apply {
+                        moveTo(18f,20f); quadTo(9f,20f,7f,31f); lineTo(4f,45f); quadTo(3f,55f,13f,54f)
+                        lineTo(23f,44f); lineTo(41f,44f); lineTo(51f,54f); quadTo(61f,55f,60f,45f)
+                        lineTo(57f,31f); quadTo(55f,20f,46f,20f); close()
+                    }
+                    canvas.drawPath(body,p); p.shader=null; p.clearShadowLayer()
+                    fill(Color.rgb(16, 105, 83)); canvas.drawRoundRect(14f,30f,30f,34f,2f,2f,p); canvas.drawRoundRect(20f,24f,24f,40f,2f,2f,p)
+                    fill(Color.rgb(255, 231, 123)); canvas.drawCircle(43f,30f,4f,p)
+                    fill(Color.rgb(255, 117, 111)); canvas.drawCircle(50f,37f,3.5f,p)
+                    fill(Color.argb(100,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                    canvas.drawArc(8f,19f,55f,54f,195f,145f,false,p)
+                }
+            }
+            canvas.restore()
+        }
+    }
 
     private fun actionIcon(symbol: String, description: String, action: () -> Unit) =
         label(symbol, 24f, white, true).apply {

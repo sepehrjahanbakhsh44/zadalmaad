@@ -2575,6 +2575,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.85" -> tr(
+            "• نمایش عدد روز شمسی به‌جای شکلک در نشان دایره‌ای آبی اعلان و نمایش تاریخ به ترتیب روز | ماه | سال، مانند ۱۶ | آذر | ۱۴۰۵",
+            "• Replaced the notification symbol with the Solar Hijri day number in a blue circular badge and formatted the date as day | month | year",
+            "• استبدال رمز الإشعار برقم اليوم الشمسي داخل دائرة زرقاء، وتنسيق التاريخ بالترتيب يوم | شهر | سنة"
+        )
         "0.1.84" -> tr(
             "• نمایش صفحهٔ حرفه‌ای معرفی اعلان و درخواست مجوز بلافاصله پس از صفحهٔ خوش‌آمدگویی؛ امکان فعال‌سازی یا رد درخواست",
             "• Added a polished notification-permission introduction immediately after the welcome screen, with enable and not-now actions",
@@ -3504,7 +3509,7 @@ private object CalendarDateNotification {
         val weekday = android.icu.text.SimpleDateFormat("EEEE", solarLocale).apply {
             timeZone = android.icu.util.TimeZone.getDefault()
         }.format(today)
-        val solarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", solarLocale).apply {
+        val solarDate = android.icu.text.SimpleDateFormat("d|MMMM|yyyy", solarLocale).apply {
             timeZone = android.icu.util.TimeZone.getDefault()
         }.format(today)
         val lunarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", lunarLocale).apply {
@@ -3514,7 +3519,32 @@ private object CalendarDateNotification {
             val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
             return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
         }
-        return Triple(weekday, faDigits(solarDate), faDigits(lunarDate))
+        return Triple(weekday, faDigits(solarDate).replace("|", " | "), faDigits(lunarDate))
+    }
+
+    private fun dayBadgeBitmap(day: String, size: Int, notificationMask: Boolean): android.graphics.Bitmap {
+        val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val center = size / 2f
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.FILL
+        }
+        paint.color = if (notificationMask) android.graphics.Color.WHITE else android.graphics.Color.rgb(17, 103, 207)
+        canvas.drawCircle(center, center, size * 0.47f, paint)
+        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        paint.textSize = if (day.length >= 2) size * 0.39f else size * 0.48f
+        val metrics = paint.fontMetrics
+        val baseline = center - (metrics.ascent + metrics.descent) / 2f
+        if (notificationMask) {
+            paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+            canvas.drawText(day, center, baseline, paint)
+            paint.xfermode = null
+        } else {
+            paint.color = android.graphics.Color.WHITE
+            canvas.drawText(day, center, baseline, paint)
+        }
+        return bitmap
     }
 
     private fun postToday(context: android.content.Context) {
@@ -3530,8 +3560,13 @@ private object CalendarDateNotification {
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
         val details = "تاریخ شمسی\n$solarDate\nتاریخ قمری\n$lunarDate"
+        val solarDay = solarDate.substringBefore("|").trim().ifBlank { solarDate.take(2) }
+        val badgeBitmap = dayBadgeBitmap(solarDay, 128, false)
         val notificationBuilder = builder
-            .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
+            .setSmallIcon(if (android.os.Build.VERSION.SDK_INT >= 23)
+                android.graphics.drawable.Icon.createWithBitmap(dayBadgeBitmap(solarDay, 96, true))
+                else android.R.drawable.ic_menu_my_calendar)
+            .setLargeIcon(badgeBitmap)
             .setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText("شمسی  |  $solarDate")

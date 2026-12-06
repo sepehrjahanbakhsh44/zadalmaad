@@ -82,6 +82,57 @@ class MainActivity : Activity() {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
         showSplash()
+        activateDailyCalendarNotification()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            CalendarDateNotification.schedule(this)
+        } else {
+            CalendarDateNotification.cancel(this)
+        }
+    }
+
+    private fun activateDailyCalendarNotification() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+            return
+        }
+        CalendarDateNotification.schedule(this)
+        if (Build.VERSION.SDK_INT >= 31) {
+            val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
+            if (!alarmManager.canScheduleExactAlarms()) {
+                val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+                if (!prefs.getBoolean("calendar_exact_alarm_prompted", false)) {
+                    prefs.edit().putBoolean("calendar_exact_alarm_prompted", true).apply()
+                    AlertDialog.Builder(this)
+                        .setTitle("فعال‌سازی اعلان دقیق ساعت ۶")
+                        .setMessage("برای نمایش اعلان تقویم دقیقاً ساعت ۶ صبح، اجازهٔ زمان‌بندی هشدار دقیق را هم فعال کنید. در صورت رد کردن، اعلان با زمان‌بندی تقریبی سیستم نمایش داده می‌شود.")
+                        .setPositiveButton("فعال‌سازی") { _, _ ->
+                            try {
+                                startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                            } catch (_: Exception) { }
+                        }
+                        .setNegativeButton("فعلاً نه", null)
+                        .show()
+                }
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 8301) {
+            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                activateDailyCalendarNotification()
+            } else {
+                CalendarDateNotification.cancel(this)
+            }
+        }
     }
 
     override fun setContentView(view: View) {
@@ -2407,6 +2458,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.83" -> tr(
+            "• افزودن اعلان ثابت تقویم زادالمعاد شامل تاریخ شمسی، تاریخ قمری و نام روز؛ به‌روزرسانی روزانه ساعت ۶ صبح و فعال‌سازی پس از اعطای مجوز اعلان",
+            "• Added a persistent Zad Al-Maad calendar notification with Solar Hijri date, lunar date and weekday; daily update at 6 AM after notification permission is granted",
+            "• إضافة إشعار تقويم ثابت لزاد المعاد يتضمن التاريخ الشمسي والقمري واسم اليوم، مع تحديث يومي الساعة السادسة صباحاً بعد منح إذن الإشعارات"
+        )
+
         "0.1.82" -> tr(
             "• به‌روزرسانی عنوان صاحب اثر در بخش احکام و عبادات به «امام شهید آیت‌الله العظمی سیدعلی حسینی خامنه‌ای»\n• اصلاح بازگشت در احکام و عبادات تا از صفحه موضوعات به فهرست فصل‌ها و سپس به صفحه اصلی برگردد\n• افزودن پیام اختصاصی محمد یاسین جان به صفحه بازی",
             "• Updated the attribution in Rulings & Worship to “Martyr Imam Grand Ayatollah Sayyid Ali Hosseini Khamenei”\n• Fixed Back navigation in Rulings & Worship to return from a chapter to the chapter list before Home\n• Added a dedication to Mohammad Yasin on the Games page",
@@ -3218,4 +3275,143 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             setOnClickListener { action() }
         }
+}
+
+/**
+ * Posts one ongoing calendar notification and keeps its daily 06:00 alarm alive.
+ * Notification permission is mandatory; exact-alarm access is optional and an
+ * inexact idle-safe fallback is used when Android does not grant it.
+ */
+private object CalendarDateNotification {
+    private const val CHANNEL_ID = "zad_almaad_daily_calendar"
+    private const val NOTIFICATION_ID = 8301
+    private const val REQUEST_CODE = 8301
+    private const val ACTION_DAILY = "ir.sepehr.zadalmaad.ACTION_DAILY_CALENDAR"
+
+    fun schedule(context: android.content.Context) {
+        if (!notificationsAllowed(context)) {
+            cancel(context)
+            return
+        }
+        createChannel(context)
+        postToday(context)
+        val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        val pending = alarmPendingIntent(context)
+        alarmManager.cancel(pending)
+        val next = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 6)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_YEAR, 1)
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 31 && alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
+        } else if (android.os.Build.VERSION.SDK_INT >= 23) {
+            alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
+        } else {
+            alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
+        }
+    }
+
+    fun cancel(context: android.content.Context) {
+        val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        alarmManager.cancel(alarmPendingIntent(context))
+        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.cancel(NOTIFICATION_ID)
+    }
+
+    private fun notificationsAllowed(context: android.content.Context): Boolean =
+        android.os.Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun alarmPendingIntent(context: android.content.Context): android.app.PendingIntent {
+        val intent = android.content.Intent(context, CalendarDateAlarmReceiver::class.java).setAction(ACTION_DAILY)
+        val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+            if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+        return android.app.PendingIntent.getBroadcast(context, REQUEST_CODE, intent, flags)
+    }
+
+    private fun createChannel(context: android.content.Context) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            val channel = android.app.NotificationChannel(
+                CHANNEL_ID, "تقویم روزانه زادالمعاد", android.app.NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "نمایش ثابت تاریخ شمسی و قمری هر روز ساعت ۶ صبح"
+                setShowBadge(false)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun dateLines(): Pair<String, String> {
+        if (android.os.Build.VERSION.SDK_INT < 24) {
+            val gregorian = java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.getDefault()).format(java.util.Date())
+            return Pair("امروز", "تاریخ: $gregorian")
+        }
+        val today = java.util.Date()
+        val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
+        val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
+        val solar = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("fa_IR@calendar=persian")).apply { time = today }
+        val lunar = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura")).apply { time = today }
+        val weekday = java.text.SimpleDateFormat("EEEE", java.util.Locale("fa", "IR")).format(today)
+        fun digits(value: String): String {
+            val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+            return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
+        }
+        val solarText = digits("${solar.get(android.icu.util.Calendar.DAY_OF_MONTH)} ${solarNames[solar.get(android.icu.util.Calendar.MONTH)]} ${solar.get(android.icu.util.Calendar.YEAR)}")
+        val lunarText = digits("${lunar.get(android.icu.util.Calendar.DAY_OF_MONTH)} ${lunarNames[lunar.get(android.icu.util.Calendar.MONTH)]} ${lunar.get(android.icu.util.Calendar.YEAR)}")
+        return Pair(weekday, "شمسی: $solarText  |  قمری: $lunarText")
+    }
+
+    private fun postToday(context: android.content.Context) {
+        if (!notificationsAllowed(context)) return
+        val (weekday, dates) = dateLines()
+        val openApp = android.app.PendingIntent.getActivity(
+            context, 8302,
+            android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0
+        )
+        val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
+            android.app.Notification.Builder(context, CHANNEL_ID)
+        else android.app.Notification.Builder(context)
+        val notification = builder
+            .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
+            .setContentTitle("زادالمعاد | $weekday")
+            .setContentText(dates)
+            .setStyle(android.app.Notification.BigTextStyle().bigText(dates))
+            .setContentIntent(openApp)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setCategory(android.app.Notification.CATEGORY_REMINDER)
+            .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+            .setPriority(android.app.Notification.PRIORITY_LOW)
+            .build()
+        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.notify(NOTIFICATION_ID, notification)
+    }
+}
+
+class CalendarDateAlarmReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
+        CalendarDateNotification.schedule(context)
+    }
+}
+
+class CalendarDateBootReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
+        val action = intent?.action ?: return
+        if (action == android.content.Intent.ACTION_BOOT_COMPLETED ||
+            action == android.content.Intent.ACTION_MY_PACKAGE_REPLACED ||
+            action == android.content.Intent.ACTION_TIME_CHANGED ||
+            action == android.content.Intent.ACTION_TIMEZONE_CHANGED ||
+            action == android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+            CalendarDateNotification.schedule(context)
+        }
+    }
 }

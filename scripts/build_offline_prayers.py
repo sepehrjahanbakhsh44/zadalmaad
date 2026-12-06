@@ -95,7 +95,7 @@ for display, source_title, source_label, source_url in targets:
     # the placeholder "فلان بن فلان", followed by the explicit replacement.
     # Join them and remove the placeholder so the displayed invocation is complete.
     if source_title == "اعمال مخصوصه شب بیست و سوم":
-        placeholder_pattern = r"ف[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ا[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*\\s+ب[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*\\s+ف[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ا[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*"
+        placeholder_pattern = r"ف[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ا[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*\s+ب[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*\s+ف[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ا[\u064B-\u065F\u0670]*ن[\u064B-\u065F\u0670]*"
         for index, line in enumerate(lines):
             if re.search(placeholder_pattern, line["ar"]) and index + 1 < len(lines):
                 following = lines[index + 1]

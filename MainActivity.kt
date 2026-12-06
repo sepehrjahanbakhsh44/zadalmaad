@@ -119,7 +119,7 @@ class MainActivity : Activity() {
                     }
                     canvas.drawPath(crescent, paint)
                 } else {
-                    paint.strokeWidth = dp(1.7).toFloat()
+                    paint.strokeWidth = 1.7f * resources.displayMetrics.density
                     paint.style = Paint.Style.STROKE
                     for (i in 0 until 8) {
                         val angle = Math.PI * i / 4.0

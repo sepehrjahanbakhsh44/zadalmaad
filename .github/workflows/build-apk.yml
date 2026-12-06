@@ -248,13 +248,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100081
-                  versionName = "0.1.81"
+                  versionCode = 100082
+                  versionName = "0.1.82"
               }
           }
           EOF
-          grep -q 'versionCode = 100081' app/build.gradle.kts
-          grep -q 'versionName = "0.1.81"' app/build.gradle.kts
+          grep -q 'versionCode = 100082' app/build.gradle.kts
+          grep -q 'versionName = "0.1.82"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -277,3 +277,5 @@ jobs:
 # v0.1.78 colorful navigation icons build; reuse this branch's original signing cache.
 
 # Build APK v0.1.81: lazy-load fiqh chapters and answers to prevent UI freezes.
+
+# Build APK v0.1.82: update martyr imam attribution, worship back navigation and Mohammad Yasin dedication.

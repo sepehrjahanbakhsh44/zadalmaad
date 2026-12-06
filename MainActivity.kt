@@ -94,8 +94,28 @@ class MainActivity : Activity() {
         else CalendarDateNotification.cancel(this)
     }
 
+    private fun ensureExactMidnightAccess() {
+        if (Build.VERSION.SDK_INT < 31) return
+        val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
+        if (alarmManager.canScheduleExactAlarms()) return
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (prefs.getBoolean("calendar_exact_midnight_prompted", false)) return
+        prefs.edit().putBoolean("calendar_exact_midnight_prompted", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle("به‌روزرسانی دقیق در نیمه‌شب")
+            .setMessage("برای به‌روزرسانی اعلان دقیقاً ساعت ۰۰:۰۰، دسترسی «هشدارها و یادآورها» را فعال کنید. اگر این دسترسی را ندهید، اندروید از زمان‌بندی تقریبی استفاده می‌کند.")
+            .setPositiveButton("رفتن به تنظیمات") { _, _ ->
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                } catch (_: Exception) { }
+            }
+            .setNegativeButton("فعلاً نه", null)
+            .show()
+    }
+
     private fun showNotificationPermissionIntroThenHome() {
         if (hasCalendarNotificationPermission()) {
+            ensureExactMidnightAccess()
             CalendarDateNotification.schedule(this)
             showHome()
         } else if (getSharedPreferences("app_settings", MODE_PRIVATE)
@@ -187,6 +207,7 @@ class MainActivity : Activity() {
                 if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
                     requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
                 } else {
+                    ensureExactMidnightAccess()
                     CalendarDateNotification.schedule(this@MainActivity)
                     showHome()
                 }
@@ -213,8 +234,10 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 8301) {
-            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                ensureExactMidnightAccess()
                 CalendarDateNotification.schedule(this)
+            }
             else CalendarDateNotification.cancel(this)
             showHome()
         }

@@ -458,7 +458,7 @@ class MainActivity : Activity() {
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     setPadding(dp(4), dp(8), dp(4), dp(8))
                 }, LinearLayout.LayoutParams(-1, -1))
-                val p = LinearLayout.LayoutParams(0, dp(144), 1f).apply {
+                val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
                 row.addView(card, p)
@@ -659,15 +659,16 @@ class MainActivity : Activity() {
             isFocusable = true
         }
         root.addView(quranSearch, LinearLayout.LayoutParams(-1, dp(40)).apply { bottomMargin = dp(8) })
-        val surahBanner = label("", 22f, Color.rgb(45, 37, 26), true).apply {
+        val surahBanner = label("", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             typeface = quranArabicTypeface
             setPadding(dp(12), dp(13), dp(12), dp(13))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(31, 82, 143), Color.rgb(225, 190, 112), Color.rgb(31, 82, 143))).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174), Color.rgb(7, 48, 105))).apply {
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(2), Color.rgb(196, 158, 79))
+                setStroke(dp(2), Color.rgb(205, 164, 79))
             }
+            elevation = dp(3).toFloat()
         }
         root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(66)).apply { bottomMargin = dp(10) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
@@ -722,7 +723,10 @@ class MainActivity : Activity() {
             }
             elevation = dp(3).toFloat()
         }
-        body.addView(pageFooter, match())
+        body.addView(pageFooter, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER
+            topMargin = dp(12)
+        })
         val navigation = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER

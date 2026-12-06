@@ -2,6 +2,9 @@ name: Build ZadAlMaad APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - version-0.1.52-home-robot-smaller-centered-text
   push:
     branches:
       - main
@@ -76,7 +79,14 @@ jobs:
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
-          cat > app/build.gradle.kts <<'EOF'
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            VERSION_CODE=100085
+            VERSION_NAME=0.1.85
+          else
+            VERSION_CODE=100080
+            VERSION_NAME=0.1.80
+          fi
+          cat > app/build.gradle.kts <<EOF
           plugins {
               id("com.android.application")
               id("org.jetbrains.kotlin.android")
@@ -109,11 +119,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100080
-                  versionName = "0.1.80"
+                  versionCode = ${VERSION_CODE}
+                  versionName = "${VERSION_NAME}"
               }
           }
           EOF
+          grep -q "versionCode = ${VERSION_CODE}" app/build.gradle.kts
+          grep -q "versionName = \"${VERSION_NAME}\"" app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

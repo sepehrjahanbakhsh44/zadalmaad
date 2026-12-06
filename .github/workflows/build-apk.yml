@@ -9,6 +9,7 @@ on:
       - version-78
       - version-79
       - version-0.1.52-home-robot-smaller-centered-text
+      - version-0.1.85-colorful-navigation-icons
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -109,8 +110,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100080
-                  versionName = "0.1.80"
+                  versionCode = 100085
+                  versionName = "0.1.85"
               }
           }
           EOF

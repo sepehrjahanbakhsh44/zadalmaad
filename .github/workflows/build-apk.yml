@@ -13,6 +13,7 @@ on:
       - version-0.1.72-prayers-navigation-quran-header
       - version-0.1.73-release-notes-assistant-prayers
       - version-0.1.77-offline-game-stories-version
+      - version-0.1.80-colorful-bottom-icons
       - version-0.1.54-ui-polish
 
 concurrency:
@@ -241,13 +242,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100077
-                  versionName = "0.1.77"
+                  versionCode = 100080
+                  versionName = "0.1.80"
               }
           }
           EOF
-          grep -q 'versionCode = 100077' app/build.gradle.kts
-          grep -q 'versionName = "0.1.77"' app/build.gradle.kts
+          grep -q 'versionCode = 100080' app/build.gradle.kts
+          grep -q 'versionName = "0.1.80"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -260,6 +261,8 @@ jobs:
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
 # Build v0.1.47 release with assistant robot artwork
+
+# Build APK v0.1.80 with colorful 2D home, calendar and about navigation icons
 
 # Build APK with premium home cards and dedicated Quran Arabic typography
 

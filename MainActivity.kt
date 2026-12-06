@@ -831,14 +831,6 @@ class MainActivity : Activity() {
                 }
             }
         }
-        previous.setOnClickListener {
-            if (currentPage > 1) locateByQuranIndex("page", currentPage - 1)
-            else toast(tr("ابتدای قرآن هستید.", "You are at the beginning of the Quran.", "أنت في بداية القرآن."))
-        }
-        next.setOnClickListener {
-            if (currentPage < 604) locateByQuranIndex("page", currentPage + 1)
-            else toast(tr("به پایان قرآن رسیده‌اید.", "You have reached the end of the Quran.", "لقد وصلت إلى نهاية القرآن."))
-        }
         fun locateByQuranIndex(kind: String, number: Int) {
             val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }
             if (!valid) { toast(when (kind) { "page" -> "شماره صفحه باید بین ۱ تا ۶۰۴ باشد"; "juz" -> "شماره جزء باید بین ۱ تا ۳۰ باشد"; else -> "شماره حزب باید بین ۱ تا ۶۰ باشد" }); return }
@@ -868,6 +860,14 @@ class MainActivity : Activity() {
                     }
                 } catch (_: Exception) { runOnUiThread { progress.dismiss(); toast("دریافت محل قرآن ممکن نشد؛ اتصال اینترنت را بررسی کنید.") } }
             }.start()
+        }
+        previous.setOnClickListener {
+            if (currentPage > 1) locateByQuranIndex("page", currentPage - 1)
+            else toast(tr("ابتدای قرآن هستید.", "You are at the beginning of the Quran.", "أنت في بداية القرآن."))
+        }
+        next.setOnClickListener {
+            if (currentPage < 604) locateByQuranIndex("page", currentPage + 1)
+            else toast(tr("به پایان قرآن رسیده‌اید.", "You have reached the end of the Quran.", "لقد وصلت إلى نهاية القرآن."))
         }
         fun showSurahPicker() {
             val panel = LinearLayout(this).apply {

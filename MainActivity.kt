@@ -739,128 +739,167 @@ class MainActivity : Activity() {
         navigation.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(5) })
         root.addView(navigation, match())
         lateinit var render: () -> Unit
-        fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
-            surah = number.coerceIn(1, 114)
-            ayah = 0
-            surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
-            surahBanner.text = "۞     " + surahNames[surah - 1] + "     ۞"
-            val cached = cache.getString("surah_${language}_$surah", null)
-            if (cached != null) {
-                try { ayat = org.json.JSONArray(cached); ayah = if (startAtAyah >= 0) startAtAyah.coerceIn(0, ayat.length() - 1) else if (startAtEnd) ayat.length() - 1 else 0; render(); return }
-                catch (_: Exception) { cache.edit().remove("surah_$surah").apply() }
+        var pageAyahs = org.json.JSONArray()
+        var pageRequestId = 0
+        val pageTranslationMap = HashMap<String, String>()
+        fun renderPage() {
+            if (pageAyahs.length() == 0) return
+            val arabicPage = android.text.SpannableStringBuilder()
+            val translationPage = StringBuilder()
+            var firstSurah = 0
+            var firstAyah = 0
+            var lastSurah = 0
+            var lastAyah = 0
+            for (i in 0 until pageAyahs.length()) {
+                val item = pageAyahs.getJSONObject(i)
+                val surahObject = item.optJSONObject("surah")
+                val surahNumber = surahObject?.optInt("number", 0) ?: 0
+                val ayahNumber = item.optInt("numberInSurah", 0)
+                if (i == 0) { firstSurah = surahNumber; firstAyah = ayahNumber }
+                lastSurah = surahNumber
+                lastAyah = ayahNumber
+                if (i > 0) arabicPage.append("   ")
+                arabicPage.append(item.optString("text"))
+                val markerStart = arabicPage.length
+                arabicPage.append("  ۝").append(persianDigits(ayahNumber.toString())).append("  ")
+                val markerEnd = arabicPage.length
+                arabicPage.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(177, 133, 48)),
+                    markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.82f),
+                    markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val key = "$surahNumber:$ayahNumber"
+                val translated = pageTranslationMap[key].orEmpty()
+                if (language != "ar" && translated.isNotBlank()) {
+                    if (translationPage.isNotEmpty()) translationPage.append("\n\n")
+                    val name = surahObject?.optString("name", "") ?: ""
+                    translationPage.append(persianDigits(name + "، " + ayahNumber)).append(" ـ ").append(translated)
+                }
             }
-            arabic.text = tr("در حال دریافت آیات...", "Loading verses...", "جارٍ تحميل الآيات...")
+            arabic.text = arabicPage
+            translation.text = translationPage.toString()
+            translation.visibility = if (translation.text.isBlank()) View.GONE else View.VISIBLE
+            reference.text = if (firstSurah == lastSurah)
+                persianDigits(surahNames[firstSurah - 1] + "  •  " + tr("آیات", "Ayahs", "آيات") + " " + firstAyah + "–" + lastAyah)
+            else
+                persianDigits(surahNames[firstSurah - 1] + " " + firstAyah + "  تا  " + surahNames[lastSurah - 1] + " " + lastAyah)
+            pageFooter.text = "۞  " + tr("صفحهٔ ", "Page ", "صفحة ") + persianDigits(currentPage.toString()) + "  ۞"
+            previous.isEnabled = currentPage > 1
+            next.isEnabled = currentPage < 604
+            previous.alpha = if (previous.isEnabled) 1f else 0.4f
+            next.alpha = if (next.isEnabled) 1f else 0.4f
+            scroll.post { scroll.scrollTo(0, 0) }
+        }
+        fun loadMushafPage(number: Int) {
+            if (number !in 1..604) return
+            currentPage = number
+            pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
+            arabic.text = tr("در حال دریافت صفحه مصحف...", "Loading Mushaf page...", "جارٍ تحميل صفحة المصحف...")
             translation.text = ""
             reference.text = ""
-            previous.isEnabled = false
-            next.isEnabled = false
-            val key = if (language == "en") "english_rwwad" else "persian_ih"
+            pageFooter.text = ""
+            previous.isEnabled = number > 1
+            next.isEnabled = number < 604
+            val requestId = ++pageRequestId
             Thread {
-                var connection: java.net.HttpURLConnection? = null
                 try {
-                    val url = java.net.URL("https://quranenc.com/api/v1/translation/sura/" + key + "/" + surah)
-                    connection = (url.openConnection() as java.net.HttpURLConnection).apply {
-                        connectTimeout = 15000
-                        readTimeout = 20000
-                        requestMethod = "GET"
-                        setRequestProperty("User-Agent", "ZadAlMaad/0.1.43")
+                    val pageUrl = URL("https://api.alquran.cloud/v1/page/$number/quran-uthmani")
+                    val pageConnection = (pageUrl.openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15000; readTimeout = 20000; requestMethod = "GET"
                     }
-                    val json = org.json.JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
-                    val result = json.getJSONArray("result")
-                    cache.edit().putString("surah_${language}_$surah", result.toString()).apply()
+                    val pageJson = JSONObject(pageConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    pageConnection.disconnect()
+                    val data = pageJson.optJSONObject("data") ?: throw Exception("Missing page data")
+                    val verses = data.optJSONArray("ayahs") ?: throw Exception("Missing page ayahs")
+                    val translations = HashMap<String, String>()
+                    val surahNumbers = (0 until verses.length()).mapNotNull {
+                        verses.optJSONObject(it)?.optJSONObject("surah")?.optInt("number", 0)
+                    }.filter { it in 1..114 }.distinct()
+                    val translationKey = if (language == "en") "english_rwwad" else "persian_ih"
+                    if (language != "ar") {
+                        for (surahNumber in surahNumbers) {
+                            var translatedSurah: org.json.JSONArray? = null
+                            val cached = cache.getString("surah_\${language}_$surahNumber", null)
+                            if (cached != null) {
+                                try { translatedSurah = org.json.JSONArray(cached) } catch (_: Exception) { }
+                            }
+                            if (translatedSurah == null) {
+                                val translationUrl = URL("https://quranenc.com/api/v1/translation/sura/$translationKey/$surahNumber")
+                                val translationConnection = (translationUrl.openConnection() as HttpURLConnection).apply {
+                                    connectTimeout = 12000; readTimeout = 18000; requestMethod = "GET"
+                                }
+                                val translationJson = JSONObject(translationConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                                translationConnection.disconnect()
+                                translatedSurah = translationJson.optJSONArray("result") ?: org.json.JSONArray()
+                                cache.edit().putString("surah_\${language}_$surahNumber", translatedSurah.toString()).apply()
+                            }
+                            for (i in 0 until translatedSurah.length()) {
+                                val verse = translatedSurah.optJSONObject(i) ?: continue
+                                val verseNumber = verse.optString("aya")
+                                val translation = verse.optString("translation")
+                                if (verseNumber.isNotBlank()) translations["$surahNumber:$verseNumber"] = translation
+                            }
+                        }
+                    }
                     runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage) { ayat = result; ayah = if (startAtAyah >= 0) startAtAyah.coerceIn(0, result.length() - 1) else if (startAtEnd) result.length() - 1 else 0; render() }
+                        if (!isFinishing && showingQuickAccessPage && requestId == pageRequestId) {
+                            pageAyahs = verses
+                            pageTranslationMap.clear()
+                            pageTranslationMap.putAll(translations)
+                            val first = verses.optJSONObject(0)
+                            val firstSurahNumber = first?.optJSONObject("surah")?.optInt("number", 1) ?: 1
+                            surah = firstSurahNumber.coerceIn(1, 114)
+                            surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
+                            surahBanner.text = "۞     " + surahNames[surah - 1] + "     ۞"
+                            val firstJuz = first?.optInt("juz", 1) ?: 1
+                            if (firstJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(firstJuz.toString()) + "   ↕"
+                            renderPage()
+                        }
                     }
                 } catch (_: Exception) {
                     runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage) {
-                            arabic.text = tr("دریافت آیات ممکن نشد. اتصال اینترنت را بررسی و دوباره سوره را انتخاب کنید.",
-                                "Could not load verses. Check your internet connection and select the surah again.",
-                                "تعذر تحميل الآيات. تحقق من اتصال الإنترنت ثم اختر السورة مجدداً.")
+                        if (!isFinishing && showingQuickAccessPage && requestId == pageRequestId) {
+                            arabic.text = tr("دریافت صفحه قرآن ممکن نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.",
+                                "Could not load this Quran page. Check your internet connection and try again.",
+                                "تعذر تحميل صفحة القرآن. تحقق من اتصال الإنترنت وحاول مجدداً.")
                             translation.text = ""
                         }
                     }
-                } finally { connection?.disconnect() }
+                }
             }.start()
         }
-        fun syncQuranPosition() {
-            if (ayat.length() == 0) return
-            val selectedSurah = surah
-            val selectedAyah = ayat.optJSONObject(ayah)?.optString("aya")?.toIntOrNull() ?: (ayah + 1)
+        fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
+            surah = number.coerceIn(1, 114)
+            surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
+            surahBanner.text = "۞     " + surahNames[surah - 1] + "     ۞"
+            arabic.text = tr("در حال یافتن صفحه سوره...", "Finding surah page...", "جارٍ تحديد صفحة السورة...")
+            translation.text = ""
             Thread {
                 try {
-                    val url = URL("https://api.alquran.cloud/v1/ayah/$selectedSurah:$selectedAyah/quran-uthmani")
+                    val url = URL("https://api.alquran.cloud/v1/surah/$surah/quran-uthmani")
                     val connection = (url.openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 10000; readTimeout = 12000; requestMethod = "GET"
+                        connectTimeout = 15000; readTimeout = 20000; requestMethod = "GET"
                     }
-                    val data = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }).optJSONObject("data")
+                    val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
                     connection.disconnect()
-                    val foundPage = data?.optInt("page", 0) ?: 0
-                    val foundJuz = data?.optInt("juz", 0) ?: 0
+                    val verses = json.optJSONObject("data")?.optJSONArray("ayahs") ?: throw Exception("Missing surah ayahs")
+                    val index = when {
+                        startAtAyah >= 0 -> startAtAyah.coerceIn(0, verses.length() - 1)
+                        startAtEnd -> verses.length() - 1
+                        else -> 0
+                    }
+                    val pageNumber = verses.optJSONObject(index)?.optInt("page", 1) ?: 1
                     runOnUiThread {
-                        if (!isFinishing && showingQuickAccessPage && surah == selectedSurah) {
-                            if (foundPage in 1..604) {
-                                currentPage = foundPage
-                                pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(foundPage.toString()) + "   ↕"
-                                previous.isEnabled = currentPage > 1
-                                next.isEnabled = currentPage < 604
-                                previous.alpha = if (previous.isEnabled) 1f else 0.4f
-                                next.alpha = if (next.isEnabled) 1f else 0.4f
-                            }
-                            if (foundJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(foundJuz.toString()) + "   ↕"
-                        }
+                        if (!isFinishing && showingQuickAccessPage) loadMushafPage(pageNumber)
                     }
-                } catch (_: Exception) { }
+                } catch (_: Exception) {
+                    runOnUiThread {
+                        if (!isFinishing && showingQuickAccessPage)
+                            arabic.text = tr("یافتن صفحه سوره ممکن نشد. اتصال اینترنت را بررسی کنید.",
+                                "Could not find the surah page. Check your internet connection.",
+                                "تعذر تحديد صفحة السورة. تحقق من اتصال الإنترنت.")
+                    }
+                }
             }.start()
-        }
-        render = {
-            if (ayat.length() > 0) {
-                ayah = ayah.coerceIn(0, ayat.length() - 1)
-                val arabicPage = android.text.SpannableStringBuilder()
-                val translationPage = StringBuilder()
-                var selectedStart = 0
-                var selectedEnd = 0
-                for (i in 0 until ayat.length()) {
-                    val item = ayat.getJSONObject(i)
-                    if (i > 0) arabicPage.append("   ")
-                    val start = arabicPage.length
-                    arabicPage.append(item.optString("arabic_text"))
-                    val end = arabicPage.length
-                    val markerStart = arabicPage.length
-                    arabicPage.append("  ۝").append(persianDigits(item.optString("aya"))).append("  ")
-                    val markerEnd = arabicPage.length
-                    arabicPage.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(177, 133, 48)),
-                        markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.82f),
-                        markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    if (i == ayah) { selectedStart = start; selectedEnd = markerEnd }
-                    if (language != "ar" && item.optString("translation").isNotBlank()) {
-                        if (translationPage.isNotEmpty()) translationPage.append("\n\n")
-                        translationPage.append(persianDigits(item.optString("aya"))).append(" ـ ").append(item.optString("translation"))
-                    }
-                }
-                if (selectedEnd > selectedStart) arabicPage.setSpan(
-                    android.text.style.BackgroundColorSpan(Color.rgb(250, 239, 205)),
-                    selectedStart, selectedEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-                arabic.text = arabicPage
-                translation.text = translationPage.toString()
-                translation.visibility = if (translation.text.isBlank()) View.GONE else View.VISIBLE
-                val selectedVerse = ayat.getJSONObject(ayah)
-                reference.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("آیه", "Ayah", "آية") + " " + selectedVerse.optString("aya"))
-                previous.isEnabled = currentPage > 1
-                next.isEnabled = currentPage < 604
-                previous.alpha = if (previous.isEnabled) 1f else 0.4f
-                next.alpha = if (next.isEnabled) 1f else 0.4f
-                arabic.post {
-                    val layout = arabic.layout
-                    if (layout != null && selectedStart < arabic.text.length) {
-                        val line = layout.getLineForOffset(selectedStart)
-                        scroll.smoothScrollTo(0, verseCard.top + arabic.top + layout.getLineTop(line))
-                    }
-                }
-                syncQuranPosition()
-            }
         }
         fun locateByQuranIndex(kind: String, number: Int) {
             val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }

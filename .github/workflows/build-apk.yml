@@ -259,3 +259,5 @@ jobs:
 # Build APK with premium home cards and dedicated Quran Arabic typography
 
 # Rebuild after correcting v0.1.45 Kotlin release-note strings.
+
+# v0.1.78 colorful navigation icons build; reuse this branch's original signing cache.

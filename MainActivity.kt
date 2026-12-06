@@ -896,7 +896,7 @@ class MainActivity : Activity() {
             val search = EditText(this).apply {
                 hint = tr("جست‌وجوی نام یا شماره سوره", "Search by surah name or number", "ابحث باسم السورة أو رقمها")
                 textSize = 14f
-                singleLine = true
+                isSingleLine = true
                 gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
                 setPadding(dp(14), dp(10), dp(14), dp(10))
                 background = rounded(Color.WHITE, 13, Color.rgb(215, 225, 237))

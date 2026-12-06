@@ -82,56 +82,141 @@ class MainActivity : Activity() {
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
         showSplash()
-        activateDailyCalendarNotification()
     }
+
+    private fun hasCalendarNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
     override fun onResume() {
         super.onResume()
-        if (Build.VERSION.SDK_INT < 33 ||
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (hasCalendarNotificationPermission()) CalendarDateNotification.schedule(this)
+        else CalendarDateNotification.cancel(this)
+    }
+
+    private fun showNotificationPermissionIntroThenHome() {
+        if (hasCalendarNotificationPermission()) {
             CalendarDateNotification.schedule(this)
+            showHome()
+        } else if (getSharedPreferences("app_settings", MODE_PRIVATE)
+                .getBoolean("calendar_permission_prompt_completed", false)) {
+            showHome()
         } else {
-            CalendarDateNotification.cancel(this)
+            showNotificationPermissionScreen()
         }
     }
 
-    private fun activateDailyCalendarNotification() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
-            return
+    private fun showNotificationPermissionScreen() {
+        window.statusBarColor = Color.rgb(7, 42, 99)
+        window.navigationBarColor = Color.rgb(7, 42, 99)
+        window.decorView.systemUiVisibility = 0
+        val root = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 35, 83), Color.rgb(13, 91, 166), Color.rgb(7, 48, 112)))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        CalendarDateNotification.schedule(this)
-        if (Build.VERSION.SDK_INT >= 31) {
-            val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
-            if (!alarmManager.canScheduleExactAlarms()) {
-                val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-                if (!prefs.getBoolean("calendar_exact_alarm_prompted", false)) {
-                    prefs.edit().putBoolean("calendar_exact_alarm_prompted", true).apply()
-                    AlertDialog.Builder(this)
-                        .setTitle("فعال‌سازی اعلان دقیق ساعت ۶")
-                        .setMessage("برای نمایش اعلان تقویم دقیقاً ساعت ۶ صبح، اجازهٔ زمان‌بندی هشدار دقیق را هم فعال کنید. در صورت رد کردن، اعلان با زمان‌بندی تقریبی سیستم نمایش داده می‌شود.")
-                        .setPositiveButton("فعال‌سازی") { _, _ ->
-                            try {
-                                startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
-                            } catch (_: Exception) { }
-                        }
-                        .setNegativeButton("فعلاً نه", null)
-                        .show()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(28), dp(24), dp(28))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val emblem = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 224, 155), Color.rgb(205, 164, 79))).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.argb(180, 255, 255, 255))
+            }
+            elevation = dp(8).toFloat()
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(android.R.drawable.ic_menu_my_calendar)
+            setColorFilter(Color.rgb(8, 58, 126))
+            contentDescription = tr("نماد تقویم", "Calendar icon", "رمز التقويم")
+        }
+        emblem.addView(icon, FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
+        content.addView(emblem, LinearLayout.LayoutParams(dp(92), dp(92)).apply { bottomMargin = dp(22) })
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(22), dp(24), dp(22), dp(22))
+            background = rounded(Color.WHITE, 25, Color.rgb(225, 235, 246))
+            elevation = dp(8).toFloat()
+        }
+        card.addView(label(tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"), 20f, navy, true).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }, match())
+        card.addView(label(tr(
+            "با اجازهٔ اعلان، تاریخ روز را هر روز به‌صورت خودکار و در یک اعلان ثابت دریافت می‌کنید.",
+            "Allow notifications to keep today's date updated automatically in a persistent daily notification.",
+            "اسمح بالإشعارات لتصلك تواريخ اليوم تلقائياً كل يوم ضمن إشعار ثابت."
+        ), 13f, ink).apply {
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(5).toFloat(), 1.08f)
+            setPadding(0, dp(12), 0, dp(15))
+        }, match())
+        listOf(
+            tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة"),
+            tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00"),
+            tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج")
+        ).forEach { item ->
+            val line = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(0, dp(5), 0, dp(5))
+            }
+            line.addView(label("✓", 14f, Color.rgb(28, 143, 102), true), LinearLayout.LayoutParams(dp(28), -2))
+            line.addView(label(item, 11f, ink), LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(line, match())
+        }
+        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(22) })
+
+        val enable = label(tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"), 14f, white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            background = rounded(Color.rgb(15, 119, 205), 17, Color.rgb(255, 221, 151))
+            elevation = dp(3).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                    .putBoolean("calendar_permission_prompt_completed", true).apply()
+                if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+                } else {
+                    CalendarDateNotification.schedule(this@MainActivity)
+                    showHome()
                 }
             }
         }
+        content.addView(enable, LinearLayout.LayoutParams(-1, -2))
+        content.addView(label(tr("فعلاً نه، بعداً", "Not now", "ليس الآن"), 12f, Color.rgb(226, 239, 255)).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(14), dp(18), dp(10))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                    .putBoolean("calendar_permission_prompt_completed", true).apply()
+                CalendarDateNotification.cancel(this@MainActivity)
+                showHome()
+            }
+        }, match())
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
     }
 
     @Suppress("DEPRECATION")
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 8301) {
-            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                activateDailyCalendarNotification()
-            } else {
-                CalendarDateNotification.cancel(this)
-            }
+            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+                CalendarDateNotification.schedule(this)
+            else CalendarDateNotification.cancel(this)
+            showHome()
         }
     }
 
@@ -398,7 +483,7 @@ class MainActivity : Activity() {
                 .setDuration(620)
                 .setInterpolator(DecelerateInterpolator(1.6f))
                 .withEndAction {
-                    Handler(mainLooper).postDelayed({ showHome() }, 1050)
+                    Handler(mainLooper).postDelayed({ showNotificationPermissionIntroThenHome() }, 1050)
                 }
                 .start()
         }, 650)
@@ -2458,6 +2543,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.84" -> tr(
+            "• نمایش صفحهٔ حرفه‌ای معرفی اعلان و درخواست مجوز بلافاصله پس از صفحهٔ خوش‌آمدگویی؛ امکان فعال‌سازی یا رد درخواست",
+            "• Added a polished notification-permission introduction immediately after the welcome screen, with enable and not-now actions",
+            "• إضافة شاشة أنيقة للتعريف بالإشعارات وطلب الإذن مباشرة بعد شاشة الترحيب، مع خياري التفعيل والتأجيل"
+        )
         "0.1.83" -> tr(
             "• افزودن اعلان ثابت تقویم زادالمعاد شامل تاریخ شمسی، تاریخ قمری و نام روز؛ به‌روزرسانی روزانه ساعت ۶ صبح و فعال‌سازی پس از اعطای مجوز اعلان",
             "• Added a persistent Zad Al-Maad calendar notification with Solar Hijri date, lunar date and weekday; daily update at 6 AM after notification permission is granted",
@@ -3305,19 +3395,26 @@ private object CalendarDateNotification {
         val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
         val pending = alarmPendingIntent(context)
         alarmManager.cancel(pending)
-        val next = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, 6)
+        val now = System.currentTimeMillis()
+        val nextMidnight = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
             set(java.util.Calendar.MINUTE, 0)
             set(java.util.Calendar.SECOND, 0)
             set(java.util.Calendar.MILLISECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_YEAR, 1)
+            if (timeInMillis <= now) add(java.util.Calendar.DAY_OF_YEAR, 1)
         }
-        if (android.os.Build.VERSION.SDK_INT >= 31 && alarmManager.canScheduleExactAlarms()) {
-            alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
-        } else if (android.os.Build.VERSION.SDK_INT >= 23) {
-            alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
-        } else {
-            alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31 && alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            } else if (android.os.Build.VERSION.SDK_INT >= 23) {
+                alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            } else {
+                alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            }
+        } catch (_: SecurityException) {
+            if (android.os.Build.VERSION.SDK_INT >= 23)
+                alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
+            else alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
         }
     }
 
@@ -3351,7 +3448,7 @@ private object CalendarDateNotification {
             val channel = android.app.NotificationChannel(
                 CHANNEL_ID, "تقویم روزانه زادالمعاد", android.app.NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "نمایش ثابت تاریخ شمسی و قمری هر روز ساعت ۶ صبح"
+                description = "نمایش تاریخ شمسی و قمری؛ به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰"
                 setShowBadge(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
@@ -3359,29 +3456,38 @@ private object CalendarDateNotification {
         }
     }
 
-    private fun dateLines(): Pair<String, String> {
-        if (android.os.Build.VERSION.SDK_INT < 24) {
-            val gregorian = java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.getDefault()).format(java.util.Date())
-            return Pair("امروز", "تاریخ: $gregorian")
-        }
+    private fun dateLines(): Triple<String, String, String> {
         val today = java.util.Date()
-        val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
-        val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
-        val solar = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("fa_IR@calendar=persian")).apply { time = today }
-        val lunar = android.icu.util.Calendar.getInstance(android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura")).apply { time = today }
-        val weekday = java.text.SimpleDateFormat("EEEE", java.util.Locale("fa", "IR")).format(today)
-        fun digits(value: String): String {
+        if (android.os.Build.VERSION.SDK_INT < 24) {
+            fun faDigits(value: String): String {
+                val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+                return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
+            }
+            val weekday = java.text.SimpleDateFormat("EEEE", java.util.Locale("fa", "IR")).format(today)
+            val date = faDigits(java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.US).format(today))
+            return Triple(weekday, "تاریخ میلادی: $date", "تقویم قمری در این نسخه در دسترس نیست")
+        }
+        val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
+        val lunarLocale = android.icu.util.ULocale("fa_IR@calendar=islamic-umalqura")
+        val weekday = android.icu.text.SimpleDateFormat("EEEE", solarLocale).apply {
+            timeZone = android.icu.util.TimeZone.getDefault()
+        }.format(today)
+        val solarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", solarLocale).apply {
+            timeZone = android.icu.util.TimeZone.getDefault()
+        }.format(today)
+        val lunarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", lunarLocale).apply {
+            timeZone = android.icu.util.TimeZone.getDefault()
+        }.format(today)
+        fun faDigits(value: String): String {
             val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
             return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
         }
-        val solarText = digits("${solar.get(android.icu.util.Calendar.DAY_OF_MONTH)} ${solarNames[solar.get(android.icu.util.Calendar.MONTH)]} ${solar.get(android.icu.util.Calendar.YEAR)}")
-        val lunarText = digits("${lunar.get(android.icu.util.Calendar.DAY_OF_MONTH)} ${lunarNames[lunar.get(android.icu.util.Calendar.MONTH)]} ${lunar.get(android.icu.util.Calendar.YEAR)}")
-        return Pair(weekday, "شمسی: $solarText  |  قمری: $lunarText")
+        return Triple(weekday, faDigits(solarDate), faDigits(lunarDate))
     }
 
     private fun postToday(context: android.content.Context) {
         if (!notificationsAllowed(context)) return
-        val (weekday, dates) = dateLines()
+        val (weekday, solarDate, lunarDate) = dateLines()
         val openApp = android.app.PendingIntent.getActivity(
             context, 8302,
             android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -3391,11 +3497,17 @@ private object CalendarDateNotification {
         val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
+        val details = "تاریخ شمسی\n$solarDate\nتاریخ قمری\n$lunarDate"
         val notification = builder
             .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
-            .setContentTitle("زادالمعاد | $weekday")
-            .setContentText(dates)
-            .setStyle(android.app.Notification.BigTextStyle().bigText(dates))
+            .setColor(android.graphics.Color.rgb(17, 103, 207))
+            .setContentTitle("زادالمعاد  •  $weekday")
+            .setContentText("شمسی  |  $solarDate")
+            .setSubText("تقویم روزانه")
+            .setStyle(android.app.Notification.BigTextStyle()
+                .setBigContentTitle("زادالمعاد  •  $weekday")
+                .bigText(details)
+                .setSummaryText("تقویم شمسی و قمری"))
             .setContentIntent(openApp)
             .setOngoing(true)
             .setAutoCancel(false)

@@ -802,6 +802,10 @@ class MainActivity : Activity() {
                             if (foundPage in 1..604) {
                                 currentPage = foundPage
                                 pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(foundPage.toString()) + "   ↕"
+                                previous.isEnabled = currentPage > 1
+                                next.isEnabled = currentPage < 604
+                                previous.alpha = if (previous.isEnabled) 1f else 0.4f
+                                next.alpha = if (next.isEnabled) 1f else 0.4f
                             }
                             if (foundJuz in 1..30) juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(foundJuz.toString()) + "   ↕"
                         }
@@ -825,7 +829,7 @@ class MainActivity : Activity() {
                     val markerStart = arabicPage.length
                     arabicPage.append("  ۝").append(persianDigits(item.optString("aya"))).append("  ")
                     val markerEnd = arabicPage.length
-                    arabicPage.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(43, 119, 177)),
+                    arabicPage.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(177, 133, 48)),
                         markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.82f),
                         markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -844,8 +848,8 @@ class MainActivity : Activity() {
                 translation.visibility = if (translation.text.isBlank()) View.GONE else View.VISIBLE
                 val selectedVerse = ayat.getJSONObject(ayah)
                 reference.text = persianDigits(surahNames[surah - 1] + "  •  " + tr("آیه", "Ayah", "آية") + " " + selectedVerse.optString("aya"))
-                previous.isEnabled = surah > 1 || ayah > 0
-                next.isEnabled = surah < 114 || ayah < ayat.length() - 1
+                previous.isEnabled = currentPage > 1
+                next.isEnabled = currentPage < 604
                 previous.alpha = if (previous.isEnabled) 1f else 0.4f
                 next.alpha = if (next.isEnabled) 1f else 0.4f
                 arabic.post {
@@ -880,7 +884,8 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         progress.dismiss()
                         if (sn in 1..114 && an > 0) {
-                            if (kind == "page") currentPage = number\n                            pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
+                            if (kind == "page") currentPage = number
+                            pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
                             if (kind == "juz") juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(number.toString()) + "   ↕"
                             loadSurah(sn, false, an - 1)
                         } else toast("محل مورد نظر پیدا نشد.")

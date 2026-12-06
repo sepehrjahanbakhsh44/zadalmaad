@@ -66,15 +66,15 @@ jobs:
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
-          # Slightly reduce the launcher artwork while keeping the original image and logo unchanged.
+          # Reduce launcher artwork by 30% relative to v0.1.61, preserving the original art and centered alignment.
           mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
               android:drawable="@drawable/zadalmaad_art"
-              android:insetLeft="6%"
-              android:insetTop="6%"
-              android:insetRight="6%"
-              android:insetBottom="6%" />
+              android:insetLeft="19.2%"
+              android:insetTop="19.2%"
+              android:insetRight="19.2%"
+              android:insetBottom="19.2%" />
           EOF
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
@@ -166,8 +166,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100061
-                  versionName = "0.1.61"
+                  versionCode = 100062
+                  versionName = "0.1.62"
               }
           }
           EOF

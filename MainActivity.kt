@@ -1235,6 +1235,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(source, match())
         }
 
+        lateinit var renderChapter: (Int, String) -> Unit
+
         fun renderChapterList(rawQuery: String) {
             val query = rawQuery.trim().lowercase()
             content.removeAllViews()
@@ -1277,7 +1279,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             addSource()
         }
 
-        fun renderChapter(index: Int, filter: String) {
+        renderChapter = fun(index: Int, filter: String) {
             val chapter = chapters.getOrNull(index) ?: return
             val query = filter.trim().lowercase()
             content.removeAllViews()

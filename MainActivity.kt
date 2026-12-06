@@ -617,26 +617,36 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+        val back = label("‹   " + tr("بازگشت", "Back", "رجوع"), 13f, white, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = rounded(Color.argb(42, 255, 255, 255), 18, Color.argb(190, 255, 255, 255))
+            elevation = dp(2).toFloat()
             isClickable = true
+            isFocusable = true
+            contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
             setOnClickListener { showingQuickAccessPage = false; showHome() }
         }
-        back.background = rounded(Color.rgb(235, 244, 255), 14, Color.rgb(204, 220, 239))
         top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
         top.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5, 43, 102), Color.rgb(17, 108, 190), Color.rgb(8, 73, 147))).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), gold) }
         top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 20f, white, true), FrameLayout.LayoutParams(-1, dp(52), Gravity.CENTER).apply { leftMargin = dp(76); rightMargin = dp(76) })
         root.addView(top, LinearLayout.LayoutParams(-1, dp(58)).apply { bottomMargin = dp(8) })
-        fun selector(caption: String) = label(caption, 13f, ink, true).apply {
+        fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(4), dp(10), dp(4), dp(10))
-            background = rounded(Color.WHITE, 10, Color.rgb(222, 222, 222))
+            setPadding(dp(5), dp(10), dp(5), dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255,255,255), Color.rgb(237,246,255))).apply {
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), Color.rgb(205,220,237))
+            }
+            elevation = dp(2).toFloat()
             isClickable = true
             isFocusable = true
         }
-        val surahPicker = selector("⌄  " + tr("سوره ۱", "Surah 1", "سورة ١"))
-        val pagePicker = selector("⌄  " + tr("صفحه ۱", "Page 1", "صفحة ١"))
-        val juzPicker = selector("⌄  " + tr("جزء ۱", "Juz 1", "جزء ١"))
+        var currentPage = 1
+        val surahPicker = selector("☷  " + tr("سوره ۱", "Surah 1", "سورة ١") + "   ↕")
+        val pagePicker = selector("▤  " + tr("صفحه ۱", "Page 1", "صفحة ١") + "   ↕")
+        val juzPicker = selector("◈  " + tr("جزء ۱", "Juz 1", "جزء ١") + "   ↕")
         val selectors = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -723,8 +733,8 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
         }
-        val previous = navButton(tr("آیهٔ قبل", "Previous ayah", "الآية السابقة"))
-        val next = navButton(tr("آیهٔ بعد", "Next ayah", "الآية التالية"))
+        val previous = navButton("‹  " + tr("صفحهٔ قبل", "Previous page", "الصفحة السابقة"))
+        val next = navButton(tr("صفحهٔ بعد", "Next page", "الصفحة التالية") + "  ›")
         navigation.addView(previous, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(5) })
         navigation.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(5) })
         root.addView(navigation, match())
@@ -732,7 +742,7 @@ class MainActivity : Activity() {
         fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
             surah = number.coerceIn(1, 114)
             ayah = 0
-            surahPicker.text = "⌄  " + persianDigits(surahNames[surah - 1])
+            surahPicker.text = "☷  " + persianDigits(surahNames[surah - 1]) + "   ↕"
             surahBanner.text = "۞     " + surahNames[surah - 1] + "     ۞"
             val cached = cache.getString("surah_${language}_$surah", null)
             if (cached != null) {
@@ -787,11 +797,11 @@ class MainActivity : Activity() {
                     arabicPage.append(item.optString("arabic_text"))
                     val end = arabicPage.length
                     val markerStart = arabicPage.length
-                    arabicPage.append("  ۞").append(persianDigits(item.optString("aya"))).append("  ")
+                    arabicPage.append("  ۝").append(persianDigits(item.optString("aya"))).append("  ")
                     val markerEnd = arabicPage.length
                     arabicPage.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(43, 119, 177)),
                         markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.72f),
+                    arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.82f),
                         markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     if (i == ayah) { selectedStart = start; selectedEnd = markerEnd }
                     if (language != "ar" && item.optString("translation").isNotBlank()) {
@@ -822,12 +832,12 @@ class MainActivity : Activity() {
             }
         }
         previous.setOnClickListener {
-            if (ayah > 0) ayah-- else if (surah > 1) { loadSurah(surah - 1, true); return@setOnClickListener }
-            render()
+            if (currentPage > 1) locateByQuranIndex("page", currentPage - 1)
+            else toast(tr("ابتدای قرآن هستید.", "You are at the beginning of the Quran.", "أنت في بداية القرآن."))
         }
         next.setOnClickListener {
-            if (ayah < ayat.length() - 1) ayah++ else if (surah < 114) { loadSurah(surah + 1); return@setOnClickListener }
-            render()
+            if (currentPage < 604) locateByQuranIndex("page", currentPage + 1)
+            else toast(tr("به پایان قرآن رسیده‌اید.", "You have reached the end of the Quran.", "لقد وصلت إلى نهاية القرآن."))
         }
         fun locateByQuranIndex(kind: String, number: Int) {
             val valid = when (kind) { "page" -> number in 1..604; "juz" -> number in 1..30; else -> number in 1..60 }
@@ -851,8 +861,8 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         progress.dismiss()
                         if (sn in 1..114 && an > 0) {
-                            if (kind == "page") pagePicker.text = "⌄  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString())
-                            if (kind == "juz") juzPicker.text = "⌄  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(number.toString())
+                            if (kind == "page") currentPage = number\n                            pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
+                            if (kind == "juz") juzPicker.text = "◈  " + tr("جزء ", "Juz ", "جزء ") + persianDigits(number.toString()) + "   ↕"
                             loadSurah(sn, false, an - 1)
                         } else toast("محل مورد نظر پیدا نشد.")
                     }
@@ -987,6 +997,71 @@ class MainActivity : Activity() {
                     } else locateByQuranIndex(kind, value.toIntOrNull() ?: 0)
                 }.show().also { it.window?.setBackgroundDrawableResource(android.R.color.transparent) }
         }
+        fun showIndexPicker(kind: String) {
+            val isPage = kind == "page"
+            val maximum = if (isPage) 604 else 30
+            val title = if (isPage) tr("فهرست صفحات قرآن", "Quran page index", "فهرس صفحات القرآن")
+                else tr("فهرست جزءهای قرآن", "Quran juz index", "فهرس أجزاء القرآن")
+            val panel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(16), dp(16), dp(12))
+                background = rounded(Color.rgb(249,251,255), 22, Color.rgb(207,220,235))
+            }
+            val hero = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(13), dp(12), dp(13))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(5,43,102), Color.rgb(17,108,190))).apply {
+                    cornerRadius = dp(17).toFloat(); setStroke(dp(1), gold)
+                }
+            }
+            hero.addView(label("۞", 23f, Color.rgb(255,224,153), true), match())
+            hero.addView(label(title, 16f, white, true), match())
+            panel.addView(hero, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(11) })
+            val search = EditText(this).apply {
+                hint = tr("جست‌وجوی شماره", "Search number", "ابحث عن الرقم")
+                textSize = 14f; isSingleLine = true; gravity = Gravity.CENTER
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setPadding(dp(12), dp(9), dp(12), dp(9))
+                background = rounded(white, 12, Color.rgb(215,225,237))
+            }
+            panel.addView(search, LinearLayout.LayoutParams(-1, dp(44)).apply { bottomMargin = dp(9) })
+            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val scrollList = ScrollView(this).apply { addView(list) }
+            panel.addView(scrollList, LinearLayout.LayoutParams(-1, dp(350)))
+            val dialog = AlertDialog.Builder(this).setView(panel).create()
+            fun populate(query: String) {
+                list.removeAllViews()
+                val normalized = westernDigits(query.trim())
+                val numbers = (1..maximum).filter { normalized.isBlank() || it.toString().contains(normalized) }
+                numbers.chunked(3).forEach { group ->
+                    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+                    group.forEach { number ->
+                        val item = label(persianDigits(number.toString()), 14f, navy, true).apply {
+                            background = rounded(if (number == if (isPage) currentPage else 0) Color.rgb(229,242,255) else white,
+                                11, if (number == if (isPage) currentPage else 0) blue else Color.rgb(225,232,240))
+                            isClickable = true; isFocusable = true
+                            setOnClickListener { dialog.dismiss(); locateByQuranIndex(kind, number) }
+                        }
+                        row.addView(item, LinearLayout.LayoutParams(0, dp(43), 1f).apply {
+                            marginStart = dp(3); marginEnd = dp(3); bottomMargin = dp(6)
+                        })
+                    }
+                    repeat(3-group.size) { row.addView(View(this), LinearLayout.LayoutParams(0, dp(43), 1f)) }
+                    list.addView(row, match())
+                }
+            }
+            populate("")
+            search.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { populate(s?.toString() ?: "") }
+                override fun afterTextChanged(s: android.text.Editable?) {}
+            })
+            dialog.show()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), -2)
+        }
         quranSearch.setOnClickListener {
             val options = arrayOf(
                 tr("انتخاب سوره", "Choose a surah", "اختر سورة"),
@@ -1043,9 +1118,9 @@ class MainActivity : Activity() {
             searchDialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             searchDialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), -2)
         }
-        surahPicker.setOnClickListener { AlertDialog.Builder(this).setTitle(tr("انتخاب سوره", "Choose a surah", "اختر سورة")).setItems(surahNames) { _, which -> loadSurah(which + 1) }.show() }
-        pagePicker.setOnClickListener { promptQuranNumber("page") }
-        juzPicker.setOnClickListener { promptQuranNumber("juz") }
+        surahPicker.setOnClickListener { showSurahPicker() }
+        pagePicker.setOnClickListener { showIndexPicker("page") }
+        juzPicker.setOnClickListener { showIndexPicker("juz") }
         loadSurah(1)
         setContentView(root)
     }
@@ -1071,14 +1146,15 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 15f, navy, true).apply {
+        val back = label("‹   " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = rounded(white, 16, Color.rgb(211,224,239))
+            elevation = dp(2).toFloat()
             isClickable = true
-            setOnClickListener {
-                showingQuickAccessPage = false
-                showHome()
-            }
+            isFocusable = true
+            contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
         }
         top.addView(back, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), 20f, navy, true),
@@ -1118,7 +1194,7 @@ class MainActivity : Activity() {
                 val row=LinearLayout(this).apply {
                     orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(16),dp(13),dp(16),dp(13))
                     background=rounded(if(index==selectedIndex)Color.rgb(232,244,255)else Color.rgb(247,249,252),16,if(index==selectedIndex)blue else Color.rgb(231,236,242))
-                    isClickable=true; setOnClickListener{selectedIndex=index;selected.text=phrase;dialog.dismiss()}
+                    isClickable=true; setOnClickListener{selectedIndex=index;selected.text="✧  "+phrase+"    ↕";dialog.dismiss()}
                 }
                 row.addView(View(this).apply{background=rounded(gold,3)},LinearLayout.LayoutParams(dp(3),dp(24)).apply{marginStart=dp(10);marginEnd=dp(10)})
                 row.addView(label(phrase,17f,navy,true).apply{gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT},LinearLayout.LayoutParams(0,dp(38),1f))
@@ -1127,7 +1203,7 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this).setMessage(tr("این ذکر دلخواه حذف شود؟","Remove this custom remembrance?","هل تريد حذف هذا الذكر المخصص؟"))
                     .setNegativeButton(tr("انصراف","Cancel","إلغاء"),null).setPositiveButton(tr("حذف","Remove","حذف")){_,_->
                         val removed=dhikrOptions.removeAt(index);customDhikr.remove(removed);dhikrPrefs.edit().putStringSet("items",customDhikr.toSet()).apply()
-                        selectedIndex=selectedIndex.coerceAtMost(dhikrOptions.lastIndex);selected.text=dhikrOptions[selectedIndex];dialog.dismiss();selected.performClick()
+                        selectedIndex=selectedIndex.coerceAtMost(dhikrOptions.lastIndex);selected.text="✧  "+dhikrOptions[selectedIndex]+"    ↕";dialog.dismiss();selected.performClick()
                     }.show();true
                 }
                 choices.addView(row,LinearLayout.LayoutParams(-1,dp(62)).apply{bottomMargin=dp(8)})
@@ -1139,7 +1215,7 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this@MainActivity).setTitle(tr("ذکر دلخواه جدید","New custom remembrance","ذكر مخصص جديد")).setView(input)
                     .setNegativeButton(tr("انصراف","Cancel","إلغاء"),null).setPositiveButton(tr("افزودن","Add","إضافة")){_,_->
                         val value=input.text.toString().trim()
-                        if(value.isNotBlank()&&!dhikrOptions.contains(value)){customDhikr.add(value);dhikrPrefs.edit().putStringSet("items",customDhikr.toSet()).apply();dhikrOptions.add(value);selectedIndex=dhikrOptions.lastIndex;selected.text=value;dialog.dismiss()}
+                        if(value.isNotBlank()&&!dhikrOptions.contains(value)){customDhikr.add(value);dhikrPrefs.edit().putStringSet("items",customDhikr.toSet()).apply();dhikrOptions.add(value);selectedIndex=dhikrOptions.lastIndex;selected.text="✧  "+value+"    ↕";dialog.dismiss()}
                     }.show()
                 }
             }

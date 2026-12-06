@@ -90,7 +90,10 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (hasCalendarNotificationPermission()) CalendarDateNotification.schedule(this)
+        val introCompleted = getSharedPreferences("app_settings", MODE_PRIVATE)
+            .getBoolean("calendar_permission_prompt_completed", false)
+        if (hasCalendarNotificationPermission() && (Build.VERSION.SDK_INT >= 33 || introCompleted))
+            CalendarDateNotification.schedule(this)
         else CalendarDateNotification.cancel(this)
     }
 
@@ -114,12 +117,18 @@ class MainActivity : Activity() {
     }
 
     private fun showNotificationPermissionIntroThenHome() {
-        if (hasCalendarNotificationPermission()) {
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val introCompleted = prefs.getBoolean("calendar_permission_prompt_completed", false)
+        if (introCompleted) {
+            if (hasCalendarNotificationPermission()) {
+                ensureExactMidnightAccess()
+                CalendarDateNotification.schedule(this)
+            }
+            showHome()
+        } else if (Build.VERSION.SDK_INT >= 33 && hasCalendarNotificationPermission()) {
+            prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
             ensureExactMidnightAccess()
             CalendarDateNotification.schedule(this)
-            showHome()
-        } else if (getSharedPreferences("app_settings", MODE_PRIVATE)
-                .getBoolean("calendar_permission_prompt_completed", false)) {
             showHome()
         } else {
             showNotificationPermissionScreen()

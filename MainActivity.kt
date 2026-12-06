@@ -112,40 +112,121 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
-        // v0.1.66: refined contrast glyph replaces the previous moon/sun artwork.
-        // Its split disc communicates appearance settings without using a night symbol.
         val icon = object : View(this) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
-                val cx = width / 2f
-                val cy = height / 2f
-                val r = dp(8).toFloat()
-                paint.style = Paint.Style.FILL
                 canvas.save()
-                canvas.clipRect(cx - r, cy - r, cx, cy + r)
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.restore()
+                canvas.scale(width / 64f, height / 64f)
+                paint.style = Paint.Style.FILL
+                paint.shader = null
+                paint.color = Color.argb(75, 0, 0, 0)
+                canvas.drawOval(9f, 53f, 56f, 62f, paint)
+                paint.setShadowLayer(5f, 1f, 4f, Color.argb(95, 0, 0, 0))
+                paint.shader = android.graphics.LinearGradient(10f, 7f, 54f, 56f,
+                    if (isDarkTheme) Color.rgb(38, 63, 112) else Color.rgb(126, 211, 255),
+                    if (isDarkTheme) Color.rgb(9, 25, 65) else Color.rgb(27, 105, 198),
+                    android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.clearShadowLayer()
+                paint.shader = null
                 paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(2).toFloat()
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.drawLine(cx, cy - r + dp(1).toFloat(), cx, cy + r - dp(1).toFloat(), paint)
-                paint.strokeWidth = dp(2).toFloat()
-                val rayStart = r + dp(2).toFloat()
-                val rayEnd = rayStart + dp(2).toFloat()
-                canvas.drawLine(cx + dp(1).toFloat(), cy - rayStart, cx + dp(1).toFloat(), cy - rayEnd, paint)
-                canvas.drawLine(cx + rayStart, cy - dp(1).toFloat(), cx + rayEnd, cy - dp(1).toFloat(), paint)
-                canvas.drawLine(cx + dp(1).toFloat(), cy + rayStart, cx + dp(1).toFloat(), cy + rayEnd, paint)
+                paint.strokeWidth = 2.2f
+                paint.color = Color.argb(210, 224, 242, 255)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.style = Paint.Style.FILL
+                if (isDarkTheme) {
+                    paint.color = Color.rgb(255, 210, 93)
+                    for (a in 0 until 8) {
+                        val angle = Math.toRadians((a * 45).toDouble())
+                        val x1 = 32f + kotlin.math.cos(angle).toFloat() * 14f
+                        val y1 = 30f + kotlin.math.sin(angle).toFloat() * 14f
+                        val x2 = 32f + kotlin.math.cos(angle).toFloat() * 19f
+                        val y2 = 30f + kotlin.math.sin(angle).toFloat() * 19f
+                        paint.strokeWidth = 2.8f
+                        paint.strokeCap = Paint.Cap.ROUND
+                        canvas.drawLine(x1, y1, x2, y2, paint)
+                    }
+                    paint.style = Paint.Style.FILL
+                    paint.setShadowLayer(3f, 1f, 2f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(21f, 17f, 43f, 45f,
+                        Color.rgb(255, 250, 190), Color.rgb(244, 145, 43), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(32f, 30f, 10f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.argb(150, 255, 255, 255)
+                    canvas.drawCircle(28f, 26f, 3f, paint)
+                } else {
+                    paint.setShadowLayer(3f, 1f, 3f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(17f, 13f, 45f, 48f,
+                        Color.rgb(255, 255, 226), Color.rgb(239, 177, 69), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(29f, 29f, 15f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.rgb(48, 132, 213)
+                    canvas.drawCircle(37f, 23f, 13f, paint)
+                    paint.color = Color.argb(170, 255, 255, 255)
+                    canvas.drawCircle(23f, 20f, 3f, paint)
+                    paint.color = Color.rgb(255, 235, 169)
+                    canvas.drawCircle(47f, 14f, 2f, paint)
+                    canvas.drawCircle(15f, 39f, 1.8f, paint)
+                }
+                canvas.restore()
             }
         }
-        button.addView(icon, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+        button.addView(icon, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         return button
     }
 
+    private fun languageToggleButton(): View {
+        val button = FrameLayout(this).apply {
+            contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
+            isClickable = true
+            isFocusable = true
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            setOnClickListener { showLanguagePicker() }
+        }
+        button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        return button
+    }
+
+    private fun globeIconView(size: Int): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            paint.style = Paint.Style.FILL
+            paint.shader = null
+            paint.color = Color.argb(75, 0, 0, 0)
+            canvas.drawOval(10f, 54f, 55f, 61f, paint)
+            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
+            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
+                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.shader = null
+            paint.clearShadowLayer()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.rgb(255, 218, 126)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.strokeWidth = 2.6f
+            paint.color = Color.argb(225, 224, 247, 255)
+            canvas.drawOval(21f, 7f, 43f, 53f, paint)
+            canvas.drawOval(10f, 20f, 54f, 40f, paint)
+            canvas.drawLine(10f, 30f, 54f, 30f, paint)
+            paint.style = Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
+                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawOval(15f, 11f, 29f, 23f, paint)
+            paint.shader = null
+            paint.color = Color.argb(155, 255, 255, 255)
+            canvas.drawCircle(24f, 14f, 2.2f, paint)
+            canvas.restore()
+        }
+    }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
     private fun toggleTheme() {
         isDarkTheme = !isDarkTheme
         getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
@@ -306,7 +387,7 @@ class MainActivity : Activity() {
         top.addView(brand, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
         ).apply { leftMargin = dp(44); rightMargin = dp(44) })
-        top.addView(actionIcon("🌐", tr("تغییر زبان", "Change language", "تغيير اللغة")) { showLanguagePicker() }.apply {
+        top.addView(languageToggleButton().apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
         top.addView(themeToggleButton().apply {
@@ -2184,6 +2265,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.79" -> tr(
+            "• تبدیل آیکون تغییر حالت شب و روز به نماد سه‌بعدی ماه و خورشید با سایه، برجستگی و نورپردازی؛ حفظ عملکرد و ذخیره انتخاب کاربر\\n• تبدیل آیکون تغییر زبان به کره زمین سه‌بعدی با خطوط طول و عرض جغرافیایی و جلوه براق؛ حفظ انتخاب زبان فارسی، انگلیسی و عربی\\n• حفظ آیکون‌های سه‌بعدی نوار پایین از نسخه ۰٫۱٫۷۸ و تمام محتوای قبلی برنامه",
+            "• Redesigned the dark/light mode control as a 3D sun-and-moon icon with depth, highlights and shadows while preserving its behavior and saved preference\\n• Redesigned the language control as a glossy 3D globe with latitude and longitude lines; Persian, English and Arabic selection remains unchanged\\n• Retained the 3D bottom navigation icons from 0.1.78 and all existing app content",
+            "• إعادة تصميم زر الوضع الليلي والنهاري بأيقونة ثلاثية الأبعاد للشمس والقمر مع الظلال والإضاءة مع الحفاظ على الوظيفة والإعداد المحفوظ\\n• إعادة تصميم زر اللغة ككرة أرضية ثلاثية الأبعاد لامعة مع خطوط الطول والعرض مع الحفاظ على اللغات الفارسية والإنجليزية والعربية\\n• الإبقاء على أيقونات التنقل ثلاثية الأبعاد من الإصدار 0.1.78 وجميع محتويات التطبيق السابقة"
+        )
+
         "0.1.80" -> tr(
             "• هماهنگ‌سازی آیکون‌های خانه، تقویم و درباره ما با سبک دوبعدی و رنگی آیکون بازی؛ حفظ عملکرد و چیدمان نوار پایین",
             "• Matched the Home, Calendar and About icons to the colorful 2D Games icon style while preserving navigation behavior and bottom-bar layout",
@@ -2592,7 +2679,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setStroke(dp(1), gold)
             }
         }
-        hero.addView(label("🌐", 26f, Color.rgb(255, 226, 164)), match())
+        hero.addView(globeIconView(dp(42)), LinearLayout.LayoutParams(dp(42), dp(42)).apply { gravity = Gravity.CENTER })
         hero.addView(label(tr("زبان دلخواهتان را انتخاب کنید", "Choose your language", "اختر لغتك المفضلة"), 17f, white, true), match())
         hero.addView(label(tr("رابط کاربری زادالمعاد", "Zad Al-Maad interface", "واجهة زاد المعاد"), 10f, Color.rgb(220, 237, 255)), match())
         panel.addView(hero, match())

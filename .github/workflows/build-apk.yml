@@ -66,21 +66,33 @@ jobs:
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
-          # Provide a density-independent launcher icon from the supplied artwork.
-          mkdir -p app/src/main/res/mipmap-anydpi
+          # Slightly reduce the launcher artwork while keeping the original image and logo unchanged.
+          mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi
+          cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
+          <inset xmlns:android="http://schemas.android.com/apk/res/android"
+              android:drawable="@drawable/zadalmaad_art"
+              android:insetLeft="6%"
+              android:insetTop="6%"
+              android:insetRight="6%"
+              android:insetBottom="6%" />
+          EOF
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
-          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-              android:src="@drawable/zadalmaad_art"
-              android:gravity="center" />
+          <inset xmlns:android="http://schemas.android.com/apk/res/android"
+              android:drawable="@drawable/zadalmaad_launcher_foreground"
+              android:insetLeft="0%"
+              android:insetTop="0%"
+              android:insetRight="0%"
+              android:insetBottom="0%" />
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
-          # Adaptive launcher artwork and Android 12+ splash-screen icon use consistent safe-area sizing.
+          test -s app/src/main/res/drawable/zadalmaad_launcher_foreground.xml
+          # Adaptive launcher artwork and Android 12+ splash-screen icon use the same reduced foreground.
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/values-v31
           cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/launcher_background" />
-              <foreground android:drawable="@drawable/zadalmaad_art" />
+              <foreground android:drawable="@drawable/zadalmaad_launcher_foreground" />
           </adaptive-icon>
           EOF
           cat > app/src/main/res/values/launcher_colors.xml <<'EOF'
@@ -154,8 +166,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100060
-                  versionName = "0.1.60"
+                  versionCode = 100061
+                  versionName = "0.1.61"
               }
           }
           EOF

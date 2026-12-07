@@ -1049,7 +1049,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(20))
-            setBackgroundColor(canvas)
+            setBackgroundColor(Color.rgb(242, 247, 255))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -1063,54 +1063,131 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("بازی", "Games", "الألعاب"), 19f, navy, true),
+        top.addView(label(tr("دنیای بازی و یادگیری", "Play & Learn", "عالم اللعب والتعلم"), 18f, navy, true),
             FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         root.addView(top, match())
 
-        val content = LinearLayout(this).apply {
+        val scroll = ScrollView(this).apply { clipToPadding = false }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, dp(18))
+        }
+        scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // Bright storybook-style hero with layered elevation and playful 2D Quranic motifs.
+        val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(22), dp(28), dp(22), dp(28))
+            setPadding(dp(20), dp(18), dp(20), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 39, 91), Color.rgb(13, 101, 166), Color.rgb(17, 130, 148))).apply {
-                cornerRadius = dp(25).toFloat()
-                setStroke(dp(1), gold)
+                intArrayOf(Color.rgb(20, 91, 190), Color.rgb(38, 158, 194), Color.rgb(42, 177, 139))).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2), Color.rgb(255, 220, 125))
             }
-            elevation = dp(4).toFloat()
+            elevation = dp(8).toFloat()
         }
-        content.addView(label("🎮", 38f, Color.rgb(255, 226, 164), true), match())
-        content.addView(label(tr("فضای بازی زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد"),
-            20f, white, true).apply { setPadding(0, dp(12), 0, dp(8)) }, match())
-        content.addView(label(
-            tr("این بخش بخاطر دوست عزیزم محمد یاسین جان طراحی شده تا هم قرآن را حفظ کند و هم فضای سالمی برای بازی داشته باشد.",
-                "This section was designed for my dear friend Mohammad Yasin, so he can memorize the Quran and enjoy a healthy space for games.",
-                "صُمم هذا القسم من أجل صديقي العزيز محمد ياسين، ليحفظ القرآن ويجد مساحة آمنة ومفيدة للعب."),
-            13f, Color.rgb(230, 242, 255)
+        val artRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            orientation = LinearLayout.HORIZONTAL
+        }
+        artRow.addView(label("⭐", 22f, Color.rgb(255, 229, 130), true), LinearLayout.LayoutParams(dp(42), dp(54)))
+        artRow.addView(label("🕌", 52f, Color.WHITE, true), LinearLayout.LayoutParams(dp(88), dp(70)))
+        artRow.addView(label("📖", 34f, Color.rgb(255, 239, 190), true), LinearLayout.LayoutParams(dp(52), dp(54)))
+        hero.addView(artRow, match())
+        hero.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
+            20f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(0, dp(8), 0, dp(8))
+        }, match())
+        hero.addView(label(tr("بازی کن، یاد بگیر و ستاره جمع کن", "Play, learn and collect stars", "العب وتعلّم واجمع النجوم"),
+            13f, Color.rgb(238, 250, 255), true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, match())
+        body.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+
+        val dedication = label(
+            tr("این باغ بازی را برای دوست عزیزم محمد یاسین جان ساخته‌ایم؛ جایی شاد برای انس با قرآن و یادگیری.", 
+                "A joyful place made for my dear friend Mohammad Yasin to learn and enjoy the Quran.",
+                "صممنا هذا المكان الممتع لصديقنا العزيز محمد ياسين ليتعلم القرآن ويستمتع به."),
+            12f, Color.rgb(76, 91, 119)
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setLineSpacing(dp(5).toFloat(), 1.1f)
-        }, match())
-        root.addView(content, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(18)
-        })
-        val gameCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
-            background = rounded(white, 22, Color.rgb(220,232,244)); elevation = dp(3).toFloat()
+            setLineSpacing(dp(4).toFloat(), 1.05f)
+            setPadding(dp(8), dp(4), dp(8), dp(12))
         }
-        gameCard.addView(label("🧩  " + tr("پازل حفظ سوره‌های کوتاه", "Short Surah Memory Puzzle", "أحجية حفظ السور القصيرة"), 17f, navy, true), match())
-        gameCard.addView(label(tr("۱۰ سوره کوتاه قرآن را انتخاب کن، آیه‌ها را حفظ کن و کلمات به‌هم‌ریخته را مرتب کن. با هر پاسخ درست، مرحله بعد باز می‌شود.",
-            "Choose from 10 short surahs, memorize each verse, then put its shuffled words in order. Correct answers unlock the next stage.",
-            "اختر من ١٠ سور قصيرة، واحفظ كل آية ثم رتّب كلماتها. الإجابة الصحيحة تفتح المرحلة التالية."), 12f, ink).apply {
-            gravity = Gravity.RIGHT; setLineSpacing(dp(4).toFloat(), 1.05f); setPadding(0, dp(8), 0, dp(12))
+        body.addView(dedication, match())
+
+        val gameCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.WHITE, Color.rgb(239, 248, 255))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.rgb(201, 224, 248))
+            }
+            elevation = dp(7).toFloat()
+        }
+        val cardTop = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val iconTile = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 194, 77), Color.rgb(255, 133, 86))).apply {
+                cornerRadius = dp(19).toFloat()
+            }
+            elevation = dp(5).toFloat()
+        }
+        iconTile.addView(label("🧩", 34f, Color.WHITE, true), FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+        cardTop.addView(iconTile, LinearLayout.LayoutParams(dp(66), dp(66)).apply { marginEnd = dp(12) })
+        val titleBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        titleBlock.addView(label(tr("پازل حفظ سوره‌های کوتاه", "Short Surah Puzzle", "أحجية حفظ السور القصيرة"),
+            16f, navy, true), match())
+        titleBlock.addView(label(tr("۱۰ سوره • مرحله‌های ستاره‌ای", "10 surahs • Star stages", "١٠ سور • مراحل النجوم"),
+            11f, Color.rgb(30, 151, 117), true).apply { setPadding(0, dp(5), 0, 0) }, match())
+        cardTop.addView(titleBlock, LinearLayout.LayoutParams(0, -2, 1f))
+        cardTop.addView(label("🌟", 26f, gold, true))
+        gameCard.addView(cardTop, match())
+        gameCard.addView(label(
+            tr("آیه را تماشا و حفظ کن؛ بعد کلمه‌های رنگی را کنار هم بچین تا آیه کامل شود. با هر پاسخ درست ۱۰ امتیاز می‌گیری و مرحله بعد باز می‌شود.",
+                "Look at and memorize each verse, then arrange the colorful word tiles to complete it. Earn 10 points and unlock the next stage for every correct answer.",
+                "شاهد الآية واحفظها، ثم رتّب بطاقات الكلمات الملونة لإكمالها. احصل على ١٠ نقاط وافتح المرحلة التالية مع كل إجابة صحيحة."),
+            12f, ink
+        ).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(4).toFloat(), 1.05f)
+            setPadding(0, dp(12), 0, dp(14))
         }, match())
-        val play = label(tr("شروع بازی  ←", "Play now  ←", "ابدأ اللعب  ←"), 14f, white, true).apply {
-            gravity = Gravity.CENTER; setPadding(dp(12), dp(13), dp(12), dp(13))
-            background = rounded(blue, 14); isClickable = true; isFocusable = true
+        val play = label(tr("بزن بریم!  ←", "Let's play!  ←", "هيا نلعب!  ←"), 15f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(255, 151, 64), Color.rgb(244, 91, 91))).apply { cornerRadius = dp(16).toFloat() }
+            elevation = dp(4).toFloat()
+            isClickable = true
+            isFocusable = true
             setOnClickListener { showQuranPuzzleGame() }
         }
         gameCard.addView(play, match())
-        root.addView(gameCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        body.addView(gameCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+        val tip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(Color.rgb(255, 248, 224), 17, Color.rgb(255, 224, 153))
+        }
+        tip.addView(label("💡", 23f, gold, true), LinearLayout.LayoutParams(dp(38), -2))
+        tip.addView(label(tr("هر بار یک آیه؛ با آرامش یاد بگیر و از بازی لذت ببر.", 
+            "One verse at a time—learn calmly and enjoy the game.",
+            "آية واحدة في كل مرة؛ تعلّم بهدوء واستمتع باللعب."), 11f, Color.rgb(111, 84, 37)).apply {
+            setLineSpacing(dp(3).toFloat(), 1.0f)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        body.addView(tip, match())
         setContentView(root)
     }
 
@@ -3756,16 +3833,9 @@ private object CalendarDateNotification {
         // no calendar/emoji glyph or second circle appears; keep only the numbered
         // blue large icon in the notification content.
         val badgeBitmap = dayBadgeBitmap(solarDay, 128)
+        // Android requires a small-icon slot, but this transparent bitmap deliberately
+        // suppresses the duplicate numbered circle. The large icon is the sole visible day badge.
         val smallIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
-        val smallCanvas = android.graphics.Canvas(smallIconBitmap)
-        val smallPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = if (solarDay.length >= 2) 68f else 78f
-        }
-        val smallMetrics = smallPaint.fontMetrics
-        smallCanvas.drawText(solarDay, 48f, 48f - (smallMetrics.ascent + smallMetrics.descent) / 2f, smallPaint)
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setLargeIcon(badgeBitmap)

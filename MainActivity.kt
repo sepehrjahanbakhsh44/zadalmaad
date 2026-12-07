@@ -1097,6 +1097,156 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
+    private fun showQuranPuzzleGame() {
+        currentSubPage = "quran_puzzle"
+        showingQuickAccessPage = true
+        val prefs = getSharedPreferences("quran_puzzle_progress", MODE_PRIVATE)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(18))
+            setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        top.addView(label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8)); isClickable = true
+            setOnClickListener { showGamePage() }
+        }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("پازل حفظ قرآن", "Quran Memory Puzzle", "أحجية حفظ القرآن"), 18f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
+        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        content.addView(label(tr("یک سوره کوتاه را انتخاب کن", "Choose a short surah", "اختر سورة قصيرة"), 15f, navy, true).apply {
+            gravity = Gravity.RIGHT; setPadding(0, dp(6), 0, dp(10))
+        }, match())
+        for (sn in 105..114) {
+            val first = offlineVerse(sn, 1)
+            val surahName = first?.optJSONObject("surah")?.optString("name", "سوره " + sn) ?: "سوره " + sn
+            val total = (1..300).takeWhile { offlineVerse(sn, it) != null }.size
+            val nextAyah = prefs.getInt("s" + sn, 1)
+            val completed = nextAyah > total
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = rounded(white, 16, Color.rgb(222, 231, 240))
+                isClickable = true; isFocusable = true
+                setOnClickListener { showQuranPuzzleVerse(sn, nextAyah) }
+            }
+            card.addView(label(persianDigits(sn.toString()), 14f, gold, true), LinearLayout.LayoutParams(dp(34), -2))
+            card.addView(label(surahName, 15f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(label(if (completed) "✓" else persianDigits(nextAyah.toString() + "/" + total), 11f, if (completed) Color.rgb(31,145,105) else muted, true))
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        content.addView(label(tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()), 13f, gold, true).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8))
+        }, match())
+        setContentView(root)
+    }
+
+    private fun showQuranPuzzleVerse(surah: Int, ayah: Int) {
+        val prefs = getSharedPreferences("quran_puzzle_progress", MODE_PRIVATE)
+        val verse = offlineVerse(surah, ayah)
+        if (verse == null) {
+            Toast.makeText(this, tr("آفرین! این سوره را کامل کردی.", "Great! You completed this surah.", "أحسنت! أكملت هذه السورة."), Toast.LENGTH_LONG).show()
+            showQuranPuzzleGame()
+            return
+        }
+        val words = verse.optString("text", "").trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        currentSubPage = "quran_puzzle"
+        showingQuickAccessPage = true
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(18))
+            setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        top.addView(label("‹  " + tr("فهرست سوره‌ها", "Surah list", "قائمة السور"), 12f, navy, true).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8)); isClickable = true; setOnClickListener { showQuranPuzzleGame() }
+        }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("مرحله ", "Stage ", "المرحلة ") + persianDigits(ayah.toString()), 18f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+        val scroll = ScrollView(this)
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(12), dp(4), dp(24)) }
+        scroll.addView(body); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val memorizeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(18), dp(20), dp(18), dp(20))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166))).apply {
+                cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold)
+            }
+        }
+        memorizeCard.addView(label(tr("آیه را بخوان و حفظ کن", "Read and memorize the verse", "اقرأ الآية واحفظها"), 14f, Color.rgb(255,226,164), true), match())
+        val verseView = label(verse.optString("text", ""), 25f, white, true).apply {
+            gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; typeface = quranArabicTypeface
+            setLineSpacing(dp(12).toFloat(), 1.2f); setPadding(0, dp(16), 0, dp(16))
+        }
+        memorizeCard.addView(verseView, match()); body.addView(memorizeCard, match())
+        body.addView(label(tr("وقتی آماده شدی، کلمات مخلوط را به ترتیب آیه بچین.", "When ready, arrange the shuffled words in verse order.", "عندما تكون مستعداً، رتّب الكلمات المختلطة حسب ترتيب الآية."), 12f, muted).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(8))
+        }, match())
+        val start = label(tr("حفظ کردم؛ شروع پازل", "I memorized it — start puzzle", "حفظتها — ابدأ الأحجية"), 14f, white, true).apply {
+            gravity = Gravity.CENTER; background = rounded(blue, 15); setPadding(dp(12), dp(14), dp(12), dp(14))
+            isClickable = true; isFocusable = true
+        }
+        body.addView(start, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        start.setOnClickListener {
+            verseView.visibility = View.GONE; start.visibility = View.GONE
+            val shuffled = words.indices.shuffled()
+            val chosen = mutableListOf<Int>()
+            val answer = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(8), dp(12), dp(8), dp(12)); background = rounded(white, 14, Color.rgb(220,230,240))
+            }
+            val options = android.widget.GridLayout(this).apply { columnCount = 2 }
+            val status = label("", 13f, navy, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }
+            fun refreshPuzzle() {
+                answer.removeAllViews(); options.removeAllViews()
+                chosen.forEachIndexed { index, wordIndex ->
+                    val chip = label(words[wordIndex], 17f, white, true).apply {
+                        gravity = Gravity.CENTER; background = rounded(blue, 10); setPadding(dp(8), dp(10), dp(8), dp(10))
+                        setOnClickListener { chosen.removeAt(index); refreshPuzzle() }
+                    }
+                    answer.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(4) })
+                }
+                shuffled.forEach { wordIndex ->
+                    if (!chosen.contains(wordIndex)) {
+                        val chip = label(words[wordIndex], 17f, navy, true).apply {
+                            gravity = Gravity.CENTER; background = rounded(Color.rgb(235,244,253), 10, Color.rgb(210,225,239))
+                            setPadding(dp(8), dp(10), dp(8), dp(10))
+                            setOnClickListener { chosen.add(wordIndex); refreshPuzzle() }
+                        }
+                        val lp = android.widget.GridLayout.LayoutParams().apply {
+                            width = 0; height = -2; columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+                            setMargins(dp(3), dp(3), dp(3), dp(3))
+                        }
+                        options.addView(chip, lp)
+                    }
+                }
+                status.text = persianDigits(chosen.size.toString() + " / " + words.size)
+            }
+            body.addView(label(tr("کلمات را به ترتیب آیه انتخاب کن", "Select words in verse order", "اختر الكلمات حسب ترتيب الآية"), 14f, navy, true).apply {
+                gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(8))
+            }, match())
+            body.addView(answer, match()); body.addView(options, match()); body.addView(status, match())
+            val check = label(tr("بررسی پاسخ", "Check answer", "تحقق من الإجابة"), 14f, white, true).apply {
+                gravity = Gravity.CENTER; background = rounded(Color.rgb(25,143,105), 14); setPadding(dp(12), dp(13), dp(12), dp(13))
+                isClickable = true; isFocusable = true
+                setOnClickListener {
+                    if (chosen == words.indices.toList()) {
+                        prefs.edit().putInt("s" + surah, ayah + 1).putInt("score", prefs.getInt("score", 0) + 10).apply()
+                        Toast.makeText(this@MainActivity, tr("آفرین! ۱۰ امتیاز گرفتی.", "Great! You earned 10 points.", "أحسنت! حصلت على ١٠ نقاط."), Toast.LENGTH_SHORT).show()
+                        showQuranPuzzleVerse(surah, ayah + 1)
+                    } else {
+                        status.text = tr("هنوز درست نیست؛ دوباره تلاش کن.", "Not quite. Try again.", "ليست صحيحة بعد. حاول مرة أخرى.")
+                        status.setTextColor(Color.rgb(190,65,65))
+                    }
+                }
+            }
+            body.addView(check, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            refreshPuzzle()
+        }
+        setContentView(root)
+    }
+
     private fun showQuranicStoriesPage() {
         currentSubPage = "stories"
         showingQuickAccessPage = true

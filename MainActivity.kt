@@ -1316,6 +1316,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             verseView.visibility = View.GONE; start.visibility = View.GONE
             val shuffled = words.indices.shuffled()
             val chosen = mutableListOf<Int>()
+            // v0.1.91: keep long verse answers within the available card width.
             // A wrapping grid keeps every selected word inside the answer card,
             // even when a verse contains many words or unusually long Arabic tokens.
             val answer = android.widget.GridLayout(this).apply {

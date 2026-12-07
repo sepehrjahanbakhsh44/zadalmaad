@@ -1092,8 +1092,25 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setLineSpacing(dp(5).toFloat(), 1.1f)
         }, match())
         root.addView(content, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(28)
+            topMargin = dp(18)
         })
+        val gameCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = rounded(white, 22, Color.rgb(220,232,244)); elevation = dp(3).toFloat()
+        }
+        gameCard.addView(label("🧩  " + tr("پازل حفظ سوره‌های کوتاه", "Short Surah Memory Puzzle", "أحجية حفظ السور القصيرة"), 17f, navy, true), match())
+        gameCard.addView(label(tr("۱۰ سوره کوتاه قرآن را انتخاب کن، آیه‌ها را حفظ کن و کلمات به‌هم‌ریخته را مرتب کن. با هر پاسخ درست، مرحله بعد باز می‌شود.",
+            "Choose from 10 short surahs, memorize each verse, then put its shuffled words in order. Correct answers unlock the next stage.",
+            "اختر من ١٠ سور قصيرة، واحفظ كل آية ثم رتّب كلماتها. الإجابة الصحيحة تفتح المرحلة التالية."), 12f, ink).apply {
+            gravity = Gravity.RIGHT; setLineSpacing(dp(4).toFloat(), 1.05f); setPadding(0, dp(8), 0, dp(12))
+        }, match())
+        val play = label(tr("شروع بازی  ←", "Play now  ←", "ابدأ اللعب  ←"), 14f, white, true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(12), dp(13), dp(12), dp(13))
+            background = rounded(blue, 14); isClickable = true; isFocusable = true
+            setOnClickListener { showQuranPuzzleGame() }
+        }
+        gameCard.addView(play, match())
+        root.addView(gameCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         setContentView(root)
     }
 

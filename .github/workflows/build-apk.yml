@@ -248,13 +248,13 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100090
-                  versionName = "0.1.90"
+                  versionCode = 100091
+                  versionName = "0.1.91"
               }
           }
           EOF
-          grep -q 'versionCode = 100090' app/build.gradle.kts
-          grep -q 'versionName = "0.1.90"' app/build.gradle.kts
+          grep -q 'versionCode = 100091' app/build.gradle.kts
+          grep -q 'versionName = "0.1.91"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -262,13 +262,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.90.apk
-          test -s release/ZadAlmaad-v0.1.90.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.91.apk
+          test -s release/ZadAlmaad-v0.1.91.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.1.90-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.1.90.apk
+          name: ZadAlmaad-v0.1.91-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.1.91.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
@@ -290,4 +290,4 @@ jobs:
 
 # Build APK v0.1.89 with children's Quran word puzzle, custom dhikr design, about attribution and larger calendar badge.
 
-# Build version 0.1.90 with versioned APK filename, refreshed notification, dimensional home header and replayable Quran puzzle.
+# Build version 0.1.91 with versioned APK filename, refreshed notification, dimensional home header and replayable Quran puzzle.

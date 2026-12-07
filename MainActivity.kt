@@ -2253,9 +2253,26 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val addCustom=label(tr("＋  افزودن ذکر دلخواه","＋  Add custom remembrance","＋  إضافة ذكر مخصص"),13f,blue,true).apply{
                 gravity=Gravity.CENTER;background=rounded(Color.rgb(235,246,255),14,Color.rgb(203,224,243));setPadding(dp(12),dp(13),dp(12),dp(13));isClickable=true
                 setOnClickListener{
-                    val input=EditText(this@MainActivity).apply{hint=tr("عبارت ذکر دلخواه را بنویسید","Enter your remembrance","اكتب الذكر الذي تريده");textSize=15f;gravity=Gravity.RIGHT;typeface=bodyTypeface}
-                    AlertDialog.Builder(this@MainActivity).setTitle(tr("ذکر دلخواه جدید","New custom remembrance","ذكر مخصص جديد")).setView(input)
-                    .setNegativeButton(tr("انصراف","Cancel","إلغاء"),null).setPositiveButton(tr("افزودن","Add","إضافة")){_,_->
+                    val panel = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(16))
+                        background = rounded(Color.WHITE, 22, Color.rgb(218, 231, 245))
+                    }
+                    val emblem = FrameLayout(this@MainActivity).apply {
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8, 67, 142), Color.rgb(24, 137, 196))).apply { shape = GradientDrawable.OVAL; setStroke(dp(1), gold) }
+                    }
+                    emblem.addView(label("✧", 27f, Color.rgb(255, 226, 164), true).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER))
+                    panel.addView(emblem, LinearLayout.LayoutParams(dp(72), dp(72)).apply { gravity = Gravity.CENTER; bottomMargin = dp(12) })
+                    panel.addView(label(tr("ذکر تازه‌ای به گنجینه‌ات اضافه کن", "Add a new remembrance", "أضف ذكراً جديداً"), 17f, navy, true).apply { gravity = Gravity.CENTER }, match())
+                    panel.addView(label(tr("عبارت دلخواهت را وارد کن تا همیشه در فهرست اذکار بماند.", "Enter a phrase to keep it in your personal collection.", "اكتب العبارة لتبقى في مجموعة أذكارك."), 11f, muted).apply { gravity = Gravity.CENTER }, match())
+                    val input = EditText(this@MainActivity).apply {
+                        hint = tr("متن ذکر را اینجا بنویسید", "Type your remembrance here", "اكتب الذكر هنا")
+                        textSize = 15f; gravity = Gravity.RIGHT; typeface = bodyTypeface
+                        minLines = 2; maxLines = 4; setPadding(dp(14), dp(12), dp(14), dp(12))
+                        background = rounded(Color.rgb(246, 250, 255), 14, Color.rgb(205, 221, 239))
+                    }
+                    panel.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+                    AlertDialog.Builder(this@MainActivity).setView(panel)
+                    .setNegativeButton(tr("انصراف","Cancel","إلغاء"),null).setPositiveButton(tr("افزودن به گنجینه","Add to collection","إضافة إلى المجموعة")){_,_->
                         val value=input.text.toString().trim()
                         if(value.isNotBlank()&&!dhikrOptions.contains(value)){customDhikr.add(value);dhikrPrefs.edit().putStringSet("items",customDhikr.toSet()).apply();dhikrOptions.add(value);selectedIndex=dhikrOptions.lastIndex;selected.text="✧  "+value+"    ↕";dialog.dismiss()}
                     }.show()
@@ -3141,6 +3158,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         content.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 13f, navy, true).apply { setPadding(0, dp(14), 0, dp(10)) }, match())
+        content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
@@ -3529,25 +3547,22 @@ private object CalendarDateNotification {
 
     private fun dayBadgeBitmap(day: String, size: Int): android.graphics.Bitmap {
         // Keep 10% breathing room around a badge whose circle is 10% larger.
-        val bitmapSize = (size * 1.1f).toInt()
+        val bitmapSize = (size * 1.8f).toInt()
         val bitmap = android.graphics.Bitmap.createBitmap(bitmapSize, bitmapSize, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bitmap)
         val center = bitmapSize / 2f
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            style = android.graphics.Paint.Style.FILL
-        }
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.FILL }
         paint.color = android.graphics.Color.rgb(17, 103, 207)
-        canvas.drawCircle(center, center, size * 0.517f, paint)
+        canvas.drawCircle(center, center, size * 0.85f, paint)
         paint.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
         paint.textAlign = android.graphics.Paint.Align.CENTER
-        // 65% larger than v0.1.86's two-digit text size; compress only horizontally
-        // when needed so the enlarged Persian day number stays inside the blue circle.
-        paint.textSize = if (day.length >= 2) size * 0.933075f else size * 1.1484f
+        // 75% larger glyph, with a proportionally larger badge for legibility.
+        paint.textSize = if (day.length >= 2) size * 1.6329f else size * 2.0097f
         paint.color = android.graphics.Color.WHITE
         val metrics = paint.fontMetrics
         val baseline = center - (metrics.ascent + metrics.descent) / 2f
         val textWidth = paint.measureText(day)
-        val availableWidth = size * 0.88f
+        val availableWidth = size * 1.48f
         val horizontalScale = if (textWidth > availableWidth) availableWidth / textWidth else 1f
         canvas.save()
         canvas.scale(horizontalScale, 1f, center, baseline)
@@ -3574,11 +3589,18 @@ private object CalendarDateNotification {
         // no calendar/emoji glyph or second circle appears; keep only the numbered
         // blue large icon in the notification content.
         val badgeBitmap = dayBadgeBitmap(solarDay, 128)
-        val transparentSmallIcon = android.graphics.Bitmap.createBitmap(
-            64, 64, android.graphics.Bitmap.Config.ARGB_8888
-        )
+        val smallIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        val smallCanvas = android.graphics.Canvas(smallIconBitmap)
+        val smallPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = if (solarDay.length >= 2) 68f else 78f
+        }
+        val smallMetrics = smallPaint.fontMetrics
+        smallCanvas.drawText(solarDay, 48f, 48f - (smallMetrics.ascent + smallMetrics.descent) / 2f, smallPaint)
         val notificationBuilder = builder
-        notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(transparentSmallIcon))
+        notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setLargeIcon(badgeBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")

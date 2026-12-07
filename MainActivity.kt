@@ -547,9 +547,25 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(14), dp(18), dp(22))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(8, 61, 143), Color.rgb(20, 119, 218), Color.rgb(7, 77, 157))
-            ).apply { cornerRadii = floatArrayOf(0f,0f,0f,0f,dp(26).toFloat(),dp(26).toFloat(),dp(26).toFloat(),dp(26).toFloat()) }
+                intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
+            ).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(1), Color.argb(150, 255, 225, 160))
+            }
+            elevation = dp(12).toFloat()
+            clipToOutline = true
         }
+
+        header.addView(View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 255, 255), Color.TRANSPARENT)).apply {
+                cornerRadius = dp(3).toFloat()
+            }
+            alpha = 0.72f
+        }, LinearLayout.LayoutParams(dp(82), dp(3)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(5)
+        })
 
         // Center the brand against the full blue header, independently of the language action.
         val top = FrameLayout(this)
@@ -560,6 +576,7 @@ class MainActivity : Activity() {
         brand.addView(label("زادالمعاد", 25f, white, true).apply {
             typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
             gravity = Gravity.CENTER
+            setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(175, 0, 20, 55))
         })
         brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(232, 243, 255)).apply {
             gravity = Gravity.CENTER
@@ -1222,13 +1239,25 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(14), dp(13), dp(14), dp(13))
-                background = rounded(white, 16, Color.rgb(222, 231, 240))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    if (completed) intArrayOf(Color.rgb(229, 250, 239), Color.rgb(246, 255, 249))
+                    else intArrayOf(Color.WHITE, Color.rgb(233, 245, 255))).apply {
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), if (completed) Color.rgb(139, 218, 174) else Color.rgb(198, 222, 246))
+                }
+                elevation = dp(4).toFloat()
                 isClickable = true; isFocusable = true
-                setOnClickListener { showQuranPuzzleVerse(sn, nextAyah) }
+                setOnClickListener {
+                    if (completed) {
+                        prefs.edit().putInt("s" + sn, 1).apply()
+                        showQuranPuzzleVerse(sn, 1)
+                    } else showQuranPuzzleVerse(sn, nextAyah)
+                }
             }
             card.addView(label(persianDigits(sn.toString()), 14f, gold, true), LinearLayout.LayoutParams(dp(34), -2))
             card.addView(label(surahName, 15f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(label(if (completed) "✓" else persianDigits(nextAyah.toString() + "/" + total), 11f, if (completed) Color.rgb(31,145,105) else muted, true))
+            card.addView(label(if (completed) tr("↻ بازی مجدد", "↻ Replay", "↻ أعد اللعب") else persianDigits(nextAyah.toString() + "/" + total),
+                if (completed) 10f else 11f, if (completed) Color.rgb(24, 139, 91) else muted, true))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         content.addView(label(tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()), 13f, gold, true).apply {
@@ -1264,9 +1293,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val memorizeCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(18), dp(20), dp(18), dp(20))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166))).apply {
-                cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4,31,76), Color.rgb(10,91,157), Color.rgb(20,132,184))).apply {
+                cornerRadius = dp(24).toFloat(); setStroke(dp(2), Color.rgb(255,218,132))
             }
+            elevation = dp(10).toFloat()
         }
         memorizeCard.addView(label(tr("آیه را بخوان و حفظ کن", "Read and memorize the verse", "اقرأ الآية واحفظها"), 14f, Color.rgb(255,226,164), true), match())
         val verseView = label(verse.optString("text", ""), 25f, white, true).apply {
@@ -1296,7 +1326,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 answer.removeAllViews(); options.removeAllViews()
                 chosen.forEachIndexed { index, wordIndex ->
                     val chip = label(words[wordIndex], 17f, white, true).apply {
-                        gravity = Gravity.CENTER; background = rounded(blue, 10); setPadding(dp(8), dp(10), dp(8), dp(10))
+                        gravity = Gravity.CENTER
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                            intArrayOf(Color.rgb(24, 133, 218), Color.rgb(8, 77, 164))).apply {
+                            cornerRadius = dp(12).toFloat()
+                            setStroke(dp(1), Color.rgb(151, 211, 255))
+                        }
+                        elevation = dp(3).toFloat()
+                        setPadding(dp(9), dp(11), dp(9), dp(11))
                         setOnClickListener { chosen.removeAt(index); refreshPuzzle() }
                     }
                     answer.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(4) })
@@ -1304,8 +1341,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 shuffled.forEach { wordIndex ->
                     if (!chosen.contains(wordIndex)) {
                         val chip = label(words[wordIndex], 17f, navy, true).apply {
-                            gravity = Gravity.CENTER; background = rounded(Color.rgb(235,244,253), 10, Color.rgb(210,225,239))
-                            setPadding(dp(8), dp(10), dp(8), dp(10))
+                            gravity = Gravity.CENTER
+                            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                                intArrayOf(Color.WHITE, Color.rgb(221, 241, 255))).apply {
+                                cornerRadius = dp(12).toFloat()
+                                setStroke(dp(1), Color.rgb(173, 211, 241))
+                            }
+                            elevation = dp(2).toFloat()
+                            setPadding(dp(9), dp(11), dp(9), dp(11))
                             setOnClickListener { chosen.add(wordIndex); refreshPuzzle() }
                         }
                         val lp = android.widget.GridLayout.LayoutParams().apply {
@@ -1322,7 +1365,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }, match())
             body.addView(answer, match()); body.addView(options, match()); body.addView(status, match())
             val check = label(tr("بررسی پاسخ", "Check answer", "تحقق من الإجابة"), 14f, white, true).apply {
-                gravity = Gravity.CENTER; background = rounded(Color.rgb(25,143,105), 14); setPadding(dp(12), dp(13), dp(12), dp(13))
+                gravity = Gravity.CENTER
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(20, 157, 111), Color.rgb(9, 119, 93))).apply {
+                    cornerRadius = dp(16).toFloat()
+                    setStroke(dp(1), Color.rgb(155, 237, 199))
+                }
+                elevation = dp(5).toFloat()
+                setPadding(dp(12), dp(14), dp(12), dp(14))
                 isClickable = true; isFocusable = true
                 setOnClickListener {
                     if (chosen == words.indices.toList()) {
@@ -2836,6 +2886,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.90" -> tr(
+            "• حرفه‌ای‌تر شدن اعلان تقویم با نشان اختصاصی تک‌رنگ، چیدمان خواناتر تاریخ شمسی و قمری و ظاهر هماهنگ با هویت بصری زادالمعاد\n• سه‌بعدی‌تر شدن سربرگ صفحه اصلی با گرادیان چندلایه، نور و برجستگی\n• ارتقای کارت‌های بازی و کاشی‌های پازل با رنگ، عمق و سایه؛ افزودن امکان بازی مجدد هر سوره پس از تکمیل مراحل",
+            "• Refreshed the calendar notification with a dedicated monochrome icon, clearer Solar Hijri and lunar date layout, and consistent ZadAlmaad styling\n• Added layered gradients, highlights and depth to the home header\n• Enhanced game cards and puzzle tiles with color and elevation; completed surahs can now be replayed",
+            "• تحسين إشعار التقويم بأيقونة أحادية اللون وتنسيق أوضح للتاريخين الشمسي والهجري\n• إضافة تدرجات وإضاءة وعمق ثلاثي الأبعاد إلى رأس الصفحة الرئيسية\n• تطوير بطاقات الألعاب ومربعات الأحجية وإتاحة إعادة لعب السور المكتملة"
+        )
         "0.1.86" -> tr(
             "• حذف نشان عدددار تکراری از اعلان و نمایش تنها یک دایرهٔ عدددار در سمت راست؛ بزرگ‌تر شدن عدد داخل دایره ۴۵ درصد و قطر دایره ۱۰ درصد",
             "• Removed the duplicate numbered badge and kept one numbered circle at the right edge; enlarged the number by 45% and the circle by 10%",
@@ -3836,16 +3891,37 @@ private object CalendarDateNotification {
         // Android requires a small-icon slot, but this transparent bitmap deliberately
         // suppresses the duplicate numbered circle. The large icon is the sole visible day badge.
         val smallIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        val iconCanvas = android.graphics.Canvas(smallIconBitmap)
+        val iconPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 6.5f
+            strokeCap = android.graphics.Paint.Cap.ROUND
+            strokeJoin = android.graphics.Paint.Join.ROUND
+        }
+        // A crisp open-book glyph remains monochrome in Android's status-bar icon slot.
+        val bookPath = android.graphics.Path().apply {
+            moveTo(48f, 76f); lineTo(48f, 28f)
+            cubicTo(36f, 18f, 20f, 20f, 13f, 27f); lineTo(13f, 68f)
+            cubicTo(27f, 61f, 39f, 65f, 48f, 76f)
+            cubicTo(57f, 65f, 69f, 61f, 83f, 68f); lineTo(83f, 27f)
+            cubicTo(76f, 20f, 60f, 18f, 48f, 28f)
+        }
+        iconCanvas.drawPath(bookPath, iconPaint)
+        iconCanvas.drawLine(48f, 31f, 48f, 72f, iconPaint)
+        iconPaint.strokeWidth = 4f
+        iconCanvas.drawLine(22f, 38f, 37f, 36f, iconPaint)
+        iconCanvas.drawLine(59f, 36f, 74f, 38f, iconPaint)
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setLargeIcon(badgeBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
-            .setContentText("شمسی  |  $solarDate")
+            .setContentText("امروز  |  شمسی: $solarDate")
             .setStyle(android.app.Notification.BigTextStyle()
                 .setBigContentTitle("زادالمعاد  •  $weekday")
                 .bigText(details)
-                .setSummaryText("تقویم شمسی و قمری"))
+                .setSummaryText("تقویم روزانه زادالمعاد  •  شمسی و قمری"))
             .setContentIntent(openApp)
             .setOngoing(true)
             .setAutoCancel(false)

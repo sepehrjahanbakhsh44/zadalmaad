@@ -1316,27 +1316,43 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             verseView.visibility = View.GONE; start.visibility = View.GONE
             val shuffled = words.indices.shuffled()
             val chosen = mutableListOf<Int>()
-            val answer = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(8), dp(12), dp(8), dp(12)); background = rounded(white, 14, Color.rgb(220,230,240))
+            // A wrapping grid keeps every selected word inside the answer card,
+            // even when a verse contains many words or unusually long Arabic tokens.
+            val answer = android.widget.GridLayout(this).apply {
+                columnCount = 3
+                orientation = android.widget.GridLayout.HORIZONTAL
+                useDefaultMargins = false
+                alignmentMode = android.widget.GridLayout.ALIGN_MARGINS
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(7), dp(9), dp(7), dp(9))
+                background = rounded(white, 14, Color.rgb(220,230,240))
             }
             val options = android.widget.GridLayout(this).apply { columnCount = 2 }
             val status = label("", 13f, navy, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }
             fun refreshPuzzle() {
                 answer.removeAllViews(); options.removeAllViews()
                 chosen.forEachIndexed { index, wordIndex ->
-                    val chip = label(words[wordIndex], 17f, white, true).apply {
+                    val chip = label(words[wordIndex], 15f, white, true).apply {
                         gravity = Gravity.CENTER
+                        maxLines = 3
+                        maxWidth = dp(104)
+                        breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+                        hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
                         background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                             intArrayOf(Color.rgb(24, 133, 218), Color.rgb(8, 77, 164))).apply {
                             cornerRadius = dp(12).toFloat()
                             setStroke(dp(1), Color.rgb(151, 211, 255))
                         }
                         elevation = dp(3).toFloat()
-                        setPadding(dp(9), dp(11), dp(9), dp(11))
+                        setPadding(dp(6), dp(9), dp(6), dp(9))
                         setOnClickListener { chosen.removeAt(index); refreshPuzzle() }
                     }
-                    answer.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(4) })
+                    val answerLp = android.widget.GridLayout.LayoutParams().apply {
+                        width = 0; height = -2
+                        columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+                        setMargins(dp(2), dp(3), dp(2), dp(3))
+                    }
+                    answer.addView(chip, answerLp)
                 }
                 shuffled.forEach { wordIndex ->
                     if (!chosen.contains(wordIndex)) {

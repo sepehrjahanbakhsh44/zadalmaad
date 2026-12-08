@@ -14,7 +14,6 @@ on:
   push:
     branches:
       - main
-      - version-0.2.3-calendar-official-events
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text
@@ -30,7 +29,7 @@ on:
       - version-0.1.99-premium-puzzle-ui
  
 concurrency:
-  group: zad-al-maad-apk-signing
+  group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

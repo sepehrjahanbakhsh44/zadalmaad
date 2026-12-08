@@ -61,6 +61,9 @@ class MainActivity : Activity() {
     private val offlineFiqhBook: JSONObject by lazy {
         assets.open("fiqh_book_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
     }
+    private val officialCalendarEvents: JSONObject by lazy {
+        assets.open("calendar_events.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
+    }
     private fun offlineAyahs(): org.json.JSONArray = offlineQuranData.optJSONArray("ayahs") ?: org.json.JSONArray()
     private fun offlineTranslationMap(): JSONObject = if (language == "ar") JSONObject() else offlineQuranData.optJSONObject(if (language == "en") "english" else "persian") ?: JSONObject()
     private fun offlineVerse(surahNumber: Int, ayahNumber: Int): JSONObject? {
@@ -3343,6 +3346,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.3" -> tr(
+            "• کوچک‌تر و یکسان‌سازی کادر گزینهٔ فعال در نوار پایین و حذف هالهٔ تیره اطراف آن\\n• افزودن مناسبت‌های رسمی سال ۱۴۰۵ با تفکیک تعطیلی رسمی و مناسبت عادی؛ نمایش نشان در روزهای دارای رویداد و فهرست ماهانه با امکان انتخاب روز\\n• حذف محاسبهٔ حدسی مناسبت‌های قمری؛ در سال‌های فاقد دادهٔ رسمی، رویداد ساختگی نمایش داده نمی‌شود",
+            "• Refined the selected bottom-navigation state and removed the dark halo\\n• Added official 1405 Solar Hijri occasions, distinguishing public holidays from other occasions, with day markers and a selectable monthly list\\n• Removed estimated recurring lunar events; unsupported years do not display invented dates",
+            "• تحسين حالة التحديد في شريط التنقل وإزالة الهالة الداكنة\\n• إضافة مناسبات ١٤٠٥ الرسمية مع تمييز العطلات الرسمية وعرض قائمة شهرية قابلة للاختيار\\n• إزالة المناسبات القمرية التقديرية وعدم عرض تواريخ غير موثقة"
+        )
         "0.2.2" -> tr(
             "• یکپارچه‌سازی ظاهر برنامه با تم آبی و سفید و بازطراحی نوار پایین با زمینه سفید، خطوط آبی ملایم و سایه سبک\n• نمایش نوار ناوبری در صفحه‌های خانه، تقویم و درباره ما\n• مشخص‌شدن واضح گزینه فعال با پس‌زمینه آبی روشن، قاب آبی و نشانگر زیر عنوان؛ حفظ آیکون‌های اصلی و مسیرهای ناوبری",
             "• Unified the app around a clean blue-and-white theme and refined the bottom dock with a white surface, soft blue borders and a restrained shadow\n• Made the navigation dock available on Home, Calendar and About screens\n• Added a clear selected state with a pale-blue surface, blue outline and underline indicator while preserving the original icons and destinations",
@@ -3975,30 +3983,19 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         var selectedDate = today
         val reminders = getSharedPreferences("calendar_reminders", MODE_PRIVATE)
         fun key(date: java.util.Date) = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(date)
-        fun events(date: java.util.Date): List<String> {
+        fun eventEntries(date: java.util.Date): List<JSONObject> {
             val p = android.icu.util.Calendar.getInstance(solarLocale).apply { time = date }
-            val h = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = date }
-            val sm = p.get(android.icu.util.Calendar.MONTH) + 1
-            val sd = p.get(android.icu.util.Calendar.DAY_OF_MONTH)
-            val lm = h.get(android.icu.util.Calendar.MONTH) + 1
-            val ld = h.get(android.icu.util.Calendar.DAY_OF_MONTH)
-            val out = mutableListOf<String>()
-            if (sm == 1 && sd == 1) out.add("نوروز")
-            if (sm == 1 && sd == 13) out.add("روز طبیعت")
-            when (lm to ld) {
-                1 to 1 -> out.add("آغاز سال قمری")
-                1 to 10 -> out.add("عاشورای حسینی")
-                2 to 20 -> out.add("اربعین حسینی")
-                3 to 17 -> out.add("میلاد پیامبر اکرم (ص)")
-                7 to 13 -> out.add("ولادت امام علی (ع)")
-                8 to 15 -> out.add("ولادت امام مهدی (عج)")
-                9 to 1 -> out.add("آغاز ماه مبارک رمضان")
-                9 to 21 -> out.add("شهادت امیرالمؤمنین (ع)")
-                10 to 1 -> out.add("عید سعید فطر")
-                12 to 10 -> out.add("عید قربان")
-                12 to 18 -> out.add("عید غدیر خم")
-            }
-            return out
+            val eventKey = String.format(
+                java.util.Locale.US, "%04d-%02d-%02d",
+                p.get(android.icu.util.Calendar.YEAR),
+                p.get(android.icu.util.Calendar.MONTH) + 1,
+                p.get(android.icu.util.Calendar.DAY_OF_MONTH)
+            )
+            val yearData = officialCalendarEvents.optJSONObject("years")
+                ?.optJSONObject(p.get(android.icu.util.Calendar.YEAR).toString())
+                ?: return emptyList()
+            val entries = yearData.optJSONArray(eventKey) ?: return emptyList()
+            return (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }
         }
         fun renderMonth() {
             content.removeAllViews()
@@ -4048,13 +4045,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         val selected = key(d) == key(selectedDate)
                         val todayCell = key(d) == key(today)
                         val hasReminder = !reminders.getString(key(d), "").isNullOrBlank()
+                        val dayEvents = eventEntries(d)
+                        val hasHoliday = dayEvents.any { it.optString("type") == "holiday" }
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
                             background = rounded(if (selected) Color.rgb(222,239,255) else white, 10, if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
                             isClickable = true
                             addView(label(persianDigits(n.toString()), 14f, if (selected) blue else ink, true), match())
                             addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
-                            if (hasReminder) addView(View(this@MainActivity).apply { background = rounded(gold, 3) }, LinearLayout.LayoutParams(dp(16), dp(2)))
+                            if (hasReminder || dayEvents.isNotEmpty()) addView(View(this@MainActivity).apply {
+                                background = rounded(if (hasHoliday) Color.rgb(205, 78, 78) else if (hasReminder) gold else blue, 3)
+                            }, LinearLayout.LayoutParams(dp(16), dp(2)))
                             setOnClickListener { selectedDate = d; renderMonth() }
                         }
                     }
@@ -4065,10 +4066,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  نقطه: یادآور", "Large: Solar  •  Small: lunar  •  Dot: reminder", "الكبير: شمسي  •  الصغير: هجري  •  النقطة: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
             val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(white, 18, Color.rgb(225,233,241)) }
             panel.addView(label(tr("مناسبت‌ها و یادآوری روز", "Daily occasions & reminder", "مناسبات وتذكير اليوم"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
-            val todaysEvents = events(selectedDate)
+            val todaysEvents = eventEntries(selectedDate)
             val saved = reminders.getString(key(selectedDate), "") ?: ""
             if (todaysEvents.isEmpty() && saved.isBlank()) panel.addView(label(tr("مناسبتی برای این روز ثبت نشده است.", "No occasion is listed for this date.", "لا توجد مناسبة مدرجة لهذا اليوم."), 11f, muted).apply { gravity = Gravity.RIGHT; setPadding(0, dp(9), 0, 0) }, match())
-            todaysEvents.forEach { event -> panel.addView(label("✦  " + event, 12f, ink, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match()) }
+            todaysEvents.forEach { event ->
+                val holiday = event.optString("type") == "holiday"
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    setPadding(0, dp(8), 0, 0)
+                }
+                row.addView(label(if (holiday) "تعطیل رسمی" else "مناسبت", 9f,
+                    if (holiday) Color.rgb(177, 65, 65) else blue, true).apply {
+                    background = rounded(if (holiday) Color.rgb(255, 239, 239) else blueLight, 8)
+                    setPadding(dp(8), dp(5), dp(8), dp(5))
+                }, LinearLayout.LayoutParams(-2, -2))
+                row.addView(label(event.optString("title"), 11f, ink, true).apply {
+                    gravity = Gravity.RIGHT
+                    setLineSpacing(dp(2).toFloat(), 1.0f)
+                    setPadding(dp(8), 0, 0, 0)
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+                panel.addView(row, match())
+            }
             if (saved.isNotBlank()) panel.addView(label("◷  " + saved, 12f, blue, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match())
             val add = label((if (saved.isBlank()) "＋  " else "✎  ") + tr("ثبت یا ویرایش یادآوری", "Add or edit reminder", "إضافة أو تعديل تذكير"), 12f, blue, true).apply {
                 background = rounded(Color.rgb(235,246,255), 13, Color.rgb(202,225,246)); setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true
@@ -4145,6 +4165,53 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             panel.addView(add, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
             content.addView(panel, match())
+
+            val monthEvents = mutableListOf<Pair<java.util.Date, JSONObject>>()
+            for (dayNumber in 1..days) {
+                val eventDate = (monthCal.clone() as android.icu.util.Calendar).apply {
+                    set(android.icu.util.Calendar.DAY_OF_MONTH, dayNumber)
+                }.time
+                eventEntries(eventDate).forEach { monthEvents.add(eventDate to it) }
+            }
+            val monthPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = rounded(white, 18, Color.rgb(225,233,241))
+            }
+            monthPanel.addView(label(tr("فهرست مناسبت‌های این ماه", "This month's occasions", "مناسبات هذا الشهر"), 14f, navy, true).apply {
+                gravity = Gravity.RIGHT
+            }, match())
+            if (monthEvents.isEmpty()) {
+                monthPanel.addView(label(
+                    tr("برای این سال، دادهٔ رسمی این ماه در برنامه موجود نیست؛ از نمایش مناسبت حدسی خودداری شده است.",
+                       "No official data for this month is bundled; estimated occasions are not shown.",
+                       "لا تتوفر بيانات رسمية لهذا الشهر؛ لذلك لا تُعرض مناسبات تقديرية."),
+                    10f, muted
+                ).apply { gravity = Gravity.RIGHT; setPadding(0, dp(8), 0, 0) }, match())
+            } else {
+                monthEvents.forEach { (eventDate, event) ->
+                    val eventCal = android.icu.util.Calendar.getInstance(solarLocale).apply { time = eventDate }
+                    val holiday = event.optString("type") == "holiday"
+                    val eventRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        isClickable = true
+                        setPadding(0, dp(8), 0, dp(8))
+                        setOnClickListener { selectedDate = eventDate; renderMonth() }
+                    }
+                    eventRow.addView(label(persianDigits(eventCal.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 13f,
+                        if (holiday) Color.rgb(177,65,65) else blue, true), LinearLayout.LayoutParams(dp(28), -2))
+                    eventRow.addView(label(event.optString("title"), 10.5f, ink).apply {
+                        gravity = Gravity.RIGHT
+                        setLineSpacing(dp(2).toFloat(), 1.0f)
+                    }, LinearLayout.LayoutParams(0, -2, 1f))
+                    monthPanel.addView(eventRow, match())
+                    monthPanel.addView(View(this).apply { setBackgroundColor(Color.rgb(239,243,248)) },
+                        LinearLayout.LayoutParams(-1, dp(1)))
+                }
+            }
+            content.addView(monthPanel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         }
         renderMonth()
         setContentView(root)

@@ -964,7 +964,8 @@ class MainActivity : Activity() {
                 cornerRadius = dp(22).toFloat()
                 setStroke(dp(1), Color.rgb(207, 226, 246))
             }
-            elevation = dp(11).toFloat()
+            // Keep the dock crisp and flat: no dark/grey halo around its edges.
+            elevation = 0f
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             clipToOutline = true
         }
@@ -979,8 +980,8 @@ class MainActivity : Activity() {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(2), dp(3), dp(2), dp(2))
-                background = if (active) rounded(Color.rgb(232, 244, 255), 14, Color.rgb(135, 190, 239))
+                setPadding(dp(1), dp(2), dp(1), dp(1))
+                background = if (active) rounded(Color.rgb(232, 244, 255), 11, Color.rgb(155, 199, 237))
                     else ColorDrawable(Color.TRANSPARENT)
                 isClickable = true
                 isFocusable = true
@@ -994,13 +995,12 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            // The original custom-drawn icons are intentionally retained unchanged.
             cell.addView(navigationIcon(item.third), LinearLayout.LayoutParams(dp(29), dp(29)))
             cell.addView(label(item.second, 10f,
                 if (active) Color.rgb(8, 82, 163) else Color.rgb(91, 111, 132), active))
             cell.addView(View(this).apply {
                 background = rounded(if (active) Color.rgb(28, 119, 210) else Color.TRANSPARENT, 2)
-            }, LinearLayout.LayoutParams(dp(18), dp(3)).apply { topMargin = dp(2) })
+            }, LinearLayout.LayoutParams(dp(16), dp(2)).apply { topMargin = dp(2) })
             nav.addView(cell, LinearLayout.LayoutParams(0, dp(60), 1f).apply {
                 leftMargin = dp(2); rightMargin = dp(2)
             })
@@ -1008,16 +1008,10 @@ class MainActivity : Activity() {
         val frame = FrameLayout(this).apply {
             setPadding(dp(12), dp(6), dp(12), dp(9))
             setBackgroundColor(Color.TRANSPARENT)
+            clipChildren = false
+            clipToPadding = false
         }
         frame.addView(nav, FrameLayout.LayoutParams(-1, -1))
-        frame.addView(View(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.rgb(164, 205, 244), Color.TRANSPARENT)
-            ).apply { cornerRadius = dp(2).toFloat() }
-        }, FrameLayout.LayoutParams(dp(74), dp(2), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = dp(5)
-        })
         return frame
     }
 
@@ -3943,7 +3937,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(78)))
+        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(78)).apply { marginStart = -dp(18); marginEnd = -dp(18) })
         setContentView(root)
     }
 
@@ -3964,7 +3958,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(78)))
+            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(78)).apply { marginStart = -dp(16); marginEnd = -dp(16) })
             setContentView(root); return
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }

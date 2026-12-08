@@ -1,0 +1,43 @@
+name: Recover original Android signing key (encrypted)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore the original signing-key cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/zad-al-maad-debug.keystore
+          key: zad-al-maad-android-debug-signing-key-v1
+
+      - name: Verify key and encrypt it for secure transfer
+        env:
+          KEY_RECOVERY_PASSPHRASE: ${{ secrets.KEY_RECOVERY_PASSPHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY="$HOME/.android/zad-al-maad-debug.keystore"
+          test -n "${KEY_RECOVERY_PASSPHRASE:-}" || { echo "::error::Add the KEY_RECOVERY_PASSPHRASE Actions secret before running this workflow."; exit 1; }
+          test -s "$KEY" || { echo "::error::Original signing-key cache was not available to this run."; exit 1; }
+          keytool -list -keystore "$KEY" -storepass android -alias zadalmaad >/dev/null
+          mkdir -p recovery
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+            -in "$KEY" -out recovery/original-signing-key.keystore.enc \
+            -pass env:KEY_RECOVERY_PASSPHRASE
+          sha256sum "$KEY" | awk '{print $1}' > recovery/original-signing-key.sha256
+          echo "Encrypted recovery package prepared; the private key was not printed."
+
+      - name: Upload encrypted recovery package
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-signing-key-encrypted
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 1

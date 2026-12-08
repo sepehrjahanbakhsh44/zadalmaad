@@ -189,47 +189,6 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
-        val brand = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val brandMark = FrameLayout(this).apply {
-            background = rounded(Color.argb(30, 255, 255, 255), 13, Color.argb(95, 255, 255, 255))
-        }
-        val mark = object : View(this) {
-            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val sx = width / 48f
-                val sy = height / 48f
-                canvas.save()
-                canvas.scale(sx, sy)
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = 2.8f
-                p.strokeCap = Paint.Cap.ROUND
-                p.strokeJoin = Paint.Join.ROUND
-                p.color = Color.WHITE
-                val r = RectF(8f, 10f, 40f, 40f)
-                canvas.drawRoundRect(r, 5f, 5f, p)
-                canvas.drawLine(8f, 18f, 40f, 18f, p)
-                canvas.drawLine(16f, 6f, 16f, 14f, p)
-                canvas.drawLine(32f, 6f, 32f, 14f, p)
-                p.style = Paint.Style.FILL
-                p.color = goldAccent
-                canvas.drawCircle(32f, 30f, 5f, p)
-                p.color = Color.WHITE
-                canvas.drawRoundRect(RectF(25f, 34f, 39f, 39f), 3f, 3f, p)
-                canvas.restore()
-            }
-        }
-        brandMark.addView(mark, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
-        brand.addView(brandMark, LinearLayout.LayoutParams(dp(48), dp(48)))
-        brand.addView(label("زادالمعاد", 15f, white, true).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, 0, 0)
-        }, LinearLayout.LayoutParams(-2, dp(48)))
-        content.addView(brand, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(26) })
 
         val heroIcon = FrameLayout(this).apply {
             background = GradientDrawable(
@@ -310,7 +269,7 @@ class MainActivity : Activity() {
             setTextColor(Color.rgb(147, 103, 31))
             background = rounded(Color.rgb(250, 241, 220), 12)
         }
-        cardHeading.addView(miniIcon, LinearLayout.LayoutParams(dp(38), dp(38)))
+        cardHeading.addView(miniIcon, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(14) })
         cardHeading.addView(label(
             tr("با فعال‌سازی اعلان چه چیزی دریافت می‌کنید؟", "What you get with notifications", "ماذا تستفيد من تفعيل الإشعارات؟"),
             12f, cardInk, true
@@ -344,7 +303,7 @@ class MainActivity : Activity() {
                 setTextColor(if (index == 2) success else Color.rgb(25, 111, 177))
                 background = rounded(if (index == 2) Color.rgb(231, 247, 241) else Color.rgb(235, 245, 253), 11)
             }
-            row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)))
+            row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(14) })
             row.addView(label(benefit.second, 11f, cardInk).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(11), 0, 0, 0)
@@ -369,8 +328,6 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             contentDescription = tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم")
-            val buttonIcon = label("✓", 17f, Color.rgb(68, 54, 28), true)
-            addView(buttonIcon, LinearLayout.LayoutParams(dp(28), -2))
             addView(label(
                 tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"),
                 13f, Color.rgb(47, 43, 35), true
@@ -3081,6 +3038,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.94" -> tr(
+            "• حذف نام و نشان زادالمعاد از بالای صفحه معرفی مجوز اعلان برای خلوت‌تر شدن چیدمان\n• افزایش فاصله میان آیکون‌ها و متن‌های کارت سفید برای خوانایی بهتر\n• حذف علامت تیک از دکمه طلایی فعال‌سازی اعلان",
+            "• Removed the brand name and icon from the top of the notification-permission introduction for a cleaner layout\n• Increased spacing between icons and text in the white benefits card\n• Removed the checkmark from the gold enable-notification button",
+            "• إزالة اسم وشعار زاد المعاد من أعلى شاشة تعريف إذن الإشعارات لتبسيط التصميم\n• زيادة المسافة بين الأيقونات والنصوص في البطاقة البيضاء\n• إزالة علامة الصح من زر تفعيل الإشعارات الذهبي"
+        )
         "0.1.90" -> tr(
             "• حرفه‌ای‌تر شدن اعلان تقویم با نشان اختصاصی تک‌رنگ، چیدمان خواناتر تاریخ شمسی و قمری و ظاهر هماهنگ با هویت بصری زادالمعاد\n• سه‌بعدی‌تر شدن سربرگ صفحه اصلی با گرادیان چندلایه، نور و برجستگی\n• ارتقای کارت‌های بازی و کاشی‌های پازل با رنگ، عمق و سایه؛ افزودن امکان بازی مجدد هر سوره پس از تکمیل مراحل",
             "• Refreshed the calendar notification with a dedicated monochrome icon, clearer Solar Hijri and lunar date layout, and consistent ZadAlmaad styling\n• Added layered gradients, highlights and depth to the home header\n• Enhanced game cards and puzzle tiles with color and elevation; completed surahs can now be replayed",

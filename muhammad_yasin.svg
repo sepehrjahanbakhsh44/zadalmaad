@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" role="img" aria-label="Cartoon child adventurer holding a star">
+<defs>
+ <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39C6B4"/><stop offset="1" stop-color="#087C82"/></linearGradient>
+ <linearGradient id="vest" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#1E5279"/><stop offset="1" stop-color="#123653"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFD8B2"/><stop offset="1" stop-color="#E9A979"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF2A6"/><stop offset=".55" stop-color="#FFC943"/><stop offset="1" stop-color="#E99523"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="207" cy="255" rx="95" ry="13" fill="#174D62" opacity=".13" filter="url(#shadow)"/>
+<g class="float">
+ <!-- legs and shoes -->
+ <path d="M157 203 Q151 224 151 242 Q151 251 168 251 L191 251 Q198 246 190 239 L182 204Z" fill="#244B70" stroke="#173D50" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M215 203 Q216 224 224 241 Q227 250 244 249 L262 246 Q269 239 257 234 L243 201Z" fill="#244B70" stroke="#173D50" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M150 239 Q137 239 134 249 Q132 258 148 260 L184 260 Q196 258 191 248 L181 240Z" fill="#F7C65F" stroke="#173D50" stroke-width="5"/>
+ <path d="M225 238 Q216 242 219 252 Q222 260 239 259 L267 255 Q277 250 267 242 L256 237Z" fill="#F7C65F" stroke="#173D50" stroke-width="5"/>
+ <!-- arms -->
+ <path d="M143 133 Q115 139 105 165 Q98 182 111 190 Q124 195 132 179 L158 155Z" fill="url(#shirt)" stroke="#173D50" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M250 130 Q278 122 293 103 Q305 90 315 98 Q325 108 313 122 Q294 151 263 160Z" fill="url(#shirt)" stroke="#173D50" stroke-width="6" stroke-linejoin="round"/>
+ <!-- torso -->
+ <path d="M145 116 Q178 98 221 108 Q256 116 263 153 L249 215 Q204 230 151 213 L132 158Z" fill="url(#shirt)" stroke="#173D50" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M166 115 Q199 104 231 117 L244 208 Q203 220 158 207Z" fill="url(#vest)" stroke="#173D50" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M201 121 L202 211" stroke="#F3C76D" stroke-width="4" stroke-linecap="round"/>
+ <path d="M175 148 Q187 140 196 148 L192 177 Q181 181 171 173Z" fill="#2C7790" stroke="#77D9C6" stroke-width="3"/>
+ <path d="M210 148 Q223 140 234 149 L239 174 Q226 181 214 175Z" fill="#2C7790" stroke="#77D9C6" stroke-width="3"/>
+ <!-- neck -->
+ <path d="M181 98 L182 119 Q199 135 219 119 L218 95Z" fill="url(#skin)" stroke="#A9654B" stroke-width="4"/>
+ <!-- head and ears -->
+ <ellipse cx="202" cy="67" rx="58" ry="58" fill="url(#skin)" stroke="#173D50" stroke-width="6"/>
+ <ellipse cx="145" cy="72" rx="10" ry="17" fill="#F0B58C" stroke="#173D50" stroke-width="4"/>
+ <ellipse cx="258" cy="72" rx="10" ry="17" fill="#F0B58C" stroke="#173D50" stroke-width="4"/>
+ <!-- hair -->
+ <path d="M148 65 Q137 19 176 11 Q205 -1 235 15 Q268 30 256 66 Q246 50 235 48 Q218 59 198 45 Q176 60 158 53Z" fill="#263B4D" stroke="#173D50" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M166 34 Q180 18 197 20 M207 19 Q228 16 240 31" fill="none" stroke="#496176" stroke-width="5" stroke-linecap="round"/>
+ <!-- face -->
+ <ellipse cx="182" cy="72" rx="6" ry="9" fill="#173D50"/>
+ <ellipse cx="223" cy="72" rx="6" ry="9" fill="#173D50"/>
+ <circle cx="184" cy="69" r="2.5" fill="#fff"/><circle cx="225" cy="69" r="2.5" fill="#fff"/>
+ <path d="M195 86 Q202 91 209 85" fill="none" stroke="#B86C57" stroke-width="3" stroke-linecap="round"/>
+ <path d="M183 99 Q202 116 222 98 Q218 119 202 119 Q188 117 183 99Z" fill="#fff" stroke="#B86C57" stroke-width="2"/>
+ <ellipse cx="165" cy="88" rx="9" ry="5" fill="#E9897A" opacity=".45"/>
+ <ellipse cx="239" cy="88" rx="9" ry="5" fill="#E9897A" opacity=".45"/>
+ <!-- raised hand -->
+ <path d="M305 100 Q303 83 310 72 Q316 64 323 69 Q329 74 322 87 Q334 75 340 82 Q345 90 330 102 Q340 94 346 102 Q348 111 332 119 Q319 126 306 119Z" fill="url(#skin)" stroke="#173D50" stroke-width="5" stroke-linejoin="round"/>
+ <!-- star -->
+ <g class="twinkle" transform="translate(326 37)">
+  <path d="M0 -31 L9 -10 L31 -7 L14 8 L18 30 L0 19 L-19 30 L-14 8 L-31 -7 L-9 -10Z" fill="url(#gold)" stroke="#A96B20" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M-7 -12 L-2 -22 L2 -10" fill="none" stroke="#FFF8D6" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <!-- little decorative stars -->
+ <path d="M91 64 L96 76 L109 78 L99 87 L102 100 L91 94 L80 100 L83 87 L73 78 L86 76Z" fill="#FFD15B" stroke="#B47B2B" stroke-width="2"/>
+ <path d="M282 178 L286 187 L296 189 L288 196 L290 207 L282 202 L273 207 L275 196 L267 189 L278 187Z" fill="#FFD15B" opacity=".9"/>
+</g>
+<style>
+.float{transform-origin:205px 135px;animation:bob 2.8s ease-in-out infinite}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:shine 1.7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes shine{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.1) rotate(5deg)}}
+</style>
+</svg>

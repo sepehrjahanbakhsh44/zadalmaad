@@ -920,6 +920,7 @@ class MainActivity : Activity() {
 
         // Shared blue-and-white navigation dock with a clear selected state.
         val navFrame = createBottomNavigation("home")
+        root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(78)))
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
         for (index in 0 until page.childCount) {

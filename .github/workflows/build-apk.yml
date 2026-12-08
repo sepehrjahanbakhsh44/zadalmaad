@@ -5,6 +5,12 @@ on:
   pull_request:
     branches:
       - version-0.1.77-offline-game-stories-version
+      - main
+      - version-0.1.95-exact-alarm-permission-flow
+      - version-0.1.98-revert-v096-ui
+      - version-0.1.98-kotlin-animated-game
+      - version-0.1.99-premium-puzzle-ui
+      - version-0.2.2-semver-release
   push:
     branches:
       - main
@@ -19,10 +25,12 @@ on:
       - version-0.1.80-release
       - version-0.1.78
       - version-0.1.54-ui-polish
-
+      - version-0.1.98-kotlin-animated-game
+      - version-0.1.99-premium-puzzle-ui
+ 
 concurrency:
   group: zad-al-maad-apk-signing
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -39,6 +47,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      # For pull requests targeting v0.1.95, Actions can restore that base branch's original signing cache.
       - name: Restore persistent Android debug signing key
         uses: actions/cache@v4
         with:
@@ -57,6 +66,8 @@ jobs:
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
+          cp ../game_mosque.svg app/src/main/assets/game_mosque.svg
+          test -s app/src/main/assets/game_mosque.svg
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
@@ -142,15 +153,17 @@ jobs:
           import json, time, urllib.request
           def get_json(url):
               last = None
-              for attempt in range(5):
+              for attempt in range(8):
                   try:
                       req = urllib.request.Request(url, headers={"User-Agent":"ZadAlMaad-Offline-Quran/1.0"})
-                      with urllib.request.urlopen(req, timeout=40) as response:
+                      with urllib.request.urlopen(req, timeout=60) as response:
                           return json.loads(response.read().decode("utf-8"))
                   except Exception as exc:
                       last = exc
-                      time.sleep(2 + attempt * 2)
-              raise last
+                      delay = min(45, 3 * (2 ** attempt))
+                      print(f"Temporary Quran API error (attempt {attempt + 1}/8): {exc}; retrying in {delay}s", flush=True)
+                      time.sleep(delay)
+              raise RuntimeError(f"Quran API request failed after 8 attempts: {url}") from last
           q = get_json("https://api.alquran.cloud/v1/quran/quran-uthmani")
           ayahs = q.get("data", {}).get("surahs", [])
           flat = []
@@ -178,7 +191,7 @@ jobs:
           requests = [(edition, key, sn)
                       for edition, key in (("persian","persian_ih"),("english","english_rwwad"))
                       for sn in range(1,115)]
-          with ThreadPoolExecutor(max_workers=16) as pool:
+          with ThreadPoolExecutor(max_workers=6) as pool:
               for edition, sn, rows in pool.map(fetch_translation, requests):
                   table = translations[edition]
                   for row in rows:
@@ -204,6 +217,14 @@ jobs:
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
           test -s app/src/main/assets/prayers_offline.json
           test -s app/src/main/assets/MAFATIH_LICENSE.txt
+      - name: Bundle complete Ajwibat al-Istifta'at archive for offline reading
+        working-directory: zad_al_maad_android
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL --retry 4 --retry-delay 3 -A "Mozilla/5.0 ZadAlMaad/0.1.80" "https://www.leader.ir/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA" -o /tmp/ajwibat-al-istiftaat.epub
+          python3 ../scripts/build_offline_fiqh.py /tmp/ajwibat-al-istiftaat.epub app/src/main/assets/fiqh_book_offline.json
+          test -s app/src/main/assets/fiqh_book_offline.json
+          python3 -c "import json; d=json.load(open('app/src/main/assets/fiqh_book_offline.json',encoding='utf-8')); assert d['stats']['chapters'] == 56 and d['stats']['contentEntries'] >= 180 and d['stats']['characters'] >= 500000; print(d['stats'])"
       - name: Configure stable app identity and increasing version
         working-directory: zad_al_maad_android
         run: |
@@ -238,23 +259,30 @@ jobs:
               }
               defaultConfig {
                   applicationId = "ir.sepehr.zadalmaad"
-                  minSdk = 23
+                  minSdk = 21
                   targetSdk = 35
-                  versionCode = 100080
-                  versionName = "0.1.80"
+                  versionCode = 100102
+                  versionName = "0.2.2"
               }
           }
           EOF
-          grep -q 'versionCode = 100080' app/build.gradle.kts
-          grep -q 'versionName = "0.1.80"' app/build.gradle.kts
+          grep -q 'minSdk = 21' app/build.gradle.kts
+          grep -q 'versionCode = 100102' app/build.gradle.kts
+          grep -q 'versionName = "0.2.2"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Rename APK with app name and version
+        working-directory: zad_al_maad_android
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.2.apk
+          test -s release/ZadAlmaad-v0.2.2.apk
+      - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlMaad-APK
-          path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
+          name: ZadAlmaad-v0.2.2-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.2.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
@@ -267,3 +295,13 @@ jobs:
 # Rebuild after correcting v0.1.45 Kotlin release-note strings.
 
 # v0.1.78 colorful navigation icons build; reuse this branch's original signing cache.
+
+# Build APK v0.1.81: lazy-load fiqh chapters and answers to prevent UI freezes.
+
+# Build APK v0.1.82: update martyr imam attribution, worship back navigation and Mohammad Yasin dedication.
+
+# Build APK v0.1.86 with a number-only right-side Persian day badge; transparent small icon and 65% larger number.
+
+# Build APK v0.1.89 with children's Quran word puzzle, custom dhikr design, about attribution and larger calendar badge.
+
+# Build version 0.1.91 with Android 5 compatibility target, versioned APK filename and compatibility validation.

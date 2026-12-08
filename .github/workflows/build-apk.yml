@@ -6,6 +6,7 @@ on:
     branches:
       - version-0.1.77-offline-game-stories-version
       - main
+      - version-0.1.95-exact-alarm-permission-flow
   push:
     branches:
       - main

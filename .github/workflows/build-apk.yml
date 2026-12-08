@@ -27,7 +27,7 @@ on:
 
 concurrency:
   group: zad-al-maad-apk-signing
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:

@@ -301,3 +301,5 @@ jobs:
 # Build APK v0.1.89 with children's Quran word puzzle, custom dhikr design, about attribution and larger calendar badge.
 
 # Build version 0.1.91 with Android 5 compatibility target, versioned APK filename and compatibility validation.
+
+# v0.1.98 PR validation is anchored to the v0.1.97 baseline.

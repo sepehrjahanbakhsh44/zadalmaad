@@ -918,21 +918,40 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
 
-        // Fixed bottom navigation
+        // Floating premium navigation dock: preserve every original icon and destination.
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(8), dp(7), dp(8), dp(7))
-            setBackgroundColor(white)
-            elevation = dp(12).toFloat()
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 39, 63), Color.rgb(7, 75, 79), Color.rgb(8, 48, 76), Color.rgb(4, 30, 57))
+            ).apply {
+                cornerRadius = dp(23).toFloat()
+                setStroke(dp(1), Color.argb(190, 220, 184, 112))
+            }
+            elevation = dp(18).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            clipToOutline = true
         }
         listOf(Triple("home", tr("خانه", "Home", "الرئيسية"), true), Triple("calendar", tr("تقویم", "Calendar", "التقويم"), false),
             Triple("about", tr("درباره ما", "About us", "من نحن"), false), Triple("game", tr("بازی", "Games", "الألعاب"), false)).forEach { item ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                setPadding(dp(2), dp(3), dp(2), dp(2))
+                if (item.third) {
+                    background = GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(Color.rgb(28, 116, 101), Color.rgb(12, 78, 83), Color.rgb(8, 61, 77))
+                    ).apply {
+                        cornerRadius = dp(16).toFloat()
+                        setStroke(dp(1), Color.argb(210, 241, 204, 132))
+                    }
+                    elevation = dp(5).toFloat()
+                }
                 isClickable = true
+                isFocusable = true
                 setOnClickListener {
                     if (item.second == tr("تقویم", "Calendar", "التقويم")) {
                         recordUsage("calendar")
@@ -944,12 +963,32 @@ class MainActivity : Activity() {
                     }
                 }
             }
+            // Keep the existing custom-drawn navigation icon exactly as it is.
             cell.addView(navigationIcon(item.first), LinearLayout.LayoutParams(dp(30), dp(30)))
-            cell.addView(label(item.second, 10f, if (item.third) blue else muted, item.third))
-            nav.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f))
+            cell.addView(label(item.second, 10f, if (item.third) Color.rgb(255, 224, 164) else Color.rgb(226, 237, 239), item.third))
+            nav.addView(cell, LinearLayout.LayoutParams(0, dp(56), 1f).apply {
+                if (item.third) { leftMargin = dp(2); rightMargin = dp(2) }
+            })
         }
-        root.addView(nav, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
+        val navFrame = FrameLayout(this).apply {
+            setPadding(dp(12), dp(7), dp(12), dp(10))
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+        navFrame.addView(nav, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        // A narrow warm reflection gives the dock a refined glass-like top edge.
+        navFrame.addView(View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 238, 194), Color.argb(100, 135, 226, 207), Color.TRANSPARENT)
+            ).apply { cornerRadius = dp(2).toFloat() }
+            alpha = 0.82f
+        }, FrameLayout.LayoutParams(dp(92), dp(1), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(8)
+        })
+        root.addView(navFrame, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(82)
         ))
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
@@ -3310,6 +3349,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.1" -> tr(
+            "• بازطراحی نوار پایین صفحهٔ اصلی به داک شناور با گرادیان چندلایهٔ سرمه‌ای و زمردی، قاب طلایی ظریف، سایهٔ عمیق و انعکاس نوری\n• برجسته‌سازی تب خانه با هاله و سطح نورانی اختصاصی؛ آیکون‌های اصلی و عملکرد همهٔ گزینه‌ها بدون تغییر حفظ شده‌اند",
+            "• Redesigned the home bottom bar as a floating dock with layered midnight-blue and emerald gradients, a subtle gold rim, soft depth shadow and a refined light reflection\n• Added a luminous selected Home surface while preserving all original icons and navigation behavior",
+            "• إعادة تصميم شريط التنقل السفلي كلوحة عائمة بتدرجات زمردية وزرقاء داكنة وإطار ذهبي وظل وانعكاس ضوئي ناعم\n• إبراز تبويب الرئيسية بسطح مضيء مع الحفاظ على الأيقونات الأصلية ووظائف التنقل"
+        )
         "0.1.95" -> tr(
             "• حذف کامل پنجره جداگانه درخواست دسترسی «هشدارها و یادآورها»\n• انتقال درخواست دسترسی زمان‌بندی دقیق به مسیر فعال‌سازی اعلان تقویم؛ در اندروید ۱۲ و بالاتر صفحه سیستمی مجوز مستقیماً از دکمه طلایی باز می‌شود\n• حفظ زمان‌بندی تقریبی به‌عنوان جایگزین در صورت ندادن مجوز دقیق",
             "• Removed the separate in-app exact-alarm permission dialog\n• Integrated exact-alarm access into the calendar notification enable flow; Android 12+ opens the system permission page directly from the gold button\n• Kept inexact scheduling as a fallback if exact-alarm access is not granted",

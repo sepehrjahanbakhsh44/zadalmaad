@@ -1200,7 +1200,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(20))
-            setBackgroundColor(Color.rgb(242, 247, 255))
+            setBackgroundColor(Color.rgb(232, 246, 250))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -1249,7 +1249,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             settings.allowContentAccess = false
             loadUrl("file:///android_asset/game_mosque.svg")
         }
-        hero.addView(mosqueArt, LinearLayout.LayoutParams(-1, dp(184)))
+        hero.addView(mosqueArt, LinearLayout.LayoutParams(-1, dp(154)))
+        hero.addView(cartoonMascotView(132), LinearLayout.LayoutParams(-1, dp(132)))
         hero.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
             19f, Color.rgb(20, 52, 65), true).apply {
             gravity = Gravity.CENTER
@@ -1274,15 +1275,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setLineSpacing(dp(4).toFloat(), 1.05f)
             setPadding(dp(8), dp(4), dp(8), dp(12))
         }
-        body.addView(dedication, match())
+        dedication.background = rounded(Color.rgb(255, 249, 226), 18, Color.rgb(246, 218, 153))
+        body.addView(dedication, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
         val gameCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.WHITE, Color.rgb(239, 248, 255))).apply {
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), Color.rgb(201, 224, 248))
+                intArrayOf(Color.rgb(255, 255, 255), Color.rgb(225, 247, 240))).apply {
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(2), Color.rgb(159, 218, 196))
             }
             elevation = dp(7).toFloat()
         }
@@ -1343,7 +1345,53 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setLineSpacing(dp(3).toFloat(), 1.0f)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         body.addView(tip, match())
+        val totalStars = getSharedPreferences("quran_puzzle_progress", MODE_PRIVATE).getInt("stars", 0)
+        body.addView(label("⭐  " + tr("ستاره‌های جمع‌آوری‌شده: ", "Stars collected: ", "النجوم المجموعة: ") + persianDigits(totalStars.toString()),
+            12f, Color.rgb(143, 94, 25), true).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(4)) }, match())
         setContentView(root)
+    }
+
+    private fun cartoonMascotView(heightDp: Int): WebView = WebView(this).apply {
+        setBackgroundColor(Color.TRANSPARENT)
+        isVerticalScrollBarEnabled = false
+        isHorizontalScrollBarEnabled = false
+        overScrollMode = View.OVER_SCROLL_NEVER
+        isFocusable = false
+        settings.javaScriptEnabled = false
+        settings.domStorageEnabled = false
+        settings.allowFileAccess = true
+        settings.allowContentAccess = false
+        loadUrl("file:///android_asset/muhammad_yasin.svg")
+    }
+
+    private fun showStarReward(surah: Int, nextAyah: Int) {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 249, 226), Color.rgb(227, 248, 239))).apply {
+                cornerRadius = dp(26).toFloat(); setStroke(dp(2), Color.rgb(241, 197, 103))
+            }
+        }
+        panel.addView(cartoonMascotView(128), LinearLayout.LayoutParams(-1, dp(128)))
+        panel.addView(label(tr("آفرین قهرمان!", "Amazing work!", "أحسنت يا بطل!"), 22f, navy, true).apply { gravity = Gravity.CENTER }, match())
+        panel.addView(label(tr("محمدیاسین یک ستاره به تو هدیه داد", "Muhammad Yasin gave you a star", "أهداك محمد ياسين نجمة"), 14f, Color.rgb(28, 121, 102), true).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(4))
+        }, match())
+        panel.addView(label("⭐  +۱", 32f, Color.rgb(222, 148, 27), true).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(5), 0, dp(10))
+        }, match())
+        panel.addView(label(tr("۱۰ امتیاز هم گرفتی!", "You also earned 10 points!", "حصلت أيضاً على ١٠ نقاط!"), 13f, navy).apply { gravity = Gravity.CENTER }, match())
+        val next = label(tr("ادامه ماجراجویی  ←", "Continue adventure  ←", "تابع المغامرة  ←"), 15f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(12), dp(13), dp(12), dp(13))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(18, 155, 116), Color.rgb(5, 112, 102))).apply { cornerRadius = dp(17).toFloat() }
+            isClickable = true; isFocusable = true
+        }
+        panel.addView(next, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        val dialog = AlertDialog.Builder(this).setView(panel).setCancelable(false).create()
+        next.setOnClickListener { dialog.dismiss(); showQuranPuzzleVerse(surah, nextAyah) }
+        dialog.show()
     }
 
     private fun showQuranPuzzleGame() {
@@ -1365,6 +1413,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val stageHero = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = rounded(Color.rgb(255, 248, 224), 20, Color.rgb(246, 215, 145))
+        }
+        stageHero.addView(cartoonMascotView(104), LinearLayout.LayoutParams(dp(112), dp(104)))
+        val stageCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
+        stageCopy.addView(label(tr("بیا ستاره جمع کنیم!", "Let's collect stars!", "هيا نجمع النجوم!"), 16f, navy, true), match())
+        stageCopy.addView(label(tr("هر پاسخ درست، یک ستاره!", "One star for every correct answer!", "نجمة لكل إجابة صحيحة!"), 11f, Color.rgb(27, 132, 104)), match())
+        stageHero.addView(stageCopy, LinearLayout.LayoutParams(0, -2, 1f))
+        content.addView(stageHero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
         content.addView(label(tr("یک سوره کوتاه را انتخاب کن", "Choose a short surah", "اختر سورة قصيرة"), 15f, navy, true).apply {
             gravity = Gravity.RIGHT; setPadding(0, dp(6), 0, dp(10))
         }, match())
@@ -1398,9 +1457,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 if (completed) 10f else 11f, if (completed) Color.rgb(24, 139, 91) else muted, true))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
-        content.addView(label(tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()), 13f, gold, true).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8))
-        }, match())
+        content.addView(label(tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()),
+            14f, gold, true).apply {
+            gravity = Gravity.CENTER; background = rounded(Color.rgb(255, 249, 230), 16, Color.rgb(246, 222, 166))
+            setPadding(0, dp(12), 0, dp(12))
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        content.addView(label("⭐  " + tr("ستاره‌ها: ", "Stars: ", "النجوم: ") + persianDigits(prefs.getInt("stars", 0).toString()),
+            14f, Color.rgb(26, 132, 103), true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(4)) }, match())
         setContentView(root)
     }
 
@@ -1429,6 +1492,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this)
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(12), dp(4), dp(24)) }
         scroll.addView(body); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val coach = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            background = rounded(Color.rgb(255, 248, 225), 18, Color.rgb(242, 211, 140))
+        }
+        coach.addView(cartoonMascotView(82), LinearLayout.LayoutParams(dp(92), dp(82)))
+        coach.addView(label(tr("من محمدیاسین هستم! اول آیه را با دقت بخوان، بعد پازل را حل کن.",
+            "I'm Muhammad Yasin! Read the verse carefully, then solve the puzzle.",
+            "أنا محمد ياسين! اقرأ الآية جيداً ثم حل اللغز."), 12f, navy, true).apply {
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        body.addView(coach, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
         val memorizeCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(18), dp(20), dp(18), dp(20))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4,31,76), Color.rgb(10,91,157), Color.rgb(20,132,184))).apply {
@@ -1531,9 +1606,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 isClickable = true; isFocusable = true
                 setOnClickListener {
                     if (chosen == words.indices.toList()) {
-                        prefs.edit().putInt("s" + surah, ayah + 1).putInt("score", prefs.getInt("score", 0) + 10).apply()
-                        Toast.makeText(this@MainActivity, tr("آفرین! ۱۰ امتیاز گرفتی.", "Great! You earned 10 points.", "أحسنت! حصلت على ١٠ نقاط."), Toast.LENGTH_SHORT).show()
-                        showQuranPuzzleVerse(surah, ayah + 1)
+                        prefs.edit()
+                            .putInt("s" + surah, ayah + 1)
+                            .putInt("score", prefs.getInt("score", 0) + 10)
+                            .putInt("stars", prefs.getInt("stars", 0) + 1)
+                            .apply()
+                        showStarReward(surah, ayah + 1)
                     } else {
                         status.text = tr("هنوز درست نیست؛ دوباره تلاش کن.", "Not quite. Try again.", "ليست صحيحة بعد. حاول مرة أخرى.")
                         status.setTextColor(Color.rgb(190,65,65))
@@ -3041,6 +3119,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.98" -> tr(
+            "• بازطراحی فضای بازی با حال‌وهوای کارتونی شاد و شخصیت همراه محمدیاسین؛ حفظ پازل و پیشرفت آفلاین\n• افزودن راهنمای تصویری محمدیاسین به صفحه بازی، انتخاب سوره و مرحله حل پازل\n• افزودن جایزه ستاره‌ای با نمایش هدیه محمدیاسین پس از هر پاسخ درست، همراه با حفظ امتیاز ۱۰تایی\n• بهبود رنگ کارت‌ها، قاب‌ها و نمایش مجموع ستاره‌ها و امتیازها",
+            "• Refreshed the game with a cheerful cartoon style and Muhammad Yasin mascot while preserving offline puzzle progress\n• Added the mascot guide to the game landing page, surah selection and puzzle stage\n• Added a star reward from Muhammad Yasin after each correct answer while retaining the 10-point score\n• Improved colorful cards and the display of total stars and points",
+            "• تحديث مساحة اللعب بأسلوب كرتوني مرح وشخصية محمد ياسين مع الحفاظ على الألغاز والتقدم دون اتصال\n• إضافة مرشد محمد ياسين المصور إلى صفحة اللعب واختيار السورة ومرحلة اللغز\n• إضافة مكافأة نجمة من محمد ياسين بعد كل إجابة صحيحة مع الحفاظ على نقاط العشر\n• تحسين ألوان البطاقات وإظهار مجموع النجوم والنقاط"
+        )
         "0.1.95" -> tr(
             "• حذف کامل پنجره جداگانه درخواست دسترسی «هشدارها و یادآورها»\n• انتقال درخواست دسترسی زمان‌بندی دقیق به مسیر فعال‌سازی اعلان تقویم؛ در اندروید ۱۲ و بالاتر صفحه سیستمی مجوز مستقیماً از دکمه طلایی باز می‌شود\n• حفظ زمان‌بندی تقریبی به‌عنوان جایگزین در صورت ندادن مجوز دقیق",
             "• Removed the separate in-app exact-alarm permission dialog\n• Integrated exact-alarm access into the calendar notification enable flow; Android 12+ opens the system permission page directly from the gold button\n• Kept inexact scheduling as a fallback if exact-alarm access is not granted",

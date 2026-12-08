@@ -412,7 +412,7 @@ class MainActivity : Activity() {
             topMargin = dp(7)
         })
 
-        scroll.addView(content, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
     }

@@ -253,8 +253,9 @@ jobs:
               }
           }
           EOF
-          grep -q 'versionCode = 100091' app/build.gradle.kts
-          grep -q 'versionName = "0.1.91"' app/build.gradle.kts
+          grep -q 'minSdk = 21' app/build.gradle.kts
+          grep -q 'versionCode = 100092' app/build.gradle.kts
+          grep -q 'versionName = "0.1.92"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

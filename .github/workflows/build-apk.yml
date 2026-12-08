@@ -8,6 +8,7 @@ on:
       - main
       - version-0.1.95-exact-alarm-permission-flow
       - version-0.1.98-revert-v096-ui
+      - version-0.1.98-kotlin-animated-game
       - version-0.1.99-premium-puzzle-ui
   push:
     branches:

@@ -14,6 +14,7 @@ on:
   push:
     branches:
       - main
+      - version-0.2.3-calendar-official-events
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text

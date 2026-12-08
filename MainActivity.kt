@@ -838,12 +838,12 @@ class MainActivity : Activity() {
         }, match())
 
         val tiles = listOf(
-            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "", ""),
-            Tile(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "", ""),
-            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "", ""),
-            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "", ""),
-            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "", ""),
-            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "", "")
+            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "📖", tr("تلاوت و مطالعه", "Read and recite", "تلاوة وقراءة")),
+            Tile(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "🌙", tr("قصه‌های الهام‌بخش", "Inspiring stories", "قصص ملهمة")),
+            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "🤲", tr("نیایش و زیارت", "Prayers and ziyarat", "الدعاء والزيارة")),
+            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "⚖️", tr("آموزش احکام", "Learn the rulings", "تعلم الأحكام")),
+            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "🗓️", tr("روزها و مناسبت‌ها", "Dates and occasions", "الأيام والمناسبات")),
+            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "📿", tr("ذکر و یاد خدا", "Remember Allah", "ذكر الله"))
         )
         val tileGradients = listOf(
             intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174)),
@@ -857,23 +857,26 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
+                clipChildren = false
             }
             pair.forEachIndexed { pairIndex, tile ->
                 val tileIndex = rowIndex * 2 + pairIndex
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(10), dp(13), dp(10), dp(12))
+                    setPadding(dp(8), dp(10), dp(8), dp(9))
                     background = GradientDrawable(
                         GradientDrawable.Orientation.TL_BR,
                         tileGradients[tileIndex]
                     ).apply {
-                        cornerRadius = dp(20).toFloat()
-                        setStroke(dp(1), Color.argb(105, 255, 255, 255))
+                        cornerRadius = dp(22).toFloat()
+                        setStroke(dp(1), Color.argb(125, 255, 255, 255))
                     }
-                    elevation = dp(5).toFloat()
+                    elevation = dp(8).toFloat()
                     isClickable = true
                     isFocusable = true
+                    clipToPadding = false
+                    contentDescription = tile.title
                     setOnClickListener {
                         val usageKey = when (tile.title) {
                             tr("قرآن کریم", "Holy Quran", "القرآن الكريم") -> "quran"
@@ -893,13 +896,38 @@ class MainActivity : Activity() {
                         else showQuickAccessPage()
                     }
                 }
-                card.addView(label(tile.title, 16f, white, true).apply {
+                val iconOrb = FrameLayout(this).apply {
+                    background = GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(Color.argb(245, 255, 255, 255), Color.argb(185, 226, 241, 255))
+                    ).apply {
+                        cornerRadius = dp(18).toFloat()
+                        setStroke(dp(1), Color.argb(170, 255, 255, 255))
+                    }
+                    elevation = dp(3).toFloat()
+                }
+                iconOrb.addView(label(tile.symbol, 27f, navy, true).apply {
+                    gravity = Gravity.CENTER
+                    setShadowLayer(dp(1).toFloat(), 0f, dp(1).toFloat(), Color.argb(55, 0, 0, 0))
+                    contentDescription = tile.title
+                }, FrameLayout.LayoutParams(-1, -1))
+                card.addView(iconOrb, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                    bottomMargin = dp(7)
+                })
+                card.addView(label(tile.title, 14f, white, true).apply {
                     gravity = Gravity.CENTER
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
-                    setPadding(dp(4), dp(8), dp(4), dp(8))
-                }, LinearLayout.LayoutParams(-1, -1))
-                val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
-                    marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
+                    maxLines = 1
+                    setPadding(dp(2), 0, dp(2), 0)
+                }, LinearLayout.LayoutParams(-1, -2))
+                card.addView(label(tile.subtitle, 10f, Color.rgb(225, 238, 250)).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                    maxLines = 1
+                    setPadding(dp(2), dp(4), dp(2), 0)
+                }, LinearLayout.LayoutParams(-1, -2))
+                val p = LinearLayout.LayoutParams(0, dp(116), 1f).apply {
+                    marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(12)
                 }
                 row.addView(card, p)
             }

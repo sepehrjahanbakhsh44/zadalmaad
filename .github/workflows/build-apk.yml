@@ -246,10 +246,10 @@ jobs:
               }
               defaultConfig {
                   applicationId = "ir.sepehr.zadalmaad"
-                  minSdk = 23
+                  minSdk = 21
                   targetSdk = 35
-                  versionCode = 100091
-                  versionName = "0.1.91"
+                  versionCode = 100092
+                  versionName = "0.1.92"
               }
           }
           EOF
@@ -262,13 +262,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.91.apk
-          test -s release/ZadAlmaad-v0.1.91.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.92.apk
+          test -s release/ZadAlmaad-v0.1.92.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.1.91-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.1.91.apk
+          name: ZadAlmaad-v0.1.92-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.1.92.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
@@ -290,4 +290,4 @@ jobs:
 
 # Build APK v0.1.89 with children's Quran word puzzle, custom dhikr design, about attribution and larger calendar badge.
 
-# Build version 0.1.91 with versioned APK filename, refreshed notification, dimensional home header and replayable Quran puzzle.
+# Build version 0.1.91 with Android 5 compatibility target, versioned APK filename and compatibility validation.

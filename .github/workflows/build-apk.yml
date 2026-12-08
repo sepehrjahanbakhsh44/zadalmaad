@@ -26,7 +26,7 @@ on:
       - version-0.1.98-cartoon-game
 
 concurrency:
-  group: zad-al-maad-apk-signing
+  group: zad-al-maad-apk-signing-v098
   cancel-in-progress: false
 
 jobs:

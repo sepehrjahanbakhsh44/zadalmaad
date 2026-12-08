@@ -136,80 +136,245 @@ class MainActivity : Activity() {
     }
 
     private fun showNotificationPermissionScreen() {
-        window.statusBarColor = Color.rgb(7, 42, 99)
-        window.navigationBarColor = Color.rgb(7, 42, 99)
+        val deepNavy = Color.rgb(5, 28, 67)
+        val royalBlue = Color.rgb(9, 67, 137)
+        val skyBlue = Color.rgb(20, 112, 190)
+        val goldAccent = Color.rgb(226, 185, 105)
+        val cardInk = Color.rgb(25, 45, 72)
+        val softInk = Color.rgb(91, 108, 128)
+        val success = Color.rgb(30, 145, 111)
+
+        window.statusBarColor = deepNavy
+        window.navigationBarColor = deepNavy
         window.decorView.systemUiVisibility = 0
+
         val root = FrameLayout(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 35, 83), Color.rgb(13, 91, 166), Color.rgb(7, 48, 112)))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(deepNavy, royalBlue, skyBlue, Color.rgb(7, 48, 105))
+            )
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+
+        // Soft ornamental light spots add depth without relying on external image assets.
+        val upperGlow = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(24, 255, 224, 160))
+            }
+        }
+        root.addView(upperGlow, FrameLayout.LayoutParams(dp(220), dp(220), Gravity.TOP or Gravity.END).apply {
+            topMargin = dp(52); rightMargin = -dp(82)
+        })
+        val lowerGlow = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(18, 117, 196, 255))
+            }
+        }
+        root.addView(lowerGlow, FrameLayout.LayoutParams(dp(260), dp(260), Gravity.BOTTOM or Gravity.START).apply {
+            bottomMargin = dp(100); leftMargin = -dp(130)
+        })
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            background = ColorDrawable(Color.TRANSPARENT)
         }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(24), dp(28), dp(24), dp(28))
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(25), dp(26), dp(25), dp(26))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val emblem = FrameLayout(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(255, 224, 155), Color.rgb(205, 164, 79))).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(2), Color.argb(180, 255, 255, 255))
+
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val brandMark = FrameLayout(this).apply {
+            background = rounded(Color.argb(30, 255, 255, 255), 13, Color.argb(95, 255, 255, 255))
+        }
+        val mark = object : View(this) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val sx = width / 48f
+                val sy = height / 48f
+                canvas.save()
+                canvas.scale(sx, sy)
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = 2.8f
+                p.strokeCap = Paint.Cap.ROUND
+                p.strokeJoin = Paint.Join.ROUND
+                p.color = Color.WHITE
+                val r = RectF(8f, 10f, 40f, 40f)
+                canvas.drawRoundRect(r, 5f, 5f, p)
+                canvas.drawLine(8f, 18f, 40f, 18f, p)
+                canvas.drawLine(16f, 6f, 16f, 14f, p)
+                canvas.drawLine(32f, 6f, 32f, 14f, p)
+                p.style = Paint.Style.FILL
+                p.color = goldAccent
+                canvas.drawCircle(32f, 30f, 5f, p)
+                p.color = Color.WHITE
+                canvas.drawRoundRect(RectF(25f, 34f, 39f, 39f), 3f, 3f, p)
+                canvas.restore()
             }
-            elevation = dp(8).toFloat()
         }
-        val icon = ImageView(this).apply {
-            setImageResource(android.R.drawable.ic_menu_my_calendar)
-            setColorFilter(Color.rgb(8, 58, 126))
-            contentDescription = tr("نماد تقویم", "Calendar icon", "رمز التقويم")
+        brandMark.addView(mark, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+        brand.addView(brandMark, LinearLayout.LayoutParams(dp(48), dp(48)))
+        brand.addView(label("زادالمعاد", 15f, white, true).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, 0, 0)
+        }, LinearLayout.LayoutParams(-2, dp(48)))
+        content.addView(brand, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(26) })
+
+        val heroIcon = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 231, 179), Color.rgb(203, 151, 59))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.argb(225, 255, 255, 255))
+            }
+            elevation = dp(12).toFloat()
         }
-        emblem.addView(icon, FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
-        content.addView(emblem, LinearLayout.LayoutParams(dp(92), dp(92)).apply { bottomMargin = dp(22) })
+        val heroGlyph = object : View(this) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                canvas.save()
+                canvas.scale(width / 76f, height / 76f)
+                p.color = Color.rgb(9, 61, 119)
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = 4.2f
+                p.strokeCap = Paint.Cap.ROUND
+                p.strokeJoin = Paint.Join.ROUND
+                canvas.drawRoundRect(RectF(12f, 17f, 64f, 65f), 7f, 7f, p)
+                canvas.drawLine(12f, 29f, 64f, 29f, p)
+                canvas.drawLine(24f, 10f, 24f, 21f, p)
+                canvas.drawLine(52f, 10f, 52f, 21f, p)
+                p.style = Paint.Style.FILL
+                canvas.drawCircle(52f, 47f, 9f, p)
+                canvas.drawRoundRect(RectF(39f, 56f, 65f, 64f), 5f, 5f, p)
+                canvas.restore()
+            }
+        }
+        heroIcon.addView(heroGlyph, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER))
+        content.addView(heroIcon, LinearLayout.LayoutParams(dp(112), dp(112)).apply {
+            bottomMargin = dp(21)
+        })
+
+        content.addView(label(
+            tr("یک یادآوری کوچک، هر روز", "A gentle daily reminder", "تذكير يومي لطيف"),
+            11f, Color.rgb(226, 207, 165), true
+        ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(8)
+        })
+        content.addView(label(
+            tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"),
+            23f, white, true
+        ).apply {
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+
+        content.addView(label(
+            tr(
+                "تاریخ امروز را همیشه به‌موقع ببینید؛ با یک اعلان آرام که هر روز به‌صورت خودکار به‌روز می‌شود.",
+                "Keep today's date close at hand with a quiet notification that updates automatically every day.",
+                "تابع تاريخ اليوم بسهولة عبر إشعار هادئ يتحدّث تلقائياً كل يوم."
+            ), 12.5f, Color.rgb(226, 237, 250)
+        ).apply {
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(5).toFloat(), 1.08f)
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(23) })
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(22), dp(24), dp(22), dp(22))
-            background = rounded(Color.WHITE, 25, Color.rgb(225, 235, 246))
-            elevation = dp(8).toFloat()
+            setPadding(dp(20), dp(20), dp(20), dp(18))
+            background = rounded(Color.WHITE, 23, Color.rgb(224, 235, 247))
+            elevation = dp(9).toFloat()
         }
-        card.addView(label(tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"), 20f, navy, true).apply {
+        val cardHeading = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val miniIcon = TextView(this).apply {
+            text = "✦"
+            textSize = 17f
             gravity = Gravity.CENTER
-            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-        }, match())
-        card.addView(label(tr(
-            "با اجازهٔ اعلان، تاریخ روز را هر روز به‌صورت خودکار و در یک اعلان ثابت دریافت می‌کنید.",
-            "Allow notifications to keep today's date updated automatically in a persistent daily notification.",
-            "اسمح بالإشعارات لتصلك تواريخ اليوم تلقائياً كل يوم ضمن إشعار ثابت."
-        ), 13f, ink).apply {
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(5).toFloat(), 1.08f)
-            setPadding(0, dp(12), 0, dp(15))
-        }, match())
-        listOf(
-            tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة"),
-            tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00"),
-            tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج")
-        ).forEach { item ->
-            val line = LinearLayout(this).apply {
+            setTextColor(Color.rgb(147, 103, 31))
+            background = rounded(Color.rgb(250, 241, 220), 12)
+        }
+        cardHeading.addView(miniIcon, LinearLayout.LayoutParams(dp(38), dp(38)))
+        cardHeading.addView(label(
+            tr("با فعال‌سازی اعلان چه چیزی دریافت می‌کنید؟", "What you get with notifications", "ماذا تستفيد من تفعيل الإشعارات؟"),
+            12f, cardInk, true
+        ).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        card.addView(cardHeading, match())
+
+        val separator = View(this).apply { setBackgroundColor(Color.rgb(235, 240, 246)) }
+        card.addView(separator, LinearLayout.LayoutParams(-1, dp(1)).apply {
+            topMargin = dp(15); bottomMargin = dp(11)
+        })
+
+        val benefits = listOf(
+            Pair("◷", tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة")),
+            Pair("↻", tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00")),
+            Pair("✓", tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج"))
+        )
+        benefits.forEachIndexed { index, benefit ->
+            val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(0, dp(5), 0, dp(5))
+                setPadding(0, dp(8), 0, dp(8))
             }
-            line.addView(label("✓", 14f, Color.rgb(28, 143, 102), true), LinearLayout.LayoutParams(dp(28), -2))
-            line.addView(label(item, 11f, ink), LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(line, match())
+            val symbol = TextView(this).apply {
+                text = benefit.first
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(if (index == 2) success else Color.rgb(25, 111, 177))
+                background = rounded(if (index == 2) Color.rgb(231, 247, 241) else Color.rgb(235, 245, 253), 11)
+            }
+            row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)))
+            row.addView(label(benefit.second, 11f, cardInk).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(11), 0, 0, 0)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(row, match())
         }
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(22) })
+        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20) })
 
-        val enable = label(tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"), 14f, white, true).apply {
+        val enable = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(15), dp(16), dp(15))
-            background = rounded(Color.rgb(15, 119, 205), 17, Color.rgb(255, 221, 151))
-            elevation = dp(3).toFloat()
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(239, 199, 116), Color.rgb(215, 164, 73))
+            ).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), Color.argb(210, 255, 242, 207))
+            }
+            elevation = dp(5).toFloat()
             isClickable = true
             isFocusable = true
+            contentDescription = tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم")
+            val buttonIcon = label("✓", 17f, Color.rgb(68, 54, 28), true)
+            addView(buttonIcon, LinearLayout.LayoutParams(dp(28), -2))
+            addView(label(
+                tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"),
+                13f, Color.rgb(47, 43, 35), true
+            ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2))
             setOnClickListener {
                 getSharedPreferences("app_settings", MODE_PRIVATE).edit()
                     .putBoolean("calendar_permission_prompt_completed", true).apply()
@@ -222,10 +387,14 @@ class MainActivity : Activity() {
                 }
             }
         }
-        content.addView(enable, LinearLayout.LayoutParams(-1, -2))
-        content.addView(label(tr("فعلاً نه، بعداً", "Not now", "ليس الآن"), 12f, Color.rgb(226, 239, 255)).apply {
+        content.addView(enable, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
+
+        content.addView(label(
+            tr("فعلاً نه، بعداً", "Not now, maybe later", "ليس الآن، لاحقاً"),
+            11f, Color.rgb(230, 240, 252)
+        ).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(14), dp(18), dp(10))
+            setPadding(dp(18), dp(13), dp(18), dp(10))
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -234,8 +403,17 @@ class MainActivity : Activity() {
                 CalendarDateNotification.cancel(this@MainActivity)
                 showHome()
             }
-        }, match())
-        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+        }, LinearLayout.LayoutParams(-1, -2))
+
+        content.addView(label(
+            tr("هر زمان خواستید، از تنظیمات گوشی قابل تغییر است.", "You can change this anytime in your device settings.", "يمكنك تغيير ذلك في إعدادات جهازك في أي وقت."),
+            9f, Color.rgb(197, 218, 241)
+        ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(7)
+        })
+
+        scroll.addView(content, ScrollView.LayoutParams(-1, -2))
+        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
     }
 

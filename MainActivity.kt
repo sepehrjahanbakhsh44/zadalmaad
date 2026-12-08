@@ -1190,6 +1190,45 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     )
 
 
+
+    // Reusable storybook-style mascots: the same boy and girl appear throughout the games.
+    private inner class GameMascotsView : View(this@MainActivity) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private fun color(c: Int) { p.color = c; p.style = Paint.Style.FILL }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 320f, height / 170f)
+            color(Color.rgb(224, 245, 255)); canvas.drawRoundRect(RectF(3f, 4f, 317f, 166f), 28f, 28f, p)
+            color(Color.rgb(255, 255, 255)); canvas.drawCircle(160f, 76f, 56f, p)
+            color(Color.rgb(255, 220, 130)); canvas.drawCircle(160f, 76f, 49f, p)
+            // Little mosque in the background.
+            color(Color.rgb(24, 91, 158)); canvas.drawRoundRect(RectF(127f, 91f, 193f, 145f), 8f, 8f, p)
+            color(Color.rgb(24, 91, 158)); canvas.drawOval(RectF(137f, 65f, 183f, 111f), p)
+            color(Color.rgb(255, 220, 130)); canvas.drawRect(158f, 45f, 162f, 66f, p)
+            canvas.drawCircle(160f, 43f, 4f, p)
+            // Boy: blue cap, warm face and turquoise outfit.
+            color(Color.rgb(35, 105, 190)); canvas.drawRoundRect(RectF(47f, 33f, 123f, 53f), 13f, 13f, p)
+            color(Color.rgb(245, 190, 145)); canvas.drawCircle(85f, 72f, 31f, p)
+            color(Color.rgb(35, 105, 190)); canvas.drawRoundRect(RectF(42f, 99f, 128f, 163f), 25f, 25f, p)
+            color(Color.WHITE); canvas.drawCircle(75f, 70f, 3.5f, p); canvas.drawCircle(96f, 70f, 3.5f, p)
+            color(Color.rgb(105, 54, 43)); p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f
+            canvas.drawArc(RectF(75f, 73f, 96f, 91f), 15f, 150f, false, p); p.style = Paint.Style.FILL
+            // Girl: rose hijab and lilac dress.
+            color(Color.rgb(225, 125, 150)); canvas.drawOval(RectF(196f, 37f, 284f, 123f), p)
+            color(Color.rgb(245, 190, 145)); canvas.drawCircle(240f, 76f, 28f, p)
+            color(Color.rgb(151, 111, 202)); canvas.drawRoundRect(RectF(194f, 102f, 286f, 163f), 25f, 25f, p)
+            color(Color.WHITE); canvas.drawCircle(230f, 74f, 3.5f, p); canvas.drawCircle(250f, 74f, 3.5f, p)
+            color(Color.rgb(105, 54, 43)); p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f
+            canvas.drawArc(RectF(230f, 77f, 250f, 94f), 15f, 150f, false, p); p.style = Paint.Style.FILL
+            // Small book held between them.
+            color(Color.WHITE); canvas.drawRoundRect(RectF(137f, 120f, 183f, 151f), 5f, 5f, p)
+            color(Color.rgb(205, 164, 79)); p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+            canvas.drawLine(160f, 122f, 160f, 149f, p); p.style = Paint.Style.FILL
+            canvas.restore()
+        }
+    }
+
     private fun showGamePage() {
         currentSubPage = "game"
         showingQuickAccessPage = true
@@ -1245,6 +1284,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         artRow.addView(label("🕌", 52f, Color.WHITE, true), LinearLayout.LayoutParams(dp(88), dp(70)))
         artRow.addView(label("📖", 34f, Color.rgb(255, 239, 190), true), LinearLayout.LayoutParams(dp(52), dp(54)))
         hero.addView(artRow, match())
+        hero.addView(GameMascotsView(), LinearLayout.LayoutParams(-1, dp(154)))
         hero.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
             20f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
@@ -1360,6 +1400,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        content.addView(GameMascotsView(), LinearLayout.LayoutParams(-1, dp(112)).apply { bottomMargin = dp(10) })
         content.addView(label(tr("یک سوره کوتاه را انتخاب کن", "Choose a short surah", "اختر سورة قصيرة"), 15f, navy, true).apply {
             gravity = Gravity.RIGHT; setPadding(0, dp(6), 0, dp(10))
         }, match())

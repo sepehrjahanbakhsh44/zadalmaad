@@ -29,6 +29,7 @@ import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.webkit.WebView
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -1225,34 +1226,38 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // Bright storybook-style hero with layered elevation and playful 2D Quranic motifs.
+        // Lightweight local SVG illustration exported from the editable Figma artwork.
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(20), dp(18), dp(20), dp(20))
+            setPadding(dp(14), dp(12), dp(14), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(20, 91, 190), Color.rgb(38, 158, 194), Color.rgb(42, 177, 139))).apply {
-                cornerRadius = dp(28).toFloat()
-                setStroke(dp(2), Color.rgb(255, 220, 125))
+                intArrayOf(Color.rgb(231, 243, 235), Color.rgb(216, 237, 226))).apply {
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(1), Color.rgb(202, 225, 211))
             }
-            elevation = dp(8).toFloat()
+            elevation = dp(5).toFloat()
         }
-        val artRow = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            orientation = LinearLayout.HORIZONTAL
+        val mosqueArt = WebView(this).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            settings.javaScriptEnabled = false
+            settings.domStorageEnabled = false
+            settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            loadUrl("file:///android_asset/game_mosque.svg")
         }
-        artRow.addView(label("⭐", 22f, Color.rgb(255, 229, 130), true), LinearLayout.LayoutParams(dp(42), dp(54)))
-        artRow.addView(label("🕌", 52f, Color.WHITE, true), LinearLayout.LayoutParams(dp(88), dp(70)))
-        artRow.addView(label("📖", 34f, Color.rgb(255, 239, 190), true), LinearLayout.LayoutParams(dp(52), dp(54)))
-        hero.addView(artRow, match())
+        hero.addView(mosqueArt, LinearLayout.LayoutParams(-1, dp(184)))
         hero.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
-            20f, Color.WHITE, true).apply {
+            19f, Color.rgb(20, 52, 65), true).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(5), 0, dp(7))
         }, match())
         hero.addView(label(tr("بازی کن، یاد بگیر و ستاره جمع کن", "Play, learn and collect stars", "العب وتعلّم واجمع النجوم"),
-            13f, Color.rgb(238, 250, 255), true).apply {
+            12f, Color.rgb(31, 119, 112), true).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
         }, match())

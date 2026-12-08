@@ -1376,6 +1376,87 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
     }
 
+    // Quran metadata may contain Arabic vowel marks. Keep the sacred verse text untouched,
+    // but render surah titles in a clean, readable form in the game level list.
+    private fun cleanSurahDisplayName(value: String): String =
+        value.replace(Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]"), "")
+            .replace("ـ", "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    // Small native 2D artwork replaces platform-dependent emoji glyphs in the game UI.
+    private inner class PuzzleArtworkView(
+        context: android.content.Context,
+        private val starOnly: Boolean = false
+    ) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            if (width == 0 || height == 0) return
+            canvas.save()
+            canvas.scale(width / 100f, height / 100f)
+            if (starOnly) {
+                paint.style = Paint.Style.FILL
+                paint.color = Color.argb(55, 255, 213, 111)
+                canvas.drawCircle(50f, 50f, 39f, paint)
+                val star = Path().apply {
+                    for (i in 0 until 10) {
+                        val angle = Math.toRadians(-90.0 + i * 36.0)
+                        val radius = if (i % 2 == 0) 34f else 15f
+                        val x = 50f + kotlin.math.cos(angle).toFloat() * radius
+                        val y = 50f + kotlin.math.sin(angle).toFloat() * radius
+                        if (i == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                    close()
+                }
+                paint.shader = android.graphics.LinearGradient(22f, 18f, 76f, 82f,
+                    Color.rgb(255, 226, 133), Color.rgb(218, 143, 38), android.graphics.Shader.TileMode.CLAMP)
+                paint.setShadowLayer(5f, 0f, 4f, Color.argb(100, 112, 69, 14))
+                canvas.drawPath(star, paint)
+                paint.clearShadowLayer(); paint.shader = null
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f
+                paint.color = Color.rgb(255, 248, 215)
+                canvas.drawPath(star, paint)
+            } else {
+                fun tile(cx: Float, cy: Float, rotation: Float, top: Int, bottom: Int) {
+                    canvas.save()
+                    canvas.rotate(rotation, cx, cy)
+                    val rect = RectF(cx - 23f, cy - 23f, cx + 23f, cy + 23f)
+                    paint.style = Paint.Style.FILL
+                    paint.shader = android.graphics.LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+                        top, bottom, android.graphics.Shader.TileMode.CLAMP)
+                    paint.setShadowLayer(5f, 0f, 4f, Color.argb(95, 3, 28, 65))
+                    canvas.drawRoundRect(rect, 10f, 10f, paint)
+                    paint.clearShadowLayer(); paint.shader = null
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = 2f
+                    paint.color = Color.argb(220, 255, 255, 255)
+                    canvas.drawRoundRect(rect, 10f, 10f, paint)
+                    paint.style = Paint.Style.FILL
+                    paint.color = Color.argb(105, 255, 255, 255)
+                    canvas.drawRoundRect(RectF(rect.left + 5f, rect.top + 5f, rect.right - 5f, rect.top + 10f),
+                        3f, 3f, paint)
+                    canvas.restore()
+                }
+                tile(35f, 56f, -13f, Color.rgb(75, 196, 221), Color.rgb(17, 112, 180))
+                tile(65f, 47f, 12f, Color.rgb(255, 203, 91), Color.rgb(239, 132, 61))
+                tile(50f, 28f, 3f, Color.rgb(125, 218, 174), Color.rgb(30, 151, 124))
+                paint.style = Paint.Style.FILL
+                paint.color = Color.WHITE
+                canvas.drawCircle(50f, 28f, 4f, paint)
+                canvas.drawCircle(35f, 56f, 4f, paint)
+                canvas.drawCircle(65f, 47f, 4f, paint)
+                paint.color = Color.rgb(255, 236, 174)
+                canvas.drawCircle(82f, 17f, 3f, paint)
+                canvas.drawCircle(15f, 27f, 2f, paint)
+            }
+            canvas.restore()
+        }
+    }
+
     private fun showGamePage() {
         currentSubPage = "game"
         showingQuickAccessPage = true
@@ -1472,7 +1553,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(5).toFloat()
         }
-        iconTile.addView(label("🧩", 34f, Color.WHITE, true), FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+        iconTile.addView(PuzzleArtworkView(this), FrameLayout.LayoutParams(dp(58), dp(58), Gravity.CENTER))
         cardTop.addView(iconTile, LinearLayout.LayoutParams(dp(66), dp(66)).apply { marginEnd = dp(12) })
         val titleBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleBlock.addView(label(tr("پازل حفظ سوره‌های کوتاه", "Short Surah Puzzle", "أحجية حفظ السور القصيرة"),
@@ -1480,7 +1561,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         titleBlock.addView(label(tr("۱۰ سوره • مرحله‌های ستاره‌ای", "10 surahs • Star stages", "١٠ سور • مراحل النجوم"),
             11f, Color.rgb(30, 151, 117), true).apply { setPadding(0, dp(5), 0, 0) }, match())
         cardTop.addView(titleBlock, LinearLayout.LayoutParams(0, -2, 1f))
-        cardTop.addView(label("🌟", 26f, gold, true))
+        cardTop.addView(PuzzleArtworkView(this, starOnly = true), LinearLayout.LayoutParams(dp(42), dp(42)))
         gameCard.addView(cardTop, match())
         gameCard.addView(label(
             tr("آیه را تماشا و حفظ کن؛ بعد کلمه‌های رنگی را کنار هم بچین تا آیه کامل شود. با هر پاسخ درست ۱۰ امتیاز می‌گیری و مرحله بعد باز می‌شود.",
@@ -1511,7 +1592,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = rounded(Color.rgb(255, 248, 224), 17, Color.rgb(255, 224, 153))
         }
-        tip.addView(label("💡", 23f, gold, true), LinearLayout.LayoutParams(dp(38), -2))
+        tip.addView(View(this).apply { background = rounded(Color.rgb(232, 174, 65), 4) }, LinearLayout.LayoutParams(dp(4), dp(34)).apply { marginEnd = dp(12) })
         tip.addView(label(tr("هر بار یک آیه؛ با آرامش یاد بگیر و از بازی لذت ببر.", 
             "One verse at a time—learn calmly and enjoy the game.",
             "آية واحدة في كل مرة؛ تعلّم بهدوء واستمتع باللعب."), 11f, Color.rgb(111, 84, 37)).apply {
@@ -1545,7 +1626,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }, match())
         for (sn in 105..114) {
             val first = offlineVerse(sn, 1)
-            val surahName = first?.optJSONObject("surah")?.optString("name", "سوره " + sn) ?: "سوره " + sn
+            val surahName = cleanSurahDisplayName(first?.optJSONObject("surah")?.optString("name", "سوره " + sn) ?: "سوره " + sn)
             val total = (1..300).takeWhile { offlineVerse(sn, it) != null }.size
             val nextAyah = prefs.getInt("s" + sn, 1)
             val completed = nextAyah > total
@@ -1571,7 +1652,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             card.addView(label(persianDigits(sn.toString()), 14f, gold, true), LinearLayout.LayoutParams(dp(34), -2))
             val levelInfo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
             levelInfo.addView(label(surahName, 15f, navy, true), match())
-            levelInfo.addView(label("⭐ " + persianDigits("$earnedStars / $total"), 10f, Color.rgb(190, 139, 35), true).apply {
+            levelInfo.addView(label(tr("ستاره ", "Stars ", "نجوم ") + persianDigits("$earnedStars / $total"), 10f, Color.rgb(190, 139, 35), true).apply {
                 setPadding(0, dp(3), 0, 0)
             }, match())
             card.addView(levelInfo, LinearLayout.LayoutParams(0, -2, 1f))
@@ -1581,7 +1662,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         content.addView(label(
             tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()) +
-                "     ⭐ " + persianDigits(prefs.getInt("stars", 0).toString()),
+                "     " + tr("ستاره: ", "Stars: ", "النجوم: ") + persianDigits(prefs.getInt("stars", 0).toString()),
             13f, gold, true
         ).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }, match())
         setContentView(root)

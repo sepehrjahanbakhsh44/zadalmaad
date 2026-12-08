@@ -3347,7 +3347,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
     private fun releaseNotesFor(version: String): String = when (version) {
         "0.2.3" -> tr(
-            "• کوچک‌تر و یکسان‌سازی کادر گزینهٔ فعال در نوار پایین و حذف هالهٔ تیره اطراف آن\\n• افزودن مناسبت‌های رسمی سال ۱۴۰۵ با تفکیک تعطیلی رسمی و مناسبت عادی؛ نمایش نشان در روزهای دارای رویداد و فهرست ماهانه با امکان انتخاب روز\\n• حذف محاسبهٔ حدسی مناسبت‌های قمری؛ در سال‌های فاقد دادهٔ رسمی، رویداد ساختگی نمایش داده نمی‌شود",
+            "• کوچک‌تر و یکسان‌سازی کادر گزینهٔ فعال در نوار پایین و حذف هالهٔ تیره اطراف آن\\n• افزودن مناسبت‌های منتخب تقویم رسمی سال ۱۴۰۵ با تفکیک تعطیلی رسمی و مناسبت عادی؛ نمایش نشان در روزهای دارای رویداد و فهرست ماهانه با امکان انتخاب روز\\n• حذف محاسبهٔ حدسی مناسبت‌های قمری؛ در سال‌های فاقد دادهٔ رسمی، رویداد ساختگی نمایش داده نمی‌شود",
             "• Refined the selected bottom-navigation state and removed the dark halo\\n• Added official 1405 Solar Hijri occasions, distinguishing public holidays from other occasions, with day markers and a selectable monthly list\\n• Removed estimated recurring lunar events; unsupported years do not display invented dates",
             "• تحسين حالة التحديد في شريط التنقل وإزالة الهالة الداكنة\\n• إضافة مناسبات ١٤٠٥ الرسمية مع تمييز العطلات الرسمية وعرض قائمة شهرية قابلة للاختيار\\n• إزالة المناسبات القمرية التقديرية وعدم عرض تواريخ غير موثقة"
         )
@@ -4063,7 +4063,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
                 content.addView(row, match())
             }
-            content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  نقطه: یادآور", "Large: Solar  •  Small: lunar  •  Dot: reminder", "الكبير: شمسي  •  الصغير: هجري  •  النقطة: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
+            content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  آبی: مناسبت  •  قرمز: تعطیل رسمی  •  طلایی: یادآور", "Large: Solar  •  Small: lunar  •  Blue: occasion  •  Red: holiday  •  Gold: reminder", "الكبير: شمسي  •  الصغير: هجري  •  الأزرق: مناسبة  •  الأحمر: عطلة  •  الذهبي: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
             val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(white, 18, Color.rgb(225,233,241)) }
             panel.addView(label(tr("مناسبت‌ها و یادآوری روز", "Daily occasions & reminder", "مناسبات وتذكير اليوم"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
             val todaysEvents = eventEntries(selectedDate)

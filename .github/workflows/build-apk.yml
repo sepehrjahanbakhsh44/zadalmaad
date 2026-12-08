@@ -21,7 +21,7 @@ on:
       - version-0.1.80-release
       - version-0.1.78
       - version-0.1.54-ui-polish
-      - version-0.1.98-revert-v096-ui
+      - version-0.1.97-revert-v096-ui
       - version-0.1.98-cartoon-game
 
 concurrency:

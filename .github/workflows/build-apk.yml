@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - version-0.1.77-offline-game-stories-version
+      - version-0.1.95-exact-alarm-permission-flow
   push:
     branches:
       - main

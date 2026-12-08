@@ -676,62 +676,129 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
-        // Premium blue identity header
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(22))
+        // Code-drawn premium banner: no external image assets required.
+        val header = FrameLayout(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
+                intArrayOf(Color.rgb(5, 31, 91), Color.rgb(0, 103, 190), Color.rgb(0, 164, 201), Color.rgb(4, 47, 119))
             ).apply {
-                cornerRadius = dp(28).toFloat()
-                setStroke(dp(1), Color.argb(150, 255, 225, 160))
+                cornerRadius = dp(30).toFloat()
+                setStroke(dp(1), Color.rgb(224, 190, 117))
             }
-            elevation = dp(12).toFloat()
             clipToOutline = true
+            elevation = dp(10).toFloat()
         }
-
-        header.addView(View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 255, 255), Color.TRANSPARENT)).apply {
-                cornerRadius = dp(3).toFloat()
+        header.addView(object : View(this) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            private fun line(c: Canvas, color: Int, width: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
+                p.color = color; p.style = Paint.Style.STROKE; p.strokeWidth = width; p.strokeCap = Paint.Cap.ROUND
+                c.drawLine(x1, y1, x2, y2, p); p.style = Paint.Style.FILL
             }
-            alpha = 0.72f
-        }, LinearLayout.LayoutParams(dp(82), dp(3)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            bottomMargin = dp(5)
-        })
-
-        // Center the brand against the full blue header, independently of the language action.
-        val top = FrameLayout(this)
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val save = canvas.save()
+                canvas.scale(width / 1000f, height / 360f)
+                // Soft blue glow and corner ornaments.
+                p.style = Paint.Style.FILL; p.color = Color.argb(42, 55, 218, 255)
+                canvas.drawCircle(790f, 55f, 235f, p)
+                p.color = Color.argb(32, 0, 12, 70); canvas.drawCircle(80f, 35f, 245f, p)
+                p.color = Color.argb(35, 105, 194, 255)
+                for (i in 0..5) {
+                    canvas.drawCircle(25f + i * 28f, 18f + (i % 2) * 13f, 3f, p)
+                    canvas.drawCircle(975f - i * 28f, 18f + (i % 2) * 13f, 3f, p)
+                }
+                // Distant mosque silhouette.
+                p.color = Color.argb(75, 0, 19, 70)
+                canvas.drawRect(115f, 214f, 345f, 270f, p)
+                canvas.drawOval(RectF(160f, 166f, 305f, 270f), p)
+                canvas.drawRect(205f, 112f, 218f, 225f, p)
+                canvas.drawOval(RectF(198f, 92f, 225f, 125f), p)
+                canvas.drawRect(140f, 194f, 153f, 270f, p)
+                canvas.drawOval(RectF(128f, 176f, 165f, 211f), p)
+                canvas.drawRect(310f, 202f, 322f, 270f, p)
+                canvas.drawOval(RectF(298f, 184f, 335f, 218f), p)
+                // Mosque arch windows.
+                p.color = Color.argb(65, 41, 158, 230)
+                for (x in listOf(178f, 222f, 266f)) canvas.drawRoundRect(RectF(x, 232f, x + 17f, 265f), 9f, 9f, p)
+                // Layered lower clouds.
+                p.color = Color.argb(52, 130, 207, 255)
+                for (i in 0..8) canvas.drawCircle(45f + i * 45f, 303f + (i % 3) * 8f, 48f, p)
+                for (i in 0..8) canvas.drawCircle(650f + i * 43f, 305f + (i % 2) * 9f, 48f, p)
+                // Gold-edged flowing lower ribbon.
+                val wave = Path().apply {
+                    moveTo(0f, 262f); cubicTo(190f, 300f, 285f, 350f, 500f, 330f)
+                    cubicTo(720f, 350f, 820f, 315f, 1000f, 250f); lineTo(1000f, 360f); lineTo(0f, 360f); close()
+                }
+                p.color = Color.rgb(18, 113, 202); canvas.drawPath(wave, p)
+                val goldWave = Path().apply {
+                    moveTo(0f, 257f); cubicTo(205f, 316f, 320f, 344f, 500f, 328f)
+                    cubicTo(720f, 346f, 835f, 300f, 1000f, 240f)
+                }
+                p.color = Color.rgb(247, 211, 143); p.style = Paint.Style.STROKE; p.strokeWidth = 5f
+                canvas.drawPath(goldWave, p); p.style = Paint.Style.FILL
+                // Central mihrab outline and open-book emblem.
+                val arch = Path().apply {
+                    moveTo(330f, 125f); cubicTo(360f, 48f, 430f, 55f, 500f, 12f)
+                    cubicTo(570f, 55f, 640f, 48f, 670f, 125f)
+                }
+                p.color = Color.rgb(242, 207, 139); p.style = Paint.Style.STROKE; p.strokeWidth = 5f
+                canvas.drawPath(arch, p); p.style = Paint.Style.FILL
+                val book = Path().apply {
+                    moveTo(500f, 112f); cubicTo(470f, 82f, 438f, 77f, 410f, 83f)
+                    lineTo(400f, 125f); cubicTo(438f, 119f, 470f, 128f, 500f, 151f)
+                    cubicTo(530f, 128f, 562f, 119f, 600f, 125f)
+                    lineTo(590f, 83f); cubicTo(562f, 77f, 530f, 82f, 500f, 112f); close()
+                }
+                p.color = Color.WHITE; canvas.drawPath(book, p)
+                line(canvas, Color.rgb(247, 211, 143), 4f, 500f, 112f, 500f, 151f)
+                line(canvas, Color.rgb(247, 211, 143), 3f, 410f, 130f, 500f, 160f)
+                line(canvas, Color.rgb(247, 211, 143), 3f, 590f, 130f, 500f, 160f)
+                // Globe medallion on the left.
+                p.color = Color.argb(75, 166, 218, 255); canvas.drawCircle(92f, 170f, 48f, p)
+                p.color = Color.rgb(198, 231, 255); p.style = Paint.Style.STROKE; p.strokeWidth = 4f
+                canvas.drawCircle(92f, 170f, 35f, p)
+                canvas.drawOval(RectF(76f, 135f, 108f, 205f), p)
+                canvas.drawOval(RectF(58f, 157f, 126f, 183f), p)
+                canvas.drawLine(58f, 170f, 126f, 170f, p); p.style = Paint.Style.FILL
+                // Crescent medallion on the right.
+                p.color = Color.argb(75, 166, 218, 255); canvas.drawCircle(908f, 170f, 48f, p)
+                p.color = Color.rgb(255, 220, 137); canvas.drawCircle(906f, 170f, 27f, p)
+                p.color = Color.rgb(0, 112, 184); canvas.drawCircle(920f, 158f, 24f, p)
+                p.color = Color.rgb(255, 224, 154)
+                canvas.drawCircle(943f, 133f, 3f, p); canvas.drawCircle(878f, 198f, 2.5f, p)
+                canvas.restoreToCount(save)
+            }
+        }, FrameLayout.LayoutParams(-1, -1))
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        brand.addView(label("زادالمعاد", 25f, white, true).apply {
+        brand.addView(label("زادالمعاد", 30f, white, true).apply {
             typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
             gravity = Gravity.CENTER
-            setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(175, 0, 20, 55))
+            setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(190, 0, 20, 55))
         })
-        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(232, 243, 255)).apply {
+        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 14f, Color.rgb(240, 247, 255)).apply {
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
         })
-        top.addView(brand, FrameLayout.LayoutParams(
+        header.addView(brand, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
-        ).apply { leftMargin = dp(44); rightMargin = dp(44) })
-        top.addView(languageToggleButton().apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(themeToggleButton().apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
-        header.addView(top, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
-        ))
-
-        page.addView(header, match())
+        ).apply { leftMargin = dp(62); rightMargin = dp(62); topMargin = dp(24) })
+        header.addView(languageToggleButton().apply {
+            translationY = -dp(2).toFloat()
+            elevation = dp(8).toFloat()
+        }, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            rightMargin = dp(12)
+        })
+        header.addView(themeToggleButton().apply {
+            translationY = -dp(2).toFloat()
+            elevation = dp(8).toFloat()
+        }, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.START or Gravity.CENTER_VERTICAL).apply {
+            leftMargin = dp(12)
+        })
+        page.addView(header, LinearLayout.LayoutParams(-1, dp(190)))
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
 

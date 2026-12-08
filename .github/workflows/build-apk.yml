@@ -64,6 +64,8 @@ jobs:
         run: |
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+          cp ../calendar_events.json app/src/main/assets/calendar_events.json
+          test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
           cp ../game_mosque.svg app/src/main/assets/game_mosque.svg

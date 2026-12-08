@@ -248,14 +248,14 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100094
-                  versionName = "0.1.94"
+                  versionCode = 100095
+                  versionName = "0.1.95"
               }
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100094' app/build.gradle.kts
-          grep -q 'versionName = "0.1.94"' app/build.gradle.kts
+          grep -q 'versionCode = 100095' app/build.gradle.kts
+          grep -q 'versionName = "0.1.95"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -263,13 +263,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.94.apk
-          test -s release/ZadAlmaad-v0.1.94.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.95.apk
+          test -s release/ZadAlmaad-v0.1.95.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.1.94-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.1.94.apk
+          name: ZadAlmaad-v0.1.95-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.1.95.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 

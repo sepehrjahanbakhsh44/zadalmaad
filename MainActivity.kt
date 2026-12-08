@@ -97,23 +97,21 @@ class MainActivity : Activity() {
         else CalendarDateNotification.cancel(this)
     }
 
-    private fun ensureExactMidnightAccess() {
+    // Android requires the user to grant exact-alarm access in system settings.
+    // Open that system page directly from the calendar notification enable action;
+    // never interrupt the flow with an additional in-app dialog.
+    private fun requestExactAlarmAccessIfNeeded() {
         if (Build.VERSION.SDK_INT < 31) return
         val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
         if (alarmManager.canScheduleExactAlarms()) return
-        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        if (prefs.getBoolean("calendar_exact_midnight_prompted", false)) return
-        prefs.edit().putBoolean("calendar_exact_midnight_prompted", true).apply()
-        AlertDialog.Builder(this)
-            .setTitle("به‌روزرسانی دقیق در نیمه‌شب")
-            .setMessage("برای به‌روزرسانی اعلان دقیقاً ساعت ۰۰:۰۰، دسترسی «هشدارها و یادآورها» را فعال کنید. اگر این دسترسی را ندهید، اندروید از زمان‌بندی تقریبی استفاده می‌کند.")
-            .setPositiveButton("رفتن به تنظیمات") { _, _ ->
-                try {
-                    startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
-                } catch (_: Exception) { }
-            }
-            .setNegativeButton("فعلاً نه", null)
-            .show()
+        try {
+            startActivity(Intent(
+                android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                Uri.parse("package:$packageName")
+            ))
+        } catch (_: Exception) {
+            // The notification remains usable with the inexact scheduling fallback.
+        }
     }
 
     private fun showNotificationPermissionIntroThenHome() {
@@ -121,13 +119,13 @@ class MainActivity : Activity() {
         val introCompleted = prefs.getBoolean("calendar_permission_prompt_completed", false)
         if (introCompleted) {
             if (hasCalendarNotificationPermission()) {
-                ensureExactMidnightAccess()
+                requestExactAlarmAccessIfNeeded()
                 CalendarDateNotification.schedule(this)
             }
             showHome()
         } else if (Build.VERSION.SDK_INT >= 33 && hasCalendarNotificationPermission()) {
             prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
-            ensureExactMidnightAccess()
+            requestExactAlarmAccessIfNeeded()
             CalendarDateNotification.schedule(this)
             showHome()
         } else {
@@ -338,7 +336,7 @@ class MainActivity : Activity() {
                 if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
                     requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
                 } else {
-                    ensureExactMidnightAccess()
+                    requestExactAlarmAccessIfNeeded()
                     CalendarDateNotification.schedule(this@MainActivity)
                     showHome()
                 }
@@ -379,7 +377,7 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 8301) {
             if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                ensureExactMidnightAccess()
+                requestExactAlarmAccessIfNeeded()
                 CalendarDateNotification.schedule(this)
             }
             else CalendarDateNotification.cancel(this)
@@ -3038,6 +3036,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.1.95" -> tr(
+            "• حذف کامل پنجره جداگانه درخواست دسترسی «هشدارها و یادآورها»\n• انتقال درخواست دسترسی زمان‌بندی دقیق به مسیر فعال‌سازی اعلان تقویم؛ در اندروید ۱۲ و بالاتر صفحه سیستمی مجوز مستقیماً از دکمه طلایی باز می‌شود\n• حفظ زمان‌بندی تقریبی به‌عنوان جایگزین در صورت ندادن مجوز دقیق",
+            "• Removed the separate in-app exact-alarm permission dialog\n• Integrated exact-alarm access into the calendar notification enable flow; Android 12+ opens the system permission page directly from the gold button\n• Kept inexact scheduling as a fallback if exact-alarm access is not granted",
+            "• إزالة نافذة التطبيق المنفصلة لطلب إذن المنبهات الدقيقة\n• دمج طلب إذن المنبهات الدقيقة مع تفعيل إشعار التقويم؛ في أندرويد 12 وما بعده تُفتح صفحة الإذن النظامية مباشرة من الزر الذهبي\n• الإبقاء على الجدولة التقريبية كخيار بديل عند عدم منح الإذن الدقيق"
+        )
         "0.1.94" -> tr(
             "• حذف نام و نشان زادالمعاد از بالای صفحه معرفی مجوز اعلان برای خلوت‌تر شدن چیدمان\n• افزایش فاصله میان آیکون‌ها و متن‌های کارت سفید برای خوانایی بهتر\n• حذف علامت تیک از دکمه طلایی فعال‌سازی اعلان",
             "• Removed the brand name and icon from the top of the notification-permission introduction for a cleaner layout\n• Increased spacing between icons and text in the white benefits card\n• Removed the checkmark from the gold enable-notification button",

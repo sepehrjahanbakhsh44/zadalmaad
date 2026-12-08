@@ -64,7 +64,7 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
-mkdir -p app/src/main/assets
+          mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json

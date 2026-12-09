@@ -293,6 +293,7 @@ jobs:
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.7: transparent dock surroundings and white line icons in dark mode.
+# Retain the original v0.1.52 signing cache when building the versioned PR.
 
 # Build v0.1.47 release with assistant robot artwork
 

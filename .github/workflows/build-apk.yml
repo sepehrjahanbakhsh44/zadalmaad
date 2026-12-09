@@ -35,6 +35,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Rebuild using the newest v0.2.9 source: original disk radius, larger bold day numeral.
       - name: Checkout v0.2.9 app source
         uses: actions/checkout@v4
         with:

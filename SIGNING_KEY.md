@@ -1,46 +1,43 @@
-# Android signing key — ZadAlMaad
+# Android APK signing — ZadAlMaad
 
-> **The one permanent signing identity for every future version is the original v0.1.52 key. Never create a replacement.**
+## Permanent signing identity for future builds
 
-## One canonical file path
+Starting with the validated v0.1.99 build, the permanent signing identity for future APKs is the keystore whose certificate SHA-256 fingerprint is:
 
-**Repository root:** `signing/zad-al-maad-debug.keystore`
+`9D:03:A9:13:91:53:86:35:75:04:8D:1A:9E:C3:3E:F4:67:0E:58:3B:39:6C:44:74:80:29:FE:B1:08:7C:C4:CC`
 
-This is the only path future builds and maintainers should use. Keep a local copy at this path when building on a developer machine.
-
-**GitHub Actions recovery/cache path:** `~/.android/zad-al-maad-debug.keystore`
-
-CI restores the original key from that protected cache location, then copies it to the canonical path above. The workflow passes the canonical absolute path to Gradle using `ANDROID_KEYSTORE_PATH`. Do not introduce a new filename or a different key path in later versions.
-
-## Key identity
-
-- Original key lineage: v0.1.52
-- Alias: `zadalmaad`
 - Keystore filename: `zad-al-maad-debug.keystore`
-- Keystore type: Java keystore (version-52 compatible)
+- CI restore path: `~/.android/zad-al-maad-debug.keystore`
+- Alias: `zadalmaad`
+- Keystore password used by the validated v0.1.99 run: `android`
 
-The keystore file itself is intentionally **not stored in this public repository**. The directory contains this README as a permanent pointer to the canonical location.
+The v0.1.99 certificate was verified from the APK artifact and from the successful Actions run. Do not assume it is the same key as v0.1.52: v0.1.52 has a different certificate fingerprint (`12:F7:83:27...`). Consequently, this v0.1.99 key guarantees update compatibility only for installations signed with this same certificate (including v0.1.99 and later builds); it does not by itself enable an in-place update over v0.1.52.
 
-## Security — do not weaken this
+## GitHub Actions secrets (required before a build)
 
-- Never commit the keystore, paste its Base64 contents into source, or attach it to an issue/PR.
-- `.gitignore` explicitly excludes `/signing/*.keystore`, `*.jks`, `*.p12`, and `*.pfx`.
-- Keep a separate encrypted offline backup of the original file.
-- CI may access it only through the existing protected GitHub Actions cache or a protected encrypted secret.
-- Never print the keystore contents, passwords, or encoded key data in CI logs.
-- If the original key cannot be restored, stop the build. **Do not generate a new key**, because users would no longer be able to install the update over the existing app.
+Store the following as repository Actions secrets. Never commit the keystore or its Base64 data.
 
-## Local setup
+| Secret name | Value |
+|---|---|
+| `ANDROID_SIGNING_KEY_BASE64` | Base64 encoding of the exact v0.1.99 keystore file |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | `zadalmaad` |
+| `ANDROID_KEY_PASSWORD` | Private-key entry password |
 
-1. Place the original file at `signing/zad-al-maad-debug.keystore`.
-2. Verify that it is the expected key (keytool will prompt for the password):
+The workflow decodes the key into the runner's home directory, checks the certificate fingerprint against the pinned v0.1.99 SHA-256 value, and stops if the secret is missing or the fingerprint differs. Gradle signs the debug APK explicitly with that key. There is no fallback to Android's generated debug key and no key-generation step.
 
-   ```bash
-   keytool -list -keystore signing/zad-al-maad-debug.keystore -alias zadalmaad
-   ```
+To create the Base64 value locally without exposing the key in the repository:
 
-3. Build with `ANDROID_KEYSTORE_PATH` pointing to that exact file.
+```bash
+base64 -w 0 signing/zad-al-maad-debug.keystore
+```
 
-## For every future version
+Add the output directly as the value of the `ANDROID_SIGNING_KEY_BASE64` Actions secret. Do not paste it into a source file, workflow log, issue, or pull request.
 
-Before changing the version number or building an APK, read this file. Keep the canonical path, alias, and original key unchanged. The authoritative CI implementation is `.github/workflows/build-apk.yml`.
+## Key recovery and backup
+
+Keep at least one encrypted offline backup of the exact v0.1.99 keystore. A certificate fingerprint is public identification data; it cannot recreate the private key. If the original keystore is unavailable, stop the build and recover it from a trusted backup. Never generate a replacement silently.
+
+## Legacy v0.1.52 installations
+
+The v0.1.52 APK was signed with a different certificate. The original v0.1.52 private keystore must be recovered separately if seamless upgrades from that release are required. Do not overwrite or relabel the v0.1.99 key as the v0.1.52 key.

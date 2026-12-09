@@ -1,11 +1,7 @@
-# Permanent Android signing key location
+# Permanent Android release signing key
 
-The original ZadAlMaad signing file belongs here:
+The permanent signing identity is the private JKS keystore described in [../SIGNING_KEY.md](../SIGNING_KEY.md).
 
-`signing/zad-al-maad-debug.keystore`
+The workflow reads the keystore only from the `ANDROID_SIGNING_KEY_BASE64` Actions secret, verifies its SHA-256 certificate fingerprint, and signs the APK using the four repository secrets documented there.
 
-This file is deliberately excluded from Git. Do not add the keystore to the repository.
-
-**For every future release, read [../SIGNING_KEY.md](../SIGNING_KEY.md) first.** It documents the single canonical path, the protected CI cache location, verification command, and recovery/security rules.
-
-Never generate a replacement key. If the original key is unavailable, stop the build and recover the original from its protected backup/cache.
+Never commit the JKS file, its Base64 encoding, or passwords. Never replace the key after publishing the first APK with this identity. The first release using it requires users to uninstall older builds signed with other certificates.

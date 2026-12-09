@@ -960,7 +960,8 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(2), dp(10), dp(8))
             clipChildren = false
             clipToPadding = false
-            setBackgroundColor(Color.TRANSPARENT)
+            // Only the rounded dock itself has a white surface; the surrounding frame stays transparent.
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -992,7 +993,10 @@ class MainActivity : Activity() {
                         "settings" -> showSettingsPage()
                     }
                 }
-                addView(navigationIcon(icon, if (active) blue else Color.rgb(58, 72, 91)),
+                // White line icons remain legible when the dock is recolored for dark mode.
+                val iconTint = if (isDarkTheme) Color.WHITE
+                    else if (active) blue else Color.rgb(58, 72, 91)
+                addView(navigationIcon(icon, iconTint),
                     LinearLayout.LayoutParams(dp(25), dp(25)))
                 addView(label(title, 9.5f, if (active) blue else Color.rgb(75, 88, 106), active).apply {
                     gravity = Gravity.CENTER

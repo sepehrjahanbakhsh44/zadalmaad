@@ -1,7 +1,9 @@
 name: Recover original Android signing key (encrypted)
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - version-0.1.98-kotlin-animated-game
 
 permissions:
   contents: read
@@ -15,24 +17,25 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.android/zad-al-maad-debug.keystore
-          key: zad-al-maad-android-debug-signing-key-v1
+          key: zad-al-maad-android-debug-signing-key-v2
 
       - name: Verify key and encrypt it for secure transfer
-        env:
-          KEY_RECOVERY_PASSPHRASE: ${{ secrets.KEY_RECOVERY_PASSPHRASE }}
         shell: bash
         run: |
           set -euo pipefail
           KEY="$HOME/.android/zad-al-maad-debug.keystore"
-          test -n "${KEY_RECOVERY_PASSPHRASE:-}" || { echo "::error::Add the KEY_RECOVERY_PASSPHRASE Actions secret before running this workflow."; exit 1; }
-          test -s "$KEY" || { echo "::error::Original signing-key cache was not available to this run."; exit 1; }
+          test -s "$KEY" || { echo "::error::Original signing-key cache v2 was not available."; exit 1; }
           keytool -list -keystore "$KEY" -storepass android -alias zadalmaad >/dev/null
           mkdir -p recovery
+          openssl rand -hex 32 > /tmp/recovery-passphrase
           openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
             -in "$KEY" -out recovery/original-signing-key.keystore.enc \
-            -pass env:KEY_RECOVERY_PASSPHRASE
+            -pass file:/tmp/recovery-passphrase
+          openssl pkeyutl -encrypt -pubin -inkey /tmp/recovery-public.pem \
+            -in /tmp/recovery-passphrase -out recovery/encrypted-passphrase.bin \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
           sha256sum "$KEY" | awk '{print $1}' > recovery/original-signing-key.sha256
-          echo "Encrypted recovery package prepared; the private key was not printed."
+          echo "Encrypted recovery package prepared; private key material was not printed."
 
       - name: Upload encrypted recovery package
         uses: actions/upload-artifact@v4

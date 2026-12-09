@@ -41,6 +41,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Canonical key location is documented in SIGNING_KEY.md and signing/README.md.
+    # Keep this path identical in every future version workflow.
     env:
       ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/signing/zad-al-maad-debug.keystore
     steps:
@@ -55,7 +57,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      # For pull requests targeting v0.1.52, Actions can restore the original signing-key cache.
+      # Original key cache source: ~/.android/zad-al-maad-debug.keystore.
+      # Restore it, then copy it to the canonical signing/zad-al-maad-debug.keystore path.
+      # See SIGNING_KEY.md; never generate a replacement key.
       - name: Restore persistent Android debug signing key
         uses: actions/cache@v4
         with:

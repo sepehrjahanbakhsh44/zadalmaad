@@ -30,6 +30,7 @@ on:
       - version-0.1.98-kotlin-animated-game
       - version-0.1.99-premium-puzzle-ui
       - version-0.2.6-floating-center-navigation
+      - version-0.2.7-transparent-dock-night-icons
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -267,8 +268,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100106
-                  versionName = "0.2.6"
+                  versionCode = 100107
+                  versionName = "0.2.7"
               }
           }
           EOF
@@ -282,16 +283,16 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.6.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.7.apk
           test -s release/ZadAlmaad-v0.2.6.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.6-APK
+          name: ZadAlmaad-v0.2.7-APK
           path: zad_al_maad_android/release/ZadAlmaad-v0.2.6.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
-# v0.2.6: floating centered Home dock with Calendar/Games right and About/Settings left.
+# v0.2.7: transparent dock surroundings and white line icons in dark mode.
 
 # Build v0.1.47 release with assistant robot artwork
 

@@ -43,7 +43,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Restore and permanently refresh the original Android signing-key cache
+      - name: Restore original key and refresh the permanent signing cache
         uses: actions/cache@v4
         with:
           path: ~/.android/zad-al-maad-debug.keystore

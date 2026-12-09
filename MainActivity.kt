@@ -4473,7 +4473,7 @@ private object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
             typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = if (solarDay.length >= 2) 58f else 62f
+            textSize = if (solarDay.length >= 2) 60f else 62f
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
         }
         val metrics = numberPaint.fontMetrics

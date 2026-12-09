@@ -923,7 +923,7 @@ class MainActivity : Activity() {
 
         // Shared blue-and-white navigation dock with a clear selected state.
         val navFrame = createBottomNavigation("home")
-        root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(112)).apply { marginStart = dp(16); marginEnd = dp(16) })
+        root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(92)).apply { marginStart = dp(16); marginEnd = dp(16) })
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
         for (index in 0 until page.childCount) {
@@ -956,164 +956,157 @@ class MainActivity : Activity() {
 
 
     private fun createBottomNavigation(selected: String): View {
-        val nav = LinearLayout(this).apply {
+        val frame = FrameLayout(this).apply {
+            setPadding(dp(10), dp(2), dp(10), dp(8))
+            clipChildren = false
+            clipToPadding = false
+            // Only the rounded dock itself has a white surface; the surrounding frame stays transparent.
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+        }
+        val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(6), dp(3), dp(6), dp(3))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(5), dp(4), dp(5), dp(4))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(Color.WHITE, Color.rgb(250, 252, 255))
             ).apply {
-                cornerRadius = dp(27).toFloat()
-                setStroke(dp(1), Color.rgb(218, 230, 241))
+                cornerRadius = dp(32).toFloat()
+                setStroke(dp(1), Color.rgb(225, 233, 243))
             }
-            elevation = dp(5).toFloat()
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            clipToOutline = true
+            elevation = dp(7).toFloat()
         }
-        val items = listOf(
-            Triple("home", tr("خانه", "Home", "الرئيسية"), "home"),
-            Triple("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
-            Triple("about", tr("درباره ما", "About us", "من نحن"), "about"),
-            Triple("game", tr("بازی", "Games", "الألعاب"), "game")
-        )
-        items.forEachIndexed { index, item ->
-            val active = item.first == selected
-            val cell = LinearLayout(this).apply {
+        fun item(key: String, title: String, icon: String): View {
+            val active = selected == key
+            return LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(2), dp(2), dp(2), dp(1))
-                background = if (active) rounded(
-                    Color.rgb(235, 246, 255), 10, Color.rgb(181, 211, 237)
-                ) else ColorDrawable(Color.TRANSPARENT)
                 isClickable = true
                 isFocusable = true
-                contentDescription = item.second
+                contentDescription = title
                 setOnClickListener {
-                    when (item.first) {
-                        "home" -> showHome()
+                    when (key) {
                         "calendar" -> showCalendarPage()
-                        "about" -> showAboutPage()
                         "game" -> showGamePage()
+                        "about" -> showAboutPage()
+                        "settings" -> showSettingsPage()
                     }
                 }
-            }
-            cell.addView(navigationIcon(item.third), LinearLayout.LayoutParams(dp(30), dp(30)))
-            cell.addView(label(item.second, 11f,
-                if (active) Color.rgb(8, 75, 151) else Color.rgb(104, 119, 137), active).apply {
-                gravity = Gravity.CENTER
-                includeFontPadding = false
-                setPadding(0, dp(1), 0, 0)
-            })
-            cell.addView(View(this).apply {
-                background = rounded(
-                    if (active) Color.rgb(20, 91, 169) else Color.TRANSPARENT, 2
-                )
-            }, LinearLayout.LayoutParams(dp(30), dp(2)).apply { topMargin = dp(2) })
-            nav.addView(cell, LinearLayout.LayoutParams(0, dp(66), 1f))
-
-            if (index < items.lastIndex) {
-                nav.addView(View(this).apply {
-                    setBackgroundColor(Color.rgb(220, 226, 233))
-                }, LinearLayout.LayoutParams(dp(1), dp(58)).apply {
-                    gravity = Gravity.CENTER_VERTICAL
+                // White line icons remain legible when the dock is recolored for dark mode.
+                val iconTint = if (isDarkTheme) Color.WHITE
+                    else if (active) blue else Color.rgb(58, 72, 91)
+                addView(navigationIcon(icon, iconTint),
+                    LinearLayout.LayoutParams(dp(25), dp(25)))
+                addView(label(title, 9.5f, if (active) blue else Color.rgb(75, 88, 106), active).apply {
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    setPadding(0, dp(3), 0, 0)
                 })
             }
         }
-        val frame = FrameLayout(this).apply {
-            setPadding(dp(8), dp(4), dp(8), dp(8))
-            setBackgroundColor(Color.TRANSPARENT)
-            clipChildren = false
-            clipToPadding = false
+        // RTL order: right side = Games and Calendar; left side = About and Settings.
+        dock.addView(item("game", tr("بازی", "Games", "الألعاب"), "game"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        dock.addView(item("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        dock.addView(View(this), LinearLayout.LayoutParams(dp(62), dp(58)))
+        dock.addView(item("about", tr("درباره ما", "About", "من نحن"), "about"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        dock.addView(item("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        frame.addView(dock, FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM))
+        val homeButton = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(28, 123, 255), Color.rgb(0, 91, 220))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.WHITE)
+            }
+            elevation = dp(10).toFloat()
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("خانه", "Home", "الرئيسية")
+            setOnClickListener { showHome() }
         }
-        frame.addView(nav, FrameLayout.LayoutParams(-1, -1))
+        homeButton.addView(navigationIcon("home", Color.WHITE, true),
+            FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        frame.addView(homeButton, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         return frame
     }
 
-    private fun navigationIcon(kind: String): View = object : View(this) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+    private fun navigationIcon(kind: String, tint: Int, filled: Boolean = false): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = tint
+            style = if (filled) Paint.Style.FILL else Paint.Style.STROKE
+            strokeWidth = 4.2f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             canvas.save()
             canvas.scale(width / 64f, height / 64f)
-            fun fill(color: Int, radius: Float = 0f, shadow: Boolean = false) {
-                p.shader = null; p.style = Paint.Style.FILL; p.color = color
-                p.clearShadowLayer()
-                if (shadow) p.setShadowLayer(4f, 1f, 4f, Color.argb(75, 12, 31, 65))
-            }
-            fun gradient(top: Int, bottom: Int) {
-                p.clearShadowLayer(); p.style = Paint.Style.FILL
-                p.shader = android.graphics.LinearGradient(8f, 5f, 52f, 58f, top, bottom, android.graphics.Shader.TileMode.CLAMP)
-            }
-            fun path(points: Array<Pair<Float, Float>>) {
-                val shape = Path()
-                shape.moveTo(points[0].first, points[0].second)
-                for (i in 1 until points.size) shape.lineTo(points[i].first, points[i].second)
-                shape.close()
-                canvas.drawPath(shape, p)
-            }
-            // Soft contact shadow anchors each raised icon.
-            fill(Color.argb(35, 18, 38, 68))
-            canvas.drawOval(9f, 53f, 56f, 62f, p)
             when (kind) {
                 "home" -> {
-                    gradient(Color.rgb(255, 190, 75), Color.rgb(218, 91, 39)); p.setShadowLayer(4f, 1f, 3f, Color.argb(80,0,0,0))
-                    path(arrayOf(8f to 29f, 31f to 8f, 55f to 29f, 49f to 35f, 31f to 19f, 14f to 35f))
-                    p.shader = null; p.clearShadowLayer()
-                    gradient(Color.rgb(91, 190, 255), Color.rgb(25, 99, 205))
-                    path(arrayOf(15f to 30f, 31f to 16f, 48f to 30f, 48f to 50f, 15f to 50f))
-                    fill(Color.rgb(15, 67, 145)); canvas.drawRoundRect(27f, 34f, 37f, 50f, 3f, 3f, p)
-                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(19f, 34f, 25f, 41f, 1.5f, 1.5f, p)
-                    fill(Color.rgb(207, 240, 255)); canvas.drawRoundRect(39f, 34f, 44f, 41f, 1.5f, 1.5f, p)
-                    fill(Color.argb(100,255,255,255)); p.style = Paint.Style.STROKE; p.strokeWidth = 2f
-                    canvas.drawLine(18f, 31f, 31f, 20f, p); canvas.drawLine(31f,20f,44f,31f,p)
+                    val roof = Path().apply {
+                        moveTo(8f, 30f); lineTo(32f, 9f); lineTo(56f, 30f)
+                        if (filled) { lineTo(49f, 36f); lineTo(32f, 21f); lineTo(15f, 36f) }
+                    }
+                    if (filled) {
+                        roof.close()
+                        canvas.drawPath(roof, paint)
+                        canvas.drawRoundRect(RectF(16f, 29f, 48f, 56f), 4f, 4f, paint)
+                        val door = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(0, 91, 220); style = Paint.Style.FILL }
+                        canvas.drawRoundRect(RectF(28f, 39f, 37f, 56f), 2f, 2f, door)
+                    } else {
+                        canvas.drawPath(roof, paint)
+                        canvas.drawRoundRect(RectF(17f, 29f, 47f, 55f), 4f, 4f, paint)
+                        canvas.drawLine(28f, 55f, 28f, 41f, paint)
+                    }
                 }
                 "calendar" -> {
-                    gradient(Color.rgb(255, 117, 112), Color.rgb(185, 43, 71)); p.setShadowLayer(4f,1f,3f,Color.argb(75,0,0,0))
-                    canvas.drawRoundRect(9f, 15f, 55f, 54f, 8f, 8f, p)
-                    p.shader = null; p.clearShadowLayer()
-                    gradient(Color.rgb(255, 222, 125), Color.rgb(239, 145, 55))
-                    canvas.drawRoundRect(9f, 12f, 55f, 30f, 7f, 7f, p)
-                    fill(Color.rgb(255, 249, 225)); canvas.drawRoundRect(14f, 28f, 50f, 49f, 4f, 4f, p)
-                    fill(Color.rgb(211, 69, 76))
-                    for (x in listOf(21f,32f,43f)) canvas.drawRoundRect(x-2f, 5f, x+2f, 20f, 2f, 2f, p)
-                    for (y in listOf(34f,42f)) for (x in listOf(22f,32f,42f)) {
-                        fill(if (x == 32f && y == 42f) Color.rgb(245,157,48) else Color.rgb(111,166,218))
-                        canvas.drawRoundRect(x-2.5f,y-2.5f,x+2.5f,y+2.5f,2f,2f,p)
-                    }
-                    fill(Color.argb(90,255,255,255)); canvas.drawRoundRect(14f,29f,50f,32f,2f,2f,p)
+                    canvas.drawRoundRect(RectF(10f, 15f, 54f, 55f), 7f, 7f, paint)
+                    canvas.drawLine(10f, 28f, 54f, 28f, paint)
+                    canvas.drawLine(22f, 9f, 22f, 21f, paint)
+                    canvas.drawLine(42f, 9f, 42f, 21f, paint)
+                    for (y in listOf(37f, 46f)) for (x in listOf(22f, 32f, 42f)) canvas.drawCircle(x, y, 1.7f, paint)
                 }
                 "about" -> {
-                    fill(Color.rgb(15, 73, 139), 0f, true); canvas.drawCircle(32f,32f,25f,p)
-                    gradient(Color.rgb(115, 214, 255), Color.rgb(30, 104, 198)); p.setShadowLayer(3f,1f,3f,Color.argb(70,0,0,0))
-                    canvas.drawCircle(31f,29f,22f,p)
-                    fill(Color.rgb(255, 221, 130)); canvas.drawCircle(31f,29f,15f,p)
-                    fill(Color.rgb(32, 99, 166)); canvas.drawCircle(31f,29f,12f,p)
-                    fill(Color.WHITE); canvas.drawRoundRect(28.5f,27f,33.5f,39f,2.5f,2.5f,p)
-                    canvas.drawCircle(31f,21f,2.8f,p)
-                    fill(Color.argb(110,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
-                    canvas.drawArc(13f,10f,51f,48f,205f,105f,false,p)
+                    canvas.drawCircle(32f, 32f, 23f, paint)
+                    canvas.drawCircle(32f, 20f, 2.2f, paint)
+                    canvas.drawLine(32f, 29f, 32f, 44f, paint)
+                }
+                "settings" -> {
+                    for (i in 0 until 8) {
+                        val angle = Math.PI * i / 4.0
+                        val x1 = 32f + (18.0 * kotlin.math.cos(angle)).toFloat()
+                        val y1 = 32f + (18.0 * kotlin.math.sin(angle)).toFloat()
+                        val x2 = 32f + (25.0 * kotlin.math.cos(angle)).toFloat()
+                        val y2 = 32f + (25.0 * kotlin.math.sin(angle)).toFloat()
+                        canvas.drawLine(x1, y1, x2, y2, paint)
+                    }
+                    canvas.drawCircle(32f, 32f, 17f, paint)
+                    canvas.drawCircle(32f, 32f, 6f, paint)
                 }
                 "game" -> {
-                    gradient(Color.rgb(142, 236, 171), Color.rgb(30, 151, 111)); p.setShadowLayer(4f,1f,3f,Color.argb(80,0,0,0))
-                    val body = Path().apply {
-                        moveTo(18f,20f); quadTo(9f,20f,7f,31f); lineTo(4f,45f); quadTo(3f,55f,13f,54f)
-                        lineTo(23f,44f); lineTo(41f,44f); lineTo(51f,54f); quadTo(61f,55f,60f,45f)
-                        lineTo(57f,31f); quadTo(55f,20f,46f,20f); close()
+                    val path = Path().apply {
+                        moveTo(18f, 20f); quadTo(9f, 20f, 7f, 32f); lineTo(4f, 45f)
+                        quadTo(3f, 55f, 14f, 54f); lineTo(24f, 44f); lineTo(40f, 44f)
+                        lineTo(50f, 54f); quadTo(61f, 55f, 60f, 45f); lineTo(57f, 32f)
+                        quadTo(55f, 20f, 46f, 20f); close()
                     }
-                    canvas.drawPath(body,p); p.shader=null; p.clearShadowLayer()
-                    fill(Color.rgb(16, 105, 83)); canvas.drawRoundRect(14f,30f,30f,34f,2f,2f,p); canvas.drawRoundRect(20f,24f,24f,40f,2f,2f,p)
-                    fill(Color.rgb(255, 231, 123)); canvas.drawCircle(43f,30f,4f,p)
-                    fill(Color.rgb(255, 117, 111)); canvas.drawCircle(50f,37f,3.5f,p)
-                    fill(Color.argb(100,255,255,255)); p.style=Paint.Style.STROKE; p.strokeWidth=2f
-                    canvas.drawArc(8f,19f,55f,54f,195f,145f,false,p)
+                    canvas.drawPath(path, paint)
+                    canvas.drawLine(16f, 32f, 27f, 32f, paint)
+                    canvas.drawLine(21.5f, 26.5f, 21.5f, 37.5f, paint)
+                    canvas.drawCircle(43f, 29f, 2f, paint)
+                    canvas.drawCircle(50f, 36f, 2f, paint)
                 }
             }
             canvas.restore()
         }
     }
-
 
     private fun showSearchPopup() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(18)); background = rounded(white,24,Color.rgb(218,230,242)) }
@@ -1647,6 +1640,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setLineSpacing(dp(3).toFloat(), 1.0f)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         body.addView(tip, match())
+        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(92)))
         setContentView(root)
     }
 
@@ -3906,6 +3900,52 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return prefix + (suggestions[mostUsed] ?: suggestions["quran"]!!)
     }
 
+    private fun showSettingsPage() {
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(8))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        top.addView(label(tr("تنظیمات", "Settings", "الإعدادات"), 20f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(46), Gravity.CENTER))
+        root.addView(top, match())
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(16), 0, dp(12))
+        }
+        val themeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = rounded(Color.WHITE, 18, Color.rgb(225, 233, 243))
+            elevation = dp(2).toFloat()
+        }
+        themeCard.addView(label(tr("نمایش روشن و تاریک", "Light and dark appearance", "المظهر الفاتح والداكن"), 13f, ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        themeCard.addView(themeToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
+        content.addView(themeCard, match().apply { bottomMargin = dp(12) })
+        val languageCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = rounded(Color.WHITE, 18, Color.rgb(225, 233, 243))
+            elevation = dp(2).toFloat()
+        }
+        languageCard.addView(label(tr("زبان برنامه", "App language", "لغة التطبيق"), 13f, ink, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        languageCard.addView(languageToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
+        content.addView(languageCard, match())
+        root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(92)))
+        setContentView(root)
+    }
+
     private fun showAboutPage() {
         showingQuickAccessPage = true
         window.statusBarColor = canvas
@@ -3957,7 +3997,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(112)))
+        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(92)))
         setContentView(root)
     }
 
@@ -3978,14 +4018,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(112)))
+            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(92)))
             setContentView(root); return
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(112)))
+        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(92)))
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
         val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")

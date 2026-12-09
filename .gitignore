@@ -1,0 +1,5 @@
+# Android signing material must never be committed
+/signing/*.keystore
+/signing/*.jks
+/signing/*.p12
+/signing/*.pfx

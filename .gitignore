@@ -1,0 +1,7 @@
+# Permanent Android signing key: canonical local path is signing/zad-al-maad-debug.keystore.
+# Keep the real key private; never commit signing material.
+# See SIGNING_KEY.md and signing/README.md before any future APK build.
+/signing/*.keystore
+/signing/*.jks
+/signing/*.p12
+/signing/*.pfx

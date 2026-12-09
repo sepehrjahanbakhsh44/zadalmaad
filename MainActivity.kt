@@ -4440,7 +4440,7 @@ private object CalendarDateNotification {
             val persian = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
             return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
         }
-        return Triple(weekday, faDigits(solarDate).replace("|", " | "), faDigits(lunarDate))
+        return Triple(weekday, faDigits(solarDate), faDigits(lunarDate))
     }
 
     private fun postToday(context: android.content.Context) {

@@ -275,8 +275,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100107' app/build.gradle.kts
-          grep -q 'versionName = "0.2.7"' app/build.gradle.kts
+          grep -q 'versionCode = 100108' app/build.gradle.kts
+          grep -q 'versionName = "0.2.8"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -285,12 +285,12 @@ jobs:
         run: |
           mkdir -p release
           cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.8.apk
-          test -s release/ZadAlmaad-v0.2.7.apk
+          test -s release/ZadAlmaad-v0.2.8.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlmaad-v0.2.8-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.7.apk
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.8.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

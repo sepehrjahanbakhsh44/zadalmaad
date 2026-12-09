@@ -923,7 +923,7 @@ class MainActivity : Activity() {
 
         // Shared blue-and-white navigation dock with a clear selected state.
         val navFrame = createBottomNavigation("home")
-        root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(78)))
+        root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(112)).apply { marginStart = dp(16); marginEnd = dp(16) })
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
         for (index in 0 until page.childCount) {
@@ -959,16 +959,15 @@ class MainActivity : Activity() {
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(7), dp(6), dp(7), dp(6))
+            setPadding(dp(6), dp(4), dp(6), dp(4))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.WHITE, Color.rgb(246, 251, 255))
+                intArrayOf(Color.WHITE, Color.rgb(250, 252, 255))
             ).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(207, 226, 246))
+                cornerRadius = dp(27).toFloat()
+                setStroke(dp(1), Color.rgb(218, 230, 241))
             }
-            // Keep the dock crisp and flat: no dark/grey halo around its edges.
-            elevation = 0f
+            elevation = dp(5).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             clipToOutline = true
         }
@@ -978,14 +977,15 @@ class MainActivity : Activity() {
             Triple("about", tr("درباره ما", "About us", "من نحن"), "about"),
             Triple("game", tr("بازی", "Games", "الألعاب"), "game")
         )
-        items.forEach { item ->
+        items.forEachIndexed { index, item ->
             val active = item.first == selected
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(1), dp(2), dp(1), dp(1))
-                background = if (active) rounded(Color.rgb(232, 244, 255), 11, Color.rgb(155, 199, 237))
-                    else ColorDrawable(Color.TRANSPARENT)
+                setPadding(dp(2), dp(3), dp(2), dp(2))
+                background = if (active) rounded(
+                    Color.rgb(235, 246, 255), 10, Color.rgb(181, 211, 237)
+                ) else ColorDrawable(Color.TRANSPARENT)
                 isClickable = true
                 isFocusable = true
                 contentDescription = item.second
@@ -998,18 +998,30 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            cell.addView(navigationIcon(item.third), LinearLayout.LayoutParams(dp(29), dp(29)))
-            cell.addView(label(item.second, 10f,
-                if (active) Color.rgb(8, 82, 163) else Color.rgb(91, 111, 132), active))
-            cell.addView(View(this).apply {
-                background = rounded(if (active) Color.rgb(28, 119, 210) else Color.TRANSPARENT, 2)
-            }, LinearLayout.LayoutParams(dp(16), dp(2)).apply { topMargin = dp(2) })
-            nav.addView(cell, LinearLayout.LayoutParams(0, dp(60), 1f).apply {
-                leftMargin = dp(2); rightMargin = dp(2)
+            cell.addView(navigationIcon(item.third), LinearLayout.LayoutParams(dp(34), dp(34)))
+            cell.addView(label(item.second, 12f,
+                if (active) Color.rgb(8, 75, 151) else Color.rgb(104, 119, 137), active).apply {
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                setPadding(0, dp(1), 0, 0)
             })
+            cell.addView(View(this).apply {
+                background = rounded(
+                    if (active) Color.rgb(20, 91, 169) else Color.TRANSPARENT, 2
+                )
+            }, LinearLayout.LayoutParams(dp(34), dp(3)).apply { topMargin = dp(3) })
+            nav.addView(cell, LinearLayout.LayoutParams(0, dp(88), 1f))
+
+            if (index < items.lastIndex) {
+                nav.addView(View(this).apply {
+                    setBackgroundColor(Color.rgb(220, 226, 233))
+                }, LinearLayout.LayoutParams(dp(1), dp(58)).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                })
+            }
         }
         val frame = FrameLayout(this).apply {
-            setPadding(dp(12), dp(6), dp(12), dp(9))
+            setPadding(dp(8), dp(4), dp(8), dp(8))
             setBackgroundColor(Color.TRANSPARENT)
             clipChildren = false
             clipToPadding = false
@@ -3945,7 +3957,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(78)).apply { marginStart = -dp(18); marginEnd = -dp(18) })
+        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(112)))
         setContentView(root)
     }
 
@@ -3966,14 +3978,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(78)).apply { marginStart = -dp(16); marginEnd = -dp(16) })
+            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(112)))
             setContentView(root); return
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(78)).apply { marginStart = -dp(16); marginEnd = -dp(16) })
+        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(112)))
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
         val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")

@@ -290,6 +290,7 @@ jobs:
           path: zad_al_maad_android/release/ZadAlmaad-v0.2.6.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
+# v0.2.6: floating centered Home dock with Calendar/Games right and About/Settings left.
 
 # Build v0.1.47 release with assistant robot artwork
 

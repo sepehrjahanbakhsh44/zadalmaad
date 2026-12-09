@@ -297,7 +297,7 @@ jobs:
 
 # Rebuild after correcting v0.1.45 Kotlin release-note strings.
 
-# v0.2.9 rebuild after increasing two-digit notification number font to 58px.
+# v0.2.9 rebuild after increasing two-digit notification number font to 60px.
 # v0.1.78 colorful navigation icons build; reuse this branch's original signing cache.
 
 # Build APK v0.1.81: lazy-load fiqh chapters and answers to prevent UI freezes.

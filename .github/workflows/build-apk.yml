@@ -43,11 +43,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Restore persistent Android debug signing key
+      - name: Restore and permanently refresh the original Android signing-key cache
         uses: actions/cache@v4
         with:
           path: ~/.android/zad-al-maad-debug.keystore
-          key: zad-al-maad-android-debug-signing-key-v1
+          key: zad-al-maad-android-debug-signing-key-v2
+          restore-keys: |
+            zad-al-maad-android-debug-signing-key-v1
       - name: Verify restored version-52 signing key
         run: |
           test -s "$HOME/.android/zad-al-maad-debug.keystore" || { echo "::error::Original v0.1.52 signing key was not restored. Refusing to generate a different key because it would break app updates."; exit 1; }

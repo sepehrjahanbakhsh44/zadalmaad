@@ -4423,7 +4423,7 @@ private object CalendarDateNotification {
             }
             val weekday = java.text.SimpleDateFormat("EEEE", java.util.Locale("fa", "IR")).format(today)
             val date = faDigits(java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.US).format(today))
-            return Triple(weekday, "تاریخ میلادی: $date", "تقویم قمری در این نسخه در دسترس نیست")
+            return Triple(weekday, date, "")
         }
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")
         val lunarLocale = android.icu.util.ULocale("fa_IR@calendar=islamic-umalqura")
@@ -4455,7 +4455,8 @@ private object CalendarDateNotification {
         val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
-        val details = "$solarDate\n$lunarDate"
+        // Keep both calendar dates together on one line without calendar labels.
+        val details = listOf(solarDate, lunarDate).filter { it.isNotBlank() }.joinToString(" | ")
         val solarDay = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
         // Android small icons are monochrome masks: a white circle with the day
         // cut out transparently keeps the number legible against the system surface.
@@ -4465,7 +4466,8 @@ private object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        iconCanvas.drawCircle(48f, 48f, 42f, circlePaint)
+        // The white disk occupies about 80% of the blue circular field (48px radius).
+        iconCanvas.drawCircle(48f, 48f, 38.4f, circlePaint)
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.TRANSPARENT
             style = android.graphics.Paint.Style.FILL
@@ -4481,7 +4483,7 @@ private object CalendarDateNotification {
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
-            .setContentText(solarDate)
+            .setContentText(details)
             .setStyle(android.app.Notification.BigTextStyle()
                 .setBigContentTitle("زادالمعاد  •  $weekday")
                 .bigText(details))

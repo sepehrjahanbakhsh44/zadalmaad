@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     private val gold = Color.rgb(205, 164, 79)
     private val ink = Color.rgb(34, 49, 67)
     private val muted = Color.rgb(116, 132, 148)
-    private val canvas = Color.rgb(244, 250, 253)
+    private val canvas = Color.WHITE
     private val white = Color.WHITE
     private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
     private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
@@ -959,7 +959,7 @@ class MainActivity : Activity() {
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+            setPadding(dp(6), dp(3), dp(6), dp(3))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(Color.WHITE, Color.rgb(250, 252, 255))
@@ -982,7 +982,7 @@ class MainActivity : Activity() {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(2), dp(3), dp(2), dp(2))
+                setPadding(dp(2), dp(2), dp(2), dp(1))
                 background = if (active) rounded(
                     Color.rgb(235, 246, 255), 10, Color.rgb(181, 211, 237)
                 ) else ColorDrawable(Color.TRANSPARENT)
@@ -998,8 +998,8 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            cell.addView(navigationIcon(item.third), LinearLayout.LayoutParams(dp(34), dp(34)))
-            cell.addView(label(item.second, 12f,
+            cell.addView(navigationIcon(item.third), LinearLayout.LayoutParams(dp(30), dp(30)))
+            cell.addView(label(item.second, 11f,
                 if (active) Color.rgb(8, 75, 151) else Color.rgb(104, 119, 137), active).apply {
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -1009,8 +1009,8 @@ class MainActivity : Activity() {
                 background = rounded(
                     if (active) Color.rgb(20, 91, 169) else Color.TRANSPARENT, 2
                 )
-            }, LinearLayout.LayoutParams(dp(34), dp(3)).apply { topMargin = dp(3) })
-            nav.addView(cell, LinearLayout.LayoutParams(0, dp(88), 1f))
+            }, LinearLayout.LayoutParams(dp(30), dp(2)).apply { topMargin = dp(2) })
+            nav.addView(cell, LinearLayout.LayoutParams(0, dp(66), 1f))
 
             if (index < items.lastIndex) {
                 nav.addView(View(this).apply {

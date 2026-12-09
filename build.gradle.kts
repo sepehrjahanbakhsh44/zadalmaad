@@ -11,7 +11,7 @@ android {
         applicationId = "ir.sepehr.zadalmaad"
         minSdk = 21
         targetSdk = 35
-        versionCode = 100105
-        versionName = "0.2.5"
+        versionCode = 100106
+        versionName = "0.2.6"
     }
 }

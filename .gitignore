@@ -1,0 +1,5 @@
+# Private Android signing material — never commit
+/signing/*.keystore
+/signing/*.jks
+/signing/*.p12
+/signing/*.pfx

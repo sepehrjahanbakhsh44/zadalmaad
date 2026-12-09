@@ -1,11 +1,9 @@
-# Permanent Android signing key location
+# Permanent Android signing key
 
-The original ZadAlMaad signing file belongs here:
+The permanent key for builds from v0.1.99 onward is the exact keystore verified by SHA-256 certificate fingerprint:
 
-`signing/zad-al-maad-debug.keystore`
+`9D:03:A9:13:91:53:86:35:75:04:8D:1A:9E:C3:3E:F4:67:0E:58:3B:39:6C:44:74:80:29:FE:B1:08:7C:C4:CC`
 
-This file is deliberately excluded from Git. Do not add the keystore to the repository.
+The private keystore is deliberately excluded from Git. Store its Base64 value and credentials only in GitHub Actions repository secrets. See [../SIGNING_KEY.md](../SIGNING_KEY.md) for the required secret names, recovery procedure, and the important v0.1.52 compatibility limitation.
 
-**For every future release, read [../SIGNING_KEY.md](../SIGNING_KEY.md) first.** It documents the single canonical path, the protected CI cache location, verification command, and recovery/security rules.
-
-Never generate a replacement key. If the original key is unavailable, stop the build and recover the original from its protected backup/cache.
+Never generate a replacement key. The workflow verifies the certificate fingerprint and fails closed if the expected key is unavailable or incorrect.

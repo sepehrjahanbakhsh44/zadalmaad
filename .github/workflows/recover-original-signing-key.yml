@@ -1,9 +1,10 @@
 name: Recover original Android signing key (encrypted)
 
 on:
-  push:
+  pull_request:
     branches:
-      - version-0.1.98-kotlin-animated-game
+      - main
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -13,30 +14,32 @@ jobs:
   recover:
     runs-on: ubuntu-latest
     steps:
-      - name: Restore the original signing-key cache
+      - name: Restore the original signing-key cache from the PR base branch
         uses: actions/cache/restore@v4
         with:
           path: ~/.android/zad-al-maad-debug.keystore
           key: zad-al-maad-android-debug-signing-key-v2
 
-      - name: Verify key and encrypt it for secure transfer
+      - name: Verify original key and encrypt for secure transfer
         shell: bash
         run: |
           set -euo pipefail
           KEY="$HOME/.android/zad-al-maad-debug.keystore"
-          test -s "$KEY" || { echo "::error::Original signing-key cache v2 was not available."; exit 1; }
-          keytool -list -keystore "$KEY" -storepass android -alias zadalmaad >/dev/null
+          test -s "$KEY" || { echo "::error::Original signing-key cache v2 was not available from main."; exit 1; }
+          keytool -list -v -keystore "$KEY" -storepass android -alias zadalmaad > /tmp/key-info.txt
+          EXPECTED='9D:03:A9:13:91:53:86:35:75:04:8D:1A:9E:C3:3E:F4:67:0E:58:3B:39:6C:44:74:80:29:FE:B1:08:7C:C4:CC'
+          grep -F "$EXPECTED" /tmp/key-info.txt >/dev/null || { echo "::error::Restored keystore certificate fingerprint does not match the original."; exit 1; }
           cat > /tmp/recovery-public.pem <<'PUBLIC_KEY'
 -----BEGIN PUBLIC KEY-----
-MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0kUPJ7RJOBDdBdQlYUFM
-ezXVQgEUs30gcuYn8MG0eJKv83rA7j8yBMb8G17NLsuiwnV1fzRy12TTZyavFtnS
-T+WrZHQD27z301G/DBuAUvbRf1+LYbt+/yPlH3V93TgogvhbohrhnDRbpr6ncMmD
-uPVerP5BgUTxh4k4cBbr6NT7b0yaS6hm0cxyooxFMf/Rp5apfP0FHiGuyy1EnAJ8
-vihqrsLWC8DNmgZ25i+eaJjWCcfjCzfCWQwziuJ1v2oNJn4f1VCq3X42uw5bZ3tx
-DYPVl3N3k3K1OfjE/1T2VqqvzKFjs6pPysE2TZ/L8nPi4tJW206At+sospzLVdv7
-E1hdYUF/hiA9f7L4y4zbl2SiJhXSNJs3zCHdVF5+Ikpp2XO/KUY4zVAyQN/Kjqga
-W2UxdXtr5xH/msefhIXfaT9gczQ7lg0lMO0K/5iVqc9zukVks8u7nGk3e51TUmVX
-GG7ZtYPjX13k27Tgnq/JXTDqOC68v7XXL/Wt9lRcyeDLAgMBAAE=
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA3u6+oC99T9ezWmCRuhqV
+gEsv2w+9jm+YdHd5yZUcoONz1tSHNsE7+1sBwR95gE30W1Du6oIOPTUcnvT1edOx
+Hq+SduMY30CGTNEAgQ81PJ9SfQ88l4Iv6w7pZX9019VX5r/WM3COSdkNrZlOJEjb
+drdZ17FcX5HXYDueeJX19GWCnV2igxSs6P1AmDlZJ9EdlOCoR8icolAz/WwWAU4i
+PEOkgmOwgb9hvPtNOd+XTJTzQYVPW+Na7bXgg0Sxm+0dBKqtefIipsRbxaXq8JWs
+ntilSw437JatKx41H7GpEcz3ESqG/dBocAlOkSpSIkC77cDJdAeMgPa/2vX0875S
+DGrte1S+sLASKzEzfz9/to26p3mGreKvjDRDu56Rytspanv30wnbpPO0hxigo+Rq
+dbSj8kzVtqy/v5PkFYxX0hJvFKiDH4WaBu73nz9e1eu8CL9pctg/5f3qKauytoXc
+kiVgg2u7gdcLJ/aBgy3cMtxY7O68AXFuN0PJtUq53PDhAgMBAAE=
 -----END PUBLIC KEY-----
 PUBLIC_KEY
           mkdir -p recovery
@@ -48,7 +51,7 @@ PUBLIC_KEY
             -in /tmp/recovery-passphrase -out recovery/encrypted-passphrase.bin \
             -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
           sha256sum "$KEY" | awk '{print $1}' > recovery/original-signing-key.sha256
-          echo "Encrypted recovery package prepared; private key material was not printed."
+          echo "Original signing-key fingerprint verified; encrypted recovery package prepared."
 
       - name: Upload encrypted recovery package
         uses: actions/upload-artifact@v4

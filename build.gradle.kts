@@ -9,9 +9,9 @@ android {
 
     defaultConfig {
         applicationId = "ir.sepehr.zadalmaad"
-        minSdk = 23
+        minSdk = 21
         targetSdk = 35
-        versionCode = 100077
-        versionName = "0.1.77"
+        versionCode = 100104
+        versionName = "0.2.4"
     }
 }

@@ -1,6 +1,7 @@
 package ir.sepehr.zadalmaad
 
 import android.app.Activity
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
 import android.app.AlertDialog
@@ -1191,6 +1192,190 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     )
 
 
+
+    /**
+     * Lightweight native Canvas scene for the Quran game.
+     * All motion is local/offline and uses Android's animation clock.
+     */
+    private inner class AnimatedYasinScene(context: android.content.Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var phase = 0f
+        private var animator: ValueAnimator? = null
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            if (animator == null) {
+                animator = ValueAnimator.ofFloat(0f, (Math.PI * 2.0).toFloat()).apply {
+                    duration = 4200L
+                    repeatCount = ValueAnimator.INFINITE
+                    interpolator = LinearInterpolator()
+                    addUpdateListener {
+                        phase = it.animatedValue as Float
+                        invalidate()
+                    }
+                    start()
+                }
+            }
+        }
+
+        override fun onDetachedFromWindow() {
+            animator?.cancel()
+            animator = null
+            super.onDetachedFromWindow()
+        }
+
+        private fun starPath(cx: Float, cy: Float, outer: Float, inner: Float): Path {
+            val path = Path()
+            for (i in 0 until 10) {
+                val radius = if (i % 2 == 0) outer else inner
+                val angle = (-Math.PI / 2.0 + i * Math.PI / 5.0).toFloat()
+                val x = cx + kotlin.math.cos(angle) * radius
+                val y = cy + kotlin.math.sin(angle) * radius
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            path.close()
+            return path
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val sx = width / 360f
+            val sy = height / 190f
+            canvas.save()
+            canvas.scale(sx, sy)
+
+            paint.shader = android.graphics.LinearGradient(
+                0f, 0f, 360f, 190f,
+                intArrayOf(Color.rgb(197, 236, 244), Color.rgb(238, 249, 225), Color.rgb(255, 239, 196)),
+                null, android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(RectF(0f, 0f, 360f, 190f), 26f, 26f, paint)
+            paint.shader = null
+
+            // Soft clouds and layered hills create a playful 2.5D landscape.
+            paint.color = Color.argb(180, 255, 255, 255)
+            canvas.drawCircle(58f, 35f, 15f, paint)
+            canvas.drawCircle(76f, 29f, 19f, paint)
+            canvas.drawCircle(95f, 37f, 14f, paint)
+            canvas.drawCircle(302f, 48f, 12f, paint)
+            canvas.drawCircle(317f, 42f, 17f, paint)
+            canvas.drawCircle(334f, 49f, 12f, paint)
+
+            paint.color = Color.rgb(154, 211, 177)
+            canvas.drawOval(RectF(-35f, 112f, 205f, 220f), paint)
+            paint.color = Color.rgb(119, 190, 159)
+            canvas.drawOval(RectF(125f, 122f, 400f, 220f), paint)
+
+            // Fantasy mosque silhouette.
+            paint.color = Color.rgb(247, 249, 235)
+            canvas.drawRoundRect(RectF(32f, 83f, 130f, 151f), 9f, 9f, paint)
+            canvas.drawRect(46f, 64f, 55f, 111f, paint)
+            canvas.drawRect(108f, 64f, 117f, 111f, paint)
+            paint.color = Color.rgb(41, 151, 157)
+            canvas.drawOval(RectF(54f, 48f, 109f, 103f), paint)
+            paint.color = Color.rgb(255, 205, 91)
+            canvas.drawCircle(81.5f, 44f, 4f, paint)
+            paint.color = Color.rgb(9, 69, 105)
+            canvas.drawRoundRect(RectF(70f, 111f, 93f, 151f), 12f, 12f, paint)
+
+            // Floating stars gently pulse and drift.
+            val pulse = 0.82f + 0.18f * kotlin.math.sin(phase * 2f)
+            paint.color = Color.rgb(255, 190, 65)
+            canvas.save()
+            canvas.rotate(phase * 18f, 178f, 39f)
+            canvas.scale(pulse, pulse, 178f, 39f)
+            canvas.drawPath(starPath(178f, 39f, 13f, 5.5f), paint)
+            canvas.restore()
+            canvas.save()
+            canvas.rotate(-phase * 13f, 218f, 72f)
+            canvas.drawPath(starPath(218f, 72f, 8f, 3.5f), paint)
+            canvas.restore()
+
+            // Cartoon child hero: rounded clothes, friendly face and a waving arm.
+            val bob = kotlin.math.sin(phase) * 3.2f
+            canvas.save()
+            canvas.translate(0f, bob)
+            paint.color = Color.rgb(255, 211, 174)
+            canvas.drawCircle(267f, 88f, 24f, paint)
+            paint.color = Color.rgb(27, 65, 78)
+            canvas.drawOval(RectF(244f, 60f, 290f, 83f), paint)
+            paint.color = Color.rgb(23, 145, 143)
+            canvas.drawRoundRect(RectF(238f, 111f, 296f, 174f), 18f, 18f, paint)
+            paint.color = Color.rgb(246, 238, 213)
+            canvas.drawRoundRect(RectF(255f, 112f, 279f, 173f), 8f, 8f, paint)
+            paint.color = Color.rgb(255, 211, 174)
+            paint.strokeWidth = 9f
+            paint.strokeCap = Paint.Cap.ROUND
+            canvas.drawLine(243f, 124f, 226f, 101f + kotlin.math.sin(phase * 1.7f) * 8f, paint)
+            canvas.drawLine(291f, 124f, 307f, 144f, paint)
+            paint.color = Color.rgb(38, 58, 80)
+            canvas.drawRoundRect(RectF(247f, 169f, 263f, 184f), 6f, 6f, paint)
+            canvas.drawRoundRect(RectF(275f, 169f, 291f, 184f), 6f, 6f, paint)
+            paint.color = Color.rgb(73, 48, 38)
+            canvas.drawCircle(259f, 89f, 2.2f, paint)
+            canvas.drawCircle(275f, 89f, 2.2f, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2f
+            paint.color = Color.rgb(176, 91, 75)
+            val smile = Path().apply { moveTo(260f, 99f); quadTo(267f, 106f, 275f, 99f) }
+            canvas.drawPath(smile, paint)
+            paint.style = Paint.Style.FILL
+            canvas.restore()
+
+            paint.color = Color.rgb(255, 255, 255)
+            canvas.drawCircle(201f, 117f, 3f, paint)
+            canvas.drawCircle(219f, 28f, 2f, paint)
+            canvas.restore()
+        }
+    }
+
+    private fun showPuzzleStarReward(onContinue: () -> Unit) {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(20), dp(18), dp(20), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 252, 237), Color.rgb(231, 247, 255))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.rgb(237, 205, 125))
+            }
+        }
+        val scene = AnimatedYasinScene(this)
+        panel.addView(scene, LinearLayout.LayoutParams(-1, dp(112)))
+        val star = TextView(this).apply {
+            text = "⭐"
+            textSize = 48f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(245, 174, 43))
+        }
+        panel.addView(star, LinearLayout.LayoutParams(-1, dp(66)))
+        val title = label(tr("آفرین قهرمان! یک ستاره گرفتی", "Amazing! You earned a star!", "أحسنت يا بطل! حصلت على نجمة"), 18f, navy, true)
+        title.gravity = Gravity.CENTER
+        title.textAlignment = View.TEXT_ALIGNMENT_CENTER
+        panel.addView(title, match())
+        val subtitle = label(tr("۱۰ امتیاز به گنجینه‌ات اضافه شد.", "10 points added to your treasure.", "أضيفت ١٠ نقاط إلى رصيدك."), 12f, Color.rgb(48, 125, 105))
+        subtitle.gravity = Gravity.CENTER
+        subtitle.setPadding(0, dp(7), 0, dp(2))
+        panel.addView(subtitle, match())
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(panel)
+            .setCancelable(false)
+            .setPositiveButton(tr("ادامه ماجراجویی", "Continue adventure", "تابع المغامرة")) { _, _ -> onContinue() }
+            .create()
+        dialog.setOnShowListener {
+            star.scaleX = 0.25f
+            star.scaleY = 0.25f
+            star.alpha = 0.2f
+            star.animate().scaleX(1.2f).scaleY(1.2f).alpha(1f).rotationBy(360f)
+                .setDuration(650L).withEndAction {
+                    star.animate().scaleX(1f).scaleY(1f).setDuration(220L).start()
+                }.start()
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
+
     private fun showGamePage() {
         currentSubPage = "game"
         showingQuickAccessPage = true
@@ -1226,11 +1411,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // Lightweight local SVG illustration exported from the editable Figma artwork.
+        // Native Canvas scene: animated character, mosque, hills and floating stars.
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(14), dp(12), dp(14), dp(18))
+            setPadding(dp(10), dp(10), dp(10), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(231, 243, 235), Color.rgb(216, 237, 226))).apply {
                 cornerRadius = dp(26).toFloat()
@@ -1238,18 +1423,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(5).toFloat()
         }
-        val mosqueArt = WebView(this).apply {
-            setBackgroundColor(Color.TRANSPARENT)
-            isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            settings.javaScriptEnabled = false
-            settings.domStorageEnabled = false
-            settings.allowFileAccess = true
-            settings.allowContentAccess = false
-            loadUrl("file:///android_asset/game_mosque.svg")
-        }
-        hero.addView(mosqueArt, LinearLayout.LayoutParams(-1, dp(184)))
+        val animatedScene = AnimatedYasinScene(this)
+        hero.addView(animatedScene, LinearLayout.LayoutParams(-1, dp(184)))
         hero.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
             19f, Color.rgb(20, 52, 65), true).apply {
             gravity = Gravity.CENTER
@@ -1374,6 +1549,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val total = (1..300).takeWhile { offlineVerse(sn, it) != null }.size
             val nextAyah = prefs.getInt("s" + sn, 1)
             val completed = nextAyah > total
+            val earnedStars = (nextAyah - 1).coerceIn(0, total)
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(14), dp(13), dp(14), dp(13))
@@ -1393,14 +1569,21 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
             }
             card.addView(label(persianDigits(sn.toString()), 14f, gold, true), LinearLayout.LayoutParams(dp(34), -2))
-            card.addView(label(surahName, 15f, navy, true), LinearLayout.LayoutParams(0, -2, 1f))
+            val levelInfo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
+            levelInfo.addView(label(surahName, 15f, navy, true), match())
+            levelInfo.addView(label("⭐ " + persianDigits("$earnedStars / $total"), 10f, Color.rgb(190, 139, 35), true).apply {
+                setPadding(0, dp(3), 0, 0)
+            }, match())
+            card.addView(levelInfo, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(label(if (completed) tr("↻ بازی مجدد", "↻ Replay", "↻ أعد اللعب") else persianDigits(nextAyah.toString() + "/" + total),
                 if (completed) 10f else 11f, if (completed) Color.rgb(24, 139, 91) else muted, true))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
-        content.addView(label(tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()), 13f, gold, true).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8))
-        }, match())
+        content.addView(label(
+            tr("امتیاز کل: ", "Total points: ", "مجموع النقاط: ") + persianDigits(prefs.getInt("score", 0).toString()) +
+                "     ⭐ " + persianDigits(prefs.getInt("stars", 0).toString()),
+            13f, gold, true
+        ).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }, match())
         setContentView(root)
     }
 
@@ -1531,9 +1714,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 isClickable = true; isFocusable = true
                 setOnClickListener {
                     if (chosen == words.indices.toList()) {
-                        prefs.edit().putInt("s" + surah, ayah + 1).putInt("score", prefs.getInt("score", 0) + 10).apply()
-                        Toast.makeText(this@MainActivity, tr("آفرین! ۱۰ امتیاز گرفتی.", "Great! You earned 10 points.", "أحسنت! حصلت على ١٠ نقاط."), Toast.LENGTH_SHORT).show()
-                        showQuranPuzzleVerse(surah, ayah + 1)
+                        prefs.edit()
+                            .putInt("s" + surah, ayah + 1)
+                            .putInt("score", prefs.getInt("score", 0) + 10)
+                            .putInt("stars", prefs.getInt("stars", 0) + 1)
+                            .apply()
+                        showPuzzleStarReward {
+                            showQuranPuzzleVerse(surah, ayah + 1)
+                        }
                     } else {
                         status.text = tr("هنوز درست نیست؛ دوباره تلاش کن.", "Not quite. Try again.", "ليست صحيحة بعد. حاول مرة أخرى.")
                         status.setTextColor(Color.rgb(190,65,65))

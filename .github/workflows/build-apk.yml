@@ -7,7 +7,7 @@ on:
       - version-0.1.77-offline-game-stories-version
       - main
       - version-0.1.95-exact-alarm-permission-flow
-      - version-0.1.97-revert-v096-ui
+      - version-0.1.98-revert-v096-ui
   push:
     branches:
       - main
@@ -22,6 +22,7 @@ on:
       - version-0.1.80-release
       - version-0.1.78
       - version-0.1.54-ui-polish
+      - version-0.1.98-kotlin-animated-game
  
 concurrency:
   group: zad-al-maad-apk-signing
@@ -33,6 +34,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Rebuild from the latest v0.2.9 source commit; retain the original signing key.
+      - name: Checkout v0.2.9 app source
+        uses: actions/checkout@v4
+        with:
+          ref: version-0.2.9-notification-date-layout
+          path: v029_source
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -42,39 +49,43 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Restore persistent Android debug signing key
+      - name: Restore original key and refresh the permanent signing cache
         uses: actions/cache@v4
         with:
           path: ~/.android/zad-al-maad-debug.keystore
-          key: zad-al-maad-android-debug-signing-key-v1
+          key: zad-al-maad-android-debug-signing-key-v2
+          restore-keys: |
+            zad-al-maad-android-debug-signing-key-v1
       - name: Verify restored version-52 signing key
         run: |
           test -s "$HOME/.android/zad-al-maad-debug.keystore" || { echo "::error::Original v0.1.52 signing key was not restored. Refusing to generate a different key because it would break app updates."; exit 1; }
           keytool -list -keystore "$HOME/.android/zad-al-maad-debug.keystore" -storepass android -alias zadalmaad
-      - name: Extract project
-        run: unzip -q ZadAlMaad_Android_Project.zip
+      - name: Extract v0.2.9 project
+        run: unzip -q v029_source/ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork
         working-directory: zad_al_maad_android
         run: |
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
-          cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+          cp ../v029_source/MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           mkdir -p app/src/main/res/drawable-nodpi
           mkdir -p app/src/main/assets/fonts
-          cp ../game_mosque.svg app/src/main/assets/game_mosque.svg
+          cp ../v029_source/game_mosque.svg app/src/main/assets/game_mosque.svg
           test -s app/src/main/assets/game_mosque.svg
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
-          base64 -d ../Amiri-Regular.ttf.base64 > app/src/main/assets/fonts/Amiri-Regular.ttf
+          base64 -d ../v029_source/Amiri-Regular.ttf.base64 > app/src/main/assets/fonts/Amiri-Regular.ttf
           test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
-          cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
-          cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
+          cp ../v029_source/file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          cp ../v029_source/verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
-          cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
-          cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp ../v029_source/assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
+          cp ../v029_source/AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp ../v029_source/calendar_events.json app/src/main/assets/calendar_events.json
+          test -s app/src/main/assets/calendar_events.json
           # Reduce launcher artwork by 30% relative to v0.1.61, preserving the original art and centered alignment.
           mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
@@ -203,8 +214,8 @@ jobs:
           print("Bundled", len(flat), "ayahs and", len(translations["persian"]), "Persian translations.")
           PY
           test -s app/src/main/assets/quran_offline.json
-          python3 -m py_compile ../scripts/build_offline_prayers.py
-          python3 ../scripts/build_offline_prayers.py
+          python3 -m py_compile ../v029_source/scripts/build_offline_prayers.py
+          python3 ../v029_source/scripts/build_offline_prayers.py
           curl -fL --retry 3 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
           test -s app/src/main/assets/prayers_offline.json
@@ -214,7 +225,7 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           curl -fL --retry 4 --retry-delay 3 -A "Mozilla/5.0 ZadAlMaad/0.1.80" "https://www.leader.ir/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA" -o /tmp/ajwibat-al-istiftaat.epub
-          python3 ../scripts/build_offline_fiqh.py /tmp/ajwibat-al-istiftaat.epub app/src/main/assets/fiqh_book_offline.json
+          python3 ../v029_source/scripts/build_offline_fiqh.py /tmp/ajwibat-al-istiftaat.epub app/src/main/assets/fiqh_book_offline.json
           test -s app/src/main/assets/fiqh_book_offline.json
           python3 -c "import json; d=json.load(open('app/src/main/assets/fiqh_book_offline.json',encoding='utf-8')); assert d['stats']['chapters'] == 56 and d['stats']['contentEntries'] >= 180 and d['stats']['characters'] >= 500000; print(d['stats'])"
       - name: Configure stable app identity and increasing version
@@ -253,14 +264,14 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100097
-                  versionName = "0.1.97"
+                  versionCode = 100109
+                  versionName = "0.2.8"
               }
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100097' app/build.gradle.kts
-          grep -q 'versionName = "0.1.97"' app/build.gradle.kts
+          grep -q 'versionCode = 100109' app/build.gradle.kts
+          grep -q 'versionName = "0.2.8"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -268,13 +279,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.1.97.apk
-          test -s release/ZadAlmaad-v0.1.97.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.9.apk
+          test -s release/ZadAlmaad-v0.2.9.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.1.97-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.1.97.apk
+          name: ZadAlmaad-v0.2.9-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.9.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 
@@ -286,6 +297,7 @@ jobs:
 
 # Rebuild after correcting v0.1.45 Kotlin release-note strings.
 
+# v0.2.9 rebuild after increasing two-digit notification number font to 60px.
 # v0.1.78 colorful navigation icons build; reuse this branch's original signing cache.
 
 # Build APK v0.1.81: lazy-load fiqh chapters and answers to prevent UI freezes.
@@ -297,3 +309,5 @@ jobs:
 # Build APK v0.1.89 with children's Quran word puzzle, custom dhikr design, about attribution and larger calendar badge.
 
 # Build version 0.1.91 with Android 5 compatibility target, versioned APK filename and compatibility validation.
+
+# Rebuild the current v0.2.9 source using the original signing cache.

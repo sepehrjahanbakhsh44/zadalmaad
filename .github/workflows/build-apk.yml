@@ -34,6 +34,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Rebuild from the latest v0.2.9 source commit; retain the original signing key.
       - name: Checkout v0.2.9 app source
         uses: actions/checkout@v4
         with:

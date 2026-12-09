@@ -3973,7 +3973,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(78)))
+        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(78)).apply { marginStart = -dp(16); marginEnd = -dp(16) })
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
         val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")

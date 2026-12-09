@@ -41,6 +41,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/signing/zad-al-maad-debug.keystore
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,10 +61,16 @@ jobs:
         with:
           path: ~/.android/zad-al-maad-debug.keystore
           key: zad-al-maad-android-debug-signing-key-v1
-      - name: Verify restored version-52 signing key
+      - name: Place original signing key at the canonical project path
         run: |
           test -s "$HOME/.android/zad-al-maad-debug.keystore" || { echo "::error::Original v0.1.52 signing key was not restored. Refusing to generate a different key because it would break app updates."; exit 1; }
-          keytool -list -keystore "$HOME/.android/zad-al-maad-debug.keystore" -storepass android -alias zadalmaad
+          mkdir -p "$(dirname "$ANDROID_KEYSTORE_PATH")"
+          cp "$HOME/.android/zad-al-maad-debug.keystore" "$ANDROID_KEYSTORE_PATH"
+          chmod 600 "$ANDROID_KEYSTORE_PATH"
+      - name: Verify restored version-52 signing key
+        run: |
+          test -s "$ANDROID_KEYSTORE_PATH"
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass android -alias zadalmaad
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork
@@ -247,7 +255,7 @@ jobs:
               namespace = "ir.sepehr.zadalmaad"
               signingConfigs {
                   create("stableDebug") {
-                      storeFile = file(System.getProperty("user.home") + "/.android/zad-al-maad-debug.keystore")
+                      storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH") ?: (System.getProperty("user.dir") + "/signing/zad-al-maad-debug.keystore"))
                       storePassword = "android"
                       keyAlias = "zadalmaad"
                       keyPassword = "android"

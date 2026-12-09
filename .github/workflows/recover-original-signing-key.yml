@@ -26,6 +26,19 @@ jobs:
           KEY="$HOME/.android/zad-al-maad-debug.keystore"
           test -s "$KEY" || { echo "::error::Original signing-key cache v2 was not available."; exit 1; }
           keytool -list -keystore "$KEY" -storepass android -alias zadalmaad >/dev/null
+          cat > /tmp/recovery-public.pem <<'PUBLIC_KEY'
+-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0kUPJ7RJOBDdBdQlYUFM
+ezXVQgEUs30gcuYn8MG0eJKv83rA7j8yBMb8G17NLsuiwnV1fzRy12TTZyavFtnS
+T+WrZHQD27z301G/DBuAUvbRf1+LYbt+/yPlH3V93TgogvhbohrhnDRbpr6ncMmD
+uPVerP5BgUTxh4k4cBbr6NT7b0yaS6hm0cxyooxFMf/Rp5apfP0FHiGuyy1EnAJ8
+vihqrsLWC8DNmgZ25i+eaJjWCcfjCzfCWQwziuJ1v2oNJn4f1VCq3X42uw5bZ3tx
+DYPVl3N3k3K1OfjE/1T2VqqvzKFjs6pPysE2TZ/L8nPi4tJW206At+sospzLVdv7
+E1hdYUF/hiA9f7L4y4zbl2SiJhXSNJs3zCHdVF5+Ikpp2XO/KUY4zVAyQN/Kjqga
+W2UxdXtr5xH/msefhIXfaT9gczQ7lg0lMO0K/5iVqc9zukVks8u7nGk3e51TUmVX
+GG7ZtYPjX13k27Tgnq/JXTDqOC68v7XXL/Wt9lRcyeDLAgMBAAE=
+-----END PUBLIC KEY-----
+PUBLIC_KEY
           mkdir -p recovery
           openssl rand -hex 32 > /tmp/recovery-passphrase
           openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \

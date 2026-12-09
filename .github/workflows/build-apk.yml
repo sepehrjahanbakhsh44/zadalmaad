@@ -53,7 +53,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      # For pull requests targeting v0.1.95, Actions can restore that base branch's original signing cache.
+      # For pull requests targeting v0.1.52, Actions can restore the original signing-key cache.
       - name: Restore persistent Android debug signing key
         uses: actions/cache@v4
         with:

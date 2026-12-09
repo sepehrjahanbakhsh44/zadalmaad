@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - version-0.1.54-ui-polish
+      - fix/permanent-android-release-signing
 
 concurrency:
   group: zad-al-maad-apk-signing
@@ -17,22 +18,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Restore persistent Android debug signing key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: zad-al-maad-android-debug-signing-key-v1
+
+      - name: Restore permanent release signing key
+        env:
+          ANDROID_SIGNING_KEY_BASE64: ${{ secrets.ANDROID_SIGNING_KEY_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_SIGNING_KEY_BASE64" || { echo "Missing ANDROID_SIGNING_KEY_BASE64 repository secret"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
+          mkdir -p "$HOME/.android"
+          printf '%s' "$ANDROID_SIGNING_KEY_BASE64" | base64 --decode > "$HOME/.android/zad-al-maad-release-signing.jks"
+          chmod 600 "$HOME/.android/zad-al-maad-release-signing.jks"
+          actual="$(keytool -list -v -keystore "$HOME/.android/zad-al-maad-release-signing.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d '[:space:]')"
+          expected="30:F1:95:82:F0:20:92:FE:88:A5:14:E1:ED:88:D5:1C:30:7A:C8:04:B8:6A:03:D6:8D:3A:EF:B4:1A:BC:AF:E9"
+          test "$actual" = "$expected" || { echo "Signing certificate fingerprint mismatch; refusing to build."; exit 1; }
+          echo "Permanent release signing certificate verified."
+
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
+
       - name: Apply latest app source and artwork
         working-directory: zad_al_maad_android
         run: |
@@ -53,7 +71,6 @@ jobs:
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
-          # Provide a density-independent launcher icon from the supplied artwork.
           mkdir -p app/src/main/res/mipmap-anydpi
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
           <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
@@ -62,7 +79,8 @@ jobs:
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
-      - name: Configure stable app identity and increasing version
+
+      - name: Configure app identity, next version and permanent signing
         working-directory: zad_al_maad_android
         run: |
           cat > app/build.gradle.kts <<'EOF'
@@ -81,32 +99,47 @@ jobs:
               kotlinOptions {
                   jvmTarget = "17"
               }
+              signingConfigs {
+                  create("permanentRelease") {
+                      storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH") ?: error("ANDROID_KEYSTORE_PATH is required"))
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: error("ANDROID_KEYSTORE_PASSWORD is required")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: error("ANDROID_KEY_ALIAS is required")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: error("ANDROID_KEY_PASSWORD is required")
+                  }
+              }
               defaultConfig {
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100057
-                  versionName = "0.1.57"
+                  versionCode = 100100
+                  versionName = "0.1.100"
+              }
+              buildTypes {
+                  getByName("debug") {
+                      signingConfig = signingConfigs.getByName("permanentRelease")
+                  }
               }
           }
           EOF
-      - name: Build APK
+
+      - name: Build APK with permanent release identity
         working-directory: zad_al_maad_android
-        run: gradle assembleDebug
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/.android-signing/zad-al-maad-release-signing.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
+          mkdir -p "$(dirname "$ANDROID_KEYSTORE_PATH")"
+          install -m 600 "$HOME/.android/zad-al-maad-release-signing.jks" "$ANDROID_KEYSTORE_PATH"
+          gradle assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
-
-# Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
-
-# Build v0.1.47 release with assistant robot artwork
-# Build v0.1.55 with home screen redesigned from supplied reference
-# Build v0.1.56 with right-hand reference layout corrections
-# Build v0.1.57 with redesigned release notes dialog
-# Build v0.1.54 with approved release-notes dialog redesign
-
-# Build APK with premium home cards and dedicated Quran Arabic typography
-
-# Rebuild after correcting v0.1.45 Kotlin release-note strings.

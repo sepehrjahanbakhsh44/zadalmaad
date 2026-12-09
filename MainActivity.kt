@@ -4466,14 +4466,14 @@ private object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        // The white disk occupies about 80% of the blue circular field (48px radius).
-        iconCanvas.drawCircle(48f, 48f, 38.4f, circlePaint)
+        // Keep the original white disk radius; enlarge the day number instead.
+        iconCanvas.drawCircle(48f, 48f, 42f, circlePaint)
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.TRANSPARENT
             style = android.graphics.Paint.Style.FILL
-            typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = if (solarDay.length >= 2) 42f else 52f
+            textSize = if (solarDay.length >= 2) 56f else 62f
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
         }
         val metrics = numberPaint.fontMetrics

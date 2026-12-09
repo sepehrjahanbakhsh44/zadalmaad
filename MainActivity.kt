@@ -4430,7 +4430,7 @@ private object CalendarDateNotification {
         val weekday = android.icu.text.SimpleDateFormat("EEEE", solarLocale).apply {
             timeZone = android.icu.util.TimeZone.getDefault()
         }.format(today)
-        val solarDate = android.icu.text.SimpleDateFormat("d|MMMM|yyyy", solarLocale).apply {
+        val solarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", solarLocale).apply {
             timeZone = android.icu.util.TimeZone.getDefault()
         }.format(today)
         val lunarDate = android.icu.text.SimpleDateFormat("d MMMM yyyy", lunarLocale).apply {
@@ -4441,32 +4441,6 @@ private object CalendarDateNotification {
             return value.map { ch -> if (ch in '0'..'9') persian[ch - '0'] else ch }.joinToString("")
         }
         return Triple(weekday, faDigits(solarDate).replace("|", " | "), faDigits(lunarDate))
-    }
-
-    private fun dayBadgeBitmap(day: String, size: Int): android.graphics.Bitmap {
-        // Keep 10% breathing room around a badge whose circle is 10% larger.
-        val bitmapSize = (size * 1.8f).toInt()
-        val bitmap = android.graphics.Bitmap.createBitmap(bitmapSize, bitmapSize, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bitmap)
-        val center = bitmapSize / 2f
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.FILL }
-        paint.color = android.graphics.Color.rgb(17, 103, 207)
-        canvas.drawCircle(center, center, size * 0.85f, paint)
-        paint.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
-        paint.textAlign = android.graphics.Paint.Align.CENTER
-        // 75% larger glyph, with a proportionally larger badge for legibility.
-        paint.textSize = if (day.length >= 2) size * 1.6329f else size * 2.0097f
-        paint.color = android.graphics.Color.WHITE
-        val metrics = paint.fontMetrics
-        val baseline = center - (metrics.ascent + metrics.descent) / 2f
-        val textWidth = paint.measureText(day)
-        val availableWidth = size * 1.48f
-        val horizontalScale = if (textWidth > availableWidth) availableWidth / textWidth else 1f
-        canvas.save()
-        canvas.scale(horizontalScale, 1f, center, baseline)
-        canvas.drawText(day, center, baseline, paint)
-        canvas.restore()
-        return bitmap
     }
 
     private fun postToday(context: android.content.Context) {
@@ -4481,46 +4455,36 @@ private object CalendarDateNotification {
         val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
-        val details = "تاریخ شمسی\n$solarDate\nتاریخ قمری\n$lunarDate"
-        val solarDay = solarDate.substringBefore("|").trim().ifBlank { solarDate.take(2) }
-        // Android requires a small-icon slot. Supply a fully transparent bitmap so
-        // no calendar/emoji glyph or second circle appears; keep only the numbered
-        // blue large icon in the notification content.
-        val badgeBitmap = dayBadgeBitmap(solarDay, 128)
-        // Android requires a small-icon slot, but this transparent bitmap deliberately
-        // suppresses the duplicate numbered circle. The large icon is the sole visible day badge.
+        val details = "$solarDate\n$lunarDate"
+        val solarDay = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
+        // Android small icons are monochrome masks: a white circle with the day
+        // cut out transparently keeps the number legible against the system surface.
         val smallIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
         val iconCanvas = android.graphics.Canvas(smallIconBitmap)
-        val iconPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        val circlePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE
-            style = android.graphics.Paint.Style.STROKE
-            strokeWidth = 6.5f
-            strokeCap = android.graphics.Paint.Cap.ROUND
-            strokeJoin = android.graphics.Paint.Join.ROUND
+            style = android.graphics.Paint.Style.FILL
         }
-        // A crisp open-book glyph remains monochrome in Android's status-bar icon slot.
-        val bookPath = android.graphics.Path().apply {
-            moveTo(48f, 76f); lineTo(48f, 28f)
-            cubicTo(36f, 18f, 20f, 20f, 13f, 27f); lineTo(13f, 68f)
-            cubicTo(27f, 61f, 39f, 65f, 48f, 76f)
-            cubicTo(57f, 65f, 69f, 61f, 83f, 68f); lineTo(83f, 27f)
-            cubicTo(76f, 20f, 60f, 18f, 48f, 28f)
+        iconCanvas.drawCircle(48f, 48f, 42f, circlePaint)
+        val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.TRANSPARENT
+            style = android.graphics.Paint.Style.FILL
+            typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = if (solarDay.length >= 2) 42f else 52f
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
         }
-        iconCanvas.drawPath(bookPath, iconPaint)
-        iconCanvas.drawLine(48f, 31f, 48f, 72f, iconPaint)
-        iconPaint.strokeWidth = 4f
-        iconCanvas.drawLine(22f, 38f, 37f, 36f, iconPaint)
-        iconCanvas.drawLine(59f, 36f, 74f, 38f, iconPaint)
+        val metrics = numberPaint.fontMetrics
+        val baseline = 48f - (metrics.ascent + metrics.descent) / 2f
+        iconCanvas.drawText(solarDay, 48f, baseline, numberPaint)
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
-        notificationBuilder.setLargeIcon(badgeBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
-            .setContentText("امروز  |  شمسی: $solarDate")
+            .setContentText(solarDate)
             .setStyle(android.app.Notification.BigTextStyle()
                 .setBigContentTitle("زادالمعاد  •  $weekday")
-                .bigText(details)
-                .setSummaryText("تقویم روزانه زادالمعاد  •  شمسی و قمری"))
+                .bigText(details))
             .setContentIntent(openApp)
             .setOngoing(true)
             .setAutoCancel(false)
@@ -4529,7 +4493,6 @@ private object CalendarDateNotification {
             .setCategory(android.app.Notification.CATEGORY_REMINDER)
             .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
             .setPriority(android.app.Notification.PRIORITY_LOW)
-        if (android.os.Build.VERSION.SDK_INT >= 24) notificationBuilder.setSubText("تقویم روزانه")
         val notification = notificationBuilder.build()
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(NOTIFICATION_ID, notification)

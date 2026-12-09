@@ -3,7 +3,7 @@ name: Build ZadAlMaad APK
 on:
   workflow_dispatch:
   pull_request:
-    # Include v0.2.5 so this PR can restore the exact signing cache created by that base branch.
+    # Include v0.1.95 and v0.2.5 as known signing-cache base branches for this PR.
     branches:
       - version-0.1.77-offline-game-stories-version
       - main

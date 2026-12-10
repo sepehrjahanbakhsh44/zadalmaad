@@ -8,7 +8,7 @@ All builds from the first clean-install release onward must use the same private
 - Alias: `zadalmaad-release`
 - SHA-256 certificate fingerprint:
 
-`D7:ED:00:D3:BB:C4:01:2D:49:E8:CE:57:6A:F7:BA:62:8E:F4:D0:CC:C4:A8:06:3B:37:35:DB:FA:86:A7:1E:A5`
+`9D:FF:C5:4E:C7:9B:50:F8:A7:CD:57:39:D0:EF:27:02:4F:D7:6A:CE:31:1F:CA:8F:51:9C:3A:5F:D5:3D:69:44`
 
 The private keystore is not committed to this repository. Keep the downloaded JKS file and its passwords in separate secure backups. Never put the keystore, its Base64 content, or passwords in source files, commits, issues, pull requests, or workflow logs.
 

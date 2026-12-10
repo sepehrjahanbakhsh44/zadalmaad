@@ -152,8 +152,14 @@ jobs:
           set -euo pipefail
           apk="app/build/outputs/apk/release/app-release.apk"
           test -s "$apk"
-          apksigner verify --verbose "$apk"
-          actual="$(apksigner verify --print-certs "$apk" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print toupper($2); exit}' | tr -d ':')"
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$apksigner" ]; then
+            echo "apksigner was not found under Android SDK build-tools."
+            exit 1
+          fi
+          "$apksigner" verify --verbose "$apk"
+          actual="$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print toupper($2); exit}' | tr -d ':')"
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE31FCA8F519C3A5FD53D6944"
           if [ "$actual" != "$expected" ]; then
             echo "APK signing certificate fingerprint mismatch; refusing to upload."

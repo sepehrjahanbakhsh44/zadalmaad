@@ -44,7 +44,7 @@ jobs:
           printf '%s' "$ANDROID_SIGNING_KEY_BASE64" | base64 --decode > "$HOME/.android/zad-al-maad-release-signing.jks"
           chmod 600 "$HOME/.android/zad-al-maad-release-signing.jks"
           actual="$(keytool -list -v -keystore "$HOME/.android/zad-al-maad-release-signing.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d '[:space:]')"
-          expected="30:F1:95:82:F0:20:92:FE:88:A5:14:E1:ED:88:D5:1C:30:7A:C8:04:B8:6A:03:D6:8D:3A:EF:B4:1A:BC:AF:E9"
+          expected="D7:ED:00:D3:BB:C4:01:2D:49:E8:CE:57:6A:F7:BA:62:8E:F4:D0:CC:C4:A8:06:3B:37:35:DB:FA:86:A7:1E:A5"
           if [ "$actual" != "$expected" ]; then
             echo "Signing certificate fingerprint mismatch; refusing to build."
             echo "Actual certificate SHA-256: $actual"

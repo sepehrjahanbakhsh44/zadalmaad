@@ -116,11 +116,14 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100100
-                  versionName = "0.1.100"
+                  versionCode = 200009
+                  versionName = "0.2.9"
               }
               buildTypes {
                   getByName("debug") {
+                      signingConfig = signingConfigs.getByName("permanentRelease")
+                  }
+                  getByName("release") {
                       signingConfig = signingConfigs.getByName("permanentRelease")
                   }
               }
@@ -141,10 +144,25 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
           mkdir -p "$(dirname "$ANDROID_KEYSTORE_PATH")"
           install -m 600 "$HOME/.android/zad-al-maad-release-signing.jks" "$ANDROID_KEYSTORE_PATH"
-          gradle assembleDebug
+          gradle assembleRelease
+
+      - name: Verify release APK signature and version identity
+        working-directory: zad_al_maad_android
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk"
+          apksigner verify --verbose "$apk"
+          actual="$(apksigner verify --print-certs "$apk" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print toupper($2); exit}' | tr -d ':')"
+          expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE31FCA8F519C3A5FD53D6944"
+          if [ "$actual" != "$expected" ]; then
+            echo "APK signing certificate fingerprint mismatch; refusing to upload."
+            exit 1
+          fi
+          echo "Release APK signature matches the permanent signing identity."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlMaad-APK
-          path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
+          path: zad_al_maad_android/app/build/outputs/apk/release/app-release.apk

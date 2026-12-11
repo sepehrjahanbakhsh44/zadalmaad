@@ -14,6 +14,7 @@ on:
       - version-0.1.99-premium-puzzle-ui
       - version-0.2.2-semver-release
       - version-0.2.5-white-background-compact-dock
+      - version-0.2.8-solar-day-notification-icon
   push:
     branches:
       - main
@@ -33,6 +34,7 @@ on:
       - version-0.2.6-floating-center-navigation
       - version-0.2.7-transparent-dock-night-icons
       - version-0.2.8-solar-day-notification-icon
+      - version-0.2.12-notification-date-layout
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -44,7 +46,11 @@ jobs:
     # Canonical key location is documented in SIGNING_KEY.md and signing/README.md.
     # Keep this path identical in every future version workflow.
     env:
-      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/signing/zad-al-maad-debug.keystore
+      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/signing/zad-al-maad-release.jks
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_SIGNING_KEY_BASE64: ${{ secrets.ANDROID_SIGNING_KEY_BASE64 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,26 +63,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      # Original key cache source: ~/.android/zad-al-maad-debug.keystore.
-      # Restore it, then copy it to the canonical signing/zad-al-maad-debug.keystore path.
-      # See SIGNING_KEY.md; never generate a replacement key.
-      - name: Restore persistent Android debug signing key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/zad-al-maad-debug.keystore
-          key: zad-al-maad-android-debug-signing-key-v2
-          restore-keys: |
-            zad-al-maad-android-debug-signing-key-v1
-      - name: Place original signing key at the canonical project path
+      # Use the permanent release key for every future build; never generate a replacement.
+      - name: Restore and verify permanent Android release signing key
         run: |
-          test -s "$HOME/.android/zad-al-maad-debug.keystore" || { echo "::error::Original v0.1.52 signing key was not restored. Refusing to generate a different key because it would break app updates."; exit 1; }
+          test -n "$ANDROID_SIGNING_KEY_BASE64" || { echo "::error::Missing ANDROID_SIGNING_KEY_BASE64 repository secret."; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD repository secret."; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS repository secret."; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD repository secret."; exit 1; }
           mkdir -p "$(dirname "$ANDROID_KEYSTORE_PATH")"
-          cp "$HOME/.android/zad-al-maad-debug.keystore" "$ANDROID_KEYSTORE_PATH"
+          printf '%s' "$ANDROID_SIGNING_KEY_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           chmod 600 "$ANDROID_KEYSTORE_PATH"
-      - name: Verify restored version-52 signing key
-        run: |
-          test -s "$ANDROID_KEYSTORE_PATH"
-          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass android -alias zadalmaad
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
+          actual=$(keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | grep -i 'SHA256:' | head -n 1 | sed 's/.*SHA256: *//' | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
+          test "$actual" = "$expected" || { echo "::error::Recovered original signing certificate fingerprint mismatch."; exit 1; }
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork
@@ -85,6 +85,7 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+          cp ../GodotGameActivity.kt app/src/main/java/ir/sepehr/zadalmaad/GodotGameActivity.kt
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
@@ -100,10 +101,17 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          cp ../quran_garden_yasin.webp app/src/main/res/drawable-nodpi/quran_garden_yasin.webp
+          test -s app/src/main/res/drawable-nodpi/quran_garden_yasin.webp
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
+          # Add the Godot project to the Android assets root so GodotFragment can load it.
+          cp -a ../godot_game/. app/src/main/assets/
+          test -s app/src/main/assets/project.godot
+          test -s app/src/main/assets/scenes/game_hub.tscn
+          test -s app/src/main/assets/scripts/game_hub.gd
           # Reduce launcher artwork by 30% relative to v0.1.61, preserving the original art and centered alignment.
           mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
@@ -168,6 +176,16 @@ jobs:
               </style>
           </resources>
           EOF
+      - name: Import embedded Godot project assets
+        working-directory: zad_al_maad_android
+        run: |
+          GODOT_VERSION=4.3
+          curl -fL --retry 4 --retry-delay 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o /tmp/godot-linux.zip
+          unzip -q /tmp/godot-linux.zip -d /tmp/godot-bin
+          chmod +x /tmp/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          /tmp/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64 --headless --editor --path app/src/main/assets --import --quit
+          test -d app/src/main/assets/.godot/imported
+          find app/src/main/assets/.godot/imported -type f | grep -q .
       - name: Bundle complete Quran and translations for offline use
         working-directory: zad_al_maad_android
         run: |
@@ -259,17 +277,20 @@ jobs:
 
           android {
               namespace = "ir.sepehr.zadalmaad"
+              androidResources {
+                  ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
+              }
               signingConfigs {
-                  create("stableDebug") {
-                      storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH") ?: (System.getProperty("user.dir") + "/signing/zad-al-maad-debug.keystore"))
-                      storePassword = "android"
-                      keyAlias = "zadalmaad"
-                      keyPassword = "android"
+                  create("stableRelease") {
+                      storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
                   }
               }
               buildTypes {
                   getByName("debug") {
-                      signingConfig = signingConfigs.getByName("stableDebug")
+                      signingConfig = signingConfigs.getByName("stableRelease")
                   }
               }
               compileSdk = 35
@@ -284,14 +305,21 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100108
-                  versionName = "0.2.8"
+                  versionCode = 100113
+                  versionName = "0.2.13"
               }
+          }
+
+          dependencies {
+              implementation("org.godotengine:godot:4.3.0.stable")
+              implementation("androidx.fragment:fragment-ktx:1.7.1")
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100108' app/build.gradle.kts
-          grep -q 'versionName = "0.2.8"' app/build.gradle.kts
+          grep -q 'versionCode = 100113' app/build.gradle.kts
+          grep -q 'versionName = "0.2.13"' app/build.gradle.kts
+          grep -q 'org.godotengine:godot:4.3.0.stable' app/build.gradle.kts
+          test -s app/src/main/assets/project.godot
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -299,17 +327,19 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.8.apk
-          test -s release/ZadAlmaad-v0.2.8.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.13.apk
+          test -s release/ZadAlmaad-v0.2.13.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.8-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.8.apk
+          name: ZadAlmaad-v0.2.13-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.13.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
+
+# Build v0.2.13 with embedded Godot 4 Quran Garden game.
 
 # Build v0.1.47 release with assistant robot artwork
 

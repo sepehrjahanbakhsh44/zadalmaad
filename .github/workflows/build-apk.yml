@@ -282,9 +282,12 @@ jobs:
           EPUB_PATH="/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA"
           EPUB_FILE="/tmp/ajwibat-al-istiftaat.epub"
           # Prefer the canonical host, then fall back to www; retry transient DNS/network failures.
-          if ! curl -fL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
+          if ! curl -fL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 180 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
             echo "Canonical Leader.ir host failed; trying www.leader.ir"
-            curl -fL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://www.leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"
+            if ! curl -fL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 180 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://www.leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
+              echo "Leader.ir hosts unavailable; using the catalogued EPUB mirror from Ghaemiyeh Digital Library"
+              curl -fL --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 300 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://download.ghbook.ir/downloads.php?file=765-fa-ajvabatol-esteftaat-emam-khamenei.epub&id=765&packagename=ir.ghbook.reader&platform=site" -o "${EPUB_FILE}"
+            fi
           fi
           test -s "${EPUB_FILE}"
           file "${EPUB_FILE}"

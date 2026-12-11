@@ -34,7 +34,7 @@ on:
       - version-0.2.6-floating-center-navigation
       - version-0.2.7-transparent-dock-night-icons
       - version-0.2.8-solar-day-notification-icon
-      - version-0.2.10-notification-date-layout
+      - version-0.2.11-notification-date-layout
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -302,12 +302,12 @@ jobs:
         run: |
           mkdir -p release
           cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.11.apk
-          test -s release/ZadAlmaad-v0.2.10.apk
+          test -s release/ZadAlmaad-v0.2.11.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlmaad-v0.2.11-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.10.apk
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.11.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

@@ -1,46 +1,32 @@
-# Android signing key — ZadAlMaad
+# Android APK signing — ZadAlMaad
 
-> **The one permanent signing identity for every future version is the original v0.1.52 key. Never create a replacement.**
+## Permanent signing identity
 
-## One canonical file path
+All builds from the first clean-install release onward must use the same private keystore provisioned through GitHub Actions secrets.
 
-**Repository root:** `signing/zad-al-maad-debug.keystore`
+- Keystore filename: `zad-al-maad-release-signing.jks`
+- Alias: `zadalmaad-release`
+- SHA-256 certificate fingerprint:
 
-This is the only path future builds and maintainers should use. Keep a local copy at this path when building on a developer machine.
+`C9:E2:6B:76:4A:99:79:9B:6D:F5:89:CA:F0:CB:ED:8D:0D:37:F9:47:C3:0B:CD:86:8A:69:8C:70:65:98:0C:54`
 
-**GitHub Actions recovery/cache path:** `~/.android/zad-al-maad-debug.keystore`
+The private keystore is not committed to this repository. Keep the downloaded JKS file and its passwords in separate secure backups. Never put the keystore, its Base64 content, or passwords in source files, commits, issues, pull requests, or workflow logs.
 
-CI restores the original key from that protected cache location, then copies it to the canonical path above. The workflow passes the canonical absolute path to Gradle using `ANDROID_KEYSTORE_PATH`. Do not introduce a new filename or a different key path in later versions.
+## Required GitHub Actions repository secrets
 
-## Key identity
+In the repository, open **Settings → Secrets and variables → Actions → New repository secret** and create:
 
-- Original key lineage: v0.1.52
-- Alias: `zadalmaad`
-- Keystore filename: `zad-al-maad-debug.keystore`
-- Keystore type: Java keystore (version-52 compatible)
+| Secret name | Value |
+|---|---|
+| `ANDROID_SIGNING_KEY_BASE64` | Base64 content of the exact JKS file |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password supplied with the key |
+| `ANDROID_KEY_ALIAS` | `zadalmaad-release` |
+| `ANDROID_KEY_PASSWORD` | Private-key password supplied with the key |
 
-The keystore file itself is intentionally **not stored in this public repository**. The directory contains this README as a permanent pointer to the canonical location.
+The workflow checks the certificate fingerprint before building and stops if a secret is missing or the fingerprint does not match. The pinned fingerprint identifies the permanent key generated for this release.
 
-## Security — do not weaken this
+## Compatibility notice
 
-- Never commit the keystore, paste its Base64 contents into source, or attach it to an issue/PR.
-- `.gitignore` explicitly excludes `/signing/*.keystore`, `*.jks`, `*.p12`, and `*.pfx`.
-- Keep a separate encrypted offline backup of the original file.
-- CI may access it only through the existing protected GitHub Actions cache or a protected encrypted secret.
-- Never print the keystore contents, passwords, or encoded key data in CI logs.
-- If the original key cannot be restored, stop the build. **Do not generate a new key**, because users would no longer be able to install the update over the existing app.
+This newly generated key is a new signing identity. Versions signed with a different certificate cannot be updated in place and must be uninstalled before installing the first APK signed with this key. Versions older than v0.1.99 are outside the supported migration scope. Compatibility with v0.1.99 is not established unless its installed APK has this exact certificate; if it does not, users must uninstall it before installing v0.1.100. Every later update must retain this exact key.
 
-## Local setup
-
-1. Place the original file at `signing/zad-al-maad-debug.keystore`.
-2. Verify that it is the expected key (keytool will prompt for the password):
-
-   ```bash
-   keytool -list -keystore signing/zad-al-maad-debug.keystore -alias zadalmaad
-   ```
-
-3. Build with `ANDROID_KEYSTORE_PATH` pointing to that exact file.
-
-## For every future version
-
-Before changing the version number or building an APK, read this file. Keep the canonical path, alias, and original key unchanged. The authoritative CI implementation is `.github/workflows/build-apk.yml`.
+The proposed first clean-install build is version `0.1.100` (versionCode `100100`).

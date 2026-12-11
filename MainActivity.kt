@@ -3210,6 +3210,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.16" -> tr(
+            "• حذف کامل صفحه و موتور بازی Godot از برنامه؛ با لمس آیکون بازی پیام «صفحه در حال تکمیل» نمایش داده می‌شود.",
+            "• Removed the Godot game screen and engine from the app; tapping the Games icon now shows “This page is under development.”",
+            "• إزالة صفحة ومحرك لعبة Godot من التطبيق؛ عند لمس أيقونة الألعاب تظهر رسالة «الصفحة قيد الإعداد»."
+        )
         "0.2.15" -> tr(
             """• بازطراحی حرفه‌ای بازی Godot با کارت‌های برجسته، نقشه مسیر سوره‌ها، نمایش پیشرفت و انیمیشن‌های سبک و کودک‌پسند
 • استفاده از تصویر باکیفیت محمد یاسین و فونت عربی Amiri در محیط بازی

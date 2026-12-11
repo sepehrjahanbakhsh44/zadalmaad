@@ -116,8 +116,9 @@ jobs:
           test -s app/src/main/assets/scenes/game_hub.tscn
           test -s app/src/main/assets/scripts/game_hub.gd
           # Godot 4.3 boot splash accepts PNG; use the existing Yasin cartoon so no Godot logo/name screen appears.
-          python3 -m venv /tmp/pillow-venv\n          /tmp/pillow-venv/bin/pip install --quiet pillow
-          python3 - <<'PY'
+          python3 -m venv /tmp/pillow-venv
+          /tmp/pillow-venv/bin/pip install --quiet pillow
+          /tmp/pillow-venv/bin/python - <<'PY'
           from PIL import Image
           source = "app/src/main/assets/assets/quran_garden_yasin.webp"
           target = "app/src/main/assets/assets/quran_garden_yasin_splash.png"

@@ -1570,7 +1570,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             addView(label(value, 19f, color, true), match())
             addView(label(caption, 10f, muted, true), match())
         }
-        stats.addView(statCard(persianDigits("$completedSurahs / 37"), tr("سوره‌های کامل‌شده", "Surahs completed", "السور المكتملة"), teal),
+        stats.addView(statCard(persianDigits("$completedSurahs / 37"), tr("سوره‌های کامل‌شده", "Surahs completed", "السور المكتملة"), Color.rgb(19, 139, 118)),
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(5) })
         stats.addView(statCard(persianDigits(stars.toString()) + " ⭐", tr("ستاره‌ها", "Stars", "النجوم"), Color.rgb(190, 135, 34)),
             LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(5) })

@@ -5,6 +5,7 @@ const YASIN_ART := preload("res://assets/quran_garden_yasin.webp")
 var stars: int = 0
 var current_screen: String = "hub"
 var score_label: Label
+var feedback_label: Label
 
 const INK := Color("#173b68")
 const TEAL := Color("#168b79")
@@ -52,7 +53,8 @@ func _button(text_value: String, color: Color, callback: Callable) -> Button:
 	var hover := normal.duplicate()
 	hover.bg_color = color.lightened(0.10)
 	button.add_theme_stylebox_override("hover", hover)
-	button.pressed.connect(callback)
+	if callback.is_valid():
+		button.pressed.connect(callback)
 	return button
 
 func _build_hub() -> void:
@@ -130,12 +132,12 @@ func _start_puzzle() -> void:
 	grid.add_theme_constant_override("v_separation", 12)
 	root.add_child(grid)
 	for word in words:
-		var tile := _button(word, Color("#428fc5"), func(): _choose_word(tile, word))
+		var tile := _button(word, Color("#428fc5"), Callable())
 		tile.custom_minimum_size.y = 92
+		tile.pressed.connect(_choose_word.bind(tile, word))
 		grid.add_child(tile)
-	var feedback := _label("", 20, TEAL)
-	feedback.name = "Feedback"
-	root.add_child(feedback)
+	feedback_label = _label("", 20, TEAL)
+	root.add_child(feedback_label)
 	root.add_child(_button("بازگشت به باغ  ←", TEAL, _build_hub))
 
 func _choose_word(tile: Button, word: String) -> void:
@@ -144,6 +146,5 @@ func _choose_word(tile: Button, word: String) -> void:
 	stars += 1
 	if score_label:
 		score_label.text = "⭐  ستاره‌های من: %d" % stars
-	var feedback := get_node_or_null("Feedback")
-	if feedback is Label:
-		feedback.text = "آفرین! یک ستاره گرفتی ✨"
+	if is_instance_valid(feedback_label):
+		feedback_label.text = "آفرین! یک ستاره گرفتی ✨"

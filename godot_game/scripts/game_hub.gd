@@ -49,6 +49,13 @@ func _draw() -> void:
         draw_circle(Vector2(bx - 5.0, by), 5.0, Color("#f4a9c8"))
         draw_circle(Vector2(bx + 5.0, by), 5.0, Color("#b9a7f2"))
         draw_circle(Vector2(bx, by), 2.0, Color("#80644b"))
+    for i in range(3):
+        var fx := 28.0 + float(i) * 52.0
+        var fy := size.y - 38.0 - float(i % 2) * 12.0
+        for petal in range(5):
+            var angle := TAU * float(petal) / 5.0
+            draw_circle(Vector2(fx + cos(angle) * 7.0, fy + sin(angle) * 7.0), 4.0, Color("#f4b4cc"))
+        draw_circle(Vector2(fx, fy), 3.0, Color("#e7b65c"))
 
 func _panel_style(fill: Color, border: Color = GOLD, radius: int = 26) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -118,9 +125,10 @@ func _make_root() -> VBoxContainer:
     return root
 
 func _add_heading(root: VBoxContainer, title: String) -> void:
-    var heading := _label("✦  " + title + "  ✦", 27, NAVY)
+    var heading := _label("📖  ✦  " + title + "  ✦  🦋", 27, NAVY)
     heading.custom_minimum_size.y = 62
     root.add_child(heading)
+    root.add_child(_label("نور قرآن  🌸  گل‌های بهشتی  ✨  پروانه‌ها", 14, TEAL))
 
 func _add_back(root: VBoxContainer, caption: String, callback: Callable) -> void:
     root.add_child(_button("←  " + caption, Color("#438fc4"), callback))

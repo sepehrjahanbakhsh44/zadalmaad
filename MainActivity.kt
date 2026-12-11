@@ -3211,6 +3211,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.14" -> tr(
+            "• بازطراحی کامل بازی Godot به باغ کارتونی محمد یاسین با نور، گل و پروانه؛ جایگزینی صفحه آغازین Godot با تصویر بازی\n• افزودن فصل اول حفظ جزء ۳۰ قرآن کریم و قفل نگه‌داشتن فصل‌های بعدی برای نسخه‌های آینده\n• باز شدن مرحله‌های آیه به ترتیب در هر سوره، نمایش متن عربی، پخش تلاوت و پازل چیدن واژه‌ها با ذخیره پیشرفت و ستاره‌ها\n• حفظ ساختار و عملکرد سایر صفحه‌های زادالمعاد",
+            "• Rebuilt the Godot game as Mohammad Yasin's cartoon Quran garden with light, flowers and butterflies; replaced the Godot startup splash with game artwork\n• Added Juz 30 memorization as the first chapter; future chapters remain locked\n• Added sequential ayah stages for each surah, Arabic text, verse recitation, word-order puzzles, and saved progress and stars\n• Preserved the structure and behavior of the other ZadAlMaad screens",
+            "• إعادة تصميم لعبة Godot كحديقة قرآنية كرتونية لمحمد ياسين مع النور والزهور والفراشات واستبدال شاشة بدء Godot برسمة اللعبة\n• إضافة حفظ الجزء الثلاثين كالفصل الأول مع إبقاء الفصول التالية مقفلة للإصدارات القادمة\n• إضافة مراحل الآيات بالتسلسل لكل سورة مع النص العربي والتلاوة وأحجية ترتيب الكلمات وحفظ التقدم والنجوم\n• الحفاظ على بنية ووظائف بقية صفحات زاد المعاد"
+        )
         "0.2.3" -> tr(
             "• کوچک‌تر و یکسان‌سازی کادر گزینهٔ فعال در نوار پایین و حذف هالهٔ تیره اطراف آن\\n• افزودن مناسبت‌های منتخب تقویم رسمی سال ۱۴۰۵ با تفکیک تعطیلی رسمی و مناسبت عادی؛ نمایش نشان در روزهای دارای رویداد و فهرست ماهانه با امکان انتخاب روز\\n• حذف محاسبهٔ حدسی مناسبت‌های قمری؛ در سال‌های فاقد دادهٔ رسمی، رویداد ساختگی نمایش داده نمی‌شود",
             "• Refined the selected bottom-navigation state and removed the dark halo\\n• Added official 1405 Solar Hijri occasions, distinguishing public holidays from other occasions, with day markers and a selectable monthly list\\n• Removed estimated recurring lunar events; unsupported years do not display invented dates",

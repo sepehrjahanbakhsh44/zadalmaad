@@ -116,7 +116,7 @@ jobs:
           test -s app/src/main/assets/scenes/game_hub.tscn
           test -s app/src/main/assets/scripts/game_hub.gd
           # Godot 4.3 boot splash accepts PNG; use the existing Yasin cartoon so no Godot logo/name screen appears.
-          python3 -m pip install --quiet pillow
+          python3 -m venv /tmp/pillow-venv\n          /tmp/pillow-venv/bin/pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image
           source = "app/src/main/assets/assets/quran_garden_yasin.webp"
@@ -335,7 +335,7 @@ jobs:
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
           grep -q 'versionCode = 100114' app/build.gradle.kts
-          grep -q 'versionName = "0.2.13"' app/build.gradle.kts
+          grep -q 'versionName = "0.2.14"' app/build.gradle.kts
           grep -q 'org.godotengine:godot:4.3.0.stable' app/build.gradle.kts
           test -s app/src/main/assets/project.godot
       - name: Build APK
@@ -346,12 +346,12 @@ jobs:
         run: |
           mkdir -p release
           cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.14.apk
-          test -s release/ZadAlmaad-v0.2.13.apk
+          test -s release/ZadAlmaad-v0.2.14.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlmaad-v0.2.14-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.13.apk
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.14.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

@@ -21,6 +21,7 @@ on:
       - main
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game
+      - version-0.2.16-game-coming-soon
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text

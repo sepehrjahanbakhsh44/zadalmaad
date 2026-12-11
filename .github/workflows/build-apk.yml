@@ -18,6 +18,7 @@ on:
   push:
     branches:
       - main
+      - optimize-v0213-arm64-apk
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text

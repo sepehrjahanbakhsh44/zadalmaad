@@ -1,6 +1,6 @@
 extends Control
 
-const YASIN_ART := preload("res://assets/quran_garden_yasin.webp")
+const YASIN_ART := preload("res://assets/mohammad_yasin_reference.png")
 const SKY := Color("#dff3ff")
 const SKY_DEEP := Color("#bfe5f7")
 const NAVY := Color("#17365f")
@@ -22,6 +22,7 @@ var current_ayah: Dictionary = {}
 var target_words: Array[String] = []
 var selected_words: Array[String] = []
 var word_tiles: Array[Button] = []
+var selected_tiles: Array[Button] = []
 var feedback_label: Label
 var answer_label: Label
 var audio_request: HTTPRequest
@@ -423,6 +424,7 @@ func _build_puzzle() -> void:
     grid.add_theme_constant_override("v_separation", 10)
     root.add_child(grid)
     word_tiles.clear()
+    selected_tiles.clear()
     for word in shuffled:
         var tile := _button(word, BLUE, Callable(), 60)
         tile.add_theme_font_size_override("font_size", 19)
@@ -440,12 +442,13 @@ func _build_puzzle() -> void:
 func _answer_text() -> String:
     if selected_words.is_empty():
         return "کلمه‌های انتخاب‌شده اینجا نمایش داده می‌شوند"
-    return "   ".join(selected_words)
+    return "   ".join(PackedStringArray(selected_words))
 
 func _choose_word(word: String, tile: Button) -> void:
     if selected_words.size() >= target_words.size() or tile.disabled:
         return
     selected_words.append(word)
+    selected_tiles.append(tile)
     tile.disabled = true
     tile.modulate = Color("#b9e9d0")
     if is_instance_valid(answer_label):
@@ -456,12 +459,11 @@ func _choose_word(word: String, tile: Button) -> void:
 func _undo_word() -> void:
     if selected_words.is_empty():
         return
-    var removed: String = selected_words.pop_back()
-    for tile in word_tiles:
-        if tile.text == removed and tile.disabled:
-            tile.disabled = false
-            tile.modulate = Color.WHITE
-            break
+    selected_words.pop_back()
+    if not selected_tiles.is_empty():
+        var tile: Button = selected_tiles.pop_back()
+        tile.disabled = false
+        tile.modulate = Color.WHITE
     if is_instance_valid(answer_label):
         answer_label.text = _answer_text()
     if is_instance_valid(feedback_label):
@@ -479,6 +481,7 @@ func _check_answer() -> void:
             tile.disabled = false
             tile.modulate = Color.WHITE
         selected_words.clear()
+        selected_tiles.clear()
         answer_label.text = _answer_text()
 
 func _complete_ayah() -> void:

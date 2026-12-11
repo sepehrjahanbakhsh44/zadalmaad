@@ -1375,6 +1375,31 @@ class MainActivity : Activity() {
             isFocusable = true
             setPadding(dp(16), dp(13), dp(16), dp(13))
         }
+        val gameEntry = TextView(this).apply {
+            text = "🎮   بازی قرآنی زادالمعاد   ‹"
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(5, 44, 132), Color.rgb(18, 111, 218), Color.rgb(27, 151, 196))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(222, 184, 92))
+            }
+            elevation = dp(5).toFloat()
+            isClickable = true
+            isFocusable = true
+            contentDescription = "ورود به بازی قرآنی زادالمعاد"
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            setOnClickListener {
+                startActivity(android.content.Intent(this@MainActivity, GameActivity::class.java))
+            }
+        }
+        panel.addView(gameEntry, LinearLayout.LayoutParams(-1, dp(58)).apply {
+            topMargin = dp(12)
+            bottomMargin = dp(4)
+        })
+
         panel.addView(confirm, LinearLayout.LayoutParams(-1, dp(52)).apply {
             topMargin = dp(10)
         })

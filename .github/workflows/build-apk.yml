@@ -279,7 +279,15 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p app/src/main/assets
-          curl -fL --retry 4 --retry-delay 3 -A "Mozilla/5.0 ZadAlMaad/0.1.80" "https://www.leader.ir/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA" -o /tmp/ajwibat-al-istiftaat.epub
+          EPUB_PATH="/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA"
+          EPUB_FILE="/tmp/ajwibat-al-istiftaat.epub"
+          # Prefer the canonical host, then fall back to www; retry transient DNS/network failures.
+          if ! curl -fL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
+            echo "Canonical Leader.ir host failed; trying www.leader.ir"
+            curl -fL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://www.leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"
+          fi
+          test -s "${EPUB_FILE}"
+          file "${EPUB_FILE}"
           python3 ../scripts/build_offline_fiqh.py /tmp/ajwibat-al-istiftaat.epub app/src/main/assets/fiqh_book_offline.json
           test -s app/src/main/assets/fiqh_book_offline.json
           python3 -c "import json; d=json.load(open('app/src/main/assets/fiqh_book_offline.json',encoding='utf-8')); assert d['stats']['chapters'] == 56 and d['stats']['contentEntries'] >= 180 and d['stats']['characters'] >= 500000; print(d['stats'])"

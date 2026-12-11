@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="باغ قرآنی محمد یاسین"
-boot_splash/image="res://assets/quran_garden_yasin_splash.png"
+boot_splash/image="res://assets/mohammad_yasin_reference.png"
 boot_splash/fullsize=true
 boot_splash/show_image=true
 boot_splash/bg_color=Color(0.894, 0.961, 1, 1)

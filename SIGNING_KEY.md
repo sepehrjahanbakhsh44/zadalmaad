@@ -8,7 +8,7 @@ All builds from the first clean-install release onward must use the same private
 - Alias: `zadalmaad-release`
 - SHA-256 certificate fingerprint:
 
-`9D:FF:C5:4E:C7:9B:50:F8:A7:CD:57:39:D0:EF:27:02:4F:D7:6A:CE:31:1F:CA:8F:51:9C:3A:5F:D5:3D:69:44`
+`C9:E2:6B:76:4A:99:79:9B:6D:F5:89:CA:F0:CB:ED:8D:0D:37:F9:47:C3:0B:CD:86:8A:69:8C:70:65:98:0C:54`
 
 The private keystore is not committed to this repository. Keep the downloaded JKS file and its passwords in separate secure backups. Never put the keystore, its Base64 content, or passwords in source files, commits, issues, pull requests, or workflow logs.
 
@@ -23,7 +23,7 @@ In the repository, open **Settings → Secrets and variables → Actions → New
 | `ANDROID_KEY_ALIAS` | `zadalmaad-release` |
 | `ANDROID_KEY_PASSWORD` | Private-key password supplied with the key |
 
-The workflow checks the certificate fingerprint before building and stops if a secret is missing or the fingerprint does not match. It never generates a replacement key.
+The workflow checks the certificate fingerprint before building and stops if a secret is missing or the fingerprint does not match. The pinned fingerprint identifies the permanent key generated for this release.
 
 ## Compatibility notice
 

@@ -664,19 +664,20 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(canvas)
+            setBackgroundColor(blueLight)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
         val scroll = ScrollView(this).apply {
             isFillViewport = false
             overScrollMode = View.OVER_SCROLL_NEVER
-            setBackgroundColor(canvas)
+            setBackgroundColor(blueLight)
         }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(12), dp(18), dp(22))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(blueLight)
         }
 
         // Premium blue identity header
@@ -685,7 +686,7 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(14), dp(18), dp(22))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
+                intArrayOf(Color.rgb(32, 137, 205), Color.rgb(92, 190, 224), Color.rgb(164, 226, 235), Color.rgb(67, 166, 205))
             ).apply {
                 cornerRadius = dp(28).toFloat()
                 setStroke(dp(1), Color.argb(150, 255, 225, 160))
@@ -711,12 +712,12 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        brand.addView(label("زادالمعاد", 25f, white, true).apply {
+        brand.addView(label("زادالمعاد", 25f, Color.rgb(9, 48, 112), true).apply {
             typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
             gravity = Gravity.CENTER
             setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(175, 0, 20, 55))
         })
-        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(232, 243, 255)).apply {
+        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(29, 83, 119)).apply {
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
@@ -737,6 +738,79 @@ class MainActivity : Activity() {
         page.addView(header, match())
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
+
+
+        // Quran garden welcome card: the exact Mohammad Yasin artwork supplied by the user.
+        val yasinWelcome = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(10), dp(10), dp(15))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 255, 249), Color.rgb(218, 242, 255), Color.rgb(235, 250, 239))).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2), Color.rgb(218, 181, 105))
+            }
+            elevation = dp(8).toFloat()
+            clipToOutline = true
+        }
+        val welcomeHeading = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        welcomeHeading.addView(label("✦", 19f, Color.rgb(226, 169, 52), true),
+            LinearLayout.LayoutParams(dp(28), dp(30)))
+        welcomeHeading.addView(label(tr("باغ قرآنی محمد یاسین", "Mohammad Yasin's Quran Garden", "حديقة القرآن لمحمد ياسين"),
+            19f, navy, true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, dp(34)))
+        welcomeHeading.addView(label("✦", 19f, Color.rgb(226, 169, 52), true),
+            LinearLayout.LayoutParams(dp(28), dp(30)))
+        yasinWelcome.addView(welcomeHeading, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
+        val welcomeImage = ImageView(this).apply {
+            setImageResource(R.drawable.quran_garden_yasin)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            contentDescription = tr("محمد یاسین در باغ قرآنی", "Mohammad Yasin in the Quran garden", "محمد ياسين في حديقة القرآن")
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+        yasinWelcome.addView(welcomeImage, LinearLayout.LayoutParams(-1, dp(390)))
+        yasinWelcome.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
+            18f, Color.rgb(22, 57, 78), true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(dp(4), dp(8), dp(4), dp(5))
+        }, match())
+        yasinWelcome.addView(label(tr("بازی کن، یاد بگیر و ستاره جمع کن", "Play, learn and collect stars", "العب وتعلّم واجمع النجوم"),
+            12f, Color.rgb(31, 126, 111), true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, match())
+        page.addView(yasinWelcome, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+
+        val adventureCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 244, 204), Color.rgb(255, 226, 169), Color.rgb(255, 239, 213))).apply {
+                cornerRadius = dp(21).toFloat()
+                setStroke(dp(1), Color.rgb(226, 190, 112))
+            }
+            elevation = dp(4).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showGamePage() }
+        }
+        adventureCard.addView(label("🦋", 27f, navy, true), LinearLayout.LayoutParams(dp(42), dp(42)))
+        val adventureText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        adventureText.addView(label(tr("ماجراجویی امروز", "Today's adventure", "مغامرة اليوم"), 14f, navy, true).apply {
+            gravity = Gravity.RIGHT
+        }, match())
+        adventureText.addView(label(tr("وارد دنیای بازی و یادگیری شو", "Enter the world of play and learning", "ادخل عالم اللعب والتعلم"),
+            10.5f, Color.rgb(106, 81, 39)).apply { gravity = Gravity.RIGHT; setPadding(0, dp(4), 0, 0) }, match())
+        adventureCard.addView(adventureText, LinearLayout.LayoutParams(0, -2, 1f))
+        adventureCard.addView(label("⭐  ›", 20f, Color.rgb(180, 123, 28), true), LinearLayout.LayoutParams(-2, -2))
+        page.addView(adventureCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
 
         val featured = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -851,12 +925,12 @@ class MainActivity : Activity() {
             Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "", "")
         )
         val tileGradients = listOf(
-            intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174)),
-            intArrayOf(Color.rgb(18, 76, 111), Color.rgb(25, 132, 151)),
-            intArrayOf(Color.rgb(65, 45, 105), Color.rgb(111, 69, 145)),
-            intArrayOf(Color.rgb(103, 61, 38), Color.rgb(155, 101, 48)),
-            intArrayOf(Color.rgb(29, 75, 85), Color.rgb(43, 125, 119)),
-            intArrayOf(Color.rgb(55, 66, 105), Color.rgb(86, 103, 151))
+            intArrayOf(Color.rgb(197, 232, 255), Color.rgb(225, 245, 255)),
+            intArrayOf(Color.rgb(194, 239, 222), Color.rgb(226, 250, 235)),
+            intArrayOf(Color.rgb(225, 213, 250), Color.rgb(243, 232, 255)),
+            intArrayOf(Color.rgb(255, 225, 190), Color.rgb(255, 241, 218)),
+            intArrayOf(Color.rgb(190, 235, 235), Color.rgb(225, 249, 245)),
+            intArrayOf(Color.rgb(255, 232, 185), Color.rgb(255, 247, 220))
         )
         tiles.chunked(2).forEachIndexed { rowIndex, pair ->
             val row = LinearLayout(this).apply {
@@ -898,7 +972,7 @@ class MainActivity : Activity() {
                         else showQuickAccessPage()
                     }
                 }
-                card.addView(label(tile.title, 16f, white, true).apply {
+                card.addView(label(tile.title, 16f, navy, true).apply {
                     gravity = Gravity.CENTER
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     setPadding(dp(4), dp(8), dp(4), dp(8))

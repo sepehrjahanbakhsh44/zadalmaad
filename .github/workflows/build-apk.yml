@@ -75,8 +75,8 @@ jobs:
           chmod 600 "$ANDROID_KEYSTORE_PATH"
           keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
           actual=$(keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | grep -i 'SHA256:' | head -n 1 | sed 's/.*SHA256: *//' | tr -d ':' | tr '[:lower:]' '[:upper:]')
-          expected="C9E26B764A99799B6DF589CAF0CBED8D0D37F947C30BCD868A698C7065980C54"
-          test "$actual" = "$expected" || { echo "::error::Permanent signing certificate fingerprint mismatch."; exit 1; }
+          expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
+          test "$actual" = "$expected" || { echo "::error::Recovered original signing certificate fingerprint mismatch."; exit 1; }
       - name: Extract project
         run: unzip -q ZadAlMaad_Android_Project.zip
       - name: Apply latest app source and artwork

@@ -17,6 +17,7 @@ var current_ayah: Dictionary = {}
 var target_words: Array[String] = []
 var selected_words: Array[String] = []
 var feedback_label: Label
+var active_root: VBoxContainer
 var audio_request: HTTPRequest
 var audio_player: AudioStreamPlayer
 
@@ -112,6 +113,7 @@ func _make_root() -> VBoxContainer:
     root.add_theme_constant_override("separation", 15)
     root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(root)
+    active_root = root
     return root
 
 func _add_heading(root: VBoxContainer, title: String) -> void:
@@ -236,7 +238,7 @@ func _build_surahs() -> void:
             title_box.add_child(_label(str(data["name"]), 22, NAVY, false))
             title_box.add_child(_label(subtitle, 15, TEAL, false))
             row.add_child(title_box)
-            var choose := _button("ورود  ›", TEAL, func(): _open_surah(number))
+            var choose := _button("ورود  ›", TEAL, _open_surah.bind(number))
             choose.custom_minimum_size.x = 110
             row.add_child(choose)
             root.add_child(card)
@@ -258,7 +260,7 @@ func _build_ayah_stages() -> void:
         var locked := ayah_no > next_ayah
         var completed := ayah_no < next_ayah
         var label_text := "آیه %d  ·  %s" % [ayah_no, "تکمیل شد ⭐" if completed else ("قفل است 🔒" if locked else "آماده بازی ✨")]
-        var button := _button(label_text, Color("#9aa8b8") if locked else (TEAL if not completed else Color("#428fc4")), func(): _open_ayah(ayah_no))
+        var button := _button(label_text, Color("#9aa8b8") if locked else (TEAL if not completed else Color("#428fc4")), _open_ayah.bind(ayah_no))
         button.disabled = locked
         root.add_child(button)
     _add_back(root, "بازگشت به سوره‌ها", _build_surahs)
@@ -365,6 +367,6 @@ func _choose_word(word: String, tile: Button) -> void:
             _save_progress()
         feedback_label.text = "آفرین! آیه را کامل کردی و یک ستاره گرفتی ⭐"
         var continue_button := _button("ادامه مرحله‌ها  ✨", TEAL, _build_ayah_stages)
-        get_child(0).get_child(0).get_child(0).add_child(continue_button)
+        active_root.add_child(continue_button)
     else:
         feedback_label.text = "آفرین! حالا واژه بعدی را پیدا کن ✨"

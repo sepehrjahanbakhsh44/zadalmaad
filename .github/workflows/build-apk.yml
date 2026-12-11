@@ -44,7 +44,7 @@ jobs:
           printf '%s' "$ANDROID_SIGNING_KEY_BASE64" | base64 --decode > "$HOME/.android/zad-al-maad-release-signing.jks"
           chmod 600 "$HOME/.android/zad-al-maad-release-signing.jks"
           actual="$(keytool -list -v -keystore "$HOME/.android/zad-al-maad-release-signing.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d '[:space:]')"
-          expected="9D:FF:C5:4E:C7:9B:50:F8:A7:CD:57:39:D0:EF:27:02:4F:D7:6A:CE:31:1F:CA:8F:51:9C:3A:5F:D5:3D:69:44"
+          expected="C9:E2:6B:76:4A:99:79:9B:6D:F5:89:CA:F0:CB:ED:8D:0D:37:F9:47:C3:0B:CD:86:8A:69:8C:70:65:98:0C:54"
           if [ "$actual" != "$expected" ]; then
             echo "Signing certificate fingerprint mismatch; refusing to build."
             echo "Actual certificate SHA-256: $actual"
@@ -116,8 +116,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 200009
-                  versionName = "0.2.9"
+                  versionCode = 100100
+                  versionName = "0.1.100"
               }
               buildTypes {
                   getByName("debug") {

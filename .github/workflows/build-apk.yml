@@ -85,6 +85,7 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+          cp ../GodotGameActivity.kt app/src/main/java/ir/sepehr/zadalmaad/GodotGameActivity.kt
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
@@ -106,6 +107,11 @@ jobs:
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
+          # Add the Godot project to the Android assets root so GodotFragment can load it.
+          cp -a ../godot_game/. app/src/main/assets/
+          test -s app/src/main/assets/project.godot
+          test -s app/src/main/assets/scenes/game_hub.tscn
+          test -s app/src/main/assets/scripts/game_hub.gd
           # Reduce launcher artwork by 30% relative to v0.1.61, preserving the original art and centered alignment.
           mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
@@ -170,6 +176,16 @@ jobs:
               </style>
           </resources>
           EOF
+      - name: Import embedded Godot project assets
+        working-directory: zad_al_maad_android
+        run: |
+          GODOT_VERSION=4.3
+          curl -fL --retry 4 --retry-delay 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o /tmp/godot-linux.zip
+          unzip -q /tmp/godot-linux.zip -d /tmp/godot-bin
+          chmod +x /tmp/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          /tmp/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64 --headless --editor --path app/src/main/assets --import --quit
+          test -d app/src/main/assets/.godot/imported
+          find app/src/main/assets/.godot/imported -type f | grep -q .
       - name: Bundle complete Quran and translations for offline use
         working-directory: zad_al_maad_android
         run: |
@@ -261,6 +277,9 @@ jobs:
 
           android {
               namespace = "ir.sepehr.zadalmaad"
+              androidResources {
+                  ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
+              }
               signingConfigs {
                   create("stableRelease") {
                       storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
@@ -286,14 +305,21 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100112
-                  versionName = "0.2.12"
+                  versionCode = 100113
+                  versionName = "0.2.13"
               }
+          }
+
+          dependencies {
+              implementation("org.godotengine:godot:4.3.0.stable")
+              implementation("androidx.fragment:fragment-ktx:1.7.1")
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100112' app/build.gradle.kts
-          grep -q 'versionName = "0.2.12"' app/build.gradle.kts
+          grep -q 'versionCode = 100113' app/build.gradle.kts
+          grep -q 'versionName = "0.2.13"' app/build.gradle.kts
+          grep -q 'org.godotengine:godot:4.3.0.stable' app/build.gradle.kts
+          test -s app/src/main/assets/project.godot
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -301,17 +327,19 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.12.apk
-          test -s release/ZadAlmaad-v0.2.12.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.13.apk
+          test -s release/ZadAlmaad-v0.2.13.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.12-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.12.apk
+          name: ZadAlmaad-v0.2.13-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.13.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
+
+# Build v0.2.13 with embedded Godot 4 Quran Garden game.
 
 # Build v0.1.47 release with assistant robot artwork
 

@@ -1499,8 +1499,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
 
     private fun showGamePage() {
-        // Launch the embedded Godot game as a dedicated screen.
-        startActivity(Intent(this, GodotGameActivity::class.java))
+        toast(tr("صفحه در حال تکمیل", "This page is under development", "الصفحة قيد الإعداد"))
     }
 
     private fun showQuranPuzzleGame() {

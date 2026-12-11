@@ -23,6 +23,7 @@ on:
       - version-0.2.15-premium-godot-game
       - version-0.2.16-game-coming-soon
       - version-0.2.17-release
+      - version-0.2.18-complete-quran-game
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text
@@ -305,8 +306,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100117
-                  versionName = "0.2.17"
+                  versionCode = 100118
+                  versionName = "0.2.18"
               }
           }
 
@@ -323,12 +324,12 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.17.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.18.apk
           test -s release/ZadAlmaad-v0.2.17.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.17-APK
+          name: ZadAlmaad-v0.2.18-APK
           path: zad_al_maad_android/release/ZadAlmaad-v0.2.17.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI

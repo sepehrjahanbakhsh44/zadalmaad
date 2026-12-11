@@ -1499,7 +1499,139 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
 
     private fun showGamePage() {
-        toast(tr("صفحه در حال تکمیل", "This page is under development", "الصفحة قيد الإعداد"))
+        currentSubPage = "game"
+        showingQuickAccessPage = true
+        val prefs = getSharedPreferences("quran_puzzle_progress", MODE_PRIVATE)
+        val completedSurahs = (78..114).count { sn ->
+            val total = (1..300).takeWhile { offlineVerse(sn, it) != null }.size
+            total > 0 && prefs.getInt("s" + sn, 1) > total
+        }
+        val stars = prefs.getInt("stars", 0)
+        val points = prefs.getInt("score", 0)
+
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(canvas)
+            setPadding(dp(16), dp(10), dp(16), dp(14))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        top.addView(label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            isClickable = true
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("باغ قرآنی محمد یاسین", "Mohammad Yasin's Quran Garden", "حديقة القرآن لمحمد ياسين"), 18f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        root.addView(top, match())
+
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, dp(22))
+        }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(14), dp(14), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 43, 101), Color.rgb(14, 105, 159), Color.rgb(27, 139, 145))).apply {
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(2), Color.rgb(244, 202, 112))
+            }
+            elevation = dp(6).toFloat()
+        }
+        hero.addView(AnimatedYasinScene(this), LinearLayout.LayoutParams(-1, dp(142)))
+        hero.addView(label(tr("به باغ دانایی خوش آمدی، قهرمان!", "Welcome to the garden of knowledge, champion!", "مرحباً بك في حديقة المعرفة يا بطل!"),
+            19f, Color.WHITE, true), match())
+        hero.addView(label(tr("با خواندن آیه‌ها و چیدن واژه‌ها، ستاره جمع کن.", "Read verses, arrange their words and collect stars.", "اقرأ الآيات ورتّب كلماتها واجمع النجوم."),
+            12f, Color.rgb(226, 243, 255), true).apply { setPadding(0, dp(5), 0, dp(2)) }, match())
+        content.addView(hero, match())
+
+        val stats = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(13), 0, dp(5))
+        }
+        fun statCard(value: String, caption: String, color: Int) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(5), dp(12), dp(5), dp(12))
+            background = rounded(Color.WHITE, 17, Color.rgb(216, 231, 243))
+            elevation = dp(2).toFloat()
+            addView(label(value, 19f, color, true), match())
+            addView(label(caption, 10f, muted, true), match())
+        }
+        stats.addView(statCard(persianDigits("$completedSurahs / 37"), tr("سوره‌های کامل‌شده", "Surahs completed", "السور المكتملة"), teal),
+            LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(5) })
+        stats.addView(statCard(persianDigits(stars.toString()) + " ⭐", tr("ستاره‌ها", "Stars", "النجوم"), Color.rgb(190, 135, 34)),
+            LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(5) })
+        stats.addView(statCard(persianDigits(points.toString()), tr("امتیاز", "Points", "النقاط"), blue),
+            LinearLayout.LayoutParams(0, dp(76), 1f))
+        content.addView(stats, match())
+
+        val chapter = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 253, 244), Color.rgb(237, 248, 255))).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(224, 207, 157))
+            }
+            elevation = dp(3).toFloat()
+        }
+        chapter.addView(label(tr("فصل اول  •  سفر حفظ جزء سی‌ام", "Chapter 1  •  Juz 30 memorization journey", "الفصل الأول  •  رحلة حفظ الجزء الثلاثين"),
+            16f, navy, true), match())
+        chapter.addView(label(tr("۳۷ سوره از نبأ تا ناس؛ مرحله‌ها به‌ترتیب باز می‌شوند و پیشرفتت روی همین گوشی ذخیره می‌شود.",
+            "37 surahs from An-Naba to An-Nas. Stages unlock in order and your progress is saved on this device.",
+            "٣٧ سورة من النبأ إلى الناس؛ تُفتح المراحل بالتتابع ويُحفظ تقدمك على هذا الجهاز."),
+            12f, ink, true).apply { setPadding(0, dp(7), 0, dp(12)) }, match())
+        val start = label(tr("شروع ماجراجویی  ←", "Start the adventure  ←", "ابدأ المغامرة  ←"), 16f, Color.WHITE, true).apply {
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(11, 104, 178), Color.rgb(18, 145, 145))).apply {
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), Color.rgb(180, 224, 240))
+            }
+            elevation = dp(4).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showQuranPuzzleGame() }
+        }
+        chapter.addView(start, match())
+        content.addView(chapter, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+
+        val guide = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(15), dp(14), dp(15), dp(14))
+            background = rounded(Color.WHITE, 18, Color.rgb(220, 232, 242))
+        }
+        guide.addView(label(tr("روش بازی", "How to play", "طريقة اللعب"), 15f, navy, true).apply {
+            gravity = Gravity.RIGHT
+        }, match())
+        guide.addView(label(tr("۱. آیه را با دقت بخوان و حفظ کن.\n۲. کلمه‌های به‌هم‌ریخته را به ترتیب درست لمس کن.\n۳. برای اصلاح پاسخ، کلمهٔ انتخاب‌شده را دوباره لمس کن؛ سپس پاسخ را بررسی کن.\n۴. با هر پاسخ درست ۱۰ امتیاز و یک ستاره می‌گیری.",
+            "1. Read and memorize the verse.\n2. Tap the shuffled words in the correct order.\n3. Tap a selected word to undo it, then check your answer.\n4. Each correct answer earns 10 points and one star.",
+            "١. اقرأ الآية واحفظها.\n٢. اضغط الكلمات المختلطة بالترتيب الصحيح.\n٣. اضغط الكلمة المختارة للتراجع ثم تحقق من الإجابة.\n٤. تحصل على ١٠ نقاط ونجمة لكل إجابة صحيحة."),
+            11f, ink, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(8), 0, 0)
+            setLineSpacing(dp(4).toFloat(), 1f)
+        }, match())
+        content.addView(guide, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11) })
+        content.addView(label(tr("بازی بدون نیاز به اینترنت؛ امتیاز و پیشرفت به‌صورت محلی ذخیره می‌شود.",
+            "Offline gameplay; scores and progress are stored locally.",
+            "اللعبة تعمل دون إنترنت؛ تُحفظ النقاط والتقدم محلياً."), 10f, muted, true).apply {
+            setPadding(0, dp(12), 0, 0)
+        }, match())
+        setContentView(root)
     }
 
     private fun showQuranPuzzleGame() {
@@ -1521,10 +1653,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        content.addView(label(tr("یک سوره کوتاه را انتخاب کن", "Choose a short surah", "اختر سورة قصيرة"), 15f, navy, true).apply {
+        content.addView(label(tr("یکی از ۳۷ سوره جزء سی‌ام را انتخاب کن", "Choose one of the 37 surahs in Juz 30", "اختر إحدى سور الجزء الثلاثين الـ٣٧"), 15f, navy, true).apply {
             gravity = Gravity.RIGHT; setPadding(0, dp(6), 0, dp(10))
         }, match())
-        for (sn in 105..114) {
+        for (sn in 78..114) {
             val first = offlineVerse(sn, 1)
             val surahName = cleanSurahDisplayName(first?.optJSONObject("surah")?.optString("name", "سوره " + sn) ?: "سوره " + sn)
             val total = (1..300).takeWhile { offlineVerse(sn, it) != null }.size
@@ -3210,6 +3342,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.18" -> tr(
+            "• تکمیل صفحه بازی قرآنی کودکانه و جایگزینی پیام «صفحه در حال تکمیل» با باغ تعاملی محمد یاسین\n• فعال‌سازی مسیر کامل جزء ۳۰ شامل ۳۷ سوره از نبأ تا ناس، نمایش پیشرفت، ستاره‌ها و امتیازها\n• افزودن راهنمای بازی و ذخیره آفلاین پیشرفت؛ حفظ امکان بازبینی سوره‌های تکمیل‌شده",
+            "• Completed the children's Quran game hub, replacing the under-development message with Mohammad Yasin's interactive garden\n• Enabled the full Juz 30 journey across 37 surahs, with progress, stars and points\n• Added gameplay instructions and offline progress saving; completed surahs can be replayed",
+            "• إكمال صفحة لعبة القرآن للأطفال واستبدال رسالة قيد التطوير بحديقة محمد ياسين التفاعلية\n• تفعيل رحلة الجزء الثلاثين كاملة عبر ٣٧ سورة مع عرض التقدم والنجوم والنقاط\n• إضافة إرشادات اللعب وحفظ التقدم دون إنترنت مع إمكانية إعادة السور المكتملة"
+        )
+
         "0.2.16" -> tr(
             "• حذف کامل صفحه و موتور بازی Godot از برنامه؛ با لمس آیکون بازی پیام «صفحه در حال تکمیل» نمایش داده می‌شود.",
             "• Removed the Godot game screen and engine from the app; tapping the Games icon now shows “This page is under development.”",

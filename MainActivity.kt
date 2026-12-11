@@ -3211,6 +3211,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.15" -> tr(
+            "• بازطراحی حرفه‌ای بازی Godot با کارت‌های برجسته، نقشه مسیر سوره‌ها، نمایش پیشرفت و انیمیشن‌های سبک و کودک‌پسند
+• استفاده از تصویر باکیفیت محمد یاسین و فونت عربی Amiri در محیط بازی
+• بهبود پازل واژه‌ها با محل پاسخ، بازگردانی واژه و بررسی نهایی ترتیب؛ حفظ امتیاز ستاره‌ای و پیشرفت مرحله‌ها
+• نمایش بازی به‌صورت تمام‌صفحه و لبه‌به‌لبه در موبایل، بدون نوارهای سیاه بالا و پایین",
+            "• Redesigned the Godot game with premium cards, a surah journey map, progress display and lightweight child-friendly motion
+• Added the high-resolution Mohammad Yasin artwork and Amiri Arabic font
+• Improved the word puzzle with an answer area, undo and explicit answer checking while preserving stars and stage progress
+• Made gameplay immersive edge-to-edge on phones, without black bars at the top or bottom",
+            "• إعادة تصميم لعبة Godot ببطاقات احترافية ومسار للسور وعرض التقدم وحركة مناسبة للأطفال
+• استخدام صورة عالية الدقة لمحمد ياسين وخط Amiri العربي
+• تحسين أحجية الكلمات بمنطقة للإجابة والتراجع والتحقق من الترتيب مع الحفاظ على النجوم والتقدم
+• تشغيل اللعبة بملء الشاشة من الحافة إلى الحافة دون أشرطة سوداء أعلى وأسفل"
+        )
         "0.2.14" -> tr(
             "• بازطراحی کامل بازی Godot به باغ کارتونی محمد یاسین با نور، گل و پروانه؛ جایگزینی صفحه آغازین Godot با تصویر بازی\n• افزودن فصل اول حفظ جزء ۳۰ قرآن کریم و قفل نگه‌داشتن فصل‌های بعدی برای نسخه‌های آینده\n• باز شدن مرحله‌های آیه به ترتیب در هر سوره، نمایش متن عربی، پخش تلاوت و پازل چیدن واژه‌ها با ذخیره پیشرفت و ستاره‌ها\n• حفظ ساختار و عملکرد سایر صفحه‌های زادالمعاد",
             "• Rebuilt the Godot game as Mohammad Yasin's cartoon Quran garden with light, flowers and butterflies; replaced the Godot startup splash with game artwork\n• Added Juz 30 memorization as the first chapter; future chapters remain locked\n• Added sequential ayah stages for each surah, Arabic text, verse recitation, word-order puzzles, and saved progress and stars\n• Preserved the structure and behavior of the other ZadAlMaad screens",

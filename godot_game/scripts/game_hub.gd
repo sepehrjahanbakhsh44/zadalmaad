@@ -143,10 +143,11 @@ func _make_root(title: String, back_action: Callable = Callable()) -> VBoxContai
     var heading := _label(title, 22, NAVY, false)
     heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(heading)
-    var score := _label("⭐ %d" % stars, 18, NAVY)
-    score.custom_minimum_size = Vector2(92, 42)
-    score.add_theme_stylebox_override("normal", _panel_style(CREAM, GOLD, 18))
-    top.add_child(score)
+    var score_chip := PanelContainer.new()
+    score_chip.custom_minimum_size = Vector2(96, 42)
+    score_chip.add_theme_stylebox_override("panel", _panel_style(CREAM, GOLD, 18))
+    score_chip.add_child(_label("⭐ %d" % stars, 18, NAVY))
+    top.add_child(score_chip)
     if back_action.is_valid():
         var back := Button.new()
         back.text = "‹"

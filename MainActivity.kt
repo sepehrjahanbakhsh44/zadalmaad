@@ -1507,7 +1507,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(20))
-            setBackgroundColor(Color.rgb(242, 247, 255))
+            setBackgroundColor(Color.rgb(232, 245, 255))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -1533,20 +1533,26 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // Native Canvas scene: animated character, mosque, hills and floating stars.
+        // Storybook Quran garden: use the exact Mohammad Yasin artwork supplied for v0.2.10.
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(10), dp(10), dp(14))
+            setPadding(dp(8), dp(8), dp(8), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(231, 243, 235), Color.rgb(216, 237, 226))).apply {
-                cornerRadius = dp(26).toFloat()
-                setStroke(dp(1), Color.rgb(202, 225, 211))
+                intArrayOf(Color.rgb(255, 250, 232), Color.rgb(224, 244, 255))).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2), Color.rgb(218, 181, 105))
             }
-            elevation = dp(5).toFloat()
+            elevation = dp(7).toFloat()
         }
-        val animatedScene = AnimatedYasinScene(this)
-        hero.addView(animatedScene, LinearLayout.LayoutParams(-1, dp(184)))
+        val yasinArtwork = ImageView(this).apply {
+            setImageResource(R.drawable.quran_garden_yasin)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            contentDescription = tr("محمد یاسین در باغ قرآنی", "Mohammad Yasin in the Quran garden", "محمد ياسين في حديقة القرآن")
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+        hero.addView(yasinArtwork, LinearLayout.LayoutParams(-1, dp(410)))
         hero.addView(label(tr("به باغ بازی‌های قرآنی خوش آمدی!", "Welcome to the Quran Garden!", "مرحباً بك في حديقة القرآن!"),
             19f, Color.rgb(20, 52, 65), true).apply {
             gravity = Gravity.CENTER
@@ -1577,9 +1583,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.WHITE, Color.rgb(239, 248, 255))).apply {
+                intArrayOf(Color.rgb(255, 253, 239), Color.rgb(235, 248, 255))).apply {
                 cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), Color.rgb(201, 224, 248))
+                setStroke(dp(2), Color.rgb(224, 190, 119))
             }
             elevation = dp(7).toFloat()
         }
@@ -1618,7 +1624,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(14), dp(12), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(255, 151, 64), Color.rgb(244, 91, 91))).apply { cornerRadius = dp(16).toFloat() }
+                intArrayOf(Color.rgb(30, 151, 111), Color.rgb(17, 112, 151))).apply { cornerRadius = dp(16).toFloat() }
             elevation = dp(4).toFloat()
             isClickable = true
             isFocusable = true
@@ -1631,7 +1637,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = rounded(Color.rgb(255, 248, 224), 17, Color.rgb(255, 224, 153))
+            background = rounded(Color.rgb(235, 250, 232), 17, Color.rgb(177, 220, 172))
         }
         tip.addView(View(this).apply { background = rounded(Color.rgb(232, 174, 65), 4) }, LinearLayout.LayoutParams(dp(4), dp(34)).apply { marginEnd = dp(12) })
         tip.addView(label(tr("هر بار یک آیه؛ با آرامش یاد بگیر و از بازی لذت ببر.", 

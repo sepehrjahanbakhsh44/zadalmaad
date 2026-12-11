@@ -34,7 +34,7 @@ on:
       - version-0.2.6-floating-center-navigation
       - version-0.2.7-transparent-dock-night-icons
       - version-0.2.8-solar-day-notification-icon
-      - version-0.2.10-notification-date-layout
+      - version-0.2.12-notification-date-layout
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -286,14 +286,14 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100110
-                  versionName = "0.2.10"
+                  versionCode = 100112
+                  versionName = "0.2.12"
               }
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100110' app/build.gradle.kts
-          grep -q 'versionName = "0.2.10"' app/build.gradle.kts
+          grep -q 'versionCode = 100112' app/build.gradle.kts
+          grep -q 'versionName = "0.2.12"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -301,13 +301,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.10.apk
-          test -s release/ZadAlmaad-v0.2.10.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.12.apk
+          test -s release/ZadAlmaad-v0.2.12.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.10-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.10.apk
+          name: ZadAlmaad-v0.2.12-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.12.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

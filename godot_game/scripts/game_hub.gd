@@ -20,6 +20,7 @@ var feedback_label: Label
 var active_root: VBoxContainer
 var audio_request: HTTPRequest
 var audio_player: AudioStreamPlayer
+var audio_loading: bool = false
 
 func _ready() -> void:
     _load_progress()
@@ -295,16 +296,20 @@ func _play_ayah_audio() -> void:
     var global_number := int(current_ayah.get("number", 0))
     if global_number <= 0:
         return
-    if audio_request.request_in_progress:
+    if audio_loading:
         audio_request.cancel_request()
+        audio_loading = false
     audio_player.stop()
     if is_instance_valid(feedback_label):
         feedback_label.text = "در حال دریافت تلاوت آیه…"
     var error := audio_request.request(RECITATION_URL % global_number)
-    if error != OK and is_instance_valid(feedback_label):
+    if error == OK:
+        audio_loading = true
+    elif is_instance_valid(feedback_label):
         feedback_label.text = "فعلاً پخش صوت ممکن نیست. اتصال اینترنت را بررسی کن."
 
 func _on_audio_loaded(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+    audio_loading = false
     if result != HTTPRequest.RESULT_SUCCESS or response_code != 200 or body.is_empty():
         if is_instance_valid(feedback_label):
             feedback_label.text = "دریافت صوت انجام نشد؛ اتصال اینترنت را بررسی کن."

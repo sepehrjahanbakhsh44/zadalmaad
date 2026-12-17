@@ -288,12 +288,6 @@ class _AssistantBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text('🤖', style: TextStyle(fontSize: 76)),
-            ),
-          ),
           Expanded(
             flex: 2,
             child: Column(

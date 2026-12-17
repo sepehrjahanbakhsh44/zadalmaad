@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../app.dart';
@@ -366,23 +368,8 @@ class _HeaderOrnamentPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, centerGlow);
   }
 
-  double _cos(double value) => _trig(value, true);
-  double _sin(double value) => _trig(value, false);
-
-  double _trig(double value, bool cosine) {
-    return cosine ? _cosApprox(value) : _sinApprox(value);
-  }
-
-  double _cosApprox(double value) {
-    // A compact polynomial approximation is sufficient for the ornament geometry.
-    final x = value;
-    return 1 - (x * x / 2) + (x * x * x * x / 24);
-  }
-
-  double _sinApprox(double value) {
-    final x = value;
-    return x - (x * x * x / 6) + (x * x * x * x * x / 120);
-  }
+  double _cos(double value) => math.cos(value);
+  double _sin(double value) => math.sin(value);
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+// Version 0.2.19 home header artwork.
+
 import 'package:flutter/material.dart';
 
 import '../app.dart';

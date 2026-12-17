@@ -673,7 +673,6 @@ class MainActivity : Activity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             setBackgroundColor(canvas)
         }
-        val guideTargets = mutableListOf<Triple<View, String, String>>()
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(12), dp(18), dp(22))
@@ -904,15 +903,6 @@ class MainActivity : Activity() {
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     setPadding(dp(4), dp(8), dp(4), dp(8))
                 }, LinearLayout.LayoutParams(-1, -1))
-                val guideCopy = when (tileIndex) {
-                    0 -> tr("قرآن کریم را باز کنید، سوره‌ها و آیات را مرور کنید و از جست‌وجو و انتخاب مستقیم سوره یا آیه استفاده کنید.", "Read the Holy Quran, browse surahs and verses, and use search and direct surah/verse navigation.", "افتح القرآن الكريم وتصفح السور والآيات واستفد من البحث والانتقال المباشر.")
-                    1 -> tr("داستان‌های قرآنی را بر اساس موضوع مرور کنید و جزئیات هر داستان و آیات مرتبط را بخوانید.", "Browse Quranic stories by topic and explore each story with its related verses.", "تصفح القصص القرآني حسب الموضوع واقرأ تفاصيل كل قصة وآياتها.")
-                    2 -> tr("ادعیه، مناجات و زیارات را در مجموعه‌ای منظم پیدا کنید و متن هر مورد را برای مطالعه باز کنید.", "Find prayers, supplications and ziyarat in one organized library, then open any text to read.", "اعثر على الأدعية والمناجاة والزيارات في مجموعة منظمة وافتح النص للقراءة.")
-                    3 -> tr("موضوعات احکام و عبادات را انتخاب کنید و توضیحات هر بخش را برای آشنایی و مطالعه ببینید.", "Choose a topic in rulings and worship to read its explanation and guidance.", "اختر موضوعاً من الأحكام والعبادات لقراءة شرحه وإرشاداته.")
-                    4 -> tr("تقویم را برای مشاهده تاریخ‌ها و مناسبت‌های روز باز کنید و بین ماه‌ها جابه‌جا شوید.", "Open the calendar to view dates and daily occasions, and move between months.", "افتح التقويم لمشاهدة التواريخ والمناسبات والتنقل بين الأشهر.")
-                    else -> tr("ذکر موردنظر را انتخاب کنید، با هر لمس شمارش را افزایش دهید و ذکرهای دلخواهتان را نیز مدیریت کنید.", "Choose a dhikr, tap to count each repetition, and manage your own preferred remembrances.", "اختر الذكر واضغط لعدّ التكرارات، ويمكنك أيضاً إدارة أذكارك المفضلة.")
-                }
-                guideTargets.add(Triple(card, tile.title, guideCopy))
                 val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
@@ -934,10 +924,6 @@ class MainActivity : Activity() {
         // Shared blue-and-white navigation dock with a clear selected state.
         val navFrame = createBottomNavigation("home")
         root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(92)).apply { marginStart = dp(16); marginEnd = dp(16) })
-        guideTargets.add(Triple(navFrame, tr("نوار ناوبری پایین صفحه", "Bottom navigation bar", "شريط التنقل السفلي"),
-            tr("از این نوار به تقویم، بازی قرآنی، درباره برنامه و تنظیمات بروید؛ گزینه خانه نیز شما را به صفحه اصلی بازمی‌گرداند.",
-               "Use this bar to open the calendar, Quran game, About page and Settings; Home returns you to the main screen.",
-               "استخدم هذا الشريط لفتح التقويم ولعبة القرآن وصفحة حول التطبيق والإعدادات، ويعيدك خيار الرئيسية إلى الشاشة الأولى.")))
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
         for (index in 0 until page.childCount) {
@@ -965,7 +951,7 @@ class MainActivity : Activity() {
             .setDuration(420)
             .setInterpolator(DecelerateInterpolator(1.7f))
             .start()
-        showReleaseNotes { showFirstRunGuide(guideTargets, scroll) }
+        showReleaseNotes()
     }
 
 
@@ -1093,16 +1079,22 @@ class MainActivity : Activity() {
                     canvas.drawLine(32f, 29f, 32f, 44f, paint)
                 }
                 "settings" -> {
-                    for (i in 0 until 8) {
-                        val angle = Math.PI * i / 4.0
-                        val x1 = 32f + (18.0 * kotlin.math.cos(angle)).toFloat()
-                        val y1 = 32f + (18.0 * kotlin.math.sin(angle)).toFloat()
-                        val x2 = 32f + (25.0 * kotlin.math.cos(angle)).toFloat()
-                        val y2 = 32f + (25.0 * kotlin.math.sin(angle)).toFloat()
-                        canvas.drawLine(x1, y1, x2, y2, paint)
+                    // Six-tooth mechanical gear: crisp radial shoulders, rounded joins and a centered hub.
+                    val gearPath = Path()
+                    for (tooth in 0 until 6) {
+                        val center = tooth * 60.0
+                        val angles = doubleArrayOf(-30.0, -20.0, -16.0, 16.0, 20.0, 30.0)
+                        val radii = doubleArrayOf(20.0, 20.0, 27.0, 27.0, 20.0, 20.0)
+                        for (point in angles.indices) {
+                            val angle = Math.toRadians(center + angles[point])
+                            val x = 32f + (radii[point] * kotlin.math.cos(angle)).toFloat()
+                            val y = 32f + (radii[point] * kotlin.math.sin(angle)).toFloat()
+                            if (tooth == 0 && point == 0) gearPath.moveTo(x, y) else gearPath.lineTo(x, y)
+                        }
                     }
-                    canvas.drawCircle(32f, 32f, 17f, paint)
-                    canvas.drawCircle(32f, 32f, 6f, paint)
+                    gearPath.close()
+                    canvas.drawPath(gearPath, paint)
+                    canvas.drawCircle(32f, 32f, 8.2f, paint)
                 }
                 "game" -> {
                     val path = Path().apply {
@@ -3356,6 +3348,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.20" -> tr(
+            "• حذف کامل راهنمای تعاملی اولین اجرا؛ ورود به برنامه بدون نمایش پنجره راهنما انجام می‌شود.\n• بازطراحی آیکون تنظیمات با چرخ‌دندهٔ واقعی شش‌دندانه، هماهنگ با ضخامت خط و سبک آیکون‌های نوار پایین.",
+            "• Removed the first-launch interactive guide; the app now opens without a tutorial dialog.\n• Redesigned the Settings icon as a precise six-tooth gear, matching the line weight and visual style of the bottom navigation icons.",
+            "• إزالة دليل الاستخدام التفاعلي عند التشغيل الأول؛ يفتح التطبيق دون نافذة إرشادية.\n• إعادة تصميم أيقونة الإعدادات على شكل ترس حقيقي بستة أسنان، متناسق مع سماكة الخط وأسلوب أيقونات شريط التنقل."
+        )
         "0.2.19" -> tr(
             "• افزودن راهنمای تعاملی اولین اجرا برای معرفی مرحله‌به‌مرحله بخش‌های اصلی و آیکون‌های برنامه.\n• بزرگ‌نمایی هر گزینه هنگام معرفی، همراه با توضیح کوتاه و امکان رد کردن راهنما.",
             "• Added a first-launch interactive tour introducing the app's main sections and icons step by step.\n• Each item is highlighted while explained, with concise guidance and an option to skip.",
@@ -3636,49 +3633,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         )
     }
 
-    private fun showFirstRunGuide(targets: List<Triple<View, String, String>>, scrollView: ScrollView) {
-        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        if (prefs.getBoolean("first_run_guide_completed", false) || targets.isEmpty()) return
-
-        var index = 0
-        fun finishGuide() {
-            prefs.edit().putBoolean("first_run_guide_completed", true).apply()
-        }
-        fun showStep() {
-            if (index >= targets.size) {
-                finishGuide()
-                return
-            }
-            val (target, heading, description) = targets[index]
-            scrollView.post {
-                scrollView.smoothScrollTo(0, target.top)
-                target.animate().scaleX(1.06f).scaleY(1.06f).setDuration(180).start()
-            }
-            val isLast = index == targets.lastIndex
-            AlertDialog.Builder(this)
-                .setTitle(heading)
-                .setMessage(description)
-                .setNegativeButton(tr("رد کردن", "Skip", "تخطي")) { _, _ ->
-                    finishGuide()
-                }
-                .setPositiveButton(
-                    if (isLast) tr("پایان راهنما", "Finish guide", "إنهاء الدليل")
-                    else tr("بعدی", "Next", "التالي")
-                ) { _, _ ->
-                    target.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
-                    index++
-                    showStep()
-                }
-                .setOnCancelListener { finishGuide() }
-                .show()
-        }
-        showStep()
-    }
-
-    private fun showReleaseNotes(onDismiss: () -> Unit = {}) {
+    private fun showReleaseNotes() {
         val version = appVersionName()
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        if (prefs.getString("last_release_notes_version", "") == version) { onDismiss(); return }
+        if (prefs.getString("last_release_notes_version", "") == version) return
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3765,7 +3723,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         dialog.setOnCancelListener {
             prefs.edit().putString("last_release_notes_version", version).apply()
         }
-        dialog.setOnDismissListener { onDismiss() }
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)

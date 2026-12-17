@@ -3355,6 +3355,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.19" -> tr(
+            "• افزودن راهنمای تعاملی اولین اجرا برای معرفی مرحله‌به‌مرحله بخش‌های اصلی و آیکون‌های برنامه.\n• بزرگ‌نمایی هر گزینه هنگام معرفی، همراه با توضیح کوتاه و امکان رد کردن راهنما.",
+            "• Added a first-launch interactive tour introducing the app's main sections and icons step by step.\n• Each item is highlighted while explained, with concise guidance and an option to skip.",
+            "• إضافة جولة تفاعلية عند التشغيل الأول للتعريف بأقسام التطبيق وأيقوناته خطوة بخطوة.\n• إبراز كل خيار أثناء شرحه مع إرشادات موجزة وإمكانية تخطي الجولة."
+        )
         "0.2.18" -> tr(
             "• تکمیل صفحه بازی قرآنی کودکانه و جایگزینی پیام «صفحه در حال تکمیل» با باغ تعاملی محمد یاسین\n• فعال‌سازی مسیر کامل جزء ۳۰ شامل ۳۷ سوره از نبأ تا ناس، نمایش پیشرفت، ستاره‌ها و امتیازها\n• افزودن راهنمای بازی و ذخیره آفلاین پیشرفت؛ حفظ امکان بازبینی سوره‌های تکمیل‌شده",
             "• Completed the children's Quran game hub, replacing the under-development message with Mohammad Yasin's interactive garden\n• Enabled the full Juz 30 journey across 37 surahs, with progress, stars and points\n• Added gameplay instructions and offline progress saving; completed surahs can be replayed",

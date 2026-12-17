@@ -1,7 +1,7 @@
 name: zadalmaad
-description: Zad Al-Maad Android application migrated from Kotlin to Flutter.
+description: Zad Al-Maad spiritual companion application migrated to Flutter.
 publish_to: "none"
-version: 0.2.19+20019
+version: 0.2.20+20020
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -9,16 +9,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
   assets:
     - assets/fonts/
+    - assets/images/app_icon.jpg
+    - assets/images/assistant_robot.xml
   fonts:
     - family: Lalezar
       fonts:
@@ -31,3 +36,9 @@ flutter:
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf
+
+flutter_launcher_icons:
+  android: true
+  image_path: assets/images/app_icon.jpg
+  adaptive_icon_background: "#082785"
+  adaptive_icon_foreground: assets/images/app_icon.jpg

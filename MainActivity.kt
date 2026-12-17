@@ -903,6 +903,15 @@ class MainActivity : Activity() {
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     setPadding(dp(4), dp(8), dp(4), dp(8))
                 }, LinearLayout.LayoutParams(-1, -1))
+                val guideCopy = when (tileIndex) {
+                    0 -> tr("قرآن کریم را باز کنید، سوره‌ها و آیات را مرور کنید و از جست‌وجو و انتخاب مستقیم سوره یا آیه استفاده کنید.", "Read the Holy Quran, browse surahs and verses, and use search and direct surah/verse navigation.", "افتح القرآن الكريم وتصفح السور والآيات واستفد من البحث والانتقال المباشر.")
+                    1 -> tr("داستان‌های قرآنی را بر اساس موضوع مرور کنید و جزئیات هر داستان و آیات مرتبط را بخوانید.", "Browse Quranic stories by topic and explore each story with its related verses.", "تصفح القصص القرآني حسب الموضوع واقرأ تفاصيل كل قصة وآياتها.")
+                    2 -> tr("ادعیه، مناجات و زیارات را در مجموعه‌ای منظم پیدا کنید و متن هر مورد را برای مطالعه باز کنید.", "Find prayers, supplications and ziyarat in one organized library, then open any text to read.", "اعثر على الأدعية والمناجاة والزيارات في مجموعة منظمة وافتح النص للقراءة.")
+                    3 -> tr("موضوعات احکام و عبادات را انتخاب کنید و توضیحات هر بخش را برای آشنایی و مطالعه ببینید.", "Choose a topic in rulings and worship to read its explanation and guidance.", "اختر موضوعاً من الأحكام والعبادات لقراءة شرحه وإرشاداته.")
+                    4 -> tr("تقویم را برای مشاهده تاریخ‌ها و مناسبت‌های روز باز کنید و بین ماه‌ها جابه‌جا شوید.", "Open the calendar to view dates and daily occasions, and move between months.", "افتح التقويم لمشاهدة التواريخ والمناسبات والتنقل بين الأشهر.")
+                    else -> tr("ذکر موردنظر را انتخاب کنید، با هر لمس شمارش را افزایش دهید و ذکرهای دلخواهتان را نیز مدیریت کنید.", "Choose a dhikr, tap to count each repetition, and manage your own preferred remembrances.", "اختر الذكر واضغط لعدّ التكرارات، ويمكنك أيضاً إدارة أذكارك المفضلة.")
+                }
+                guideTargets.add(Triple(card, tile.title, guideCopy))
                 val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
@@ -924,6 +933,10 @@ class MainActivity : Activity() {
         // Shared blue-and-white navigation dock with a clear selected state.
         val navFrame = createBottomNavigation("home")
         root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(92)).apply { marginStart = dp(16); marginEnd = dp(16) })
+        guideTargets.add(Triple(navFrame, tr("نوار ناوبری پایین صفحه", "Bottom navigation bar", "شريط التنقل السفلي"),
+            tr("از این نوار به تقویم، بازی قرآنی، درباره برنامه و تنظیمات بروید؛ گزینه خانه نیز شما را به صفحه اصلی بازمی‌گرداند.",
+               "Use this bar to open the calendar, Quran game, About page and Settings; Home returns you to the main screen.",
+               "استخدم هذا الشريط لفتح التقويم ولعبة القرآن وصفحة حول التطبيق والإعدادات، ويعيدك خيار الرئيسية إلى الشاشة الأولى.")))
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
         for (index in 0 until page.childCount) {
@@ -951,7 +964,7 @@ class MainActivity : Activity() {
             .setDuration(420)
             .setInterpolator(DecelerateInterpolator(1.7f))
             .start()
-        showReleaseNotes()
+        showReleaseNotes { showFirstRunGuide(guideTargets, scroll) }
     }
 
 
@@ -3617,10 +3630,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         )
     }
 
-    private fun showReleaseNotes() {
+    private fun showReleaseNotes(onDismiss: () -> Unit = {}) {
         val version = appVersionName()
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        if (prefs.getString("last_release_notes_version", "") == version) return
+        if (prefs.getString("last_release_notes_version", "") == version) { onDismiss(); return }
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3707,6 +3720,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         dialog.setOnCancelListener {
             prefs.edit().putString("last_release_notes_version", version).apply()
         }
+        dialog.setOnDismissListener { onDismiss() }
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
             dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)

@@ -320,6 +320,12 @@ class _AssistantBanner extends StatelessWidget {
               ],
             ),
           ),
+          const Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('🤖', style: TextStyle(fontSize: 76)),
+            ),
+          ),
         ],
       ),
     );

@@ -21,14 +21,14 @@ class HomeView extends StatefulWidget {const HomeView({super.key,required this.l
 class _HomeViewState extends State<HomeView>{
  String verse='در حال دریافت آیه امروز...',translation='',ref='';
  @override void initState(){super.initState();loadVerse();}
- Future<void> loadVerse()async{const coordinates=<List<int>>[[93,5],[94,5],[94,6],[87,14],[87,15],[89,27],[89,28],[89,29],[89,30],[2,152],[13,28],[14,7],[16,97],[20,46],[29,69],[39,53],[40,60],[2,286],[3,139],[65,3],[8,46],[15,56],[39,10],[50,16],[55,13],[55,60],[93,3],[93,4],[94,7],[94,8]];final pair=coordinates[(DateTime.now().dayOfYear-1)%coordinates.length];final s=pair[0],a=pair[1];final k=lang=='en'?'english_rwwad':'persian_ih';try{final j=await api('https://quranenc.com/api/v1/translation/aya/'+k+'/'+s.toString()+'/'+a.toString()+'?without_footnotes_symbols=1');final v=j['result'] as Map<String,dynamic>;if(mounted)setState((){verse=(v['arabic_text']??'').toString();translation=(v['translation']??'').toString();ref=(v['sura']??s).toString()+':'+(v['aya']??a).toString();});}catch(_){if(mounted)setState(()=>verse='أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ');}}
+ Future<void> loadVerse()async{const coordinates=<List<int>>[[93,5],[94,5],[94,6],[87,14],[87,15],[89,27],[89,28],[89,29],[89,30],[2,152],[13,28],[14,7],[16,97],[20,46],[29,69],[39,53],[40,60],[2,286],[3,139],[65,3],[8,46],[15,56],[39,10],[50,16],[55,13],[55,60],[93,3],[93,4],[94,7],[94,8]];final pair=coordinates[(DateTime.now().dayOfYear-1)%coordinates.length];final s=pair[0],a=pair[1];final k=widget.lang=='en'?'english_rwwad':'persian_ih';try{final j=await api('https://quranenc.com/api/v1/translation/aya/'+k+'/'+s.toString()+'/'+a.toString()+'?without_footnotes_symbols=1');final v=j['result'] as Map<String,dynamic>;if(mounted)setState((){verse=(v['arabic_text']??'').toString();translation=(v['translation']??'').toString();ref=(v['sura']??s).toString()+':'+(v['aya']??a).toString();});}catch(_){if(mounted)setState(()=>verse='أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ');}}
  Widget chip(String icon,String title,VoidCallback action)=>Padding(padding:const EdgeInsetsDirectional.only(end:8),child:ActionChip(avatar:Text(icon),label:Text(title),onPressed:action));
  @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.fromLTRB(16,0,16,14),children:[
- Container(height:173,decoration:const BoxDecoration(borderRadius:BorderRadius.vertical(bottom:Radius.circular(72)),gradient:LinearGradient(colors:[Color(0xff051c70),Color(0xff0841be),Color(0xff1068dd)])),child:Stack(children:[Align(alignment:Alignment.center,child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('زادالمعاد',style:TextStyle(fontFamily:'Lalezar',fontSize:30,color:Colors.white)),Text(tr(lang,'همراه معنوی زندگی','Your spiritual companion','رفيقك الروحي'),style:const TextStyle(color:Colors.white))])),Positioned(right:4,top:8,child:IconButton(onPressed:settings,icon:const Icon(Icons.language,color:Colors.white))),Positioned(left:4,top:8,child:IconButton(onPressed:()=>open(SearchScreen(lang:lang)),icon:const Icon(Icons.search,color:Colors.white))),Positioned(left:4,bottom:8,child:IconButton(onPressed:settings,icon:const Icon(Icons.settings,color:Colors.white)))])),
- const SizedBox(height:12),SizedBox(height:54,child:ListView(scrollDirection:Axis.horizontal,children:[chip('📖',tr(lang,'قرآن کریم','Holy Quran','القرآن الكريم'),()=>open(QuranScreen(lang:lang))),chip('🙏',tr(lang,'ادعیه','Prayers','الأدعية'),()=>open(QuickAccessScreen(lang:lang))),chip('📿',tr(lang,'اذکار','Dhikr','الأذكار'),()=>open(DhikrScreen(lang:lang))),chip('▦',tr(lang,'مناسبت‌ها','Occasions','المناسبات'),()=>selectTab(1)),chip('🕌',tr(lang,'عبادات','Worship','العبادات'),()=>open(QuickAccessScreen(lang:lang)))])),
- Container(height:220,padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff041434),Color(0xff051c43),Color(0xff031331)]),borderRadius:BorderRadius.circular(26),border:Border.all(color:const Color(0xff4a6aa5))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('📖  '+tr(lang,'آیه امروز','Verse of the day','آية اليوم'),style:const TextStyle(color:Color(0xffffca5b),fontSize:18)),const SizedBox(height:14),Text(verse,textAlign:TextAlign.center,maxLines:2,style:const TextStyle(fontFamily:'Amiri',fontSize:24,color:Colors.white)),if(translation.isNotEmpty)Text(translation,textAlign:TextAlign.center,maxLines:2,style:const TextStyle(color:Colors.white70,fontSize:12)),Text(ref,style:const TextStyle(color:Colors.white54,fontSize:11))])),
- const SizedBox(height:18),InkWell(onTap:()=>open(AssistantScreen(lang:lang)),child:Container(height:205,padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(25),gradient:const LinearGradient(colors:[Color(0xffe2f4ff),Color(0xfff0f9ff),Color(0xffd5edff)])),child:Row(children:[Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text(tr(lang,'دستیار هوشمند زادالمعاد','Zad Al-Maad Smart Assistant','مساعد زاد المعاد الذكي'),style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:ZadAlMaadApp.navy)),const SizedBox(height:8),Text(tr(lang,'برای ورود به فضای گفت‌وگو لمس کنید','Tap to enter the chat','اضغط للدخول إلى المحادثة')),const SizedBox(height:14),const CircleAvatar(backgroundColor:ZadAlMaadApp.blue,child:Icon(Icons.arrow_forward,color:Colors.white))])),const Expanded(child:Center(child:Text('🤖',style:TextStyle(fontSize:76))))]))),
- Card(child:ListTile(leading:const Icon(Icons.calendar_month),title:Text(tr(lang,'تقویم و مناسبت‌ها','Calendar & occasions','التقويم والمناسبات')),onTap:()=>selectTab(1))),Card(child:ListTile(leading:const Icon(Icons.info_outline),title:Text(tr(lang,'درباره ما','About us','من نحن')),onTap:()=>selectTab(2))),
+ Container(height:173,decoration:const BoxDecoration(borderRadius:BorderRadius.vertical(bottom:Radius.circular(72)),gradient:LinearGradient(colors:[Color(0xff051c70),Color(0xff0841be),Color(0xff1068dd)])),child:Stack(children:[Align(alignment:Alignment.center,child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('زادالمعاد',style:TextStyle(fontFamily:'Lalezar',fontSize:30,color:Colors.white)),Text(tr(widget.lang,'همراه معنوی زندگی','Your spiritual companion','رفيقك الروحي'),style:const TextStyle(color:Colors.white))])),Positioned(right:4,top:8,child:IconButton(onPressed:widget.settings,icon:const Icon(Icons.language,color:Colors.white))),Positioned(left:4,top:8,child:IconButton(onPressed:()=>widget.open(SearchScreen(lang:widget.lang)),icon:const Icon(Icons.search,color:Colors.white))),Positioned(left:4,bottom:8,child:IconButton(onPressed:widget.settings,icon:const Icon(Icons.widget.settings,color:Colors.white)))])),
+ const SizedBox(height:12),SizedBox(height:54,child:ListView(scrollDirection:Axis.horizontal,children:[chip('📖',tr(widget.lang,'قرآن کریم','Holy Quran','القرآن الكريم'),()=>widget.open(QuranScreen(lang:widget.lang))),chip('🙏',tr(widget.lang,'ادعیه','Prayers','الأدعية'),()=>widget.open(QuickAccessScreen(lang:widget.lang))),chip('📿',tr(widget.lang,'اذکار','Dhikr','الأذكار'),()=>widget.open(DhikrScreen(lang:widget.lang))),chip('▦',tr(widget.lang,'مناسبت‌ها','Occasions','المناسبات'),()=>widget.selectTab(1)),chip('🕌',tr(widget.lang,'عبادات','Worship','العبادات'),()=>widget.open(QuickAccessScreen(lang:widget.lang)))])),
+ Container(height:220,padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff041434),Color(0xff051c43),Color(0xff031331)]),borderRadius:BorderRadius.circular(26),border:Border.all(color:const Color(0xff4a6aa5))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('📖  '+tr(widget.lang,'آیه امروز','Verse of the day','آية اليوم'),style:const TextStyle(color:Color(0xffffca5b),fontSize:18)),const SizedBox(height:14),Text(verse,textAlign:TextAlign.center,maxLines:2,style:const TextStyle(fontFamily:'Amiri',fontSize:24,color:Colors.white)),if(translation.isNotEmpty)Text(translation,textAlign:TextAlign.center,maxLines:2,style:const TextStyle(color:Colors.white70,fontSize:12)),Text(ref,style:const TextStyle(color:Colors.white54,fontSize:11))])),
+ const SizedBox(height:18),InkWell(onTap:()=>widget.open(AssistantScreen(lang:widget.lang)),child:Container(height:205,padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(25),gradient:const LinearGradient(colors:[Color(0xffe2f4ff),Color(0xfff0f9ff),Color(0xffd5edff)])),child:Row(children:[Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[Text(tr(widget.lang,'دستیار هوشمند زادالمعاد','Zad Al-Maad Smart Assistant','مساعد زاد المعاد الذكي'),style:const TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:ZadAlMaadApp.navy)),const SizedBox(height:8),Text(tr(widget.lang,'برای ورود به فضای گفت‌وگو لمس کنید','Tap to enter the chat','اضغط للدخول إلى المحادثة')),const SizedBox(height:14),const CircleAvatar(backgroundColor:ZadAlMaadApp.blue,child:Icon(Icons.arrow_forward,color:Colors.white))])),const Expanded(child:Center(child:Text('🤖',style:TextStyle(fontSize:76))))]))),
+ Card(child:ListTile(leading:const Icon(Icons.calendar_month),title:Text(tr(widget.lang,'تقویم و مناسبت‌ها','Calendar & occasions','التقويم والمناسبات')),onTap:()=>widget.selectTab(1))),Card(child:ListTile(leading:const Icon(Icons.info_outline),title:Text(tr(widget.lang,'درباره ما','About us','من نحن')),onTap:()=>widget.selectTab(2))),
  ]);}
 }
 extension DayOfYear on DateTime {int get dayOfYear=>difference(DateTime(year,1,1)).inDays+1;}
@@ -48,12 +48,160 @@ class _DhikrScreenState extends State<DhikrScreen>{final defaults=['صلوات',
  Future<void> add()async{final c=TextEditingController();final s=await showDialog<String>(context:context,builder:(x)=>AlertDialog(title:const Text('افزودن ذکر دلخواه'),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(x),child:const Text('انصراف')),TextButton(onPressed:()=>Navigator.pop(x,c.text.trim()),child:const Text('ذخیره'))]));if(s!=null&&s.isNotEmpty){custom.add(s);final p=await SharedPreferences.getInstance();await p.setStringList('custom_dhikr',custom);setState(()=>selected=items.length-1);}}
  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(tr(widget.lang,'ذکرشمار','Dhikr counter','عداد الأذكار'))),body:Padding(padding:const EdgeInsets.all(18),child:Column(children:[DropdownButton<int>(isExpanded:true,value:selected,items:List.generate(items.length,(i)=>DropdownMenuItem(value:i,child:Text(items[i]))),onChanged:(v)=>setState(()=>selected=v??0)),const Spacer(),Text(items[selected],style:const TextStyle(fontFamily:'Amiri',fontSize:25,color:ZadAlMaadApp.navy)),const SizedBox(height:18),GestureDetector(onTap:()=>setState(()=>count++),child:Container(width:220,height:220,decoration:const BoxDecoration(shape:BoxShape.circle,gradient:LinearGradient(colors:[Color(0xff073070),Color(0xff1875f4)])),child:Center(child:Text(count.toString(),style:const TextStyle(fontSize:64,color:Colors.white))))),const SizedBox(height:12),Text(tr(widget.lang,'برای شمارش روی دایره لمس کنید','Tap the circle to count','المس الدائرة للعد')),const Spacer(),Row(children:[Expanded(child:OutlinedButton(onPressed:()=>setState(()=>count=0),child:Text(tr(widget.lang,'صفر کردن','Reset','إعادة ضبط')))),const SizedBox(width:8),Expanded(child:ElevatedButton(onPressed:add,child:Text(tr(widget.lang,'افزودن ذکر','Add dhikr','إضافة ذكر'))))]),if(custom.isNotEmpty)TextButton(onPressed:()async{custom.remove(items[selected]);final p=await SharedPreferences.getInstance();await p.setStringList('custom_dhikr',custom);setState(()=>selected=0);},child:Text(tr(widget.lang,'حذف ذکر دلخواه','Delete custom dhikr','حذف الذكر'))),const Spacer()])));}
 
-class CalendarScreen extends StatefulWidget{const CalendarScreen({super.key,required this.lang});final String lang;@override State<CalendarScreen> createState()=>_CalendarScreenState();}
-class _CalendarScreenState extends State<CalendarScreen>{DateTime month=DateTime(DateTime.now().year,DateTime.now().month),selected=DateTime.now();Map<String,String> reminders={};String key(DateTime d)=>d.year.toString()+'-'+d.month.toString().padLeft(2,'0')+'-'+d.day.toString().padLeft(2,'0');@override void initState(){super.initState();restore();}
-Future<void> restore()async{final p=await SharedPreferences.getInstance();try{reminders=Map<String,String>.from(jsonDecode(p.getString('calendar_reminders')??'{}'));}catch(_){}if(mounted)setState((){});}
-Future<void> edit()async{final c=TextEditingController(text:reminders[key(selected)]??'');final v=await showDialog<String>(context:context,builder:(x)=>AlertDialog(title:const Text('یادآوری روزانه شما'),content:TextField(controller:c,minLines:3,maxLines:5,decoration:const InputDecoration(hintText:'برای این روز یادداشتی بنویسید...')),actions:[TextButton(onPressed:()=>Navigator.pop(x),child:const Text('انصراف')),TextButton(onPressed:()=>Navigator.pop(x,c.text.trim()),child:const Text('ذخیره'))]));if(v!=null){if(v.isEmpty){reminders.remove(key(selected));}else{reminders[key(selected)]=v;}final p=await SharedPreferences.getInstance();await p.setString('calendar_reminders',jsonEncode(reminders));setState((){});}}
-@override Widget build(BuildContext context){final first=DateTime(month.year,month.month,1),days=DateTime(month.year,month.month+1,0).day,offset=(first.weekday+1)%7,cells=((offset+days+6)~/7)*7;return Scaffold(appBar:AppBar(title:Text(tr(widget.lang,'تقویم و مناسبت‌ها','Calendar & occasions','التقويم والمناسبات'))),body:ListView(padding:const EdgeInsets.all(14),children:[Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(children:[Row(children:[IconButton(onPressed:()=>setState(()=>month=DateTime(month.year,month.month-1)),icon:const Icon(Icons.chevron_right)),Expanded(child:Text(month.year.toString()+'/'+month.month.toString().padLeft(2,'0'),textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:18))),IconButton(onPressed:()=>setState(()=>month=DateTime(month.year,month.month+1)),icon:const Icon(Icons.chevron_left))]),Row(children:['ش','ی','د','س','چ','پ','ج'].map((s)=>Expanded(child:Text(s,textAlign:TextAlign.center))).toList()),...List.generate(cells~/7,(w)=>Row(children:List.generate(7,(c){final n=w*7+c-offset+1;if(n<1||n>days)return const Expanded(child:SizedBox(height:48));final d=DateTime(month.year,month.month,n),active=key(d)==key(selected);return Expanded(child:Padding(padding:const EdgeInsets.all(2),child:InkWell(onTap:()=>setState(()=>selected=d),child:Container(height:48,decoration:BoxDecoration(color:active?const Color(0xffdeefff):Colors.white,borderRadius:BorderRadius.circular(10),border:Border.all(color:active?ZadAlMaadApp.blue:const Color(0xffe8edf3))),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(n.toString(),style:TextStyle(fontWeight:active?FontWeight.bold:FontWeight.normal)),if(reminders.containsKey(key(d)))const Icon(Icons.circle,size:5,color:ZadAlMaadApp.gold)])))));}))))])),Card(child:ListTile(title:Text(key(selected)),subtitle:Text(reminders[key(selected)]??tr(widget.lang,'یادآوری ثبت نشده است.','No reminder saved.','لا يوجد تذكير.')),trailing:IconButton(onPressed:edit,icon:const Icon(Icons.edit_calendar)))),Padding(padding:const EdgeInsets.all(8),child:Text(tr(widget.lang,'توجه: نسخه Kotlin از تقویم هجری شمسی و قمری و مناسبت‌ها استفاده می‌کند. تبدیل دقیق تقویم و فهرست مناسبت‌ها هنوز در Flutter تکمیل نشده است؛ این صفحه فعلاً تقویم میلادی دستگاه و یادآوری محلی را ارائه می‌کند.','Note: The Kotlin version uses Solar Hijri/lunar dates and religious occasions. Exact calendar conversion and occasion data are not yet ported; this screen currently provides the device Gregorian calendar and local reminders.','تنبيه: نسخة Kotlin تستخدم التقويمين الشمسي والهجري والمناسبات. لم يكتمل نقل التحويل الدقيق والمناسبات بعد؛ تعرض هذه الصفحة حالياً التقويم الميلادي وتذكيرات محلية.'),style:const TextStyle(fontSize:11,color:ZadAlMaadApp.muted))) ]));}}
+class CalendarScreen extends StatefulWidget {
+  const CalendarScreen({super.key, required this.lang});
+  final String lang;
+  @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+class _CalendarScreenState extends State<CalendarScreen> {
+  DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime selected = DateTime.now();
+  Map<String, String> reminders = {};
+  String key(DateTime d) => d.year.toString() + '-' + d.month.toString().padLeft(2, '0') + '-' + d.day.toString().padLeft(2, '0');
+  @override
+  void initState() { super.initState(); restore(); }
+  Future<void> restore() async {
+    final p = await SharedPreferences.getInstance();
+    try { reminders = Map<String, String>.from(jsonDecode(p.getString('calendar_reminders') ?? '{}')); } catch (_) {}
+    if (mounted) setState(() {});
+  }
+  Future<void> edit() async {
+    final c = TextEditingController(text: reminders[key(selected)] ?? '');
+    final value = await showDialog<String>(context: context, builder: (x) => AlertDialog(
+      title: const Text('یادآوری روزانه شما'),
+      content: TextField(controller: c, minLines: 3, maxLines: 5, decoration: const InputDecoration(hintText: 'برای این روز یادداشتی بنویسید...')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(x), child: const Text('انصراف')),
+        TextButton(onPressed: () => Navigator.pop(x, c.text.trim()), child: const Text('ذخیره')),
+      ],
+    ));
+    if (value != null) {
+      if (value.isEmpty) { reminders.remove(key(selected)); } else { reminders[key(selected)] = value; }
+      final p = await SharedPreferences.getInstance();
+      await p.setString('calendar_reminders', jsonEncode(reminders));
+      if (mounted) setState(() {});
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final first = DateTime(month.year, month.month, 1);
+    final days = DateTime(month.year, month.month + 1, 0).day;
+    final offset = (first.weekday + 1) % 7;
+    final weekCount = ((offset + days + 6) ~/ 7);
+    final calendarRows = <Widget>[];
+    for (var week = 0; week < weekCount; week++) {
+      final cells = <Widget>[];
+      for (var col = 0; col < 7; col++) {
+        final number = week * 7 + col - offset + 1;
+        if (number < 1 || number > days) {
+          cells.add(const Expanded(child: SizedBox(height: 48)));
+        } else {
+          final date = DateTime(month.year, month.month, number);
+          final active = key(date) == key(selected);
+          cells.add(Expanded(child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: InkWell(
+              onTap: () => setState(() => selected = date),
+              child: Container(
+                height: 48,
+                decoration: BoxDecoration(
+                  color: active ? const Color(0xffdeefff) : Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: active ? ZadAlMaadApp.blue : const Color(0xffe8edf3)),
+                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(number.toString(), style: TextStyle(fontWeight: active ? FontWeight.bold : FontWeight.normal)),
+                  if (reminders.containsKey(key(date))) const Icon(Icons.circle, size: 5, color: ZadAlMaadApp.gold),
+                ]),
+              ),
+            ),
+          )));
+        }
+      }
+      calendarRows.add(Row(children: cells));
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(widget.lang, 'تقویم و مناسبت‌ها', 'Calendar & occasions', 'التقويم والمناسبات'))),
+      body: ListView(padding: const EdgeInsets.all(14), children: [
+        Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(children: [
+          Row(children: [
+            IconButton(onPressed: () => setState(() => month = DateTime(month.year, month.month - 1)), icon: const Icon(Icons.chevron_right)),
+            Expanded(child: Text(month.year.toString() + '/' + month.month.toString().padLeft(2, '0'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
+            IconButton(onPressed: () => setState(() => month = DateTime(month.year, month.month + 1)), icon: const Icon(Icons.chevron_left)),
+          ]),
+          Row(children: ['ش','ی','د','س','چ','پ','ج'].map((v) => Expanded(child: Text(v, textAlign: TextAlign.center))).toList()),
+          ...calendarRows,
+        ]))),
+        Card(child: ListTile(
+          title: Text(key(selected)),
+          subtitle: Text(reminders[key(selected)] ?? tr(widget.lang, 'یادآوری ثبت نشده است.', 'No reminder saved.', 'لا يوجد تذكير.')),
+          trailing: IconButton(onPressed: edit, icon: const Icon(Icons.edit_calendar)),
+        )),
+        Padding(padding: const EdgeInsets.all(8), child: Text(
+          tr(widget.lang,
+            'توجه: نسخه Kotlin از تقویم هجری شمسی و قمری و مناسبت‌ها استفاده می‌کند. تبدیل دقیق تقویم و فهرست مناسبت‌ها هنوز در Flutter تکمیل نشده است؛ این صفحه فعلاً تقویم میلادی دستگاه و یادآوری محلی را ارائه می‌کند.',
+            'Note: The Kotlin version uses Solar Hijri/lunar dates and religious occasions. Exact calendar conversion and occasion data are not yet ported; this screen currently provides the device Gregorian calendar and local reminders.',
+            'تنبيه: نسخة Kotlin تستخدم التقويمين الشمسي والهجري والمناسبات. لم يكتمل نقل التحويل الدقيق والمناسبات بعد؛ تعرض هذه الصفحة حالياً التقويم الميلادي وتذكيرات محلية.'),
+          style: const TextStyle(fontSize: 11, color: ZadAlMaadApp.muted),
+        )),
+      ]),
+    );
+  }
+}
+
 class AssistantScreen extends StatelessWidget{const AssistantScreen({super.key,required this.lang});final String lang;@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(tr(lang,'دستیار هوشمند زادالمعاد','Zad Al-Maad Smart Assistant','مساعد زاد المعاد الذكي'))),body:ListView(padding:const EdgeInsets.all(18),children:[Center(child:Image.asset('assets/images/app_icon.png',width:100,height:100,errorBuilder:(_,__,___)=>const Icon(Icons.smart_toy,size:90))),const SizedBox(height:14),Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(children:[Text(tr(lang,'برای آرامش دل چه دعایی بخوانم؟','Which prayer can I read for peace of heart?','ما الدعاء الذي أقرؤه لطمأنينة القلب؟')),const SizedBox(height:12),const Text('﴿رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي﴾',textAlign:TextAlign.center,style:TextStyle(fontFamily:'Amiri',fontSize:24,color:ZadAlMaadApp.navy)),const SizedBox(height:10),Text(tr(lang,'پروردگارا! سینه‌ام را گشاده دار و کارم را برایم آسان گردان.','My Lord, expand my breast and make my task easy for me.','رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي.')),Text(tr(lang,'سوره طه، آیات ۲۵ و ۲۶ • نمونه پاسخ','Surah Taha, verses 25–26 • Sample answer','سورة طه، الآيتان ٢٥ و٢٦ • إجابة نموذجية'),style:const TextStyle(color:ZadAlMaadApp.blue,fontSize:11))]))),const SizedBox(height:12),Text(tr(lang,'پاسخ‌گویی خودکار در نسخه Kotlin نیز غیرفعال است و هنوز سرویس هوش مصنوعی به برنامه متصل نشده است.','Automated replies are disabled in the Kotlin version too; no AI service is connected yet.','الردود الآلية معطلة في نسخة Kotlin أيضاً؛ لم يتم ربط خدمة ذكاء اصطناعي بعد.'),style:const TextStyle(color:ZadAlMaadApp.muted)),...['تفسیر یک آیه','دعای آرامش','احکام نماز','معنای یک ذکر'].map((s)=>Card(child:ListTile(leading:const Icon(Icons.auto_awesome),title:Text(s))))]));}}
-class QuickAccessScreen extends StatelessWidget{const QuickAccessScreen({super.key,required this.lang});final String lang;@override Widget build(BuildContext context){final items=['قرآن کریم','نماز قضا','روزه قضا','ذکر هفته','صلوات‌شمار','زیارت عاشورا','دعای توسل','دعای کمیل','دعای ندبه','مفاتیح الجنان'];return Scaffold(appBar:AppBar(title:Text(tr(lang,'دسترسی سریع','Quick access','الوصول السريع'))),body:ListView(children:items.map((s)=>Card(child:ListTile(leading:const Icon(Icons.menu_book,color:ZadAlMaadApp.blue),title:Text(s),trailing:const Icon(Icons.chevron_left),onTap:()=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('محتوای کامل بخش «'+s+'» هنوز منتقل نشده است.'))))).toList()));}}
-class AboutScreen extends StatelessWidget{const AboutScreen({super.key,required this.lang});final String lang;@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(tr(lang,'درباره زادالمعاد','About Zad Al-Maad','عن زاد المعاد'))),body:ListView(padding:const EdgeInsets.all(16),children:[Center(child:Image.asset('assets/images/app_icon.png',width:112,height:112,errorBuilder:(_,__,___)=>const Icon(Icons.mosque,size:90))),const Text('زادالمعاد',textAlign:TextAlign.center,style:TextStyle(fontFamily:'Lalezar',fontSize:28,color:ZadAlMaadApp.navy)),Text(tr(lang,'همراه معنوی زندگی','Your spiritual companion','رفيقك الروحي'),textAlign:TextAlign.center),...['زادالمعاد با یک ایده ساده شکل گرفت: فراهم کردن همراهی معنوی و دسترسی آسان به محتوای ارزشمند دینی در زندگی روزمره.','هدف این بود که قرآن، دعاها، اذکار، مناسبت‌ها و راهنمای عبادات در محیطی منظم و خوش‌ساخت کنار یکدیگر قرار بگیرند.','این برنامه برای کوتاه‌تر کردن فاصله میان علاقه‌مندان به معارف اسلامی و منابع کاربردی و قابل استفاده طراحی شد.','سادگی در دسترسی، خوانایی متن‌ها و آرامش بصری از اصول مهم طراحی زادالمعاد بوده‌اند.','در مسیر ساخت، تلاش شد تجربه‌ای فراهم شود که هم برای استفاده روزانه مناسب باشد و هم مسیر رشد و یادگیری را آسان کند.','تقویم شمسی و قمری، آیه روز و ابزارهای یادآوری، برای پیوند دادن زمان روزمره با لحظه‌های معنوی در نظر گرفته شده‌اند.','پشت این تجربه، ماه‌ها تلاش شبانه‌روزی، آزمون، بازبینی و بهبود مستمر قرار دارد.','این مسیر چندماهه با پیگیری و کوشش سپهر جهانبخش پیش رفته تا ایده اولیه به محصولی قابل استفاده تبدیل شود.','زادالمعاد همچنان با نگاه به بازخورد کاربران و نیازهای واقعی آنان توسعه پیدا می‌کند.','امید ما این است که این برنامه همراهی کوچک اما ماندگار برای لحظه‌های تلاوت، دعا، یاد خدا و آرامش شما باشد.'].asMap().entries.map((e)=>Card(child:ListTile(leading:CircleAvatar(backgroundColor:const Color(0xffe7f6ff),child:Text((e.key+1).toString(),style:const TextStyle(color:ZadAlMaadApp.navy))),title:Text(e.value))))]));}}
+class QuickAccessScreen extends StatelessWidget {
+  const QuickAccessScreen({super.key, required this.lang});
+  final String lang;
+  @override
+  Widget build(BuildContext context) {
+    const items = ['قرآن کریم','نماز قضا','روزه قضا','ذکر هفته','صلوات‌شمار','زیارت عاشورا','دعای توسل','دعای کمیل','دعای ندبه','مفاتیح الجنان'];
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(lang, 'دسترسی سریع', 'Quick access', 'الوصول السريع'))),
+      body: ListView(children: [
+        for (final item in items)
+          Card(child: ListTile(
+            leading: const Icon(Icons.menu_book, color: ZadAlMaadApp.blue),
+            title: Text(item),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('محتوای کامل بخش «' + item + '» هنوز منتقل نشده است.'))),
+          )),
+      ]),
+    );
+  }
+}
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key, required this.lang});
+  final String lang;
+  @override
+  Widget build(BuildContext context) {
+    const story = [
+      'زادالمعاد با یک ایده ساده شکل گرفت: فراهم کردن همراهی معنوی و دسترسی آسان به محتوای ارزشمند دینی در زندگی روزمره.',
+      'هدف این بود که قرآن، دعاها، اذکار، مناسبت‌ها و راهنمای عبادات در محیطی منظم و خوش‌ساخت کنار یکدیگر قرار بگیرند.',
+      'این برنامه برای کوتاه‌تر کردن فاصله میان علاقه‌مندان به معارف اسلامی و منابع کاربردی و قابل استفاده طراحی شد.',
+      'سادگی در دسترسی، خوانایی متن‌ها و آرامش بصری از اصول مهم طراحی زادالمعاد بوده‌اند.',
+      'در مسیر ساخت، تلاش شد تجربه‌ای فراهم شود که هم برای استفاده روزانه مناسب باشد و هم مسیر رشد و یادگیری را آسان کند.',
+      'تقویم شمسی و قمری، آیه روز و ابزارهای یادآوری، برای پیوند دادن زمان روزمره با لحظه‌های معنوی در نظر گرفته شده‌اند.',
+      'پشت این تجربه، ماه‌ها تلاش شبانه‌روزی، آزمون، بازبینی و بهبود مستمر قرار دارد.',
+      'این مسیر چندماهه با پیگیری و کوشش سپهر جهانبخش پیش رفته تا ایده اولیه به محصولی قابل استفاده تبدیل شود.',
+      'زادالمعاد همچنان با نگاه به بازخورد کاربران و نیازهای واقعی آنان توسعه پیدا می‌کند.',
+      'امید ما این است که این برنامه همراهی کوچک اما ماندگار برای لحظه‌های تلاوت، دعا، یاد خدا و آرامش شما باشد.',
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(lang, 'درباره زادالمعاد', 'About Zad Al-Maad', 'عن زاد المعاد'))),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Center(child: Image.asset('assets/images/app_icon.png', width: 112, height: 112, errorBuilder: (_, __, ___) => const Icon(Icons.mosque, size: 90))),
+        const Text('زادالمعاد', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Lalezar', fontSize: 28, color: ZadAlMaadApp.navy)),
+        Text(tr(lang, 'همراه معنوی زندگی', 'Your spiritual companion', 'رفيقك الروحي'), textAlign: TextAlign.center),
+        const SizedBox(height: 12),
+        for (var i = 0; i < story.length; i++)
+          Card(child: ListTile(
+            leading: CircleAvatar(backgroundColor: const Color(0xffe7f6ff), child: Text((i + 1).toString(), style: const TextStyle(color: ZadAlMaadApp.navy))),
+            title: Text(story[i]),
+          )),
+      ]),
+    );
+  }
+}
 class ProfileScreen extends StatelessWidget{const ProfileScreen({super.key,required this.lang,required this.settings});final String lang;final VoidCallback settings;@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(tr(lang,'کاربری و تنظیمات','Profile & settings','الحساب والإعدادات'))),body:ListView(children:[ListTile(leading:const Icon(Icons.language),title:Text(tr(lang,'زبان برنامه','App language','لغة التطبيق')),onTap:settings),const ListTile(leading:Icon(Icons.info_outline),title:Text('ZadAlMaad • 0.2.20')),const ListTile(leading:Icon(Icons.person_outline),title:Text('طراحی و توسعه: سپهر جهانبخش'))]));}

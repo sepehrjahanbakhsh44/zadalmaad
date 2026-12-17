@@ -211,7 +211,7 @@ class _CategoryShortcuts extends StatelessWidget {
                     fontFamily: 'Sahel',
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
-                    color: selected ? Colors.white : navy,
+                    color: selected ? Colors.white : const Color(0xFF082071),
                   ),
                 ),
               ],

@@ -673,6 +673,7 @@ class MainActivity : Activity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             setBackgroundColor(canvas)
         }
+        val guideTargets = mutableListOf<Triple<View, String, String>>()
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(12), dp(18), dp(22))
@@ -3633,6 +3634,45 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "• Improvements and interface refinements in version $version",
             "• تحسينات وتعديلات الواجهة في الإصدار $version"
         )
+    }
+
+    private fun showFirstRunGuide(targets: List<Triple<View, String, String>>, scrollView: ScrollView) {
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (prefs.getBoolean("first_run_guide_completed", false) || targets.isEmpty()) return
+
+        var index = 0
+        fun finishGuide() {
+            prefs.edit().putBoolean("first_run_guide_completed", true).apply()
+        }
+        fun showStep() {
+            if (index >= targets.size) {
+                finishGuide()
+                return
+            }
+            val (target, heading, description) = targets[index]
+            scrollView.post {
+                scrollView.smoothScrollTo(0, target.top)
+                target.animate().scaleX(1.06f).scaleY(1.06f).setDuration(180).start()
+            }
+            val isLast = index == targets.lastIndex
+            AlertDialog.Builder(this)
+                .setTitle(heading)
+                .setMessage(description)
+                .setNegativeButton(tr("رد کردن", "Skip", "تخطي")) { _, _ ->
+                    finishGuide()
+                }
+                .setPositiveButton(
+                    if (isLast) tr("پایان راهنما", "Finish guide", "إنهاء الدليل")
+                    else tr("بعدی", "Next", "التالي")
+                ) { _, _ ->
+                    target.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                    index++
+                    showStep()
+                }
+                .setOnCancelListener { finishGuide() }
+                .show()
+        }
+        showStep()
     }
 
     private fun showReleaseNotes(onDismiss: () -> Unit = {}) {

@@ -24,7 +24,7 @@ on:
       - version-0.2.16-game-coming-soon
       - version-0.2.17-release
       - version-0.2.18-complete-quran-game
-      - version-0.2.20-kotlin
+      - version-0.2.19-kotlin
       - version-0.2.20-kotlin
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right

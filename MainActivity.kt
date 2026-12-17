@@ -659,6 +659,37 @@ class MainActivity : Activity() {
         }, 650)
     }
 
+    private fun showFirstRunGuide(targets: List<Triple<View, String, String>>) {
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (prefs.getBoolean("first_run_guide_completed", false) || targets.isEmpty()) return
+        var index = 0
+        fun showStep() {
+            if (index >= targets.size) {
+                prefs.edit().putBoolean("first_run_guide_completed", true).apply()
+                targets.forEach { it.first.animate().scaleX(1f).scaleY(1f).setDuration(120).start() }
+                return
+            }
+            val target = targets[index]
+            target.first.animate().scaleX(1.07f).scaleY(1.07f).setDuration(220).start()
+            AlertDialog.Builder(this)
+                .setTitle("✦  " + target.second)
+                .setMessage(target.third + "\n\n" + persianDigits((index + 1).toString() + " از " + targets.size.toString()))
+                .setPositiveButton(if (index == targets.lastIndex) tr("پایان راهنما", "Finish guide", "إنهاء الدليل") else tr("بعدی", "Next", "التالي")) { _, _ ->
+                    target.first.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                    index++; showStep()
+                }
+                .setNegativeButton(tr("رد کردن", "Skip", "تخطي")) { _, _ ->
+                    targets.forEach { it.first.animate().scaleX(1f).scaleY(1f).setDuration(120).start() }
+                    prefs.edit().putBoolean("first_run_guide_completed", true).apply()
+                }
+                .setOnCancelListener {
+                    targets.forEach { it.first.animate().scaleX(1f).scaleY(1f).setDuration(120).start() }
+                    prefs.edit().putBoolean("first_run_guide_completed", true).apply()
+                }.show()
+        }
+        showStep()
+    }
+
     private fun showHome() {
         window.statusBarColor = navy
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -678,6 +709,7 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(12), dp(18), dp(22))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
+        val guideTargets = mutableListOf<Triple<View, String, String>>()
 
         // Premium blue identity header
         val header = LinearLayout(this).apply {
@@ -735,6 +767,10 @@ class MainActivity : Activity() {
         ))
 
         page.addView(header, match())
+        guideTargets.add(Triple(header, tr("سربرگ و تنظیمات سریع", "Header & quick preferences", "رأس الصفحة والإعدادات السريعة"),
+            tr("نام زادالمعاد در این بخش دیده می‌شود. از آیکون کره زمین برای تغییر زبان و از آیکون خورشید/ماه برای جابه‌جایی بین حالت روشن و تاریک استفاده کنید.",
+               "This area shows the app identity. Use the globe to change language and the sun/moon control to switch between light and dark appearance.",
+               "يظهر هنا اسم التطبيق؛ استخدم رمز الكرة الأرضية لتغيير اللغة ورمز الشمس/القمر للتبديل بين المظهرين الفاتح والداكن.")))
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
 
@@ -816,6 +852,10 @@ class MainActivity : Activity() {
             bottomMargin = dp(18)
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
+        guideTargets.add(Triple(featured, tr("آیه امروز", "Verse of the day", "آية اليوم"),
+            tr("هر روز یک آیه منتخب همراه با متن و ترجمه در این کارت نمایش داده می‌شود؛ آن را بخوانید و از این بخش برای یک یادآوری قرآنی روزانه استفاده کنید.",
+               "A selected daily verse appears here with its translation, offering a short Quranic reflection for the day.",
+               "تظهر هنا آية مختارة يومياً مع ترجمتها لتكون وقفة قرآنية قصيرة خلال يومك.")))
 
         val reminder = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -836,6 +876,10 @@ class MainActivity : Activity() {
         reminder.addView(assistantCopy, LinearLayout.LayoutParams(0, -2, 1f))
         reminder.addView(label("‹", 25f, blue, true), LinearLayout.LayoutParams(dp(24), -2))
         page.addView(reminder, match().apply { bottomMargin = dp(18) })
+        guideTargets.add(Triple(reminder, tr("دستیار هوشمند کیهان", "Kihaan smart assistant", "كيهان المساعد الذكي"),
+            tr("برای پرسش درباره قرآن، تفسیر، احکام و معارف اسلامی وارد گفت‌وگو شوید؛ پرسشتان را در کادر پیام بنویسید و پاسخ را دریافت کنید.",
+               "Open a conversation to ask about the Quran, tafsir, Islamic rulings and teachings; type your question in the message field.",
+               "افتح المحادثة لطرح أسئلتك حول القرآن والتفسير والأحكام والمعارف الإسلامية.")))
 
         page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
@@ -903,6 +947,15 @@ class MainActivity : Activity() {
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     setPadding(dp(4), dp(8), dp(4), dp(8))
                 }, LinearLayout.LayoutParams(-1, -1))
+                val guideCopy = when (tileIndex) {
+                    0 -> tr("متن قرآن کریم را مطالعه کنید، سوره‌ها و آیات را پیدا کنید و از ابزارهای جست‌وجو و مرور قرآن بهره ببرید.", "Read the Holy Quran, browse surahs and verses, and use the available Quran navigation and search tools.", "اقرأ القرآن الكريم وتصفح السور والآيات واستفد من أدوات البحث والتنقل.")
+                    1 -> tr("داستان‌های قرآنی را مرور کنید و با روایت‌ها و آموزه‌های برگرفته از آیات آشنا شوید.", "Explore Quranic stories and discover lessons and narratives drawn from the verses.", "تعرّف على القصص القرآني وما تحمله من دروس ومعانٍ.")
+                    2 -> tr("مجموعه ادعیه، مناجات و زیارات را باز کنید و متن‌های موردنیازتان را مطالعه کنید.", "Browse prayers, supplications and ziyarat texts in one organized collection.", "تصفح مجموعة الأدعية والمناجاة والزيارات واقرأ نصوصها.")
+                    3 -> tr("فصل‌های احکام و عبادات را جست‌وجو کنید و با لمس هر عنوان، توضیحات آن را بخوانید.", "Search the rulings and worship guide, then open any topic to read its explanation.", "ابحث في أبواب الأحكام والعبادات واضغط على الموضوع لقراءة شرحه.")
+                    4 -> tr("تاریخ‌ها و مناسبت‌های تقویم را ببینید و از رویدادهای مهم روزهای پیش رو آگاه شوید.", "Check calendar dates and religious occasions to keep track of important upcoming days.", "تابع التواريخ والمناسبات الدينية والأيام المهمة القادمة.")
+                    else -> tr("ذکر دلخواهتان را انتخاب کنید، شمارش را با هر بار لمس افزایش دهید و ذکرهای شخصی خود را به فهرست اضافه کنید.", "Choose a remembrance, count each repetition with a tap, and add your own phrases to the collection.", "اختر الذكر وعدّ تكراراته بلمسة، وأضف أذكارك الخاصة إلى قائمتك.")
+                }
+                guideTargets.add(Triple(card, tile.title, guideCopy))
                 val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
                     marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
                 }
@@ -924,6 +977,10 @@ class MainActivity : Activity() {
         // Shared blue-and-white navigation dock with a clear selected state.
         val navFrame = createBottomNavigation("home")
         root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(92)).apply { marginStart = dp(16); marginEnd = dp(16) })
+        guideTargets.add(Triple(navFrame, tr("نوار ناوبری پایین صفحه", "Bottom navigation", "شريط التنقل السفلي"),
+            tr("از خانه به صفحه اصلی برگردید و با گزینه‌های بازی، تقویم، درباره ما و تنظیمات بین بخش‌های اصلی برنامه جابه‌جا شوید.",
+               "Use Home to return to the main screen, or open Games, Calendar, About and Settings from this navigation bar.",
+               "استخدم الرئيسية للعودة إلى الصفحة الأولى، أو انتقل إلى الألعاب والتقويم ومن نحن والإعدادات.")))
         // Reveal the home screen with a restrained, staggered entrance.
         // The small upward motion and fade create depth without slowing navigation.
         for (index in 0 until page.childCount) {
@@ -935,6 +992,7 @@ class MainActivity : Activity() {
         navFrame.alpha = 0f
         navFrame.translationY = dp(8).toFloat()
         setContentView(root)
+        root.postDelayed({ showFirstRunGuide(guideTargets) }, 650)
         for (index in 0 until page.childCount) {
             page.getChildAt(index).animate()
                 .alpha(1f)

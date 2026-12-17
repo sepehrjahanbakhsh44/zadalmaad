@@ -3268,6 +3268,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.19" -> tr(
+            "• افزودن راهنمای تعاملی اولین اجرا با معرفی مرحله‌به‌مرحله بخش‌ها و امکانات اصلی برنامه.",
+            "• Added a first-launch interactive tour introducing the app's main sections and features step by step.",
+            "• إضافة جولة تفاعلية عند التشغيل الأول للتعريف بأقسام التطبيق وميزاته خطوة بخطوة."
+        )
         "0.2.16" -> tr(
             "• حذف کامل صفحه و موتور بازی Godot از برنامه؛ با لمس آیکون بازی پیام «صفحه در حال تکمیل» نمایش داده می‌شود.",
             "• Removed the Godot game screen and engine from the app; tapping the Games icon now shows “This page is under development.”",

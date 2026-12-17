@@ -48,115 +48,344 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 173,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF051C70), Color(0xFF0841BE), Color(0xFF1068DD)],
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(72),
-          bottomRight: Radius.circular(72),
-        ),
-      ),
-      child: Column(
-        children: [
-          SizedBox(
-            height: 106,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'زادالمعاد',
-                      style: TextStyle(
-                        fontFamily: 'Lalezar',
-                        fontSize: 29,
-                        height: 1.35,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      'همراه معنوی زندگی',
-                      style: TextStyle(
-                        fontFamily: 'Sahel',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFFECF5FF),
-                      ),
-                    ),
+    return SizedBox(
+      height: 205,
+      child: ClipPath(
+        clipper: _HeaderShapeClipper(),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF031746),
+                    Color(0xFF07377F),
+                    Color(0xFF06245D),
                   ],
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: _HeaderAction(
-                    symbol: '◎',
-                    description: 'تنظیمات و زبان',
-                    onTap: () => _showNotMigrated(context, 'تنظیمات و زبان'),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _HeaderAction(
-                    symbol: '⌕',
-                    description: 'جستجو',
-                    onTap: () => _showNotMigrated(context, 'جستجو'),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            const CustomPaint(painter: _HeaderOrnamentPainter()),
+            Positioned.fill(
+              child: CustomPaint(painter: _HeaderGoldFramePainter()),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 18, 14, 30),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 88),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'زادالمعاد',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Lalezar',
+                                  fontSize: 29,
+                                  height: 1.35,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: 1),
+                              Text(
+                                'همراه معنوی زندگی',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Sahel',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFFF4F6FF),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: _HeaderSettingsAction(
+                            onTap: () => _showNotMigrated(context, 'تنظیمات'),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: _HeaderSearchAction(
+                            onTap: () => _showNotMigrated(context, 'جستجو'),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 55),
+                            child: _HeaderLanguageAction(
+                              onTap: () => _showNotMigrated(context, 'انتخاب زبان'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({
-    required this.symbol,
-    required this.description,
-    required this.onTap,
-  });
+class _HeaderSettingsAction extends StatelessWidget {
+  const _HeaderSettingsAction({required this.onTap});
+  final VoidCallback onTap;
 
-  final String symbol;
-  final String description;
+  @override
+  Widget build(BuildContext context) => _HeaderCircleAction(
+        description: 'تنظیمات',
+        onTap: onTap,
+        child: const Icon(Icons.settings, color: Colors.white, size: 29),
+      );
+}
+
+class _HeaderSearchAction extends StatelessWidget {
+  const _HeaderSearchAction({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _HeaderCircleAction(
+        description: 'جستجو',
+        onTap: onTap,
+        child: const Icon(Icons.search, color: Colors.white, size: 34),
+      );
+}
+
+class _HeaderLanguageAction extends StatelessWidget {
+  const _HeaderLanguageAction({required this.onTap});
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: description,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(40),
-        child: Container(
-          width: 42,
-          height: 42,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0x23FFFFFF),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0x78A0CDFF)),
-          ),
-          child: Text(
-            symbol,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 25,
-              height: 1,
+      label: 'انتخاب زبان',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(32),
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: const Color(0x18000000),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: const Color(0xFFE5C77A), width: 2),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'فا',
+                  style: TextStyle(
+                    fontFamily: 'Sahel',
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                SizedBox(width: 5),
+                Icon(Icons.arrow_drop_down, color: Colors.white, size: 25),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _HeaderCircleAction extends StatelessWidget {
+  const _HeaderCircleAction({
+    required this.description,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String description;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: description,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 54,
+            height: 54,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0x19000000),
+              border: Border.all(color: const Color(0xFFE5C77A), width: 2),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderShapeClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height - 30)
+      ..quadraticBezierTo(
+        size.width * 0.72,
+        size.height + 5,
+        size.width * 0.5,
+        size.height - 2,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.28,
+        size.height + 5,
+        0,
+        size.height - 30,
+      )
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _HeaderGoldFramePainter extends CustomPainter {
+  const _HeaderGoldFramePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final frame = Path()
+      ..moveTo(0, size.height - 30)
+      ..quadraticBezierTo(
+        size.width * 0.28,
+        size.height + 5,
+        size.width * 0.5,
+        size.height - 2,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.72,
+        size.height + 5,
+        size.width,
+        size.height - 30,
+      );
+    final gold = Paint()
+      ..color = const Color(0xFFE5C16E)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(frame, gold);
+
+    final highlight = Paint()
+      ..color = const Color(0xFFFFE7A4)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    canvas.drawPath(frame.shift(const Offset(0, -4)), highlight);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _HeaderOrnamentPainter extends CustomPainter {
+  const _HeaderOrnamentPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = const Color(0x66D8C18A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15;
+
+    void drawCorner(double cx, double cy, double direction) {
+      canvas.save();
+      canvas.translate(cx, cy);
+      canvas.scale(direction, 1);
+      for (var ring = 0; ring < 5; ring++) {
+        final radius = 24.0 + ring * 13;
+        canvas.drawCircle(Offset.zero, radius, line);
+        final path = Path();
+        for (var i = 0; i < 8; i++) {
+          final angle = (i * 3.141592653589793 / 4);
+          final point = Offset(
+            radius * 0.72 * _cos(angle),
+            radius * 0.72 * _sin(angle),
+          );
+          if (i == 0) {
+            path.moveTo(point.dx, point.dy);
+          } else {
+            path.lineTo(point.dx, point.dy);
+          }
+        }
+        path.close();
+        canvas.drawPath(path, line);
+      }
+      canvas.restore();
+    }
+
+    drawCorner(5, 8, 1);
+    drawCorner(size.width - 5, 8, -1);
+
+    final centerGlow = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0x332D80D8), Color(0x000D3D88)],
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(0, 0),
+          radius: size.width * 0.42,
+        ).shift(Offset(size.width * 0.5, size.height * 0.25)),
+      );
+    canvas.drawRect(Offset.zero & size, centerGlow);
+  }
+
+  double _cos(double value) => _trig(value, true);
+  double _sin(double value) => _trig(value, false);
+
+  double _trig(double value, bool cosine) {
+    return cosine ? _cosApprox(value) : _sinApprox(value);
+  }
+
+  double _cosApprox(double value) {
+    // A compact polynomial approximation is sufficient for the ornament geometry.
+    final x = value;
+    return 1 - (x * x / 2) + (x * x * x * x / 24);
+  }
+
+  double _sinApprox(double value) {
+    final x = value;
+    return x - (x * x * x / 6) + (x * x * x * x * x / 120);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _CategoryShortcuts extends StatelessWidget {

@@ -8,7 +8,7 @@ class ZadAlMaadApp extends StatelessWidget {
   static const Color navy = Color(0xFF093070);
   static const Color blue = Color(0xFF1167CF);
   static const Color blueLight = Color(0xFFE7F6FF);
-  static const Color gold = Color(0xFF CDA44F);
+  static const Color gold = Color(0xFFCDA44F);
   static const Color ink = Color(0xFF223143);
   static const Color muted = Color(0xFF748494);
   static const Color pageBackground = Color(0xFFF4FAFD);

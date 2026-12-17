@@ -22,7 +22,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/
-    - assets/images/app_icon.jpg
+    - assets/images/app_icon.png
     - assets/images/assistant_robot.xml
   fonts:
     - family: Lalezar
@@ -39,6 +39,6 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  image_path: assets/images/app_icon.jpg
+  image_path: assets/images/app_icon.png
   adaptive_icon_background: "#082785"
-  adaptive_icon_foreground: assets/images/app_icon.jpg
+  adaptive_icon_foreground: assets/images/app_icon.png

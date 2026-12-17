@@ -55,9 +55,9 @@ jobs:
           test -s assets/fonts/Sahel-Regular.ttf
           test -s assets/fonts/Amiri-Regular.ttf
           mkdir -p assets/images
-          curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/flutter-migration/app_icon.jpg" -o assets/images/app_icon.jpg
+          curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/flutter-migration/file_0000000021188210bb771a06aba55f0e.png" -o assets/images/app_icon.png
           curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/flutter-migration/assistant_robot.xml" -o assets/images/assistant_robot.xml
-          test -s assets/images/app_icon.jpg
+          test -s assets/images/app_icon.png
           test -s assets/images/assistant_robot.xml
 
       - name: Resolve dependencies

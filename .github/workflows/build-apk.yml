@@ -323,7 +323,7 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100134
+                  versionCode = 100135
                   versionName = "0.2.34"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
@@ -333,7 +333,7 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100134' app/build.gradle.kts
+          grep -q 'versionCode = 100135' app/build.gradle.kts
           grep -q 'versionName = "0.2.34"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android

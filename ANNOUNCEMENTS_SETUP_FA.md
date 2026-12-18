@@ -55,6 +55,7 @@ npx wrangler secret put ADMIN_API_TOKEN
 - `GET /health`: بررسی زنده‌بودن Worker.
 - `GET /announcements`: دریافت فهرست عمومی اعلان‌ها.
 - `POST /admin/assist`: پیشنهاد ویرایش متن و تحلیل تصویر با هوش مصنوعی.
+- `POST /admin/image-edit`: ویرایش تصویر انتخاب‌شده با مدل GPT Image و بازگرداندن پیش‌نمایش برای تأیید مدیر.
 - `POST /admin/publish`: ثبت یا به‌روزرسانی اعلان و تصویر در GitHub.
 - `POST /admin/delete`: حذف اعلان از فهرست.
 

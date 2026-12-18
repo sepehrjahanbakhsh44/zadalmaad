@@ -1,0 +1,10 @@
+name = "zadalmaad-announcements"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+[vars]
+GITHUB_OWNER = "sepehrjahanbakhsh44"
+GITHUB_REPO = "zadalmaad"
+GITHUB_BRANCH = "main"
+GITHUB_ANNOUNCEMENTS_PATH = "announcements.json"
+OPENAI_MODEL = "gpt-4.1-mini"

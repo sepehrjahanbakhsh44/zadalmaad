@@ -1144,16 +1144,25 @@ class MainActivity : Activity() {
                     canvas.drawLine(32f, 29f, 32f, 44f, paint)
                 }
                 "settings" -> {
+                    // Classic eight-tooth cog: a continuous gear silhouette with a clear central hub.
+                    val gear = Path()
                     for (i in 0 until 8) {
-                        val angle = Math.PI * i / 4.0
-                        val x1 = 32f + (18.0 * kotlin.math.cos(angle)).toFloat()
-                        val y1 = 32f + (18.0 * kotlin.math.sin(angle)).toFloat()
-                        val x2 = 32f + (25.0 * kotlin.math.cos(angle)).toFloat()
-                        val y2 = 32f + (25.0 * kotlin.math.sin(angle)).toFloat()
-                        canvas.drawLine(x1, y1, x2, y2, paint)
+                        val center = Math.PI * i / 4.0
+                        val points = listOf(
+                            Pair(center - 0.22, 18.5),
+                            Pair(center - 0.22, 25.0),
+                            Pair(center + 0.22, 25.0),
+                            Pair(center + 0.22, 18.5)
+                        )
+                        for ((angle, radius) in points) {
+                            val x = 32f + (radius * kotlin.math.cos(angle)).toFloat()
+                            val y = 32f + (radius * kotlin.math.sin(angle)).toFloat()
+                            if (gear.isEmpty) gear.moveTo(x, y) else gear.lineTo(x, y)
+                        }
                     }
-                    canvas.drawCircle(32f, 32f, 17f, paint)
-                    canvas.drawCircle(32f, 32f, 6f, paint)
+                    gear.close()
+                    canvas.drawPath(gear, paint)
+                    canvas.drawCircle(32f, 32f, 9.5f, paint)
                 }
                 "game" -> {
                     val path = Path().apply {

@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T20:15:43.378Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
   "announcements": [
     {
       "id": "game-construction-notice",
       "title": "⚠️ اطلاعیه",
       "body": "صفحه بازی در حال تکمیل میباشد. به زودی بهره برداری خواهد شد.",
       "published": false
+    },
+    {
+      "id": "calendar-disruption-notice",
+      "title": "⚠️ اطلاعیه",
+      "body": "احتمال اختلال در قسمت تقویم وجود دارد. این اشکال تا ۲۹ آذر رفع خواهد شد.",
+      "published": true
     }
   ]
 }

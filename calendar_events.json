@@ -444,5 +444,9 @@
         }
       ]
     }
+  },
+  "yearSources": {
+    "1405": "https://www.time.ir/event-year",
+    "1406": "https://kargozin.com/wp-content/uploads/2026/11/تقویم-رسمی-سال-1406-هجری-شمسی.pdf"
   }
 }

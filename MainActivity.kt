@@ -4478,9 +4478,34 @@ private object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
         }
+        // Center the day glyph on the badge and enlarge it by approximately 3 px.
+        numberPaint.textSize += 3f
         val metrics = numberPaint.fontMetrics
         val baseline = 48f - (metrics.ascent + metrics.descent) / 2f
         iconCanvas.drawText(solarDay, 48f, baseline, numberPaint)
+
+        // Full-colour notification large icon: a restrained blue rim around
+        // the slightly smaller white disk, with the day centered in blue.
+        val largeIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        val largeIconCanvas = android.graphics.Canvas(largeIconBitmap)
+        val blueCirclePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.rgb(17, 103, 207)
+            style = android.graphics.Paint.Style.FILL
+        }
+        val whiteCirclePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            style = android.graphics.Paint.Style.FILL
+        }
+        largeIconCanvas.drawCircle(48f, 48f, 45f, blueCirclePaint)
+        largeIconCanvas.drawCircle(48f, 48f, 40f, whiteCirclePaint)
+        val largeNumberPaint = android.graphics.Paint(numberPaint).apply {
+            color = android.graphics.Color.rgb(17, 72, 145)
+            xfermode = null
+            textSize = numberPaint.textSize
+        }
+        val largeMetrics = largeNumberPaint.fontMetrics
+        val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
+        largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))

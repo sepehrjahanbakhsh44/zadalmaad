@@ -135,8 +135,12 @@ async function assist(env, input) {
     "Draft body: " + body
   ].join("\n\n");
   const content = [{ type: "input_text", text: prompt }];
-  const imageDataUrl = clean(input.imageDataUrl, 5_600_000);
-  if (imageDataUrl.startsWith("data:image/")) content.push({ type: "input_image", image_url: imageDataUrl });
+  const rawImageDataUrl = typeof input.imageDataUrl === "string" ? input.imageDataUrl.trim() : "";
+  if (rawImageDataUrl.length > 5_600_000) return response({ error: "حجم تصویر بیش از حد مجاز است." }, 413);
+  if (rawImageDataUrl && !/^data:image\/(jpeg|png|webp);base64,/i.test(rawImageDataUrl)) {
+    return response({ error: "فرمت تصویر باید JPG، PNG یا WebP باشد." }, 400);
+  }
+  if (rawImageDataUrl) content.push({ type: "input_image", image_url: rawImageDataUrl });
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {

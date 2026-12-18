@@ -4446,18 +4446,37 @@ private object CalendarDateNotification {
         // Keep the original white disk radius; enlarge the day number instead.
         iconCanvas.drawCircle(48f, 48f, 42f, circlePaint)
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.TRANSPARENT
             style = android.graphics.Paint.Style.FILL
-            typeface = try { android.graphics.Typeface.createFromAsset(context.assets, "fonts/BYekanPlus-Bold.ttf") } catch (_: Exception) { android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD) }
-            // The bundled BYekan subset may not contain Persian numeral glyphs.
-            // Fall back when the day string cannot be rendered, so the badge
-            // never becomes an empty white circle.
-            if (android.os.Build.VERSION.SDK_INT >= 23 && !this.hasGlyph(solarDay)) {
-                typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            val fallbackTypeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            val byekanTypeface = try {
+                android.graphics.Typeface.createFromAsset(context.assets, "fonts/BYekanPlus-Bold.ttf")
+            } catch (_: Exception) {
+                null
             }
+            // Paint.hasGlyph is available from API 23. On older Android versions,
+            // prefer the known-complete system font rather than risk missing digits.
+            typeface = if (android.os.Build.VERSION.SDK_INT >= 23 && byekanTypeface != null) byekanTypeface else fallbackTypeface
+            if (android.os.Build.VERSION.SDK_INT >= 23 && !hasGlyph(solarDay)) typeface = fallbackTypeface
             textAlign = android.graphics.Paint.Align.CENTER
             textSize = if (solarDay.length >= 2) 60f else 62f
-            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+            // Fit both width and font metrics inside the 84 px white disk.
+            // This prevents BYekan's different proportions from clipping or
+            // shrinking the date unpredictably on the badge.
+            val maxTextExtent = 70f
+            val measuredWidth = measureText(solarDay)
+            val metrics = fontMetrics
+            val measuredHeight = metrics.descent - metrics.ascent
+            if (measuredWidth <= 0f || measuredHeight <= 0f) {
+                typeface = fallbackTypeface
+                textSize = if (solarDay.length >= 2) 60f else 62f
+            }
+            val width = measureText(solarDay).coerceAtLeast(1f)
+            val height = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)
+            textSize *= minOf(1f, maxTextExtent / width, maxTextExtent / height)
+            // The number is a transparent knockout in Android's monochrome
+            // small-icon mask, not white text on a white disk.
+            color = android.graphics.Color.WHITE
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
         }
         val metrics = numberPaint.fontMetrics
         val baseline = 48f - (metrics.ascent + metrics.descent) / 2f

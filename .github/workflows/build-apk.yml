@@ -25,7 +25,7 @@ on:
       - version-0.2.17-release
       - version-0.2.18-complete-quran-game
       - version-0.2.21-remove-nav-whitespace
-      - version-0.2.22-animated-navigation
+      - version-0.2.23-animated-navigation
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text
@@ -308,8 +308,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100122
-                  versionName = "0.2.22"
+                  versionCode = 100123
+                  versionName = "0.2.23"
               }
           }
 
@@ -317,8 +317,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100122' app/build.gradle.kts
-          grep -q 'versionName = "0.2.22"' app/build.gradle.kts
+          grep -q 'versionCode = 100123' app/build.gradle.kts
+          grep -q 'versionName = "0.2.23"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -326,13 +326,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.22.apk
-          test -s release/ZadAlmaad-v0.2.22.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.23.apk
+          test -s release/ZadAlmaad-v0.2.23.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.22-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.22.apk
+          name: ZadAlmaad-v0.2.23-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.23.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

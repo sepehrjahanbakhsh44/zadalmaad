@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
 private fun SetupHome() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("setup_state", Context.MODE_PRIVATE) }
-    var projectId by remember { mutableStateOf(prefs.getString("project_id", "") ?: "") }
+    var workerUrl by remember { mutableStateOf(prefs.getString("worker_url", "") ?: "") }
     var networkStatus by remember { mutableStateOf(checkNetwork(context)) }
     var expandedStep by remember { mutableIntStateOf(0) }
 
@@ -56,7 +56,7 @@ private fun SetupHome() {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("راه‌انداز زادالمعاد", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimary)
-                    Text("مرکز راه‌اندازی اعلان‌های آنلاین و اتصال برنامه‌ها", color = MaterialTheme.colorScheme.onPrimary)
+                    Text("مرکز راه‌اندازی سامانه اعلان GitHub و اتصال برنامه‌ها", color = MaterialTheme.colorScheme.onPrimary)
                     Text("نسخه ۱٫۰ • ابزار راهنمای نصب و پیکربندی", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
                 }
             }
@@ -73,36 +73,38 @@ private fun SetupHome() {
 
             Card {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("پروژه Firebase", style = MaterialTheme.typography.titleMedium)
-                    Text("شناسه پروژه پس از ساخت در Firebase در این قسمت ذخیره می‌شود.")
+                    Text("اتصال سامانه اعلان", style = MaterialTheme.typography.titleMedium)
+                    Text("نشانی عمومی Cloudflare Worker را پس از استقرار وارد و ذخیره کنید. رمز مدیر را فقط در اپ مدیریت وارد کنید.")
                     OutlinedTextField(
-                        value = projectId,
-                        onValueChange = { projectId = it },
+                        value = workerUrl,
+                        onValueChange = { workerUrl = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Project ID") },
+                        label = { Text("Worker URL") },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
                     )
                     Button(
-                        onClick = { prefs.edit().putString("project_id", projectId.trim()).apply() },
-                        enabled = projectId.isBlank() || projectId.trim().matches(Regex("[a-z0-9-]{6,30}")),
+                        onClick = { prefs.edit().putString("worker_url", workerUrl.trim().trimEnd('/')).apply() },
+                        enabled = workerUrl.isBlank() || workerUrl.trim().startsWith("https://"),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("ذخیره شناسه پروژه") }
-                    OutlinedButton(onClick = { openUrl(context, "https://console.firebase.google.com/") }, modifier = Modifier.fillMaxWidth()) {
-                        Text("باز کردن Firebase Console")
+                    ) { Text("ذخیره نشانی Worker") }
+                    OutlinedButton(onClick = { openUrl(context, "https://dash.cloudflare.com/") }, modifier = Modifier.fillMaxWidth()) {
+                        Text("باز کردن Cloudflare")
                     }
-                    Text("توجه: این برنامه دسترسی حساب Google را دور نمی‌زند. ساخت پروژه باید با تأیید خود صاحب حساب انجام شود.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { openUrl(context, "https://github.com/sepehrjahanbakhsh44/zadalmaad") }, modifier = Modifier.fillMaxWidth()) {
+                        Text("باز کردن مخزن GitHub")
+                    }
                 }
             }
 
             Text("مراحل راه‌اندازی", style = MaterialTheme.typography.titleLarge)
-            SetupStep(1, "ساخت پروژه Firebase", "وارد حساب Google شو، پروژه‌ای با نام ZadAlMaad بساز و شناسه Project ID را در بخش بالا ذخیره کن.", expandedStep == 1, { expandedStep = if (expandedStep == 1) 0 else 1 }) {
-                Button(onClick = { openUrl(context, "https://console.firebase.google.com/") }, modifier = Modifier.fillMaxWidth()) { Text("رفتن به Firebase") }
+            SetupStep(1, "استقرار سرویس اعلان", "Worker پروژه را در Cloudflare مستقر کنید و نشانی HTTPS آن را در بخش بالا ذخیره کنید.", expandedStep == 1, { expandedStep = if (expandedStep == 1) 0 else 1 }) {
+                Button(onClick = { openUrl(context, "https://dash.cloudflare.com/") }, modifier = Modifier.fillMaxWidth()) { Text("ورود به Cloudflare") }
             }
-            SetupStep(2, "ثبت اپلیکیشن اصلی", "در تنظیمات پروژه، اپ Android با شناسه زیر ثبت می‌شود: $MAIN_PACKAGE", expandedStep == 2, { expandedStep = if (expandedStep == 2) 0 else 2 })
-            SetupStep(3, "ثبت اپ مدیریت اعلان‌ها", "اپ دوم را با شناسه زیر ثبت می‌کنیم: $ADMIN_PACKAGE", expandedStep == 3, { expandedStep = if (expandedStep == 3) 0 else 3 })
-            SetupStep(4, "فعال‌سازی سرویس‌ها", "ورود مدیر، پایگاه داده Firestore، فضای ذخیره تصاویر Storage و ارسال اعلان با Firebase Cloud Messaging تنظیم می‌شوند.", expandedStep == 4, { expandedStep = if (expandedStep == 4) 0 else 4 })
-            SetupStep(5, "آزمایش و آماده‌سازی", "پس از اتصال تنظیمات Firebase و ساخت نسخه‌ها، ارسال و دریافت اعلان آزمایشی بررسی می‌شود.", expandedStep == 5, { expandedStep = if (expandedStep == 5) 0 else 5 })
+            SetupStep(2, "تنظیم کلیدهای امن", "در بخش Variables and Secrets مربوط به Worker، سه Secret با نام‌های GITHUB_TOKEN، OPENAI_API_KEY و ADMIN_API_TOKEN ثبت می‌شوند. این مقادیر را در مخزن یا APK قرار ندهید.", expandedStep == 2, { expandedStep = if (expandedStep == 2) 0 else 2 })
+            SetupStep(3, "اتصال اپ مدیریت", "اپ مدیریت را باز کنید، نشانی Worker و رمز ADMIN_API_TOKEN را وارد و اتصال را ذخیره کنید.", expandedStep == 3, { expandedStep = if (expandedStep == 3) 0 else 3 })
+            SetupStep(4, "انتشار و دریافت اعلان", "مدیر اعلان را با متن و تصویر آماده می‌کند، پیشنهاد هوش مصنوعی را بازبینی و منتشر می‌کند. اپ اصلی هنگام بازشدن فایل اعلان‌ها را از GitHub می‌خواند.", expandedStep == 4, { expandedStep = if (expandedStep == 4) 0 else 4 })
+            SetupStep(5, "آزمایش و آماده‌سازی", "نشانی Worker را با مسیر /health بررسی کنید؛ سپس یک اعلان آزمایشی منتشر و نمایش آن را پس از بازکردن اپ اصلی بررسی کنید. این معماری پوش ندارد.", expandedStep == 5, { expandedStep = if (expandedStep == 5) 0 else 5 })
 
             Card {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -112,7 +114,7 @@ private fun SetupHome() {
                     Text("شناسه این برنامه: ir.sepehr.zadalmaad.setup")
                 }
             }
-            Text("این نسخه، ابزار راهنما و ثبت وضعیت راه‌اندازی است. اتصال واقعی سرور و تولید فایل APK برنامه‌های دیگر در مراحل بعد و پس از دریافت تنظیمات مجاز حساب انجام می‌شود.", style = MaterialTheme.typography.bodySmall)
+            Text("این برنامه راهنمای راه‌اندازی است و به‌تنهایی Worker یا APK برنامه‌های دیگر را مستقر نمی‌کند. کلیدهای محرمانه را فقط در بخش Secrets سرویس Cloudflare وارد کنید.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -141,7 +143,7 @@ private fun checkNetwork(context: Context): String {
     val network = manager.activeNetwork ?: return "اتصال فعال به اینترنت پیدا نشد."
     val capabilities = manager.getNetworkCapabilities(network) ?: return "وضعیت شبکه قابل تشخیص نیست."
     return if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
-        "اتصال اینترنت شناسایی شد. دسترسی به Firebase هنوز جداگانه باید آزمایش شود."
+        "اتصال اینترنت شناسایی شد. دسترسی به Worker باید جداگانه آزمایش شود."
     } else {
         "شبکه متصل است، اما دسترسی اینترنت تأیید نشد."
     }

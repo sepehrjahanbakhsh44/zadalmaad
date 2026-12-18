@@ -1082,7 +1082,7 @@ class MainActivity : Activity() {
             setOnClickListener { showSmartAssistantChat() }
         }
         page.addView(reminder, match().apply {
-            height = dp(74)
+            height = dp(90)
             bottomMargin = dp(18)
         })
 

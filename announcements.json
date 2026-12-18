@@ -1,14 +1,5 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-18T15:43:49.274Z",
-  "announcements": [
-    {
-      "id": "version-new-20261218",
-      "title": "نسخه جدید !",
-      "body": "نسخه جدید منتشر شده و در بازار آماده بروز رسانی است.",
-      "imageUrl": null,
-      "publishedAt": "2026-12-18T15:43:49.278Z",
-      "published": true
-    }
-  ]
+  "announcements": []
 }

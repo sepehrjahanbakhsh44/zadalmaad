@@ -15,6 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -57,7 +59,12 @@ private fun callApi(baseUrl: String, token: String, path: String, payload: JSONO
 @Composable
 private fun AdminRoot() {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("admin_connection", 0) }
+    val prefs = remember {
+        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+        EncryptedSharedPreferences.create(context, "admin_connection", masterKey,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
+    }
     var endpoint by remember { mutableStateOf(prefs.getString("endpoint", "") ?: "") }
     var token by remember { mutableStateOf(prefs.getString("token", "") ?: "") }
     var title by remember { mutableStateOf("") }

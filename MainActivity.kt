@@ -1632,7 +1632,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 val navyTone=if(isDarkTheme) Color.rgb(164,185,207) else Color.rgb(39,64,91)
                 val goldTone=Color.rgb(190,148,78)
                 fill(pale); c.drawRoundRect(RectF(16f,12f,304f,170f),18f,18f,p)
-                line(Color.argb(125,navyTone),3f)
+                line(Color.argb(125,Color.red(navyTone),Color.green(navyTone),Color.blue(navyTone)),3f)
                 c.drawLine(58f,34f,58f,145f,p); c.drawLine(58f,34f,153f,34f,p)
                 c.drawLine(153f,34f,153f,145f,p); c.drawLine(58f,72f,153f,72f,p)
                 c.drawLine(58f,34f,153f,145f,p); c.drawLine(153f,34f,58f,145f,p)
@@ -1734,7 +1734,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         },LinearLayout.LayoutParams(0,-2,1f))
         content.addView(footer,LinearLayout.LayoutParams(-1,-2))
 
-        scroll.addView(content,ScrollView.LayoutParams(-1,-2))
+        scroll.addView(content,ViewGroup.LayoutParams(-1,-2))
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         root.addView(createBottomNavigation("game"),LinearLayout.LayoutParams(-1,dp(76)).apply {
             marginStart=dp(16); marginEnd=dp(16)

@@ -4444,20 +4444,71 @@ private object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
         }
         // Keep the original white disk radius; enlarge the day number instead.
-        iconCanvas.drawCircle(48f, 48f, 42f, circlePaint)
+        iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.TRANSPARENT
             style = android.graphics.Paint.Style.FILL
-            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            val fallbackTypeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            val byekanTypeface = try {
+                android.graphics.Typeface.createFromAsset(context.assets, "fonts/BYekanPlus-Bold.ttf")
+            } catch (_: Exception) {
+                null
+            }
+            // Paint.hasGlyph is available from API 23. On older Android versions,
+            // prefer the known-complete system font rather than risk missing digits.
+            typeface = if (android.os.Build.VERSION.SDK_INT >= 23 && byekanTypeface != null) byekanTypeface else fallbackTypeface
+            if (android.os.Build.VERSION.SDK_INT >= 23 && !hasGlyph(solarDay)) typeface = fallbackTypeface
             textAlign = android.graphics.Paint.Align.CENTER
             textSize = if (solarDay.length >= 2) 60f else 62f
-            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+            // Fit both width and font metrics inside the 84 px white disk.
+            // This prevents BYekan's different proportions from clipping or
+            // shrinking the date unpredictably on the badge.
+            val maxTextExtent = 70f
+            val measuredWidth = measureText(solarDay)
+            val metrics = fontMetrics
+            val measuredHeight = metrics.descent - metrics.ascent
+            if (measuredWidth <= 0f || measuredHeight <= 0f) {
+                typeface = fallbackTypeface
+                textSize = if (solarDay.length >= 2) 60f else 62f
+            }
+            val width = measureText(solarDay).coerceAtLeast(1f)
+            val height = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)
+            textSize *= minOf(1f, maxTextExtent / width, maxTextExtent / height)
+            // The number is a transparent knockout in Android's monochrome
+            // small-icon mask, not white text on a white disk.
+            color = android.graphics.Color.WHITE
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
         }
+        // Center the day glyph on the badge and enlarge it by approximately 3 px.
+        numberPaint.textSize += 5f
         val metrics = numberPaint.fontMetrics
         val baseline = 48f - (metrics.ascent + metrics.descent) / 2f
         iconCanvas.drawText(solarDay, 48f, baseline, numberPaint)
+
+        // Full-colour notification large icon: a restrained blue rim around
+        // the slightly smaller white disk, with the day centered in blue.
+        val largeIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        val largeIconCanvas = android.graphics.Canvas(largeIconBitmap)
+        val blueCirclePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.rgb(17, 103, 207)
+            style = android.graphics.Paint.Style.FILL
+        }
+        val whiteCirclePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            style = android.graphics.Paint.Style.FILL
+        }
+        largeIconCanvas.drawRoundRect(android.graphics.RectF(3f, 3f, 93f, 93f), 10f, 10f, blueCirclePaint)
+        largeIconCanvas.drawRoundRect(android.graphics.RectF(8f, 8f, 88f, 88f), 7f, 7f, whiteCirclePaint)
+        val largeNumberPaint = android.graphics.Paint(numberPaint).apply {
+            color = android.graphics.Color.rgb(17, 72, 145)
+            xfermode = null
+            textSize = numberPaint.textSize
+        }
+        val largeMetrics = largeNumberPaint.fontMetrics
+        val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
+        largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
+            .setLargeIcon(largeIconBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText(details)

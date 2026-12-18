@@ -4508,6 +4508,7 @@ private object CalendarDateNotification {
         largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
+            .setLargeIcon(largeIconBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText(details)

@@ -93,7 +93,7 @@ async function publish(env, input) {
 
   const id = clean(input.id, 80) || crypto.randomUUID();
   let imageUrl = clean(input.imageUrl, 2048);
-  const imageBase64 = clean(input.imageBase64, 5_500_000);
+  const imageBase64 = clean(input.imageBase64, 5_600_000);
   const mime = clean(input.imageMimeType, 40) || "image/jpeg";
 
   if (imageBase64) {
@@ -116,7 +116,7 @@ async function publish(env, input) {
   else feed.announcements.unshift(item);
   feed.schemaVersion = 1;
   feed.updatedAt = now;
-  feed.announcements = feed.announcements.filter(x => x && x.published === true).slice(0, 200);
+  feed.announcements = feed.announcements.filter(x => x && x.published === true).slice(0, 100);
   await writeContent(env, env.GITHUB_ANNOUNCEMENTS_PATH, utf8Base64(JSON.stringify(feed, null, 2) + "\n"), `Publish announcement: ${title}`, sha);
   return response({ ok: true, announcement: item });
 }
@@ -133,7 +133,7 @@ async function assist(env, input) {
     "Draft body: " + body
   ].join("\n\n");
   const content = [{ type: "input_text", text: prompt }];
-  const imageDataUrl = clean(input.imageDataUrl, 5_500_000);
+  const imageDataUrl = clean(input.imageDataUrl, 5_600_000);
   if (imageDataUrl.startsWith("data:image/")) content.push({ type: "input_image", image_url: imageDataUrl });
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",

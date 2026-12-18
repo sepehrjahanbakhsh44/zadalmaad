@@ -2,6 +2,12 @@ name: Build ZadAlMaad Admin APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - version-0.2.33-game-construction-countdown
+    paths:
+      - 'admin-app/**'
+      - '.github/workflows/build-admin-apk.yml'
   push:
     branches:
       - feature/github-announcements-no-firebase

@@ -3884,7 +3884,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(8))
+            setPadding(dp(18), dp(14), dp(18), dp(18))
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }

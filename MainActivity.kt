@@ -775,7 +775,7 @@ class MainActivity : Activity() {
         Thread {
             var connection: HttpURLConnection? = null
             try {
-                connection = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/announcements.json")
+                connection = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json")
                     .openConnection() as HttpURLConnection
                 connection.connectTimeout = 7000
                 connection.readTimeout = 9000

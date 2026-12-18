@@ -108,6 +108,11 @@ jobs:
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
+          # Decode the six extracted home-tile illustrations into Android drawable resources.
+          for icon in quran stories duas fiqh calendar dhikr; do
+            base64 -d "../home_icons/${icon}.jpg.base64" > "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
+            test -s "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
+          done
           mkdir -p app/src/main/assets/fonts
           base64 -d ../BYekanPlus-Bold.ttf.base64 > app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           test -s app/src/main/assets/fonts/BYekanPlus-Bold.ttf

@@ -675,66 +675,74 @@ class MainActivity : Activity() {
         }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(22))
+            setPadding(dp(3), dp(8), dp(3), dp(22))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
-        // Premium blue identity header
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(22))
+        // Wide, softly rounded blue identity header matching the supplied reference.
+        // The original in-app globe and day/night controls remain fully interactive.
+        val header = FrameLayout(this).apply {
             background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(
+                    Color.rgb(7, 39, 112),
+                    Color.rgb(12, 91, 174),
+                    Color.rgb(27, 143, 211),
+                    Color.rgb(12, 91, 174),
+                    Color.rgb(7, 39, 112)
+                )
             ).apply {
-                cornerRadius = dp(28).toFloat()
-                setStroke(dp(1), Color.argb(150, 255, 225, 160))
+                cornerRadius = dp(66).toFloat()
+                setStroke(dp(1), Color.argb(125, 226, 207, 160))
             }
-            elevation = dp(12).toFloat()
+            elevation = dp(7).toFloat()
             clipToOutline = true
+            setPadding(dp(18), dp(12), dp(18), dp(12))
         }
 
+        // A restrained upper highlight recreates the soft sheen in the reference.
         header.addView(View(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 255, 255), Color.TRANSPARENT)).apply {
-                cornerRadius = dp(3).toFloat()
+                intArrayOf(Color.TRANSPARENT, Color.argb(85, 255, 255, 255), Color.TRANSPARENT)).apply {
+                cornerRadius = dp(2).toFloat()
             }
-            alpha = 0.72f
-        }, LinearLayout.LayoutParams(dp(82), dp(3)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            bottomMargin = dp(5)
+            alpha = 0.8f
+        }, FrameLayout.LayoutParams(dp(112), dp(2), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(16)
         })
 
-        // Center the brand against the full blue header, independently of the language action.
         val top = FrameLayout(this)
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        brand.addView(label("زادالمعاد", 25f, white, true).apply {
+        brand.addView(label("زادالمعاد", 31f, white, true).apply {
             typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
             gravity = Gravity.CENTER
-            setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(175, 0, 20, 55))
+            includeFontPadding = false
+            setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(165, 0, 20, 55))
         })
-        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(232, 243, 255)).apply {
+        brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 17f,
+            Color.rgb(235, 246, 255), true).apply {
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
+            setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(80, 0, 20, 55))
         })
         top.addView(brand, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
-        ).apply { leftMargin = dp(44); rightMargin = dp(44) })
-        top.addView(languageToggleButton().apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(themeToggleButton().apply {
-            translationY = -dp(3).toFloat()
-        }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
+        ).apply { leftMargin = dp(72); rightMargin = dp(72) })
+
+        // Keep the app's original hand-drawn globe and moon/sun icons and their actions.
+        top.addView(languageToggleButton(), FrameLayout.LayoutParams(dp(58), dp(58),
+            Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(themeToggleButton(), FrameLayout.LayoutParams(dp(58), dp(58),
+            Gravity.END or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
-        page.addView(header, match())
+        page.addView(header, LinearLayout.LayoutParams(-1, dp(150)))
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
 

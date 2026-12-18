@@ -3884,7 +3884,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(18))
+            setPadding(dp(18), dp(14), dp(18), 0)
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -3919,7 +3919,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         languageCard.addView(languageToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
         content.addView(languageCard, match())
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2); bottomMargin = -dp(18) })
+        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
         setContentView(root)
     }
 
@@ -3928,7 +3928,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(18)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), 0); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
         val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply { setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true; setOnClickListener { showingQuickAccessPage = false; showHome() } }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
@@ -3974,7 +3974,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2); bottomMargin = -dp(18) })
+        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
         setContentView(root)
     }
 
@@ -3984,7 +3984,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), 0); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
         val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply {
             setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true
@@ -3995,14 +3995,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)).apply { bottomMargin = -dp(16) })
+            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
             setContentView(root); return
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)).apply { bottomMargin = -dp(16) })
+        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
         val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")

@@ -5,6 +5,7 @@ on:
   pull_request:
     # Include v0.1.95 and v0.2.5 as known signing-cache base branches for this PR.
     branches:
+      - feature/github-announcements-no-firebase
       - version-0.1.52-home-robot-smaller-centered-text
       - version-0.1.77-offline-game-stories-version
       - main
@@ -22,6 +23,7 @@ on:
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:
+      - feature/github-announcements-no-firebase
       - main
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game

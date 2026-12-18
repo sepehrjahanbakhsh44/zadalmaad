@@ -18,7 +18,7 @@ on:
       - version-0.2.24-settings-nav-position
       - version-0.2.25-unified-bottom-navigation
       - version-0.2.27-beyekan-notification-date
-      - version-0.2.31-settings-gear-icon
+      - version-0.2.32-six-tooth-settings-gear
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:
@@ -51,7 +51,7 @@ on:
       - version-0.2.7-transparent-dock-night-icons
       - version-0.2.8-solar-day-notification-icon
       - version-0.2.12-notification-date-layout
-      - version-0.2.31-settings-gear-icon
+      - version-0.2.32-six-tooth-settings-gear
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -319,8 +319,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100131
-                  versionName = "0.2.31"
+                  versionCode = 100132
+                  versionName = "0.2.32"
               }
           }
 
@@ -328,8 +328,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100131' app/build.gradle.kts
-          grep -q 'versionName = "0.2.31"' app/build.gradle.kts
+          grep -q 'versionCode = 100132' app/build.gradle.kts
+          grep -q 'versionName = "0.2.32"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -337,13 +337,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.31.apk
-          test -s release/ZadAlmaad-v0.2.31.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.32.apk
+          test -s release/ZadAlmaad-v0.2.32.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.31-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.31.apk
+          name: ZadAlmaad-v0.2.32-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.32.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

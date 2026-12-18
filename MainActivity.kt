@@ -1070,7 +1070,7 @@ class MainActivity : Activity() {
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        // Full-width assistant banner artwork, preserving the former card's 74dp height.
+        // Full-width assistant banner artwork, preserving the former card's 74dp height (v0.2.44).
         val reminder = ImageView(this).apply {
             setImageResource(R.drawable.dastiarhushmand_icon)
             scaleType = ImageView.ScaleType.FIT_XY

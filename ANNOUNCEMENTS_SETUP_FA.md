@@ -17,7 +17,7 @@
    - `GITHUB_TOKEN`: یک Fine-grained Personal Access Token فقط برای همین مخزن، با دسترسی Contents: Read and write. دسترسی Issues، Actions، Administration و سایر مجوزها لازم نیست.
    - `OPENAI_API_KEY`: کلید API مستقل OpenAI؛ اشتراک ChatGPT به‌تنهایی اعتبار API ایجاد نمی‌کند.
    - `ADMIN_API_TOKEN`: یک رمز تصادفی بلند و منحصربه‌فرد که فقط برای اپ مدیریت استفاده شود.
-4. متغیرهای عمومی در `wrangler.toml` مخزن و شاخه GitHub را مشخص می‌کنند. Worker در حالت پیش‌فرض فایل `announcements.json` را در شاخه `main` ثبت می‌کند.
+4. متغیرهای عمومی در `wrangler.toml` مخزن و شاخه GitHub را مشخص می‌کنند. Worker در حالت پیش‌فرض فایل `announcements.json` را در شاخه `version-0.2.33-game-construction-countdown` ثبت می‌کند.
 5. پس از استقرار، آدرس Worker را در اپ مدیریت وارد کنید؛ رمز مدیر همان مقدار `ADMIN_API_TOKEN` است.
 
 برای تنظیم Secretها با Wrangler (از ترمینال امن خودتان):

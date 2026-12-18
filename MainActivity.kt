@@ -1070,25 +1070,21 @@ class MainActivity : Activity() {
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        val reminder = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255,253,247), Color.rgb(239,247,255))).apply {
-                cornerRadius = dp(19).toFloat(); setStroke(dp(1), Color.rgb(224,211,177))
-            }
-            isClickable = true; isFocusable = true; setOnClickListener { showSmartAssistantChat() }
+        // Full-width assistant banner artwork, preserving the former card's 74dp height.
+        val reminder = ImageView(this).apply {
+            setImageResource(R.drawable.dastiarhushmand_icon)
+            scaleType = ImageView.ScaleType.FIT_XY
+            background = rounded(Color.TRANSPARENT, 19)
+            clipToOutline = true
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي")
+            setOnClickListener { showSmartAssistantChat() }
         }
-        reminder.addView(ImageView(this).apply {
-            setImageResource(R.drawable.assistant_robot)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = tr("ربات دستیار هوشمند","AI assistant robot","روبوت المساعد الذكي")
-        }, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginStart = dp(10) })
-        val assistantCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        assistantCopy.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"), 14f, navy, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
-        assistantCopy.addView(label(tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to open the chat space", "اضغط لفتح مساحة المحادثة"), 11f, muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(5), 0, 0) }, match())
-        reminder.addView(assistantCopy, LinearLayout.LayoutParams(0, -2, 1f))
-        reminder.addView(label("‹", 25f, blue, true), LinearLayout.LayoutParams(dp(24), -2))
-        page.addView(reminder, match().apply { bottomMargin = dp(18) })
+        page.addView(reminder, match().apply {
+            height = dp(74)
+            bottomMargin = dp(18)
+        })
 
         page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
@@ -1142,18 +1138,6 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                val iconHolder = FrameLayout(this).apply {
-                    background = null
-                    addView(ImageView(this@MainActivity).apply {
-                        val iconId = resources.getIdentifier("home_${item.second}", "drawable", packageName)
-                        if (iconId != 0) setImageResource(iconId)
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                        contentDescription = item.first
-                    }, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
-                }
-                card.addView(iconHolder, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                    bottomMargin = dp(7)
-                })
                 card.addView(label(item.first, 10.5f,
                     if (isDarkTheme) Color.rgb(232, 237, 245) else ink, true).apply {
                     gravity = Gravity.CENTER

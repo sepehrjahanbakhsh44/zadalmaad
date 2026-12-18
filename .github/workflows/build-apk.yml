@@ -55,7 +55,7 @@ on:
       - version-0.2.12-notification-date-layout
       - version-0.2.33-game-construction-countdown
       - version-0.2.44-based-on-0.2.42
-      - version-0.2.45-based-on-0.2.42
+      - version-0.2.46-based-on-0.2.46
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -331,8 +331,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100146
-                  versionName = "0.2.45"
+                  versionCode = 100147
+                  versionName = "0.2.46"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -341,8 +341,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100146' app/build.gradle.kts
-          grep -q 'versionName = "0.2.45"' app/build.gradle.kts
+          grep -q 'versionCode = 100147' app/build.gradle.kts
+          grep -q 'versionName = "0.2.46"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -350,13 +350,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.45.apk
-          test -s release/ZadAlmaad-v0.2.45.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.46.apk
+          test -s release/ZadAlmaad-v0.2.46.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.45-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.45.apk
+          name: ZadAlmaad-v0.2.46-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.46.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

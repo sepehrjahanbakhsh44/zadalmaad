@@ -256,6 +256,7 @@ class MainActivity : Activity() {
             setLineSpacing(dp(5).toFloat(), 1.08f)
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(23) })
 
+        val shownThisSession = mutableSetOf<String>()
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(18))
@@ -686,6 +687,10 @@ class MainActivity : Activity() {
                 for (index in 0 until items.length()) {
                     val item = items.optJSONObject(index) ?: continue
                     if (!item.optBoolean("published", true)) continue
+                    val announcementId = item.optString("id").trim()
+                    if (announcementId.isNotEmpty() &&
+                        prefs.getBoolean("seen_$announcementId", false) &&
+                        announcementId !in shownThisSession) continue
                     val titleText = item.optString("title").trim()
                     val bodyText = item.optString("body").trim()
                     if (titleText.isEmpty() && bodyText.isEmpty()) continue
@@ -720,6 +725,10 @@ class MainActivity : Activity() {
                         }, LinearLayout.LayoutParams(-1, dp(1)).apply { bottomMargin = dp(10) })
                     }
                     itemsContainer.addView(entry, match())
+                    if (announcementId.isNotEmpty()) {
+                        shownThisSession.add(announcementId)
+                        prefs.edit().putBoolean("seen_$announcementId", true).apply()
+                    }
                     visibleCount++
                 }
 

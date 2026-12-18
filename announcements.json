@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T01:09:00+03:30",
   "announcements": [
     {
       "id": "game-construction-notice",
@@ -19,6 +19,12 @@
       "title": "❗️اطلاعیه❗️",
       "body": "نسخه جدید ساخته شده و قابل بهره برداری میباشد. لطفا نسخه فعلی را بروز رسانی کنید.",
       "published": false
+    },
+    {
+      "id": "quran-recitation-start-notice",
+      "title": "⚠️ اطلاعیه",
+      "body": "در ۱ دی ماه ختم قرآن کریم شروع خواهد شد.",
+      "published": true
     }
   ]
 }

@@ -4754,8 +4754,8 @@ private object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
             typeface = appTypeface
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = if (solarDay.length >= 2) 68f else 72f
-            val maxTextExtent = 70f
+            textSize = if (solarDay.length >= 2) 78f else 82f
+            val maxTextExtent = 80f
             val measuredWidth = measureText(solarDay).coerceAtLeast(1f)
             val measuredHeight = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)
             textSize *= minOf(1f, maxTextExtent / measuredWidth, maxTextExtent / measuredHeight)

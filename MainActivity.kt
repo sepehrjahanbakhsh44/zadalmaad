@@ -44,7 +44,6 @@ class MainActivity : Activity() {
     private var currentSubPage: String = ""
     private var lastNavigationSelection: String = "home"
     private var worshipSelectedChapterIndex: Int? = null
-    private var announcementLaunchCount: Int = 0
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
     private val navy = Color.rgb(9, 48, 112)
@@ -83,12 +82,6 @@ class MainActivity : Activity() {
         setTheme(if (isDarkTheme) R.style.AppThemeDark else R.style.AppThemeLight)
         super.onCreate(savedInstanceState)
         language = getSharedPreferences("app_settings", MODE_PRIVATE).getString("language", "fa") ?: "fa"
-        val announcementPrefs = getSharedPreferences("announcement_display", MODE_PRIVATE)
-        announcementLaunchCount = if (savedInstanceState == null) {
-            (announcementPrefs.getInt("app_launch_count", 0) + 1).also {
-                announcementPrefs.edit().putInt("app_launch_count", it).apply()
-            }
-        } else announcementPrefs.getInt("app_launch_count", 0)
         selectDailyVerseForLaunch()
         window.statusBarColor = navy
         window.navigationBarColor = Color.WHITE
@@ -669,9 +662,6 @@ class MainActivity : Activity() {
     }
 
     private fun addAnnouncementsSection(page: LinearLayout) {
-        // Show the construction notice for the first three fresh app launches only.
-        // The fourth launch and all later launches skip the card permanently.
-        if (announcementLaunchCount > 3) return
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

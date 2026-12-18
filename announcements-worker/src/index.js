@@ -163,6 +163,35 @@ async function assist(env, input) {
   });
 }
 
+async function editImage(env, input) {
+  if (!env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not configured");
+  const imageDataUrl = clean(input.imageDataUrl, 5_600_000);
+  if (!imageDataUrl.startsWith("data:image/")) {
+    return response({ error: "ابتدا یک تصویر معتبر انتخاب کنید." }, 400);
+  }
+  const prompt = clean(input.prompt, 2000) || "Improve this image for a polished, respectful Persian Islamic calendar app announcement. Preserve the subject and any meaningful religious details. Improve composition, lighting, clarity, and visual balance. Do not add text, logos, religious symbols, or factual claims that are not present in the source.";
+  const res = await fetch("https://api.openai.com/v1/images/edits", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      model: env.OPENAI_IMAGE_MODEL || "gpt-image-2.6-flare",
+      images: [{ image_url: imageDataUrl }],
+      prompt,
+      size: "auto",
+      quality: "medium",
+      output_format: "jpeg"
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI image edit failed (${res.status}): ${(await res.text()).slice(0, 400)}`);
+  const data = await res.json();
+  const edited = data.data?.[0]?.b64_json;
+  if (!edited) throw new Error("OpenAI image edit returned no image data");
+  return response({ ok: true, imageBase64: edited, imageMimeType: "image/jpeg" });
+}
+
 async function removeAnnouncement(env, input) {
   const id = clean(input.id, 80);
   if (!id) return response({ error: "شناسه اعلان الزامی است." }, 400);
@@ -200,7 +229,7 @@ export default {
       if (request.method === "POST" && url.pathname.startsWith("/admin/")) {
         if (!authorized(request, env)) return response({ error: "دسترسی مدیر تأیید نشد." }, 401);
         const input = await request.json();
-        if (url.pathname === "/admin/assist") return await assist(env, input);
+        if (url.pathname === "/admin/assist") return await assist(env, input);\n        if (url.pathname === "/admin/image-edit") return await editImage(env, input);
         if (url.pathname === "/admin/publish") return await publish(env, input);
         if (url.pathname === "/admin/delete") return await removeAnnouncement(env, input);
       }

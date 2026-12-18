@@ -4356,7 +4356,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(monthBar, match())
             val weekdays = arrayOf("ش","ی","د","س","چ","پ","ج")
             val weekRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-            weekdays.forEach { weekRow.addView(label(it, 11f, muted, true), LinearLayout.LayoutParams(0, dp(30), 1f)) }
+            weekdays.forEachIndexed { index, dayName -> weekRow.addView(label(dayName, 11f, if (index == 6) Color.rgb(177,65,65) else muted, true), LinearLayout.LayoutParams(0, dp(30), 1f)) }
             content.addView(weekRow, match())
             val first = (monthCal.get(android.icu.util.Calendar.DAY_OF_WEEK) - android.icu.util.Calendar.SATURDAY + 7) % 7
             val days = monthCal.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH)
@@ -4377,14 +4377,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         val hasReminder = !reminders.getString(key(d), "").isNullOrBlank()
                         val dayEvents = eventEntries(d)
                         val hasHoliday = dayEvents.any { it.optString("type") == "holiday" }
+                        val isFriday = dcal.get(android.icu.util.Calendar.DAY_OF_WEEK) == android.icu.util.Calendar.FRIDAY
+                        val isRedDay = hasHoliday || isFriday
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
-                            background = rounded(if (selected) Color.rgb(222,239,255) else white, 10, if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
+                            background = rounded(if (isRedDay) Color.rgb(190, 54, 59) else if (selected) Color.rgb(222,239,255) else white, 10, if (isRedDay) Color.rgb(166, 38, 44) else if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
                             isClickable = true
-                            addView(label(persianDigits(n.toString()), 14f, if (selected) blue else ink, true), match())
+                            addView(label(persianDigits(n.toString()), 14f, if (isRedDay) Color.WHITE else if (selected) blue else ink, true), match())
                             addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
                             if (hasReminder || dayEvents.isNotEmpty()) addView(View(this@MainActivity).apply {
-                                background = rounded(if (hasHoliday) Color.rgb(205, 78, 78) else if (hasReminder) gold else blue, 3)
+                                background = rounded(if (isRedDay) Color.rgb(255, 224, 224) else if (hasReminder) gold else blue, 3)
                             }, LinearLayout.LayoutParams(dp(16), dp(2)))
                             setOnClickListener { selectedDate = d; renderMonth() }
                         }
@@ -4407,12 +4409,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
                     setPadding(0, dp(8), 0, 0)
                 }
-                row.addView(label(if (holiday) "تعطیل رسمی" else "مناسبت", 9f,
-                    if (holiday) Color.rgb(177, 65, 65) else blue, true).apply {
-                    background = rounded(if (holiday) Color.rgb(255, 239, 239) else blueLight, 8)
+                val selectedCalendar = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
+                val selectedIsFriday = selectedCalendar.get(android.icu.util.Calendar.DAY_OF_WEEK) == android.icu.util.Calendar.FRIDAY
+                val redEvent = holiday || selectedIsFriday
+                row.addView(label(if (holiday) "تعطیل رسمی" else if (selectedIsFriday) "جمعه" else "مناسبت", 9f,
+                    if (redEvent) Color.rgb(177, 65, 65) else blue, true).apply {
+                    background = rounded(if (redEvent) Color.rgb(255, 239, 239) else blueLight, 8)
                     setPadding(dp(8), dp(5), dp(8), dp(5))
                 }, LinearLayout.LayoutParams(-2, -2))
-                row.addView(label(event.optString("title"), 11f, ink, true).apply {
+                row.addView(label(event.optString("title"), 11f, if (redEvent) Color.rgb(177, 65, 65) else ink, true).apply {
                     gravity = Gravity.RIGHT
                     setLineSpacing(dp(2).toFloat(), 1.0f)
                     setPadding(dp(8), 0, 0, 0)
@@ -4532,7 +4537,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     }
                     eventRow.addView(label(persianDigits(eventCal.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 13f,
                         if (holiday) Color.rgb(177,65,65) else blue, true), LinearLayout.LayoutParams(dp(28), -2))
-                    eventRow.addView(label(event.optString("title"), 10.5f, ink).apply {
+                    val eventIsFriday = eventCal.get(android.icu.util.Calendar.DAY_OF_WEEK) == android.icu.util.Calendar.FRIDAY
+                    eventRow.addView(label(event.optString("title"), 10.5f, if (holiday || eventIsFriday) Color.rgb(177,65,65) else ink).apply {
                         gravity = Gravity.RIGHT
                         setLineSpacing(dp(2).toFloat(), 1.0f)
                     }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -4774,7 +4780,7 @@ private object CalendarDateNotification {
             color = android.graphics.Color.rgb(17, 103, 207)
             style = android.graphics.Paint.Style.FILL
         }
-        largeIconCanvas.drawRect(8f, 8f, 88f, 88f, blueCirclePaint)
+        largeIconCanvas.drawRoundRect(android.graphics.RectF(8f, 8f, 88f, 88f), 15f, 15f, blueCirclePaint)
         val largeNumberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL

@@ -342,7 +342,7 @@ jobs:
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
           grep -q 'versionCode = 100146' app/build.gradle.kts
-          grep -q 'versionName = "0.2.44"' app/build.gradle.kts
+          grep -q 'versionName = "0.2.45"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug

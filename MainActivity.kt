@@ -41,6 +41,7 @@ class MainActivity : Activity() {
     private var isDarkTheme: Boolean = false
     private var showingQuickAccessPage: Boolean = false
     private var currentSubPage: String = ""
+    private var lastNavigationSelection: String = "home"
     private var worshipSelectedChapterIndex: Int? = null
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
@@ -956,11 +957,12 @@ class MainActivity : Activity() {
 
 
     private fun createBottomNavigation(selected: String): View {
+        val previousSelection = lastNavigationSelection
+        lastNavigationSelection = selected
         val frame = FrameLayout(this).apply {
             setPadding(dp(10), dp(2), dp(10), dp(8))
             clipChildren = false
             clipToPadding = false
-            // Only the rounded dock itself has a white surface; the surrounding frame stays transparent.
             background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         val dock = LinearLayout(this).apply {
@@ -977,9 +979,10 @@ class MainActivity : Activity() {
             }
             elevation = dp(7).toFloat()
         }
+        val itemViews = mutableMapOf<String, View>()
         fun item(key: String, title: String, icon: String): View {
             val active = selected == key
-            return LinearLayout(this).apply {
+            val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 isClickable = true
@@ -993,7 +996,6 @@ class MainActivity : Activity() {
                         "settings" -> showSettingsPage()
                     }
                 }
-                // White line icons remain legible when the dock is recolored for dark mode.
                 val iconTint = if (isDarkTheme) Color.WHITE
                     else if (active) blue else Color.rgb(58, 72, 91)
                 addView(navigationIcon(icon, iconTint),
@@ -1004,19 +1006,29 @@ class MainActivity : Activity() {
                     setPadding(0, dp(3), 0, 0)
                 })
             }
+            itemViews[key] = view
+            return view
         }
-        // RTL order: right side = Games and Calendar; left side = About and Settings.
         dock.addView(item("game", tr("بازی", "Games", "الألعاب"), "game"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
         dock.addView(item("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
-        dock.addView(View(this), LinearLayout.LayoutParams(dp(62), dp(58)))
+        val homeSlot = View(this)
+        dock.addView(homeSlot, LinearLayout.LayoutParams(dp(62), dp(58)))
         dock.addView(item("about", tr("درباره ما", "About", "من نحن"), "about"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
         dock.addView(item("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
         frame.addView(dock, FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM))
-        val homeButton = FrameLayout(this).apply {
+
+        val activeIcon = when (selected) {
+            "game" -> "game"
+            "calendar" -> "calendar"
+            "about" -> "about"
+            "settings" -> "settings"
+            else -> "home"
+        }
+        val movingCircle = FrameLayout(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(28, 123, 255), Color.rgb(0, 91, 220))
@@ -1027,12 +1039,45 @@ class MainActivity : Activity() {
             elevation = dp(10).toFloat()
             isClickable = true
             isFocusable = true
-            contentDescription = tr("خانه", "Home", "الرئيسية")
-            setOnClickListener { showHome() }
+            contentDescription = when (selected) {
+                "game" -> tr("بازی", "Games", "الألعاب")
+                "calendar" -> tr("تقویم", "Calendar", "التقويم")
+                "about" -> tr("درباره ما", "About", "من نحن")
+                "settings" -> tr("تنظیمات", "Settings", "الإعدادات")
+                else -> tr("خانه", "Home", "الرئيسية")
+            }
+            setOnClickListener {
+                when (selected) {
+                    "game" -> showGamePage()
+                    "calendar" -> showCalendarPage()
+                    "about" -> showAboutPage()
+                    "settings" -> showSettingsPage()
+                    else -> showHome()
+                }
+            }
         }
-        homeButton.addView(navigationIcon("home", Color.WHITE, true),
+        movingCircle.addView(navigationIcon(activeIcon, Color.WHITE, selected == "home"),
             FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
-        frame.addView(homeButton, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        frame.addView(movingCircle, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.TOP or Gravity.LEFT))
+
+        fun targetX(key: String): Float {
+            val target = if (key == "home") homeSlot else itemViews[key] ?: homeSlot
+            return dock.x + target.x + target.width / 2f - dp(31)
+        }
+        frame.post {
+            val from = targetX(previousSelection)
+            val to = targetX(selected)
+            movingCircle.translationX = from
+            if (previousSelection != selected) {
+                movingCircle.animate()
+                    .translationX(to)
+                    .setDuration(360)
+                    .setInterpolator(DecelerateInterpolator(1.6f))
+                    .start()
+            } else {
+                movingCircle.translationX = to
+            }
+        }
         return frame
     }
 
@@ -1537,6 +1582,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        content.addView(label(
+            "محمد یاسین، همراه قرآنی شما در حال تکمیل و ساخت صفحه قرآنی شماست.",
+            13f, navy, true
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(13), dp(12), dp(13))
+            background = rounded(Color.rgb(235, 246, 255), 15, Color.rgb(202, 225, 246))
+            setLineSpacing(dp(3).toFloat(), 1f)
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1631,6 +1685,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "اللعبة تعمل دون إنترنت؛ تُحفظ النقاط والتقدم محلياً."), 10f, muted, true).apply {
             setPadding(0, dp(12), 0, 0)
         }, match())
+        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)))
         setContentView(root)
     }
 
@@ -3962,7 +4017,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         languageCard.addView(languageToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
         content.addView(languageCard, match())
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(92)))
+        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)))
         setContentView(root)
     }
 
@@ -4017,7 +4072,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(92)))
+        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)))
         setContentView(root)
     }
 
@@ -4038,14 +4093,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(92)))
+            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
             setContentView(root); return
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(92)))
+        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
         val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")

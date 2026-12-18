@@ -54,7 +54,7 @@ on:
       - version-0.2.8-solar-day-notification-icon
       - version-0.2.12-notification-date-layout
       - version-0.2.33-game-construction-countdown
-      - version-0.2.43-based-on-0.2.42
+      - version-0.2.44-based-on-0.2.42
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -108,6 +108,8 @@ jobs:
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
+          curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000ec1c81f588da814eba2ff988.png" -o app/src/main/res/drawable-nodpi/dastiarhushmand_icon.png
+          test -s app/src/main/res/drawable-nodpi/dastiarhushmand_icon.png
           # Decode the six extracted home-tile illustrations into Android drawable resources.
           for icon in quran stories duas fiqh calendar dhikr; do
             base64 -d "../home_icons/${icon}.jpg.base64" > "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
@@ -328,8 +330,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100144
-                  versionName = "0.2.43"
+                  versionCode = 100145
+                  versionName = "0.2.44"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -338,8 +340,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100144' app/build.gradle.kts
-          grep -q 'versionName = "0.2.43"' app/build.gradle.kts
+          grep -q 'versionCode = 100145' app/build.gradle.kts
+          grep -q 'versionName = "0.2.44"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -347,13 +349,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.43.apk
-          test -s release/ZadAlmaad-v0.2.43.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.44.apk
+          test -s release/ZadAlmaad-v0.2.44.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.43-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.43.apk
+          name: ZadAlmaad-v0.2.44-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.44.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

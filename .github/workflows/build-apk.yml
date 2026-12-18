@@ -55,6 +55,7 @@ on:
       - version-0.2.12-notification-date-layout
       - version-0.2.33-game-construction-countdown
       - version-0.2.44-based-on-0.2.42
+      - version-0.2.45-based-on-0.2.42
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -324,14 +325,14 @@ jobs:
               }
               defaultConfig {
                   applicationId = "ir.sepehr.zadalmaad"
-                  // The release APK targets modern 64-bit Android phones; avoid bundling three unused CPU architectures.
+                  // Package both supported ARM ABIs in one APK for older 32-bit and modern 64-bit phones.
                   ndk {
-                      abiFilters += "arm64-v8a"
+                      abiFilters += listOf("armeabi-v7a", "arm64-v8a")
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100145
-                  versionName = "0.2.44"
+                  versionCode = 100146
+                  versionName = "0.2.45"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -340,7 +341,7 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100145' app/build.gradle.kts
+          grep -q 'versionCode = 100146' app/build.gradle.kts
           grep -q 'versionName = "0.2.44"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
@@ -349,12 +350,12 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.44.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.45.apk
           test -s release/ZadAlmaad-v0.2.44.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.44-APK
+          name: ZadAlmaad-v0.2.45-APK
           path: zad_al_maad_android/release/ZadAlmaad-v0.2.44.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI

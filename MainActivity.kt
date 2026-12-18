@@ -581,6 +581,78 @@ class MainActivity : Activity() {
         })
     }
 
+    private fun quickAccessGlyph(kind: String, tint: Int): View = object : View(this) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = tint
+            style = Paint.Style.STROKE
+            strokeWidth = 3.6f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 48f, height / 48f)
+            when (kind) {
+                "quran" -> {
+                    val left = Path().apply { moveTo(7f, 11f); quadTo(17f, 7f, 23f, 13f); lineTo(23f, 39f); quadTo(15f, 33f, 7f, 37f); close() }
+                    val right = Path().apply { moveTo(41f, 11f); quadTo(31f, 7f, 25f, 13f); lineTo(25f, 39f); quadTo(33f, 33f, 41f, 37f); close() }
+                    canvas.drawPath(left, p); canvas.drawPath(right, p)
+                    canvas.drawLine(13f, 18f, 19f, 18f, p); canvas.drawLine(29f, 18f, 35f, 18f, p)
+                }
+                "stories" -> {
+                    canvas.drawRoundRect(RectF(8f, 8f, 40f, 40f), 7f, 7f, p)
+                    canvas.drawLine(14f, 17f, 34f, 17f, p); canvas.drawLine(14f, 24f, 31f, 24f, p)
+                    canvas.drawCircle(24f, 33f, 3f, p)
+                }
+                "prayers" -> {
+                    canvas.drawCircle(24f, 24f, 16f, p)
+                    canvas.drawPath(Path().apply { moveTo(15f, 25f); quadTo(24f, 10f, 33f, 25f); quadTo(24f, 39f, 15f, 25f) }, p)
+                    canvas.drawCircle(24f, 24f, 3f, p)
+                }
+                "worship" -> {
+                    canvas.drawRoundRect(RectF(10f, 8f, 38f, 40f), 5f, 5f, p)
+                    canvas.drawLine(16f, 17f, 32f, 17f, p); canvas.drawLine(16f, 24f, 32f, 24f, p)
+                    canvas.drawLine(16f, 31f, 27f, 31f, p)
+                }
+                "calendar" -> {
+                    canvas.drawRoundRect(RectF(7f, 10f, 41f, 39f), 5f, 5f, p)
+                    canvas.drawLine(7f, 19f, 41f, 19f, p)
+                    canvas.drawLine(16f, 6f, 16f, 14f, p); canvas.drawLine(32f, 6f, 32f, 14f, p)
+                    canvas.drawCircle(17f, 27f, 2f, p); canvas.drawCircle(25f, 27f, 2f, p); canvas.drawCircle(33f, 27f, 2f, p)
+                }
+                "dhikr" -> {
+                    canvas.drawCircle(24f, 24f, 13f, p)
+                    for (i in 0 until 8) {
+                        val a = Math.PI * 2.0 * i / 8.0
+                        canvas.drawCircle((24 + 18 * kotlin.math.cos(a)).toFloat(), (24 + 18 * kotlin.math.sin(a)).toFloat(), 2.1f, p)
+                    }
+                    canvas.drawCircle(24f, 24f, 3f, p)
+                }
+                "game" -> {
+                    canvas.drawRoundRect(RectF(6f, 13f, 42f, 35f), 8f, 8f, p)
+                    canvas.drawLine(14f, 24f, 23f, 24f, p); canvas.drawLine(18.5f, 19.5f, 18.5f, 28.5f, p)
+                    canvas.drawCircle(31f, 22f, 2f, p); canvas.drawCircle(36f, 27f, 2f, p)
+                }
+                "settings" -> {
+                    canvas.drawCircle(24f, 24f, 13f, p); canvas.drawCircle(24f, 24f, 5f, p)
+                    for (i in 0 until 8) {
+                        val a = Math.PI * 2.0 * i / 8.0
+                        val x1 = 24 + 14 * kotlin.math.cos(a); val y1 = 24 + 14 * kotlin.math.sin(a)
+                        val x2 = 24 + 19 * kotlin.math.cos(a); val y2 = 24 + 19 * kotlin.math.sin(a)
+                        canvas.drawLine(x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(), p)
+                    }
+                }
+                else -> {
+                    canvas.drawCircle(24f, 24f, 17f, p)
+                    canvas.drawCircle(24f, 16f, 1.5f, p)
+                    canvas.drawLine(24f, 22f, 24f, 32f, p)
+                }
+            }
+            canvas.restore()
+        }
+    }
+
     private fun showSplash() {
         window.statusBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -976,73 +1048,81 @@ class MainActivity : Activity() {
             setPadding(dp(2), 0, dp(2), dp(12))
         }, match())
 
-        val tiles = listOf(
-            Tile(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "", ""),
-            Tile(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "", ""),
-            Tile(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "", ""),
-            Tile(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "", ""),
-            Tile(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "", ""),
-            Tile(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "", "")
+        // Compact three-column quick-access grid. Every tile is wired to an
+        // existing destination; the icon artwork is drawn natively in Canvas.
+        val quickItems = listOf(
+            Triple(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran", "quran"),
+            Triple(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "stories", "stories"),
+            Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "prayers", "prayers"),
+            Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "worship", "worship"),
+            Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
+            Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr"),
+            Triple(tr("بازی‌ها", "Games", "الألعاب"), "game", "game"),
+            Triple(tr("تنظیمات", "Settings", "الإعدادات"), "settings", "settings"),
+            Triple(tr("درباره ما", "About", "من نحن"), "about", "about")
         )
-        val tileGradients = listOf(
-            intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174)),
-            intArrayOf(Color.rgb(18, 76, 111), Color.rgb(25, 132, 151)),
-            intArrayOf(Color.rgb(65, 45, 105), Color.rgb(111, 69, 145)),
-            intArrayOf(Color.rgb(103, 61, 38), Color.rgb(155, 101, 48)),
-            intArrayOf(Color.rgb(29, 75, 85), Color.rgb(43, 125, 119)),
-            intArrayOf(Color.rgb(55, 66, 105), Color.rgb(86, 103, 151))
+        val quickAccents = listOf(
+            Color.rgb(24, 111, 196), Color.rgb(24, 137, 148), Color.rgb(117, 83, 164),
+            Color.rgb(178, 119, 49), Color.rgb(37, 132, 119), Color.rgb(83, 108, 165),
+            Color.rgb(207, 139, 54), Color.rgb(75, 119, 157), Color.rgb(146, 111, 75)
         )
-        tiles.chunked(2).forEachIndexed { rowIndex, pair ->
-            val row = LinearLayout(this).apply {
+        quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
+            val tileRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            pair.forEachIndexed { pairIndex, tile ->
-                val tileIndex = rowIndex * 2 + pairIndex
+            rowItems.forEachIndexed { columnIndex, item ->
+                val index = rowIndex * 3 + columnIndex
+                val accent = quickAccents[index]
+                val cardColor = if (isDarkTheme) Color.rgb(35, 45, 62) else Color.WHITE
+                val borderColor = if (isDarkTheme) Color.rgb(65, 81, 105) else Color.rgb(226, 234, 244)
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(10), dp(13), dp(10), dp(12))
-                    background = GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        tileGradients[tileIndex]
-                    ).apply {
-                        cornerRadius = dp(20).toFloat()
-                        setStroke(dp(1), Color.argb(105, 255, 255, 255))
-                    }
-                    elevation = dp(5).toFloat()
+                    setPadding(dp(5), dp(10), dp(5), dp(9))
+                    background = rounded(cardColor, 17, borderColor)
+                    elevation = if (isDarkTheme) dp(1).toFloat() else dp(3).toFloat()
                     isClickable = true
                     isFocusable = true
+                    contentDescription = item.first
                     setOnClickListener {
-                        val usageKey = when (tile.title) {
-                            tr("قرآن کریم", "Holy Quran", "القرآن الكريم") -> "quran"
-                            tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني") -> "stories"
-                            tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات") -> "prayers"
-                            tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات") -> "worship"
-                            tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات") -> "calendar"
-                            else -> "dhikr"
+                        when (item.third) {
+                            "quran" -> { recordUsage("quran"); showQuranPage() }
+                            "stories" -> { recordUsage("stories"); showQuranicStoriesPage() }
+                            "prayers" -> { recordUsage("prayers"); showPrayersPage() }
+                            "worship" -> { recordUsage("worship"); showWorshipPage() }
+                            "calendar" -> { recordUsage("calendar"); showCalendarPage() }
+                            "dhikr" -> { recordUsage("dhikr"); showDhikrCounter() }
+                            "game" -> showGamePage()
+                            "settings" -> showSettingsPage()
+                            "about" -> showAboutPage()
                         }
-                        recordUsage(usageKey)
-                        if (usageKey == "dhikr") showDhikrCounter()
-                        else if (usageKey == "calendar") showCalendarPage()
-                        else if (usageKey == "quran") showQuranPage()
-                        else if (usageKey == "stories") showQuranicStoriesPage()
-                        else if (usageKey == "prayers") showPrayersPage()
-                        else if (usageKey == "worship") showWorshipPage()
-                        else showQuickAccessPage()
                     }
                 }
-                card.addView(label(tile.title, 16f, white, true).apply {
+                val iconHolder = FrameLayout(this).apply {
+                    background = rounded(
+                        if (isDarkTheme) Color.rgb(48, 62, 83) else Color.rgb(239, 246, 253), 13
+                    )
+                    addView(quickAccessGlyph(item.second, accent),
+                        FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+                }
+                card.addView(iconHolder, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                    bottomMargin = dp(7)
+                })
+                card.addView(label(item.first, 10.5f,
+                    if (isDarkTheme) Color.rgb(232, 237, 245) else ink, true).apply {
                     gravity = Gravity.CENTER
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
-                    setPadding(dp(4), dp(8), dp(4), dp(8))
-                }, LinearLayout.LayoutParams(-1, -1))
-                val p = LinearLayout.LayoutParams(0, dp(92), 1f).apply {
-                    marginStart = dp(5); marginEnd = dp(5); bottomMargin = dp(11)
-                }
-                row.addView(card, p)
+                    maxLines = 2
+                    setLineSpacing(dp(1).toFloat(), 1f)
+                }, LinearLayout.LayoutParams(-1, dp(30)))
+                tileRow.addView(card, LinearLayout.LayoutParams(0, dp(98), 1f).apply {
+                    marginStart = dp(4)
+                    marginEnd = dp(4)
+                    bottomMargin = dp(9)
+                })
             }
-            page.addView(row, match())
+            page.addView(tileRow, match())
         }
 
         page.addView(label(tr("زادالمعاد  •  طراحی توسط سپهر جهانبخش", "Zad Al-Maad • Designed by Sepehr Jahanbakhsh", "زاد المعاد • تصميم سپهر جهانبخش") + "  •  " + tr("نسخه ", "Version ", "الإصدار ") + appVersionName(), 11f, muted).apply {

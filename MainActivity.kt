@@ -1587,7 +1587,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(20), dp(12), dp(20), dp(12))
         }, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)))
+        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = dp(16); marginEnd = dp(16) })
         setContentView(root)
     }
 
@@ -3919,7 +3919,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         languageCard.addView(languageToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
         content.addView(languageCard, match())
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)))
+        root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2); bottomMargin = -dp(18) })
         setContentView(root)
     }
 
@@ -3974,7 +3974,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(label("سپهر جهانبخش", 15f, gold, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)); typeface = loadLalezar() }, match())
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)))
+        root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2); bottomMargin = -dp(18) })
         setContentView(root)
     }
 
@@ -3995,14 +3995,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
-            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
+            root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)).apply { bottomMargin = -dp(16) })
             setContentView(root); return
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
+        root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)).apply { bottomMargin = -dp(16) })
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
         val lunarNames = arrayOf("محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه")
         val solarLocale = android.icu.util.ULocale("fa_IR@calendar=persian")

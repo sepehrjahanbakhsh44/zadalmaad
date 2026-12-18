@@ -4449,6 +4449,12 @@ private object CalendarDateNotification {
             color = android.graphics.Color.TRANSPARENT
             style = android.graphics.Paint.Style.FILL
             typeface = try { android.graphics.Typeface.createFromAsset(context.assets, "fonts/BYekanPlus-Bold.ttf") } catch (_: Exception) { android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD) }
+            // The bundled BYekan subset may not contain Persian numeral glyphs.
+            // Fall back when the day string cannot be rendered, so the badge
+            // never becomes an empty white circle.
+            if (android.os.Build.VERSION.SDK_INT >= 23 && !this.hasGlyph(solarDay)) {
+                typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            }
             textAlign = android.graphics.Paint.Align.CENTER
             textSize = if (solarDay.length >= 2) 60f else 62f
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)

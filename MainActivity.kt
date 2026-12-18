@@ -4448,7 +4448,7 @@ private object CalendarDateNotification {
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.TRANSPARENT
             style = android.graphics.Paint.Style.FILL
-            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            typeface = try { android.graphics.Typeface.createFromAsset(context.assets, "fonts/BYekanPlus-Bold.ttf") } catch (_: Exception) { android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD) }
             textAlign = android.graphics.Paint.Align.CENTER
             textSize = if (solarDay.length >= 2) 60f else 62f
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)

@@ -670,6 +670,7 @@ class MainActivity : Activity() {
 
     private fun addAnnouncementsSection(page: LinearLayout) {
         // Show the construction notice for the first three fresh app launches only.
+        // The fourth launch and all later launches skip the card permanently.
         if (announcementLaunchCount > 3) return
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val card = LinearLayout(this).apply {

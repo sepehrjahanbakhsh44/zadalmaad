@@ -120,6 +120,10 @@ private fun AdminRoot() {
         }.start()
     }
 
+    LaunchedEffect(endpoint) {
+        if (endpoint.startsWith("https://")) refreshFeed()
+    }
+
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("مدیریت زادالمعاد", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(8.dp))

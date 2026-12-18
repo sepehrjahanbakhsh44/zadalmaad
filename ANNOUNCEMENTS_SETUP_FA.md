@@ -15,7 +15,7 @@
 
 ## استقرار Worker
 
-1. در Cloudflare یک حساب بسازید و یک Worker با نام `zadalmaad-announcements` ایجاد کنید.
+1. یک حساب Cloudflare داشته باشید و از بخش Workers & Pages یک API Token با مجوز ویرایش Workers برای همان حساب بسازید؛ ساخت خود Worker هنگام اجرای دستور استقرار انجام می‌شود.
 2. برای استقرار بدون Termux، در GitHub → Settings → Secrets and variables → Actions دو Repository Secret با نام‌های `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` بسازید. سپس در Actions، گردش‌کار **Deploy announcements Worker** را دستی اجرا کنید. راه جایگزین برای توسعه‌دهندگان: از پوشه `announcements-worker` دستور `npx wrangler deploy` را اجرا کنید.
 3. در Cloudflare Worker → Settings → Variables and Secrets این سه مقدار را به‌صورت Secret ثبت کنید:
    - `GITHUB_TOKEN`: یک Fine-grained Personal Access Token فقط برای همین مخزن، با دسترسی Contents: Read and write. دسترسی Issues، Actions، Administration و سایر مجوزها لازم نیست.
@@ -74,4 +74,4 @@ npx wrangler secret put ADMIN_API_TOKEN
 
 ## وضعیت
 
-کد Worker، قرارداد JSON و اتصال کلاینت‌ها در شاخه توسعه قرار گرفته‌اند. برای فعال‌شدن انتشار واقعی، Worker باید در Cloudflare مستقر و سه Secret بالا تنظیم شوند. ساخت APK و اجرای آزمون اندروید باید در GitHub Actions بررسی شود؛ تا پیش از موفقیت آن، APK آماده انتشار محسوب نمی‌شود.
+کد Worker، قرارداد JSON و اتصال کلاینت‌ها در شاخه توسعه قرار گرفته‌اند. ساخت APK اصلی و APK پنل مدیریت در GitHub Actions برای آخرین commit موفق بوده است. درخواست ادغام شماره ۷۳ به شاخه نسخه ۰.۲.۳۳ باز است. برای فعال‌شدن انتشار واقعی، ابتدا درخواست ادغام را بررسی و ادغام کنید، سپس Secretهای GitHub و Cloudflare را تنظیم و Worker را مستقر کنید. تا پیش از استقرار Worker و تنظیم Secretها، انتشار اعلان و قابلیت هوش مصنوعی فعال نیست.

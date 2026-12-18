@@ -4444,7 +4444,7 @@ private object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
         }
         // Keep the original white disk radius; enlarge the day number instead.
-        iconCanvas.drawCircle(48f, 48f, 42f, circlePaint)
+        iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             style = android.graphics.Paint.Style.FILL
             val fallbackTypeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
@@ -4496,13 +4496,14 @@ private object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        largeIconCanvas.drawCircle(48f, 48f, 45f, blueCirclePaint)
-        largeIconCanvas.drawCircle(48f, 48f, 40f, whiteCirclePaint)
+        largeIconCanvas.drawRoundRect(android.graphics.RectF(3f, 3f, 93f, 93f), 10f, 10f, blueCirclePaint)
+        largeIconCanvas.drawRoundRect(android.graphics.RectF(8f, 8f, 88f, 88f), 7f, 7f, whiteCirclePaint)
         val largeNumberPaint = android.graphics.Paint(numberPaint).apply {
             color = android.graphics.Color.rgb(17, 72, 145)
             xfermode = null
             textSize = numberPaint.textSize
         }
+        largeNumberPaint.textSize += 2f
         val largeMetrics = largeNumberPaint.fontMetrics
         val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
         largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)

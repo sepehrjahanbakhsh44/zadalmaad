@@ -2,12 +2,6 @@ name: Deploy announcements Worker
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/github-announcements-no-firebase
-    paths:
-      - 'announcements-worker/**'
-      - '.github/workflows/deploy-announcements-worker.yml'
 
 jobs:
   deploy:

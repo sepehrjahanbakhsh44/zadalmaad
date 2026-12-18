@@ -19,7 +19,7 @@
 2. برای استقرار بدون Termux، در GitHub → Settings → Secrets and variables → Actions دو Repository Secret با نام‌های `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` بسازید. سپس در Actions، گردش‌کار **Deploy announcements Worker** را دستی اجرا کنید. راه جایگزین برای توسعه‌دهندگان: از پوشه `announcements-worker` دستور `npx wrangler deploy` را اجرا کنید.
 3. در Cloudflare Worker → Settings → Variables and Secrets این سه مقدار را به‌صورت Secret ثبت کنید:
    - `GITHUB_TOKEN`: یک Fine-grained Personal Access Token فقط برای همین مخزن، با دسترسی Contents: Read and write. دسترسی Issues، Actions، Administration و سایر مجوزها لازم نیست.
-   - `OPENAI_API_KEY`: کلید API مستقل OpenAI؛ اشتراک ChatGPT به‌تنهایی اعتبار API ایجاد نمی‌کند.
+   - `OPENAI_API_KEY`: کلید API مستقل OpenAI؛ اشتراک ChatGPT به‌تنهایی اعتبار API ایجاد نمی‌کند. ویرایش تصویر با GPT Image مصرف جداگانه دارد و ممکن است برای حساب سازمانی به تأیید دسترسی مدل نیاز باشد.
    - `ADMIN_API_TOKEN`: یک رمز تصادفی بلند و منحصربه‌فرد که فقط برای اپ مدیریت استفاده شود.
 4. متغیرهای عمومی در `wrangler.toml` مخزن و شاخه GitHub را مشخص می‌کنند. Worker در حالت پیش‌فرض فایل `announcements.json` را در شاخه `version-0.2.33-game-construction-countdown` ثبت می‌کند.
 5. پس از استقرار، آدرس Worker را در اپ مدیریت وارد کنید؛ رمز مدیر همان مقدار `ADMIN_API_TOKEN` است.

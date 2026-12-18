@@ -667,8 +667,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
             background = rounded(if (isDarkTheme) Color.rgb(35,45,62) else Color.WHITE, 18,
-                if (isDarkTheme) Color.rgb(66,78,96) else Color.rgb(226,235,245))
-            elevation = dp(2).toFloat()
+                if (isDarkTheme) Color.rgb(91,112,143) else Color.rgb(218,230,244))
+            elevation = dp(5).toFloat()
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val itemsContainer = LinearLayout(this).apply {
@@ -677,24 +677,58 @@ class MainActivity : Activity() {
         }
         card.addView(itemsContainer, match())
         var cardAttached = false
+        var lastContentSignature = ""
 
         fun render(raw: String) {
             try {
                 val items = JSONObject(raw).optJSONArray("announcements") ?: org.json.JSONArray()
-                itemsContainer.removeAllViews()
-                var visibleCount = 0
+                val visibleItems = mutableListOf<Pair<String, String>>()
                 for (index in 0 until items.length()) {
                     val item = items.optJSONObject(index) ?: continue
                     if (!item.optBoolean("published", true)) continue
                     val titleText = item.optString("title").trim()
                     val bodyText = item.optString("body").trim()
                     if (titleText.isEmpty() && bodyText.isEmpty()) continue
-                    if (visibleCount >= 3) break
+                    visibleItems.add(titleText to bodyText)
+                    if (visibleItems.size >= 3) break
+                }
 
+                val signature = visibleItems.joinToString("|") { it.first + "\u0000" + it.second }
+                if (signature == lastContentSignature) return
+                lastContentSignature = signature
+
+                if (visibleItems.isEmpty()) {
+                    if (cardAttached) {
+                        card.animate().cancel()
+                        card.animate()
+                            .alpha(0f)
+                            .translationY(-dp(18).toFloat())
+                            .scaleX(0.97f)
+                            .scaleY(0.97f)
+                            .setDuration(560)
+                            .setInterpolator(android.view.animation.AccelerateInterpolator())
+                            .withEndAction {
+                                if (card.parent === page) page.removeView(card)
+                                cardAttached = false
+                                card.alpha = 1f
+                                card.translationY = 0f
+                                card.scaleX = 1f
+                                card.scaleY = 1f
+                            }
+                            .start()
+                    }
+                    return
+                }
+
+                card.animate().cancel()
+                itemsContainer.removeAllViews()
+                visibleItems.forEachIndexed { index, item ->
+                    val titleText = item.first
+                    val bodyText = item.second
                     val entry = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         layoutDirection = View.LAYOUT_DIRECTION_RTL
-                        setPadding(0, if (visibleCount == 0) 0 else dp(11), 0, dp(9))
+                        setPadding(0, if (index == 0) 0 else dp(11), 0, dp(9))
                     }
                     if (titleText.isNotEmpty()) {
                         entry.addView(TextView(this).apply {
@@ -714,30 +748,58 @@ class MainActivity : Activity() {
                             setPadding(0, if (titleText.isNotEmpty()) dp(4) else 0, 0, 0)
                         }, match())
                     }
-                    if (visibleCount > 0) {
+                    if (index > 0) {
                         itemsContainer.addView(View(this).apply {
                             setBackgroundColor(if (isDarkTheme) Color.rgb(67,78,96) else Color.rgb(235,240,246))
                         }, LinearLayout.LayoutParams(-1, dp(1)).apply { bottomMargin = dp(10) })
                     }
                     itemsContainer.addView(entry, match())
-                    visibleCount++
+                    entry.alpha = 0f
+                    entry.translationY = -dp(7).toFloat()
+                    entry.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .setStartDelay(index * 65L)
+                        .setDuration(420)
+                        .setInterpolator(DecelerateInterpolator(1.5f))
+                        .start()
                 }
 
-                if (visibleCount > 0 && !cardAttached) {
+                if (!cardAttached) {
                     page.addView(card, 1, LinearLayout.LayoutParams(-1, -2).apply {
                         topMargin = dp(16)
                         bottomMargin = dp(4)
                     })
                     cardAttached = true
-                } else if (visibleCount == 0 && cardAttached) {
-                    page.removeView(card)
-                    cardAttached = false
+                    card.alpha = 0f
+                    card.translationY = -dp(20).toFloat()
+                    card.scaleX = 0.975f
+                    card.scaleY = 0.975f
+                    card.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(620)
+                        .setInterpolator(DecelerateInterpolator(1.7f))
+                        .start()
+                } else {
+                    card.alpha = 1f
+                    card.translationY = 0f
+                    card.scaleX = 1f
+                    card.scaleY = 1f
                 }
             } catch (_: Exception) {
-                itemsContainer.removeAllViews()
+                lastContentSignature = ""
                 if (cardAttached) {
-                    page.removeView(card)
-                    cardAttached = false
+                    card.animate().cancel()
+                    card.animate().alpha(0f).translationY(-dp(18).toFloat())
+                        .setDuration(420).withEndAction {
+                            if (card.parent === page) page.removeView(card)
+                            cardAttached = false
+                            card.alpha = 1f
+                            card.translationY = 0f
+                        }.start()
                 }
             }
         }

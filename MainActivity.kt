@@ -1575,31 +1575,185 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showGamePage() {
         currentSubPage = "game"
         showingQuickAccessPage = true
-
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility =
+        val pageBg = if (isDarkTheme) Color.rgb(17, 27, 42) else Color.rgb(248, 250, 253)
+        val cardBg = if (isDarkTheme) Color.rgb(27, 41, 59) else Color.WHITE
+        val primaryInk = if (isDarkTheme) Color.rgb(237, 242, 249) else ink
+        val secondaryInk = if (isDarkTheme) Color.rgb(174, 188, 205) else muted
+        val outline = if (isDarkTheme) Color.rgb(58, 76, 98) else Color.rgb(226, 233, 241)
+        window.statusBarColor = pageBg
+        window.navigationBarColor = if (isDarkTheme) pageBg else Color.WHITE
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(canvas)
-            setPadding(0, 0, 0, 0)
+            setBackgroundColor(pageBg)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        root.addView(label(
-            "محمد یاسین، همراه قرآنی شما در حال تکمیل و ساخت صفحه قرآنی شماست.",
-            16f, navy, true
-        ).apply {
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(18), dp(18), dp(18), dp(22))
+        }
+        content.addView(label(tr("بازی‌های زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد"), 20f, primaryInk, true).apply {
+            gravity = Gravity.RIGHT
+        }, LinearLayout.LayoutParams(-1, -2))
+        content.addView(label(
+            tr("فضایی تازه برای یادگیری و سرگرمی؛ در حال آماده‌سازی", "A new space for learning and discovery is being prepared", "مساحة جديدة للتعلّم والمتعة قيد التجهيز"),
+            10.5f, secondaryInk
+        ).apply { gravity = Gravity.RIGHT }, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(5); bottomMargin = dp(16)
+        })
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(dp(20), dp(12), dp(20), dp(12))
-        }, LinearLayout.LayoutParams(-1, 0, 1f))
+            setPadding(dp(14), dp(14), dp(14), dp(17))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                if (isDarkTheme) intArrayOf(Color.rgb(31, 48, 68), Color.rgb(24, 39, 58))
+                else intArrayOf(Color.WHITE, Color.rgb(246, 248, 251))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), outline)
+            }
+            elevation = dp(2).toFloat()
+        }
+        val scene = object : View(this) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            private fun fill(color: Int) { p.color=color; p.style=Paint.Style.FILL; p.strokeWidth=1f }
+            private fun line(color: Int, width: Float) {
+                p.color=color; p.style=Paint.Style.STROKE; p.strokeWidth=width
+                p.strokeCap=Paint.Cap.ROUND; p.strokeJoin=Paint.Join.ROUND
+            }
+            override fun onDraw(c: Canvas) {
+                super.onDraw(c)
+                c.save(); c.scale(width/320f, height/184f)
+                val pale=if(isDarkTheme) Color.rgb(63,82,103) else Color.rgb(229,235,241)
+                val navyTone=if(isDarkTheme) Color.rgb(164,185,207) else Color.rgb(39,64,91)
+                val goldTone=Color.rgb(190,148,78)
+                fill(pale); c.drawRoundRect(RectF(16f,12f,304f,170f),18f,18f,p)
+                line(Color.argb(125,navyTone),3f)
+                c.drawLine(58f,34f,58f,145f,p); c.drawLine(58f,34f,153f,34f,p)
+                c.drawLine(153f,34f,153f,145f,p); c.drawLine(58f,72f,153f,72f,p)
+                c.drawLine(58f,34f,153f,145f,p); c.drawLine(153f,34f,58f,145f,p)
+                fill(if(isDarkTheme) Color.rgb(117,91,66) else Color.rgb(211,184,145))
+                val sand=Path().apply { moveTo(25f,151f); cubicTo(53f,119f,91f,123f,118f,151f); close() }
+                c.drawPath(sand,p)
+                fill(Color.rgb(139,104,66))
+                c.drawRoundRect(RectF(226f,125f,284f,139f),3f,3f,p)
+                c.drawRoundRect(RectF(232f,109f,290f,123f),3f,3f,p)
+                c.drawRoundRect(RectF(220f,93f,278f,107f),3f,3f,p)
+                line(Color.rgb(235,216,188),1.2f)
+                c.drawLine(254f,125f,254f,139f,p); c.drawLine(261f,109f,261f,123f,p)
+                c.drawLine(247f,93f,247f,107f,p)
+                fill(navyTone); c.drawCircle(185f,67f,13f,p)
+                fill(goldTone); c.drawArc(RectF(168f,48f,202f,76f),180f,180f,true,p)
+                c.drawRoundRect(RectF(166f,62f,204f,67f),3f,3f,p)
+                fill(if(isDarkTheme) Color.rgb(214,190,157) else Color.rgb(225,190,151))
+                c.drawCircle(185f,72f,10f,p)
+                fill(navyTone)
+                val body=Path().apply { moveTo(171f,85f); lineTo(199f,85f); lineTo(207f,126f); lineTo(164f,126f); close() }
+                c.drawPath(body,p)
+                fill(goldTone); c.drawRoundRect(RectF(176f,88f,194f,122f),4f,4f,p)
+                line(navyTone,7f)
+                c.drawLine(171f,91f,151f,110f,p); c.drawLine(199f,91f,217f,105f,p)
+                c.drawLine(174f,125f,168f,150f,p); c.drawLine(197f,125f,204f,150f,p)
+                line(Color.rgb(139,104,66),5f); c.drawLine(217f,105f,235f,70f,p)
+                line(navyTone,7f); c.drawLine(225f,75f,244f,65f,p); c.drawLine(225f,75f,218f,63f,p)
+                line(Color.rgb(139,104,66),4f); c.drawLine(36f,92f,25f,132f,p)
+                fill(navyTone)
+                val shovel=Path().apply { moveTo(25f,129f); lineTo(15f,146f); lineTo(33f,145f); close() }
+                c.drawPath(shovel,p)
+                c.restore()
+            }
+        }
+        hero.addView(scene, LinearLayout.LayoutParams(-1, dp(184)))
+        hero.addView(label(tr("در حال ساخت و تکمیل", "Under construction", "قيد الإنشاء والتجهيز"), 14f, primaryInk, true).apply {
+            gravity=Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5) })
+        hero.addView(label(
+            tr("با دقت در حال آماده‌سازی تجربه‌ای شایسته همراهان زادالمعاد هستیم.", "We are carefully preparing an experience worthy of the Zad Al-Maad community.", "نعمل بعناية لإعداد تجربة تليق بمستخدمي زاد المعاد"),
+            10.5f, secondaryInk
+        ).apply {
+            gravity=Gravity.CENTER; textAlignment=View.TEXT_ALIGNMENT_CENTER
+            setLineSpacing(dp(3).toFloat(),1.05f)
+        }, LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(6) })
+        content.addView(hero, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(15) })
 
-        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = dp(16); marginEnd = dp(16) })
+        val timerCard=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16))
+            background=GradientDrawable().apply {
+                setColor(cardBg); cornerRadius=dp(21).toFloat(); setStroke(dp(1),outline)
+            }
+        }
+        timerCard.addView(label(tr("زمان باقی‌مانده تا افتتاح","Time until opening","الوقت المتبقي للافتتاح"),14f,primaryInk,true).apply {
+            gravity=Gravity.CENTER
+        },LinearLayout.LayoutParams(-1,-2))
+        timerCard.addView(label(
+            tr("شمارش معکوس از انتشار این نسخه آغاز می‌شود","The countdown begins with this version's release","يبدأ العدّ التنازلي مع إصدار هذه النسخة"),
+            9.5f,secondaryInk
+        ).apply { gravity=Gravity.CENTER },LinearLayout.LayoutParams(-1,-2).apply {
+            topMargin=dp(4); bottomMargin=dp(13)
+        })
+        val deadline=BuildConfig.RELEASE_EPOCH_MILLIS+15L*24L*60L*60L*1000L
+        val timeViews=mutableListOf<TextView>()
+        val units=listOf(tr("روز","Days","أيام"),tr("ساعت","Hours","ساعات"),
+            tr("دقیقه","Minutes","دقائق"),tr("ثانیه","Seconds","ثوانٍ"))
+        val timerRow=LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; layoutDirection=View.LAYOUT_DIRECTION_RTL
+        }
+        units.forEach { unit ->
+            val cell=LinearLayout(this).apply {
+                orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
+                setPadding(dp(4),dp(11),dp(4),dp(10))
+                background=GradientDrawable().apply {
+                    setColor(if(isDarkTheme) Color.rgb(36,54,75) else Color.rgb(246,248,251))
+                    cornerRadius=dp(13).toFloat(); setStroke(dp(1),outline)
+                }
+            }
+            val value=label("00",21f,if(isDarkTheme) Color.rgb(232,193,120) else navy,true)
+            cell.addView(value,LinearLayout.LayoutParams(-1,-2))
+            cell.addView(label(unit,9f,secondaryInk),LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(3) })
+            timerRow.addView(cell,LinearLayout.LayoutParams(0,-2,1f).apply {
+                marginStart=dp(4); marginEnd=dp(4)
+            })
+            timeViews.add(value)
+        }
+        timerCard.addView(timerRow,LinearLayout.LayoutParams(-1,-2))
+        content.addView(timerCard,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
+
+        val footer=LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; layoutDirection=View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(12),dp(12),dp(12),dp(12))
+            background=rounded(if(isDarkTheme) Color.rgb(27,41,59) else Color.rgb(242,246,250),15)
+        }
+        footer.addView(View(this).apply { background=rounded(gold,4) },
+            LinearLayout.LayoutParams(dp(4),dp(32)).apply { marginEnd=dp(10) })
+        footer.addView(label(tr("از صبوری و همراهی شما سپاسگزاریم.","Thank you for your patience and support.","نشكركم على صبركم ومرافقتكم"),10.5f,secondaryInk).apply {
+            gravity=Gravity.CENTER_VERTICAL
+        },LinearLayout.LayoutParams(0,-2,1f))
+        content.addView(footer,LinearLayout.LayoutParams(-1,-2))
+
+        scroll.addView(content,ScrollView.LayoutParams(-1,-2))
+        root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(createBottomNavigation("game"),LinearLayout.LayoutParams(-1,dp(76)).apply {
+            marginStart=dp(16); marginEnd=dp(16)
+        })
         setContentView(root)
-    }
 
+        val countdown=object:Runnable {
+            override fun run() {
+                val left=(deadline-System.currentTimeMillis()).coerceAtLeast(0L)/1000L
+                val values=longArrayOf(left/86400L,(left%86400L)/3600L,(left%3600L)/60L,left%60L)
+                values.forEachIndexed { index,value ->
+                    timeViews[index].text=persianDigits(value.toString().padStart(2,'0'))
+                }
+                if(left>0L && currentSubPage=="game" && !isFinishing)
+                    Handler(Looper.getMainLooper()).postDelayed(this,1000L)
+            }
+        }
+        countdown.run()
+    }
     private fun showQuranPuzzleGame() {
         currentSubPage = "quran_puzzle"
         showingQuickAccessPage = true
@@ -3308,6 +3462,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.33" -> tr(
+            "• بازطراحی صفحه بازی با تصویرسازی آرام و اختصاصی از کارگر، کلاه ایمنی، چکش، بیل، آجر و ماسه؛ هماهنگ با فضای متین زادالمعاد\n• افزودن شمارش معکوس ۱۵ روزه تا افتتاح صفحه بازی؛ زمان شروع برای همه کاربران بر اساس زمان ساخت نسخه و بدون وابستگی به اولین اجرای شخصی\n• حفظ نوار پیمایش و پشتیبانی از حالت روشن، تاریک و سه زبان برنامه",
+            "• Redesigned the Games page with a restrained construction illustration featuring a worker, hard hat, hammer, shovel, bricks and sand\n• Added a 15-day opening countdown anchored to this release build, shared by all users rather than each user's first launch\n• Preserved navigation and support for light, dark and all three app languages",
+            "• إعادة تصميم صفحة الألعاب برسوم هادئة لعامل وخوذة ومطرقة ومجرفة وطوب ورمال، بما ينسجم مع هوية زاد المعاد\n• إضافة عدّ تنازلي لمدة ١٥ يوماً حتى افتتاح الصفحة، يبدأ وفق وقت إنشاء هذا الإصدار لجميع المستخدمين\n• الحفاظ على شريط التنقل ودعم الوضعين الفاتح والداكن واللغات الثلاث"
+        )
         "0.2.18" -> tr(
             "• تکمیل صفحه بازی قرآنی کودکانه و جایگزینی پیام «صفحه در حال تکمیل» با باغ تعاملی محمد یاسین\n• فعال‌سازی مسیر کامل جزء ۳۰ شامل ۳۷ سوره از نبأ تا ناس، نمایش پیشرفت، ستاره‌ها و امتیازها\n• افزودن راهنمای بازی و ذخیره آفلاین پیشرفت؛ حفظ امکان بازبینی سوره‌های تکمیل‌شده",
             "• Completed the children's Quran game hub, replacing the under-development message with Mohammad Yasin's interactive garden\n• Enabled the full Juz 30 journey across 37 surahs, with progress, stars and points\n• Added gameplay instructions and offline progress saving; completed surahs can be replayed",

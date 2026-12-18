@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/standalone-setup-app
+      - feature/github-announcements-no-firebase
     paths:
       - 'setup-app/**'
       - '.github/workflows/build-setup-apk.yml'

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T01:09:00+03:30",
+  "updatedAt": "2026-12-18T22:42:08.015Z",
   "announcements": [
     {
       "id": "game-construction-notice",
@@ -24,7 +24,7 @@
       "id": "quran-recitation-start-notice",
       "title": "⚠️ اطلاعیه",
       "body": "در ۱ دی ماه ختم قرآن کریم شروع خواهد شد.",
-      "published": true
+      "published": false
     }
   ]
 }

@@ -1,18 +1,22 @@
 package ir.sepehr.zadalmaad.admin
 
 import android.net.Uri
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -73,6 +77,7 @@ private fun AdminRoot() {
     var selectedImage by remember { mutableStateOf<Uri?>(null) }
     var imageBase64 by remember { mutableStateOf("") }
     var imageMime by remember { mutableStateOf("image/jpeg") }
+    var imagePrompt by remember { mutableStateOf("تصویر را برای اعلان زادالمعاد حرفه‌ای‌تر و خواناتر کن؛ سوژه اصلی و جزئیات مهم را حفظ کن، نور و ترکیب‌بندی را بهتر کن و هیچ نوشته یا نماد تازه‌ای اضافه نکن.") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("نشانی Worker و رمز مدیر را وارد کنید.") }
     var announcements by remember { mutableStateOf<List<Announcement>>(emptyList()) }
@@ -165,6 +170,46 @@ private fun AdminRoot() {
                     }.start()
                 }, modifier = Modifier.weight(1f)
             ) { Text("ویرایش با هوش مصنوعی") }
+        }
+
+        if (imageBase64.isNotBlank()) {
+            OutlinedTextField(imagePrompt, { imagePrompt = it }, label = { Text("دستور ویرایش تصویر") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedButton(
+                enabled = !busy && token.isNotBlank() && endpoint.startsWith("https://") && imageBase64.isNotBlank(),
+                onClick = {
+                    busy = true
+                    message = "هوش مصنوعی در حال ویرایش تصویر است…"
+                    Thread {
+                        try {
+                            val payload = JSONObject()
+                                .put("imageDataUrl", "data:$imageMime;base64,$imageBase64")
+                                .put("prompt", imagePrompt)
+                            val result = callApi(endpoint, token, "/admin/image-edit", payload)
+                            imageBase64 = result.optString("imageBase64")
+                            imageMime = result.optString("imageMimeType", "image/jpeg")
+                            selectedImage = null
+                            message = "تصویر ویرایش شد؛ پیش‌نمایش را بررسی و سپس منتشر کنید."
+                        } catch (error: Exception) {
+                            message = error.localizedMessage ?: "ویرایش تصویر ناموفق بود."
+                        } finally { busy = false }
+                    }.start()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("ویرایش تصویر با هوش مصنوعی") }
+            val preview = remember(imageBase64) {
+                runCatching {
+                    val bytes = Base64.decode(imageBase64, Base64.NO_WRAP)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                }.getOrNull()
+            }
+            if (preview != null) {
+                Image(
+                    bitmap = preview,
+                    contentDescription = "پیش‌نمایش تصویر اعلان",
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
         }
         Button(
             enabled = !busy && endpoint.startsWith("https://") && token.isNotBlank() && title.isNotBlank() && body.isNotBlank(),

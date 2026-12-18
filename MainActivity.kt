@@ -595,10 +595,57 @@ class MainActivity : Activity() {
             canvas.scale(width / 48f, height / 48f)
             when (kind) {
                 "quran" -> {
-                    val left = Path().apply { moveTo(7f, 11f); quadTo(17f, 7f, 23f, 13f); lineTo(23f, 39f); quadTo(15f, 33f, 7f, 37f); close() }
-                    val right = Path().apply { moveTo(41f, 11f); quadTo(31f, 7f, 25f, 13f); lineTo(25f, 39f); quadTo(33f, 33f, 41f, 37f); close() }
-                    canvas.drawPath(left, p); canvas.drawPath(right, p)
-                    canvas.drawLine(13f, 18f, 19f, 18f, p); canvas.drawLine(29f, 18f, 35f, 18f, p)
+                    // Premium Mushaf icon: emerald leather cover, gilded tooling,
+                    // raised spine and a traditional eight-point ornamental medallion.
+                    val cover = Path().apply {
+                        moveTo(10f, 7f); quadTo(7f, 7f, 7f, 12f); lineTo(7f, 37f)
+                        quadTo(7f, 41f, 12f, 40f); lineTo(37f, 40f)
+                        quadTo(41f, 40f, 41f, 36f); lineTo(41f, 11f)
+                        quadTo(41f, 7f, 37f, 7f); close()
+                    }
+                    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.FILL
+                        shader = android.graphics.LinearGradient(7f, 7f, 41f, 41f,
+                            intArrayOf(Color.rgb(8, 91, 72), Color.rgb(4, 55, 49), Color.rgb(13, 105, 78)),
+                            null, android.graphics.Shader.TileMode.CLAMP)
+                    }
+                    canvas.drawPath(cover, fill)
+                    val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = Color.rgb(226, 190, 111); style = Paint.Style.STROKE
+                        strokeWidth = 1.25f; strokeJoin = Paint.Join.ROUND
+                    }
+                    canvas.drawRoundRect(RectF(10f, 10f, 38f, 37f), 2.5f, 2.5f, goldPaint)
+                    canvas.drawLine(13f, 9f, 13f, 38f, goldPaint)
+                    canvas.drawLine(16f, 13f, 35f, 13f, goldPaint)
+                    canvas.drawLine(16f, 34f, 35f, 34f, goldPaint)
+                    val medallion = Path().apply {
+                        for (i in 0 until 16) {
+                            val a = Math.PI * i / 8.0 - Math.PI / 2.0
+                            val r = if (i % 2 == 0) 9f else 6.2f
+                            val x = 26f + kotlin.math.cos(a).toFloat() * r
+                            val y = 23.5f + kotlin.math.sin(a).toFloat() * r
+                            if (i == 0) moveTo(x, y) else lineTo(x, y)
+                        }
+                        close()
+                    }
+                    val medFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = Color.rgb(12, 77, 62); style = Paint.Style.FILL
+                    }
+                    canvas.drawPath(medallion, medFill)
+                    canvas.drawPath(medallion, goldPaint)
+                    canvas.drawCircle(26f, 23.5f, 3.2f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = Color.rgb(235, 205, 135); style = Paint.Style.FILL
+                    })
+                    canvas.drawCircle(26f, 23.5f, 1.35f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = Color.rgb(12, 77, 62); style = Paint.Style.FILL
+                    })
+                    // Small gilded corner flourishes.
+                    for (x in listOf(17f, 35f)) for (y in listOf(17f, 30f)) {
+                        canvas.drawCircle(x, y, 1f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            color = Color.rgb(235, 205, 135); style = Paint.Style.FILL
+                        })
+                    }
+                    fill.shader = null
                 }
                 "stories" -> {
                     canvas.drawRoundRect(RectF(8f, 8f, 40f, 40f), 7f, 7f, p)
@@ -1056,15 +1103,11 @@ class MainActivity : Activity() {
             Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "prayers", "prayers"),
             Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "worship", "worship"),
             Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
-            Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr"),
-            Triple(tr("بازی‌ها", "Games", "الألعاب"), "game", "game"),
-            Triple(tr("تنظیمات", "Settings", "الإعدادات"), "settings", "settings"),
-            Triple(tr("درباره ما", "About", "من نحن"), "about", "about")
+            Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
         val quickAccents = listOf(
             Color.rgb(24, 111, 196), Color.rgb(24, 137, 148), Color.rgb(117, 83, 164),
-            Color.rgb(178, 119, 49), Color.rgb(37, 132, 119), Color.rgb(83, 108, 165),
-            Color.rgb(207, 139, 54), Color.rgb(75, 119, 157), Color.rgb(146, 111, 75)
+            Color.rgb(178, 119, 49), Color.rgb(37, 132, 119), Color.rgb(83, 108, 165)
         )
         quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
             val tileRow = LinearLayout(this).apply {

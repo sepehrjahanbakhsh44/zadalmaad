@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - feature/github-announcements-no-firebase
+      - fix/admin-image-picker-heic-and-optional-image
     paths:
       - 'admin-app/**'
       - '.github/workflows/build-admin-apk.yml'

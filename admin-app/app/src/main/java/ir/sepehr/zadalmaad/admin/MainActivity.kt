@@ -2,6 +2,8 @@ package ir.sepehr.zadalmaad.admin
 
 import android.net.Uri
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.os.Build
 import android.os.Bundle
 import android.util.Base64
 import androidx.activity.ComponentActivity
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -86,15 +89,40 @@ private fun AdminRoot() {
         imageBase64 = ""
         if (uri != null) {
             try {
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IllegalStateException("خواندن تصویر ممکن نشد.")
-                if (bytes.size > 4 * 1024 * 1024) throw IllegalStateException("حجم تصویر باید کمتر از ۴ مگابایت باشد.")
-                imageBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                imageMime = context.contentResolver.getType(uri) ?: "image/jpeg"
-                if (imageMime !in listOf("image/jpeg", "image/png", "image/webp")) {
-                    throw IllegalStateException("فرمت تصویر باید JPG، PNG یا WebP باشد.")
+                // Decode through Android's image decoder so formats such as HEIC/HEIF
+                // supported by the device can be selected and normalized to JPEG.
+                val bitmap = if (Build.VERSION.SDK_INT >= 28) {
+                    val source = ImageDecoder.createSource(context.contentResolver, uri)
+                    ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                        val maxSide = maxOf(info.size.width, info.size.height)
+                        if (maxSide > 2048) {
+                            val scale = 2048f / maxSide
+                            decoder.setTargetSize(
+                                (info.size.width * scale).toInt().coerceAtLeast(1),
+                                (info.size.height * scale).toInt().coerceAtLeast(1)
+                            )
+                        }
+                    }
+                } else {
+                    context.contentResolver.openInputStream(uri)?.use {
+                        BitmapFactory.decodeStream(it)
+                    } ?: throw IllegalStateException("خواندن تصویر ممکن نشد.")
+                } ?: throw IllegalStateException("قالب تصویر در این گوشی قابل خواندن نیست.")
+
+                val output = ByteArrayOutputStream()
+                var quality = 88
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, output)
+                while (output.size() > 4 * 1024 * 1024 && quality > 55) {
+                    output.reset()
+                    quality -= 8
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, output)
                 }
-                message = "تصویر آماده است."
+                if (output.size() > 4 * 1024 * 1024) {
+                    throw IllegalStateException("حجم تصویر پس از فشرده‌سازی هنوز بیش از ۴ مگابایت است.")
+                }
+                imageBase64 = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
+                imageMime = "image/jpeg"
+                message = "تصویر آماده است (به JPEG تبدیل شد)."
             } catch (error: Exception) {
                 selectedImage = null
                 imageBase64 = ""

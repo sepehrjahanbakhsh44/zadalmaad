@@ -1009,11 +1009,18 @@ class MainActivity : Activity() {
             itemViews[key] = view
             return view
         }
-        dock.addView(item("game", tr("بازی", "Games", "الألعاب"), "game"),
+        dock.addView(item("game", tr("بازی", "Games", "الألعاب")), 
             LinearLayout.LayoutParams(0, dp(58), 1f))
         dock.addView(item("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
-        val homeSlot = View(this)
+        val homeSlot = FrameLayout(this).apply {
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("خانه", "Home", "الرئيسية")
+            setOnClickListener { showHome() }
+            addView(navigationIcon("home", if (isDarkTheme) Color.WHITE else blue),
+                FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        }
         dock.addView(homeSlot, LinearLayout.LayoutParams(dp(62), dp(58)))
         dock.addView(item("about", tr("درباره ما", "About", "من نحن"), "about"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
@@ -1060,22 +1067,35 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
         frame.addView(movingCircle, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.TOP or Gravity.LEFT))
 
-        fun targetX(key: String): Float {
-            val target = if (key == "home") homeSlot else itemViews[key] ?: homeSlot
-            return dock.x + target.x + target.width / 2f - dp(31)
-        }
-        frame.post {
-            val from = targetX(previousSelection)
-            val to = targetX(selected)
-            movingCircle.translationX = from
-            if (previousSelection != selected) {
+        fun targetView(key: String): View =
+            if (key == "home") homeSlot else itemViews[key] ?: homeSlot
+
+        fun alignIndicator(key: String, animate: Boolean) {
+            val target = targetView(key)
+            val frameLocation = IntArray(2)
+            val targetLocation = IntArray(2)
+            frame.getLocationOnScreen(frameLocation)
+            target.getLocationOnScreen(targetLocation)
+            val targetX = targetLocation[0] + target.width / 2f - frameLocation[0] - movingCircle.left - dp(31)
+            val targetY = targetLocation[1] + target.height / 2f - frameLocation[1] - movingCircle.top - dp(31)
+            if (animate) {
                 movingCircle.animate()
-                    .translationX(to)
+                    .translationX(targetX)
+                    .translationY(targetY)
                     .setDuration(360)
                     .setInterpolator(DecelerateInterpolator(1.6f))
                     .start()
             } else {
-                movingCircle.translationX = to
+                movingCircle.translationX = targetX
+                movingCircle.translationY = targetY
+            }
+        }
+        frame.post {
+            alignIndicator(previousSelection, false)
+            if (previousSelection != selected) {
+                alignIndicator(selected, true)
+            } else {
+                alignIndicator(selected, false)
             }
         }
         return frame
@@ -1546,13 +1566,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showGamePage() {
         currentSubPage = "game"
         showingQuickAccessPage = true
-        val prefs = getSharedPreferences("quran_puzzle_progress", MODE_PRIVATE)
-        val completedSurahs = (78..114).count { sn ->
-            val total = (1..300).takeWhile { offlineVerse(sn, it) != null }.size
-            total > 0 && prefs.getInt("s" + sn, 1) > total
-        }
-        val stars = prefs.getInt("stars", 0)
-        val points = prefs.getInt("score", 0)
 
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
@@ -1562,129 +1575,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(canvas)
-            setPadding(dp(16), dp(10), dp(16), dp(14))
+            setPadding(0, 0, 0, 0)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val top = FrameLayout(this)
-        top.addView(label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            isClickable = true
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("باغ قرآنی محمد یاسین", "Mohammad Yasin's Quran Garden", "حديقة القرآن لمحمد ياسين"), 18f, navy, true),
-            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        root.addView(top, match())
-
-        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(8), 0, dp(22))
-        }
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        content.addView(label(
+        root.addView(label(
             "محمد یاسین، همراه قرآنی شما در حال تکمیل و ساخت صفحه قرآنی شماست.",
-            13f, navy, true
+            16f, navy, true
         ).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(13), dp(12), dp(13))
-            background = rounded(Color.rgb(235, 246, 255), 15, Color.rgb(202, 225, 246))
-            setLineSpacing(dp(3).toFloat(), 1f)
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(14), dp(14), dp(14), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 43, 101), Color.rgb(14, 105, 159), Color.rgb(27, 139, 145))).apply {
-                cornerRadius = dp(26).toFloat()
-                setStroke(dp(2), Color.rgb(244, 202, 112))
-            }
-            elevation = dp(6).toFloat()
-        }
-        hero.addView(AnimatedYasinScene(this), LinearLayout.LayoutParams(-1, dp(142)))
-        hero.addView(label(tr("به باغ دانایی خوش آمدی، قهرمان!", "Welcome to the garden of knowledge, champion!", "مرحباً بك في حديقة المعرفة يا بطل!"),
-            19f, Color.WHITE, true), match())
-        hero.addView(label(tr("با خواندن آیه‌ها و چیدن واژه‌ها، ستاره جمع کن.", "Read verses, arrange their words and collect stars.", "اقرأ الآيات ورتّب كلماتها واجمع النجوم."),
-            12f, Color.rgb(226, 243, 255), true).apply { setPadding(0, dp(5), 0, dp(2)) }, match())
-        content.addView(hero, match())
-
-        val stats = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(0, dp(13), 0, dp(5))
-        }
-        fun statCard(value: String, caption: String, color: Int) = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(5), dp(12), dp(5), dp(12))
-            background = rounded(Color.WHITE, 17, Color.rgb(216, 231, 243))
-            elevation = dp(2).toFloat()
-            addView(label(value, 19f, color, true), match())
-            addView(label(caption, 10f, muted, true), match())
-        }
-        stats.addView(statCard(persianDigits("$completedSurahs / 37"), tr("سوره‌های کامل‌شده", "Surahs completed", "السور المكتملة"), Color.rgb(19, 139, 118)),
-            LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(5) })
-        stats.addView(statCard(persianDigits(stars.toString()) + " ⭐", tr("ستاره‌ها", "Stars", "النجوم"), Color.rgb(190, 135, 34)),
-            LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(5) })
-        stats.addView(statCard(persianDigits(points.toString()), tr("امتیاز", "Points", "النقاط"), blue),
-            LinearLayout.LayoutParams(0, dp(76), 1f))
-        content.addView(stats, match())
-
-        val chapter = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(255, 253, 244), Color.rgb(237, 248, 255))).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(224, 207, 157))
-            }
-            elevation = dp(3).toFloat()
-        }
-        chapter.addView(label(tr("فصل اول  •  سفر حفظ جزء سی‌ام", "Chapter 1  •  Juz 30 memorization journey", "الفصل الأول  •  رحلة حفظ الجزء الثلاثين"),
-            16f, navy, true), match())
-        chapter.addView(label(tr("۳۷ سوره از نبأ تا ناس؛ مرحله‌ها به‌ترتیب باز می‌شوند و پیشرفتت روی همین گوشی ذخیره می‌شود.",
-            "37 surahs from An-Naba to An-Nas. Stages unlock in order and your progress is saved on this device.",
-            "٣٧ سورة من النبأ إلى الناس؛ تُفتح المراحل بالتتابع ويُحفظ تقدمك على هذا الجهاز."),
-            12f, ink, true).apply { setPadding(0, dp(7), 0, dp(12)) }, match())
-        val start = label(tr("شروع ماجراجویی  ←", "Start the adventure  ←", "ابدأ المغامرة  ←"), 16f, Color.WHITE, true).apply {
-            setPadding(dp(12), dp(14), dp(12), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(11, 104, 178), Color.rgb(18, 145, 145))).apply {
-                cornerRadius = dp(16).toFloat()
-                setStroke(dp(1), Color.rgb(180, 224, 240))
-            }
-            elevation = dp(4).toFloat()
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showQuranPuzzleGame() }
-        }
-        chapter.addView(start, match())
-        content.addView(chapter, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-
-        val guide = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(14), dp(15), dp(14))
-            background = rounded(Color.WHITE, 18, Color.rgb(220, 232, 242))
-        }
-        guide.addView(label(tr("روش بازی", "How to play", "طريقة اللعب"), 15f, navy, true).apply {
-            gravity = Gravity.RIGHT
-        }, match())
-        guide.addView(label(tr("۱. آیه را با دقت بخوان و حفظ کن.\n۲. کلمه‌های به‌هم‌ریخته را به ترتیب درست لمس کن.\n۳. برای اصلاح پاسخ، کلمهٔ انتخاب‌شده را دوباره لمس کن؛ سپس پاسخ را بررسی کن.\n۴. با هر پاسخ درست ۱۰ امتیاز و یک ستاره می‌گیری.",
-            "1. Read and memorize the verse.\n2. Tap the shuffled words in the correct order.\n3. Tap a selected word to undo it, then check your answer.\n4. Each correct answer earns 10 points and one star.",
-            "١. اقرأ الآية واحفظها.\n٢. اضغط الكلمات المختلطة بالترتيب الصحيح.\n٣. اضغط الكلمة المختارة للتراجع ثم تحقق من الإجابة.\n٤. تحصل على ١٠ نقاط ونجمة لكل إجابة صحيحة."),
-            11f, ink, true).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, dp(8), 0, 0)
-            setLineSpacing(dp(4).toFloat(), 1f)
-        }, match())
-        content.addView(guide, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11) })
-        content.addView(label(tr("بازی بدون نیاز به اینترنت؛ امتیاز و پیشرفت به‌صورت محلی ذخیره می‌شود.",
-            "Offline gameplay; scores and progress are stored locally.",
-            "اللعبة تعمل دون إنترنت؛ تُحفظ النقاط والتقدم محلياً."), 10f, muted, true).apply {
-            setPadding(0, dp(12), 0, 0)
-        }, match())
         root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)))
         setContentView(root)
     }

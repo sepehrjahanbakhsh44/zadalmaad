@@ -1009,7 +1009,7 @@ class MainActivity : Activity() {
             itemViews[key] = view
             return view
         }
-        dock.addView(item("game", tr("بازی", "Games", "الألعاب")), 
+        dock.addView(item("game", tr("بازی", "Games", "الألعاب"), "game"),
             LinearLayout.LayoutParams(0, dp(58), 1f))
         dock.addView(item("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
             LinearLayout.LayoutParams(0, dp(58), 1f))

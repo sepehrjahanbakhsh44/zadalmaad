@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private fun callApi(baseUrl: String, token: String, path: String, payload: JSONObject? = null): JSONObject {
+    require(baseUrl.trim().startsWith("https://")) { "نشانی Worker باید با HTTPS شروع شود." }
     val connection = (URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection)
     connection.connectTimeout = 15000
     connection.readTimeout = 30000

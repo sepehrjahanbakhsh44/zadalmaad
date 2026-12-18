@@ -1144,15 +1144,15 @@ class MainActivity : Activity() {
                     canvas.drawLine(32f, 29f, 32f, 44f, paint)
                 }
                 "settings" -> {
-                    // Classic eight-tooth cog: a continuous gear silhouette with a clear central hub.
+                    // Classic six-tooth cog: evenly spaced teeth and a clear central hub.
                     val gear = Path()
-                    for (i in 0 until 8) {
-                        val center = Math.PI * i / 4.0
+                    for (i in 0 until 6) {
+                        val center = Math.PI * i / 3.0
                         val points = listOf(
-                            Pair(center - 0.22, 18.5),
-                            Pair(center - 0.22, 25.0),
-                            Pair(center + 0.22, 25.0),
-                            Pair(center + 0.22, 18.5)
+                            Pair(center - 0.25, 18.5),
+                            Pair(center - 0.25, 25.0),
+                            Pair(center + 0.25, 25.0),
+                            Pair(center + 0.25, 18.5)
                         )
                         for ((angle, radius) in points) {
                             val x = 32f + (radius * kotlin.math.cos(angle)).toFloat()

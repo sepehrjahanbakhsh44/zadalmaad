@@ -699,28 +699,13 @@ class MainActivity : Activity() {
 
                 if (visibleItems.isEmpty()) {
                     if (cardAttached) {
-                        card.animate().cancel()
-                        card.animate()
-                            .alpha(0f)
-                            .translationY(-dp(18).toFloat())
-                            .scaleX(0.97f)
-                            .scaleY(0.97f)
-                            .setDuration(560)
-                            .setInterpolator(android.view.animation.AccelerateInterpolator())
-                            .withEndAction {
-                                if (card.parent === page) page.removeView(card)
-                                cardAttached = false
-                                card.alpha = 1f
-                                card.translationY = 0f
-                                card.scaleX = 1f
-                                card.scaleY = 1f
-                            }
-                            .start()
+                        if (card.parent === page) page.removeView(card)
+                        cardAttached = false
                     }
                     return
                 }
 
-                card.animate().cancel()
+
                 itemsContainer.removeAllViews()
                 visibleItems.forEachIndexed { index, item ->
                     val titleText = item.first
@@ -754,15 +739,6 @@ class MainActivity : Activity() {
                         }, LinearLayout.LayoutParams(-1, dp(1)).apply { bottomMargin = dp(10) })
                     }
                     itemsContainer.addView(entry, match())
-                    entry.alpha = 0f
-                    entry.translationY = -dp(7).toFloat()
-                    entry.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .setStartDelay(index * 65L)
-                        .setDuration(420)
-                        .setInterpolator(DecelerateInterpolator(1.5f))
-                        .start()
                 }
 
                 if (!cardAttached) {
@@ -771,18 +747,10 @@ class MainActivity : Activity() {
                         bottomMargin = dp(4)
                     })
                     cardAttached = true
-                    card.alpha = 0f
-                    card.translationY = -dp(20).toFloat()
-                    card.scaleX = 0.975f
-                    card.scaleY = 0.975f
-                    card.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(620)
-                        .setInterpolator(DecelerateInterpolator(1.7f))
-                        .start()
+                    card.alpha = 1f
+                    card.translationY = 0f
+                    card.scaleX = 1f
+                    card.scaleY = 1f
                 } else {
                     card.alpha = 1f
                     card.translationY = 0f
@@ -792,14 +760,8 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 lastContentSignature = ""
                 if (cardAttached) {
-                    card.animate().cancel()
-                    card.animate().alpha(0f).translationY(-dp(18).toFloat())
-                        .setDuration(420).withEndAction {
-                            if (card.parent === page) page.removeView(card)
-                            cardAttached = false
-                            card.alpha = 1f
-                            card.translationY = 0f
-                        }.start()
+                    if (card.parent === page) page.removeView(card)
+                    cardAttached = false
                 }
             }
         }
@@ -4782,17 +4744,17 @@ private object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
+        iconCanvas.drawRect(8f, 8f, 88f, 88f, circlePaint)
         val appTypeface = try {
-            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Sahel-Regular.ttf")
+            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Lalezar-Regular.ttf")
         } catch (_: Exception) {
-            android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             style = android.graphics.Paint.Style.FILL
             typeface = appTypeface
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = if (solarDay.length >= 2) 58f else 62f
+            textSize = if (solarDay.length >= 2) 68f else 72f
             val maxTextExtent = 70f
             val measuredWidth = measureText(solarDay).coerceAtLeast(1f)
             val measuredHeight = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)

@@ -229,7 +229,8 @@ export default {
       if (request.method === "POST" && url.pathname.startsWith("/admin/")) {
         if (!authorized(request, env)) return response({ error: "دسترسی مدیر تأیید نشد." }, 401);
         const input = await request.json();
-        if (url.pathname === "/admin/assist") return await assist(env, input);\n        if (url.pathname === "/admin/image-edit") return await editImage(env, input);
+        if (url.pathname === "/admin/assist") return await assist(env, input);
+        if (url.pathname === "/admin/image-edit") return await editImage(env, input);
         if (url.pathname === "/admin/publish") return await publish(env, input);
         if (url.pathname === "/admin/delete") return await removeAnnouncement(env, input);
       }

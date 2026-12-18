@@ -1101,7 +1101,7 @@ class MainActivity : Activity() {
             Triple(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran", "quran"),
             Triple(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "stories", "stories"),
             Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "prayers", "prayers"),
-            Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "worship", "worship"),
+            Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "fiqh", "worship"),
             Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
@@ -1143,11 +1143,13 @@ class MainActivity : Activity() {
                     }
                 }
                 val iconHolder = FrameLayout(this).apply {
-                    background = rounded(
-                        if (isDarkTheme) Color.rgb(48, 62, 83) else Color.rgb(239, 246, 253), 13
-                    )
-                    addView(quickAccessGlyph(item.second, accent),
-                        FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+                    background = null
+                    addView(ImageView(this@MainActivity).apply {
+                        val iconId = resources.getIdentifier("home_${item.second}", "drawable", packageName)
+                        if (iconId != 0) setImageResource(iconId)
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        contentDescription = item.first
+                    }, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
                 }
                 card.addView(iconHolder, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
                     bottomMargin = dp(7)

@@ -261,10 +261,11 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            chip.addView(label(item.first, 19f, if (index == 0) white else Color.rgb(15, 91, 195), true))
-            chip.addView(label(item.second, 11f, if (index == 0) white else navy, true).apply {
-                setPadding(dp(5), 0, 0, 0)
-            })
+            // Quick-access shortcuts are text-only: omit the decorative icon.
+            chip.addView(label(item.second, 12f, if (index == 0) white else navy, true).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+            }, LinearLayout.LayoutParams(-2, -1))
             categoryRow.addView(chip, LinearLayout.LayoutParams(-2, dp(43)).apply {
                 marginStart = dp(5); marginEnd = dp(5)
             })

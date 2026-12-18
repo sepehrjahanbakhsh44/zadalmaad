@@ -661,6 +661,145 @@ class MainActivity : Activity() {
         }, 650)
     }
 
+    private fun addAnnouncementsSection(page: LinearLayout) {
+        val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(15), dp(14), dp(15), dp(14))
+            background = rounded(if (isDarkTheme) Color.rgb(35,45,62) else Color.WHITE, 18,
+                if (isDarkTheme) Color.rgb(66,78,96) else Color.rgb(226,235,245))
+            elevation = dp(2).toFloat()
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val heading = TextView(this).apply {
+            text = tr("اعلان‌ها و اطلاعیه‌ها", "Announcements", "الإعلانات")
+            textSize = 16f
+            setTextColor(if (isDarkTheme) Color.WHITE else navy)
+            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+        }
+        card.addView(heading, match())
+        val status = TextView(this).apply {
+            text = tr("در حال دریافت اعلان‌ها…", "Loading announcements…", "جارٍ تحميل الإعلانات…")
+            textSize = 11f
+            setTextColor(if (isDarkTheme) Color.LTGRAY else muted)
+            typeface = bodyTypeface
+            setPadding(0, dp(8), 0, 0)
+        }
+        card.addView(status, match())
+        val itemsContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        card.addView(itemsContainer, match())
+        page.addView(card, match())
+
+        fun render(raw: String) {
+            try {
+                val feed = JSONObject(raw)
+                val items = feed.optJSONArray("announcements") ?: org.json.JSONArray()
+                itemsContainer.removeAllViews()
+                if (items.length() == 0) {
+                    status.text = tr("فعلاً اطلاعیه تازه‌ای منتشر نشده است.", "No new announcements yet.", "لا توجد إعلانات جديدة حالياً.")
+                    return
+                }
+                status.text = tr("آخرین اطلاعیه‌ها", "Latest updates", "آخر التحديثات")
+                for (index in 0 until minOf(items.length(), 3)) {
+                    val item = items.optJSONObject(index) ?: continue
+                    if (!item.optBoolean("published", true)) continue
+                    val titleText = item.optString("title").trim()
+                    val bodyText = item.optString("body").trim()
+                    if (titleText.isEmpty() && bodyText.isEmpty()) continue
+                    val entry = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        setPadding(0, dp(12), 0, dp(7))
+                    }
+                    if (titleText.isNotEmpty()) {
+                        entry.addView(TextView(this).apply {
+                            text = titleText
+                            textSize = 13f
+                            setTextColor(if (isDarkTheme) Color.rgb(238, 218, 171) else blue)
+                            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
+                        }, match())
+                    }
+                    if (bodyText.isNotEmpty()) {
+                        entry.addView(TextView(this).apply {
+                            text = bodyText
+                            textSize = 11.5f
+                            setTextColor(if (isDarkTheme) Color.rgb(225, 231, 240) else ink)
+                            typeface = bodyTypeface
+                            setLineSpacing(dp(3).toFloat(), 1.04f)
+                            setPadding(0, dp(3), 0, 0)
+                        }, match())
+                    }
+                    val imageUrl = item.optString("imageUrl").trim()
+                    if (imageUrl.startsWith("https://")) {
+                        val image = ImageView(this).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            adjustViewBounds = true
+                            maxHeight = dp(190)
+                            background = rounded(if (isDarkTheme) Color.rgb(48,58,74) else blueLight, 12)
+                        }
+                        entry.addView(image, LinearLayout.LayoutParams(-1, dp(170)).apply { topMargin = dp(8) })
+                        Thread {
+                            try {
+                                val connection = URL(imageUrl).openConnection() as HttpURLConnection
+                                connection.connectTimeout = 7000
+                                connection.readTimeout = 9000
+                                connection.instanceFollowRedirects = true
+                                connection.inputStream.use { stream ->
+                                    val bitmap = android.graphics.BitmapFactory.decodeStream(stream)
+                                    if (bitmap != null) runOnUiThread { image.setImageBitmap(bitmap) }
+                                }
+                                connection.disconnect()
+                            } catch (_: Exception) { }
+                        }.start()
+                    }
+                    itemsContainer.addView(entry, match())
+                    if (index < minOf(items.length(), 3) - 1) {
+                        itemsContainer.addView(View(this).apply {
+                            setBackgroundColor(if (isDarkTheme) Color.rgb(67,78,96) else Color.rgb(235,240,246))
+                        }, LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(5) })
+                    }
+                }
+                if (itemsContainer.childCount == 0) {
+                    status.text = tr("فعلاً اطلاعیه تازه‌ای منتشر نشده است.", "No new announcements yet.", "لا توجد إعلانات جديدة حالياً.")
+                }
+            } catch (_: Exception) {
+                status.text = tr("دریافت اعلان‌ها با مشکل روبه‌رو شد.", "Could not read announcements.", "تعذرت قراءة الإعلانات.")
+            }
+        }
+
+        val cached = prefs.getString("feed", null)
+        if (!cached.isNullOrBlank()) render(cached)
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/announcements.json")
+                    .openConnection() as HttpURLConnection
+                connection.connectTimeout = 7000
+                connection.readTimeout = 9000
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Cache-Control", "no-cache")
+                val code = connection.responseCode
+                if (code in 200..299) {
+                    val fresh = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    JSONObject(fresh).optJSONArray("announcements")
+                    prefs.edit().putString("feed", fresh).apply()
+                    runOnUiThread { if (!isFinishing) render(fresh) }
+                } else if (cached.isNullOrBlank()) {
+                    runOnUiThread { status.text = tr("برای دریافت اطلاعیه‌ها به اینترنت وصل شوید.", "Connect to the internet to load announcements.", "اتصل بالإنترنت لتحميل الإعلانات.") }
+                }
+            } catch (_: Exception) {
+                if (cached.isNullOrBlank()) runOnUiThread {
+                    status.text = tr("اطلاعیه‌ای ذخیره نشده است؛ اتصال اینترنت را بررسی کنید.", "No cached announcements. Check your connection.", "لا توجد إعلانات محفوظة؛ تحقق من الاتصال.")
+                }
+            } finally {
+                connection?.disconnect()
+            }
+        }.start()
+    }
+
     private fun showHome() {
         window.statusBarColor = navy
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -737,6 +876,7 @@ class MainActivity : Activity() {
         ))
 
         page.addView(header, match())
+        addAnnouncementsSection(page)
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
 

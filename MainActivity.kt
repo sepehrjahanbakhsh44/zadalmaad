@@ -4744,7 +4744,7 @@ private object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        iconCanvas.drawRect(8f, 8f, 88f, 88f, circlePaint)
+        iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
         val appTypeface = try {
             android.graphics.Typeface.createFromAsset(context.assets, "fonts/Lalezar-Regular.ttf")
         } catch (_: Exception) {
@@ -4774,7 +4774,7 @@ private object CalendarDateNotification {
             color = android.graphics.Color.rgb(17, 103, 207)
             style = android.graphics.Paint.Style.FILL
         }
-        largeIconCanvas.drawCircle(48f, 48f, 45f, blueCirclePaint)
+        largeIconCanvas.drawRect(8f, 8f, 88f, 88f, blueCirclePaint)
         val largeNumberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL

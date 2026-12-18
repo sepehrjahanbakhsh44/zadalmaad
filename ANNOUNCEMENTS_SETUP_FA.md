@@ -12,7 +12,7 @@
 ## استقرار Worker
 
 1. در Cloudflare یک حساب بسازید و یک Worker با نام `zadalmaad-announcements` ایجاد کنید.
-2. از پوشه `announcements-worker` دستور `npx wrangler deploy` را اجرا کنید؛ یا workflow استقرار را پس از افزودن secretهای مربوطه اجرا کنید.
+2. برای استقرار بدون Termux، در GitHub → Settings → Secrets and variables → Actions دو Repository Secret با نام‌های `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` بسازید. سپس در Actions، گردش‌کار **Deploy announcements Worker** را دستی اجرا کنید. راه جایگزین برای توسعه‌دهندگان: از پوشه `announcements-worker` دستور `npx wrangler deploy` را اجرا کنید.
 3. در Cloudflare Worker → Settings → Variables and Secrets این سه مقدار را به‌صورت Secret ثبت کنید:
    - `GITHUB_TOKEN`: یک Fine-grained Personal Access Token فقط برای همین مخزن، با دسترسی Contents: Read and write. دسترسی Issues، Actions، Administration و سایر مجوزها لازم نیست.
    - `OPENAI_API_KEY`: کلید API مستقل OpenAI؛ اشتراک ChatGPT به‌تنهایی اعتبار API ایجاد نمی‌کند.

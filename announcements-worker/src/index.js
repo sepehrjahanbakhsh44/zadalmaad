@@ -93,7 +93,9 @@ async function publish(env, input) {
 
   const id = clean(input.id, 80) || crypto.randomUUID();
   let imageUrl = clean(input.imageUrl, 2048);
-  const imageBase64 = clean(input.imageBase64, 5_600_000);
+  const rawImageBase64 = typeof input.imageBase64 === "string" ? input.imageBase64.trim() : "";
+  if (rawImageBase64.length > 5_600_000) return response({ error: "حجم تصویر بیش از حد مجاز است." }, 413);
+  const imageBase64 = rawImageBase64;
   const mime = clean(input.imageMimeType, 40) || "image/jpeg";
 
   if (imageBase64) {
@@ -165,7 +167,9 @@ async function assist(env, input) {
 
 async function editImage(env, input) {
   if (!env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not configured");
-  const imageDataUrl = clean(input.imageDataUrl, 5_600_000);
+  const rawImageDataUrl = typeof input.imageDataUrl === "string" ? input.imageDataUrl.trim() : "";
+  if (rawImageDataUrl.length > 5_600_000) return response({ error: "حجم تصویر بیش از حد مجاز است." }, 413);
+  const imageDataUrl = rawImageDataUrl;
   if (!imageDataUrl.startsWith("data:image/")) {
     return response({ error: "ابتدا یک تصویر معتبر انتخاب کنید." }, 400);
   }

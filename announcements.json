@@ -12,7 +12,7 @@
       "id": "calendar-disruption-notice",
       "title": "⚠️ اطلاعیه",
       "body": "احتمال اختلال در قسمت تقویم وجود دارد. این اشکال تا ۲۹ آذر رفع خواهد شد.",
-      "published": true
+      "published": false
     }
   ]
 }

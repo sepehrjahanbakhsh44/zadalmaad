@@ -4479,7 +4479,7 @@ private object CalendarDateNotification {
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
         }
         // Center the day glyph on the badge and enlarge it by approximately 3 px.
-        numberPaint.textSize += 3f
+        numberPaint.textSize += 5f
         val metrics = numberPaint.fontMetrics
         val baseline = 48f - (metrics.ascent + metrics.descent) / 2f
         iconCanvas.drawText(solarDay, 48f, baseline, numberPaint)
@@ -4503,7 +4503,6 @@ private object CalendarDateNotification {
             xfermode = null
             textSize = numberPaint.textSize
         }
-        largeNumberPaint.textSize += 2f
         val largeMetrics = largeNumberPaint.fontMetrics
         val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
         largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)

@@ -1100,7 +1100,7 @@ class MainActivity : Activity() {
         val quickItems = listOf(
             Triple(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran", "quran"),
             Triple(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "stories", "stories"),
-            Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "prayers", "prayers"),
+            Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "duas", "prayers"),
             Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "fiqh", "worship"),
             Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")

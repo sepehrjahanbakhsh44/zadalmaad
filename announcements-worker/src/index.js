@@ -78,6 +78,14 @@ function safeImageExtension(mime) {
   return "jpg";
 }
 
+async function getContentSha(env, path) {
+  const res = await githubRequest(env, path, { method: "GET" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Could not inspect GitHub file ${path}: ${res.status}`);
+  const file = await res.json();
+  return file.sha || null;
+}
+
 async function getFeedFile(env) {
   const res = await githubRequest(env, env.GITHUB_ANNOUNCEMENTS_PATH);
   if (res.status === 404) return { feed: { schemaVersion: 1, updatedAt: null, announcements: [] }, sha: null };
@@ -91,8 +99,16 @@ async function publish(env, input) {
   const body = clean(input.body, 5000);
   if (!title || !body) return response({ error: "عنوان و متن اعلان الزامی است." }, 400);
 
-  const id = clean(input.id, 80) || crypto.randomUUID();
+  const requestedId = clean(input.id, 80);
+  if (requestedId && !/^[A-Za-z0-9_-]{1,80}$/.test(requestedId)) {
+    return response({ error: "شناسه اعلان معتبر نیست." }, 400);
+  }
+  const id = requestedId || crypto.randomUUID();
   let imageUrl = clean(input.imageUrl, 2048);
+  if (imageUrl && (!imageUrl.startsWith("https://") ||
+      !imageUrl.startsWith(`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/`))) {
+    return response({ error: "نشانی تصویر باید از مخزن رسمی اعلان‌ها باشد." }, 400);
+  }
   const rawImageBase64 = typeof input.imageBase64 === "string" ? input.imageBase64.trim() : "";
   if (rawImageBase64.length > 5_600_000) return response({ error: "حجم تصویر بیش از حد مجاز است." }, 413);
   const imageBase64 = rawImageBase64;
@@ -102,17 +118,21 @@ async function publish(env, input) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) {
       return response({ error: "فرمت تصویر باید JPG، PNG یا WebP باشد." }, 400);
     }
-    const raw = atob(imageBase64.replace(/^data:image\/[^;]+;base64,/, ""));
+    const encodedImage = imageBase64.replace(/^data:image\/[^;]+;base64,/, "");
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encodedImage)) return response({ error: "داده تصویر معتبر نیست." }, 400);
+    const raw = atob(encodedImage);
     if (raw.length > 4 * 1024 * 1024) return response({ error: "حجم تصویر باید کمتر از ۴ مگابایت باشد." }, 413);
     const ext = safeImageExtension(mime);
     const imagePath = `announcement-images/${id}.${ext}`;
-    const imageRes = await writeContent(env, imagePath, imageBase64.replace(/^data:image\/[^;]+;base64,/, ""), `Add announcement image ${id}`);
+    const existingImageSha = await getContentSha(env, imagePath);
+    await writeContent(env, imagePath, encodedImage, `Add announcement image ${id}`, existingImageSha);
     imageUrl = `https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/${env.GITHUB_BRANCH}/${imagePath}`;
   }
 
   const { feed, sha } = await getFeedFile(env);
   const now = new Date().toISOString();
   const item = { id, title, body, imageUrl: imageUrl || null, publishedAt: now, published: true };
+  if (!Array.isArray(feed.announcements)) feed.announcements = [];
   const index = feed.announcements.findIndex(x => x.id === id);
   if (index >= 0) feed.announcements[index] = item;
   else feed.announcements.unshift(item);

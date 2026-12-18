@@ -27,6 +27,7 @@ on:
       - version-0.2.21-remove-nav-whitespace
       - version-0.2.23-navigation-alignment
       - version-0.2.25-settings-nav-position
+      - version-0.2.25-unified-bottom-navigation
       - version-0.1.50-robot-smaller
       - version-0.1.51-robot-shift-right
       - version-0.1.52-home-robot-smaller-centered-text

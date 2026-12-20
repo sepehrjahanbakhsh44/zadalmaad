@@ -127,6 +127,46 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
+          # Bundle Vazirmatn as an Android font resource for the custom calendar notification.
+          mkdir -p app/src/main/res/font app/src/main/res/layout
+          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-Regular.ttf" -o app/src/main/res/font/vazirmatn_regular.ttf
+          test -s app/src/main/res/font/vazirmatn_regular.ttf
+          cat > app/src/main/res/layout/notification_calendar.xml <<'EOF'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:minHeight="64dp"
+              android:orientation="vertical"
+              android:gravity="center_vertical"
+              android:paddingStart="16dp"
+              android:paddingEnd="16dp"
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp"
+              android:layoutDirection="rtl">
+              <TextView
+                  android:id="@+id/notification_title"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:fontFamily="@font/vazirmatn_regular"
+                  android:textColor="#202124"
+                  android:textSize="14sp"
+                  android:textStyle="bold"
+                  android:maxLines="1"
+                  android:ellipsize="end"
+                  android:gravity="start" />
+              <TextView
+                  android:id="@+id/notification_details"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="3dp"
+                  android:fontFamily="@font/vazirmatn_regular"
+                  android:textColor="#5F6368"
+                  android:textSize="13sp"
+                  android:maxLines="2"
+                  android:ellipsize="end"
+                  android:gravity="start" />
+          </LinearLayout>
+          EOF
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable

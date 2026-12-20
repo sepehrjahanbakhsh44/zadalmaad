@@ -986,7 +986,14 @@ class MainActivity : Activity() {
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
             ).apply {
-                cornerRadius = dp(28).toFloat()
+                // Full-bleed header: square top corners meet both screen edges;
+                // only the lower corners stay softly rounded.
+                setCornerRadii(floatArrayOf(
+                    0f, 0f,
+                    0f, 0f,
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat()
+                ))
                 setStroke(dp(1), Color.argb(150, 255, 225, 160))
             }
             elevation = dp(12).toFloat()

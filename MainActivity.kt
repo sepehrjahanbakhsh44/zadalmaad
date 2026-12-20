@@ -595,81 +595,136 @@ class MainActivity : Activity() {
     private fun showAnnouncementsFeed() {
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas)
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(14))
         }
         header.addView(label("‹", 28f, blue, true).apply {
-            gravity = Gravity.CENTER; isClickable = true
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("بازگشت", "Back", "رجوع")
             setOnClickListener { showHome() }
         }, LinearLayout.LayoutParams(dp(42), dp(42)))
-        header.addView(label(tr("اطلاعیه‌ها", "Announcements", "الإعلانات"), 18f, if (isDarkTheme) white else navy, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(label(
+            tr("اطلاعیه‌ها", "Announcements", "الإعلانات"),
+            18f, if (isDarkTheme) white else navy, true
+        ), LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(header, match())
+
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val list = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(4), dp(16), dp(24))
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(4), dp(16), dp(24))
         }
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
         fun render(raw: String) {
             list.removeAllViews()
             try {
                 val arr = JSONObject(raw).optJSONArray("announcements") ?: org.json.JSONArray()
-                val read = (prefs.getStringSet("read_ids", emptySet()) ?: emptySet()).toMutableSet()
+                val readIds = (prefs.getStringSet("read_ids", emptySet()) ?: emptySet()).toMutableSet()
                 val items = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
                     .filter { it.optBoolean("published", true) }
                     .sortedByDescending { it.optString("publishedAt") }
+
                 if (items.isEmpty()) {
-                    list.addView(label(tr("هنوز اطلاعیه‌ای منتشر نشده است.", "No announcements yet.", "لا توجد إعلانات حالياً."), 13f, muted).apply {
-                        gravity = Gravity.CENTER; setPadding(0, dp(40), 0, dp(40))
+                    list.addView(label(
+                        tr("هنوز اطلاعیه‌ای منتشر نشده است.", "No announcements yet.", "لا توجد إعلانات حالياً."),
+                        13f, muted
+                    ).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(40), 0, dp(40))
                     }, match())
                 }
-                items.forEachIndexed { index, item ->
+
+                items.forEach { item ->
                     val id = item.optString("id")
-                    val wasRead = id in read
+                    val wasRead = id.isNotBlank() && id in readIds
                     val card = LinearLayout(this).apply {
-                        orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14))
-                        background = rounded(if (isDarkTheme) Color.rgb(35,45,62) else Color.WHITE, 17,
-                            if (isDarkTheme) Color.rgb(76,91,113) else Color.rgb(220,231,243))
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(16), dp(14), dp(16), dp(14))
+                        background = rounded(
+                            if (isDarkTheme) Color.rgb(35,45,62) else Color.WHITE, 17,
+                            if (isDarkTheme) Color.rgb(76,91,113) else Color.rgb(220,231,243)
+                        )
+                        isClickable = id.isNotBlank() && !wasRead
+                        isFocusable = isClickable
                     }
-                    val title = item.optString("title").ifBlank { tr("اطلاعیه", "Announcement", "إعلان") }
-                    card.addView(label(title, 14f, if (wasRead) muted else blue, true), match())
+                    val title = item.optString("title").ifBlank {
+                        tr("اطلاعیه", "Announcement", "إعلان")
+                    }
+                    card.addView(label(
+                        title, 14f, if (wasRead) muted else blue, true
+                    ), match())
                     val date = item.optString("publishedAt")
-                    if (date.isNotBlank()) card.addView(label(date.replace("T", " ").take(16), 10f, muted), match())
-                    card.addView(label(item.optString("body"), 12f, if (isDarkTheme) Color.rgb(230,235,243) else ink).apply {
-                        setPadding(0, dp(8), 0, 0); setLineSpacing(dp(3).toFloat(), 1.05f)
+                    if (date.isNotBlank()) {
+                        card.addView(label(date.replace("T", " ").take(16), 10f, muted), match())
+                    }
+                    card.addView(label(
+                        item.optString("body"), 12f,
+                        if (isDarkTheme) Color.rgb(230,235,243) else ink
+                    ).apply {
+                        setPadding(0, dp(8), 0, 0)
+                        setLineSpacing(dp(3).toFloat(), 1.05f)
+                        gravity = Gravity.START
                     }, match())
-                    if (!wasRead) {
-                        read.add(id)
+
+                    if (!wasRead && id.isNotBlank()) {
                         card.setOnClickListener {
-                            prefs.edit().putStringSet("read_ids", read).apply()
+                            val updatedReadIds = (prefs.getStringSet("read_ids", emptySet()) ?: emptySet()).toMutableSet()
+                            updatedReadIds.add(id)
+                            prefs.edit().putStringSet("read_ids", updatedReadIds).apply()
                             render(raw)
                         }
                     }
-                    list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+                    list.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                        bottomMargin = dp(10)
+                    })
                 }
-                prefs.edit().putStringSet("read_ids", read).apply()
-            } catch (_: Exception) { }
+            } catch (_: Exception) {
+                list.removeAllViews()
+                list.addView(label(
+                    tr("دریافت اطلاعیه‌ها با مشکل روبه‌رو شد.", "Could not load announcements.", "تعذّر تحميل الإعلانات."),
+                    12f, muted
+                ), match())
+            }
         }
+
         val cached = prefs.getString("feed", null)
         if (!cached.isNullOrBlank()) render(cached)
-        else list.addView(label(tr("در حال دریافت اطلاعیه‌ها…", "Loading announcements…", "جارٍ تحميل الإعلانات…"), 12f, muted), match())
+        else list.addView(label(
+            tr("در حال دریافت اطلاعیه‌ها…", "Loading announcements…", "جارٍ تحميل الإعلانات…"),
+            12f, muted
+        ), match())
+
         setContentView(root)
         Thread {
-            var c: HttpURLConnection? = null
+            var connection: HttpURLConnection? = null
             try {
-                c = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json").openConnection() as HttpURLConnection
-                c.connectTimeout = 7000; c.readTimeout = 9000
-                if (c.responseCode in 200..299) {
-                    val fresh = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                connection = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json")
+                    .openConnection() as HttpURLConnection
+                connection.connectTimeout = 7000
+                connection.readTimeout = 9000
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Cache-Control", "no-cache")
+                if (connection.responseCode in 200..299) {
+                    val fresh = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    JSONObject(fresh).optJSONArray("announcements")
                     prefs.edit().putString("feed", fresh).apply()
                     runOnUiThread { if (!isFinishing) render(fresh) }
                 }
-            } catch (_: Exception) { } finally { c?.disconnect() }
+            } catch (_: Exception) {
+                // Keep the last successful cached feed available offline.
+            } finally {
+                connection?.disconnect()
+            }
         }.start()
     }
 
@@ -1205,7 +1260,7 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setBackgroundColor(canvas)
         }
-        addAnnouncementsSection(page)
+        // Announcements are shown only on the dedicated page opened from the bell.
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
 

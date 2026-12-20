@@ -1004,51 +1004,8 @@ class MainActivity : Activity() {
                 ))
                 setStroke(dp(1), Color.argb(150, 255, 225, 160))
             }
-            // A restrained, hand-drawn Islamic geometric motif sits within the
-            // blue gradient; its low-contrast gold lines keep the title readable.
-            background = object : android.graphics.drawable.Drawable() {
-                private val motifPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.argb(34, 255, 226, 164)
-                    style = android.graphics.Paint.Style.STROKE
-                    strokeWidth = dp(1).toFloat()
-                    strokeJoin = android.graphics.Paint.Join.ROUND
-                }
-                override fun draw(canvas: android.graphics.Canvas) {
-                    blueGradient.bounds = bounds
-                    blueGradient.draw(canvas)
-                    val save = canvas.save()
-                    canvas.clipRect(bounds)
-                    val step = dp(76).toFloat()
-                    val radius = dp(20).toFloat()
-                    var cy = bounds.top + dp(18).toFloat()
-                    while (cy < bounds.bottom) {
-                        var cx = bounds.left + dp(18).toFloat()
-                        while (cx < bounds.right) {
-                            val star = android.graphics.Path()
-                            for (i in 0 until 16) {
-                                val angle = Math.PI * i / 8.0 - Math.PI / 2.0
-                                val r = if (i % 2 == 0) radius else radius * 0.43f
-                                val x = cx + kotlin.math.cos(angle).toFloat() * r
-                                val y = cy + kotlin.math.sin(angle).toFloat() * r
-                                if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
-                            }
-                            star.close()
-                            canvas.drawPath(star, motifPaint)
-                            canvas.drawCircle(cx, cy, dp(3).toFloat(), motifPaint)
-                            cx += step
-                        }
-                        cy += step
-                    }
-                    canvas.restoreToCount(save)
-                }
-                override fun getOutline(outline: android.graphics.Outline) {
-                    blueGradient.bounds = bounds
-                    blueGradient.getOutline(outline)
-                }
-                override fun setAlpha(alpha: Int) { motifPaint.alpha = alpha }
-                override fun setColorFilter(filter: android.graphics.ColorFilter?) { motifPaint.colorFilter = filter }
-                override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
-            }
+            // Clean blue gradient; the white arabesque is added as a separate image below.
+            background = blueGradient
             elevation = dp(12).toFloat()
             clipToOutline = true
         }
@@ -1092,24 +1049,6 @@ class MainActivity : Activity() {
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
-
-        // Refined gold bottom accent: a soft horizontal highlight that follows
-        // the rounded lower edge and complements the blue gradient.
-        header.addView(View(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(
-                    Color.argb(0, 255, 220, 145),
-                    Color.argb(150, 255, 218, 130),
-                    Color.rgb(255, 235, 185),
-                    Color.argb(150, 255, 218, 130),
-                    Color.argb(0, 255, 220, 145)
-                )
-            ).apply { cornerRadius = dp(2).toFloat() }
-            alpha = 0.95f
-        }, LinearLayout.LayoutParams(-1, dp(2)).apply {
-            topMargin = dp(8)
-        })
 
         return header
     }

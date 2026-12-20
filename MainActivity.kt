@@ -4903,24 +4903,12 @@ private object CalendarDateNotification {
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
             .setLargeIcon(largeIconBitmap)
-        // Use the bundled Vazirmatn RemoteViews for notification text only.
-        val notificationTitle = "زادالمعاد  •  $weekday"
-        // The custom RemoteViews use Vazirmatn for text only. The circular
-        // and square date-number artwork above intentionally remains unchanged.
-        val compactView = android.widget.RemoteViews(context.packageName, R.layout.notification_calendar)
-        compactView.setTextViewText(R.id.notification_title, notificationTitle)
-        compactView.setTextViewText(R.id.notification_details, details)
-        val expandedView = android.widget.RemoteViews(context.packageName, R.layout.notification_calendar_expanded)
-        expandedView.setTextViewText(R.id.notification_title, notificationTitle)
-        expandedView.setTextViewText(R.id.notification_details, details)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
-            .setContentTitle(notificationTitle)
+            .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText(details)
             .setStyle(android.app.Notification.BigTextStyle()
-                .setBigContentTitle(notificationTitle)
+                .setBigContentTitle("زادالمعاد  •  $weekday")
                 .bigText(details))
-            .setCustomContentView(compactView)
-            .setCustomBigContentView(expandedView)
             .setContentIntent(openApp)
             .setOngoing(true)
             .setAutoCancel(false)

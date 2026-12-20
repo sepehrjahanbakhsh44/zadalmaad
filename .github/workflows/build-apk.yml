@@ -56,6 +56,7 @@ on:
       - version-0.2.33-game-construction-countdown
       - version-0.2.44-based-on-0.2.42
       - version-0.2.46-based-on-0.2.45
+      - release-v0.2.48-two-notification-channels
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -106,6 +107,56 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+          cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
+          mkdir -p app/src/main/res/layout app/src/main/res/drawable
+          cat > app/src/main/res/drawable/notification_day_circle.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#1167CF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/layout/notification_compact.xml <<'EOF'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/notification_root" android:layout_width="match_parent"
+              android:layout_height="wrap_content" android:orientation="horizontal"
+              android:gravity="center_vertical" android:padding="10dp" android:layoutDirection="rtl">
+              <TextView android:id="@+id/day_number" android:layout_width="42dp" android:layout_height="42dp"
+                  android:gravity="center" android:background="@drawable/notification_day_circle"
+                  android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:gravity="right"
+                  android:paddingStart="10dp">
+                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:maxLines="1" android:textSize="15sp" android:textStyle="bold" />
+                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:maxLines="1" android:textSize="15sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:maxLines="1" android:textSize="15sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:maxLines="2" android:textSize="13sp" />
+                  <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:maxLines="2" android:textSize="13sp" android:visibility="gone" />
+                  <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:maxLines="2" android:textSize="13sp" android:visibility="gone" />
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+          cat > app/src/main/res/layout/notification_expanded.xml <<'EOF'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/notification_root" android:layout_width="match_parent"
+              android:layout_height="wrap_content" android:orientation="vertical"
+              android:padding="14dp" android:layoutDirection="rtl">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:orientation="horizontal" android:gravity="center_vertical">
+                  <TextView android:id="@+id/day_number" android:layout_width="48dp" android:layout_height="48dp"
+                      android:gravity="center" android:background="@drawable/notification_day_circle"
+                      android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
+                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:orientation="vertical" android:gravity="right"
+                      android:paddingStart="12dp">
+                      <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:textSize="16sp" android:textStyle="bold" />
+                      <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:textSize="16sp" android:textStyle="bold" android:visibility="gone" />
+                      <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:textSize="16sp" android:textStyle="bold" android:visibility="gone" />
+                  </LinearLayout>
+              </LinearLayout>
+              <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:paddingTop="10dp" android:textSize="14sp" />
+              <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:paddingTop="10dp" android:textSize="14sp" android:visibility="gone" />
+              <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:paddingTop="10dp" android:textSize="14sp" android:visibility="gone" />
+          </LinearLayout>
+          EOF
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
@@ -335,7 +386,7 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100148
+                  versionCode = 100149
                   versionName = "0.2.47"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
@@ -345,7 +396,7 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100148' app/build.gradle.kts
+          grep -q 'versionCode = 100149' app/build.gradle.kts
           grep -q 'versionName = "0.2.47"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android

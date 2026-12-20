@@ -3704,6 +3704,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.49" -> tr(
+            "• تبدیل نشان روز سمت راست اعلان به یک دایره آبی یکپارچه با عدد سفید و حذف حلقه/دایره داخلی\n• انتقال متن اعلان به کارت سفید با گوشه‌های گرد و حذف نشان عددی تکراری از داخل کارت\n• استفاده از فونت وزیرمتن در متن اعلان‌ها و کاهش اندازه نوشته برای نمایش متناسب‌تر",
+            "• Replaced the right-side day marker with a single solid blue circle and white day number\n• Added a softly rounded white text card and removed the duplicate day badge from inside it\n• Applied Vazirmatn to notification text and reduced its size for a better fit",
+            "• استبدال علامة اليوم اليمنى بدائرة زرقاء موحدة ورقم أبيض مع إزالة الدائرة الداخلية\n• وضع نص الإشعار داخل بطاقة بيضاء بزوايا مستديرة وحذف شارة الرقم المكررة من داخلها\n• استخدام خط وزيرمتن لنص الإشعارات مع تقليل الحجم لعرض أنسب"
+        )
+        "0.2.48" -> tr(
+            "• افزودن کانال مستقل اعلان تقویم روزانه و کانال جداگانه یادآورهای شخصی\n• طراحی اختصاصی اعلان کوچک و بزرگ با امکان انتخاب فونت، اندازه نوشته، رنگ متن و پس‌زمینه برای هر کانال\n• نمایش یادآور ثبت‌شده در تقویم در روز مربوط؛ حفظ نشان دایره‌ای روز",
+            "• Added independent channels for the daily calendar and personal reminders\n• Added dedicated compact and expanded notification layouts, with separate font, text size, text color and background settings for each channel\n• Personal calendar reminders are delivered on their selected date; the day badge is preserved",
+            "• إضافة قناتين مستقلتين لإشعار التقويم اليومي والتذكيرات الشخصية\n• تصميم مخصص للإشعار المصغر والموسع مع إعدادات مستقلة للخط والحجم ولون النص والخلفية لكل قناة\n• عرض التذكير الشخصي في التاريخ المحدد مع الحفاظ على شارة اليوم الدائرية"
+        )
         "0.2.33" -> tr(
             "• بازطراحی صفحه بازی با تصویرسازی آرام و اختصاصی از کارگر، کلاه ایمنی، چکش، بیل، آجر و ماسه؛ هماهنگ با فضای متین زادالمعاد\n• افزودن شمارش معکوس ۱۵ روزه تا افتتاح صفحه بازی؛ زمان شروع برای همه کاربران بر اساس زمان ساخت نسخه و بدون وابستگی به اولین اجرای شخصی\n• حفظ نوار پیمایش و پشتیبانی از حالت روشن، تاریک و سه زبان برنامه",
             "• Redesigned the Games page with a restrained construction illustration featuring a worker, hard hat, hammer, shovel, bricks and sand\n• Added a 15-day opening countdown anchored to this release build, shared by all users rather than each user's first launch\n• Preserved navigation and support for light, dark and all three app languages",
@@ -4328,6 +4338,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             LinearLayout.LayoutParams(0, -2, 1f))
         languageCard.addView(languageToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
         content.addView(languageCard, match())
+        val notificationCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = rounded(Color.WHITE, 18, Color.rgb(225, 233, 243))
+            elevation = dp(2).toFloat()
+            isClickable = true
+            setOnClickListener { NotificationAppearance.showSettings(this@MainActivity) }
+        }
+        notificationCard.addView(label("ظاهر اعلان‌ها", 13f, ink, true), match())
+        notificationCard.addView(label("تنظیم جداگانه فونت، اندازه و رنگ تقویم و یادآور", 10f, muted).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(5), 0, 0)
+        }, match())
+        content.addView(notificationCard, match().apply { topMargin = dp(12) })
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
         setContentView(root)
@@ -4591,11 +4615,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                             val value = input.text.toString().trim()
                             if (value.isBlank()) reminders.edit().remove(key(selectedDate)).apply()
                             else reminders.edit().putString(key(selectedDate), value).apply()
+                            CalendarDateNotification.schedule(this@MainActivity)
                             renderMonth()
                         }
                         .setNegativeButton(if (saved.isNotBlank()) tr("حذف", "Delete", "حذف") else tr("انصراف", "Cancel", "إلغاء")) { _, _ ->
                             if (saved.isNotBlank()) {
                                 reminders.edit().remove(key(selectedDate)).apply()
+                                CalendarDateNotification.schedule(this@MainActivity)
                                 renderMonth()
                             }
                         }
@@ -4719,13 +4745,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 }
 
 /**
- * Posts one ongoing calendar notification and keeps its daily 06:00 alarm alive.
+ * Posts one ongoing calendar notification and keeps its daily midnight refresh alarm alive.
  * Notification permission is mandatory; exact-alarm access is optional and an
  * inexact idle-safe fallback is used when Android does not grant it.
  */
-private object CalendarDateNotification {
+internal object CalendarDateNotification {
     private const val CHANNEL_ID = "zad_almaad_daily_calendar"
     private const val NOTIFICATION_ID = 8301
+    private const val REMINDER_CHANNEL_ID = "zad_almaad_personal_reminders"
     private const val REQUEST_CODE = 8301
     private const val ACTION_DAILY = "ir.sepehr.zadalmaad.ACTION_DAILY_CALENDAR"
 
@@ -4735,14 +4762,10 @@ private object CalendarDateNotification {
             return
         }
         createChannel(context)
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            if (manager.getNotificationChannel(CHANNEL_ID)?.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
-                cancel(context)
-                return
-            }
-        }
+        // Each notification channel is independent: disabling the calendar channel
+        // must not prevent a personal reminder from being delivered.
         postToday(context)
+        postReminder(context)
         val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
         val pending = alarmPendingIntent(context)
         alarmManager.cancel(pending)
@@ -4774,6 +4797,7 @@ private object CalendarDateNotification {
         alarmManager.cancel(alarmPendingIntent(context))
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.cancel(NOTIFICATION_ID)
+        manager.cancel(8302)
     }
 
     private fun notificationsAllowed(context: android.content.Context): Boolean {
@@ -4804,6 +4828,14 @@ private object CalendarDateNotification {
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
             manager.createNotificationChannel(channel)
+            val reminderChannel = android.app.NotificationChannel(
+                REMINDER_CHANNEL_ID, "یادآورهای شخصی زادالمعاد", android.app.NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "یادآوری‌های ثبت‌شده در تقویم زادالمعاد"
+                setShowBadge(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
+            }
+            manager.createNotificationChannel(reminderChannel)
         }
     }
 
@@ -4881,34 +4913,24 @@ private object CalendarDateNotification {
         val baseline = 48f - (metrics.ascent + metrics.descent) / 2f
         iconCanvas.drawText(solarDay, 48f, baseline, numberPaint)
 
-        // Full-colour notification icon: one blue circle only, with a white
-        // day number. The former blue outer rim and white inner disk are removed.
-        val largeIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
-        val largeIconCanvas = android.graphics.Canvas(largeIconBitmap)
-        val blueCirclePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(17, 103, 207)
-            style = android.graphics.Paint.Style.FILL
-        }
-        largeIconCanvas.drawRoundRect(android.graphics.RectF(8f, 8f, 88f, 88f), 15f, 15f, blueCirclePaint)
-        val largeNumberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            style = android.graphics.Paint.Style.FILL
-            typeface = appTypeface
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = numberPaint.textSize
-        }
-        val largeMetrics = largeNumberPaint.fontMetrics
-        val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
-        largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
+        // The only visible day badge is the RTL RemoteViews circle on the right.
         val notificationBuilder = builder
+        if (android.os.Build.VERSION.SDK_INT < 24) {
+            notificationBuilder.setStyle(android.app.Notification.BigTextStyle()
+                .setBigContentTitle("زادالمعاد  •  $weekday")
+                .bigText(details))
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            val custom = NotificationAppearance.build(context, "calendar", "زادالمعاد • $weekday", details, solarDay)
+            notificationBuilder.setCustomContentView(custom.compact)
+                .setCustomBigContentView(custom.expanded)
+                .setStyle(android.app.Notification.DecoratedCustomViewStyle())
+        }
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
-            .setLargeIcon(largeIconBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText(details)
-            .setStyle(android.app.Notification.BigTextStyle()
-                .setBigContentTitle("زادالمعاد  •  $weekday")
-                .bigText(details))
+            
             .setContentIntent(openApp)
             .setOngoing(true)
             .setAutoCancel(false)
@@ -4920,6 +4942,54 @@ private object CalendarDateNotification {
         val notification = notificationBuilder.build()
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun postReminder(context: android.content.Context) {
+        if (!notificationsAllowed(context)) return
+        val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        val reminderText = context.getSharedPreferences("calendar_reminders", android.content.Context.MODE_PRIVATE)
+            .getString(todayKey, "").orEmpty().trim()
+        val deliveryPrefs = context.getSharedPreferences("notification_delivery", android.content.Context.MODE_PRIVATE)
+        if (reminderText.isBlank()) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            manager.cancel(8302)
+            deliveryPrefs.edit().remove("last_reminder_signature").apply()
+            return
+        }
+        val deliverySignature = "$todayKey|$reminderText"
+        if (deliveryPrefs.getString("last_reminder_signature", "") == deliverySignature) return
+        val (_, solarDate, _) = dateLines()
+        val day = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
+        val title = "یادآور شخصی شما"
+        val openApp = android.app.PendingIntent.getActivity(
+            context, 8303,
+            android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+        )
+        val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
+            android.app.Notification.Builder(context, REMINDER_CHANNEL_ID)
+        else android.app.Notification.Builder(context)
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            val custom = NotificationAppearance.build(context, "reminder", title, reminderText, day)
+            builder.setCustomContentView(custom.compact)
+                .setCustomBigContentView(custom.expanded)
+                .setStyle(android.app.Notification.DecoratedCustomViewStyle())
+        }
+        val notification = builder
+            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setContentTitle(title)
+            .setContentText(reminderText)
+            .setContentIntent(openApp)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(android.app.Notification.CATEGORY_REMINDER)
+            .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
+            .setPriority(android.app.Notification.PRIORITY_DEFAULT)
+            .build()
+        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.notify(8302, notification)
+        deliveryPrefs.edit().putString("last_reminder_signature", deliverySignature).apply()
     }
 }
 

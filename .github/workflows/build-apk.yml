@@ -410,8 +410,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100155
-                  versionName = "0.2.54"
+                  versionCode = 100156
+                  versionName = "0.2.55"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -420,8 +420,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100155' app/build.gradle.kts
-          grep -q 'versionName = "0.2.54"' app/build.gradle.kts
+          grep -q 'versionCode = 100156' app/build.gradle.kts
+          grep -q 'versionName = "0.2.55"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease
@@ -439,18 +439,18 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100155' versionName='0.2.54'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100156' versionName='0.2.55'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.54.apk
-          test -s release/ZadAlmaad-v0.2.54.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.55.apk
+          test -s release/ZadAlmaad-v0.2.55.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.54-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.54.apk
+          name: ZadAlmaad-v0.2.55-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.55.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

@@ -443,12 +443,12 @@ jobs:
         run: |
           mkdir -p release
           cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.52.apk
-          test -s release/ZadAlmaad-v0.2.51.apk
+          test -s release/ZadAlmaad-v0.2.52.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlmaad-v0.2.52-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.51.apk
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.52.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

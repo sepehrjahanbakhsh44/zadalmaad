@@ -22,7 +22,7 @@ on:
       - version-0.2.33-game-construction-countdown
       - version-0.2.46-based-on-0.2.45
       - release-v0.2.49-notification-redesign
-      - release-v0.2.50-badesaba-notification-style
+      - release-v0.2.51-vazirmatn-notification-fonts
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:
@@ -58,11 +58,11 @@ on:
       - version-0.2.12-notification-date-layout
       - version-0.2.33-game-construction-countdown
       - version-0.2.44-based-on-0.2.42
-      - release-v0.2.50-badesaba-notification-style
+      - release-v0.2.51-vazirmatn-notification-fonts
       - version-0.2.46-based-on-0.2.45
       - release-v0.2.48-two-notification-channels
       - release-v0.2.49-notification-redesign
-      - release-v0.2.50-badesaba-notification-style
+      - release-v0.2.51-vazirmatn-notification-fonts
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
@@ -407,8 +407,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100151
-                  versionName = "0.2.50"
+                  versionCode = 100152
+                  versionName = "0.2.51"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -417,8 +417,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100151' app/build.gradle.kts
-          grep -q 'versionName = "0.2.50"' app/build.gradle.kts
+          grep -q 'versionCode = 100152' app/build.gradle.kts
+          grep -q 'versionName = "0.2.51"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease
@@ -436,23 +436,23 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100151' versionName='0.2.50'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100152' versionName='0.2.51'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.50.apk
-          test -s release/ZadAlmaad-v0.2.50.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.51.apk
+          test -s release/ZadAlmaad-v0.2.51.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.50-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.50.apk
+          name: ZadAlmaad-v0.2.51-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.51.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
-# v0.2.50: BadeSaba-inspired blue notification card; Solar Hijri and lunar dates only.
+# v0.2.51: BadeSaba-inspired blue notification card; Solar Hijri and lunar dates only.
 
 # Build v0.2.14 with the cartoon Quran memorization game.
 

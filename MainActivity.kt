@@ -1041,6 +1041,10 @@ class MainActivity : Activity() {
                     }
                     canvas.restoreToCount(save)
                 }
+                override fun getOutline(outline: android.graphics.Outline) {
+                    blueGradient.bounds = bounds
+                    blueGradient.getOutline(outline)
+                }
                 override fun setAlpha(alpha: Int) { motifPaint.alpha = alpha }
                 override fun setColorFilter(filter: android.graphics.ColorFilter?) { motifPaint.colorFilter = filter }
                 override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT

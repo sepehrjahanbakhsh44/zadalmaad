@@ -3919,8 +3919,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             Thread {
                 var answer = ""
                 try {
-                    val endpoint = "https://YOUR-CLOUDFLARE-WORKER.workers.dev/chat"
-                    if (endpoint.contains("YOUR-CLOUDFLARE-WORKER")) {
+                    val endpoint = "https://kihaan-zadalmaad.zadalmaad-api.workers.dev/chat"
+                    if (endpoint.isBlank()) {
                         throw IllegalStateException("KIHAAN_BACKEND_NOT_CONFIGURED")
                     }
                     val payload = JSONObject().put("messages", org.json.JSONArray().apply {

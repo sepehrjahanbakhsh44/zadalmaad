@@ -4928,6 +4928,11 @@ internal object CalendarDateNotification {
         val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
         largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
         val notificationBuilder = builder
+        if (android.os.Build.VERSION.SDK_INT < 24) {
+            notificationBuilder.setStyle(android.app.Notification.BigTextStyle()
+                .setBigContentTitle("زادالمعاد  •  $weekday")
+                .bigText(details))
+        }
         if (android.os.Build.VERSION.SDK_INT >= 24) {
             val custom = NotificationAppearance.build(context, "calendar", "زادالمعاد • $weekday", details, solarDay)
             notificationBuilder.setCustomContentView(custom.compact)

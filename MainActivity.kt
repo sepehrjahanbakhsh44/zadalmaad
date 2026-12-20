@@ -4903,6 +4903,7 @@ private object CalendarDateNotification {
         val notificationBuilder = builder
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
             .setLargeIcon(largeIconBitmap)
+        // Use the bundled Vazirmatn RemoteViews for notification text only.
         val notificationTitle = "زادالمعاد  •  $weekday"
         // The custom RemoteViews use Vazirmatn for text only. The circular
         // and square date-number artwork above intentionally remains unchanged.

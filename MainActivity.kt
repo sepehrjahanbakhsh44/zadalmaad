@@ -4963,11 +4963,15 @@ internal object CalendarDateNotification {
         val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
         val reminderText = context.getSharedPreferences("calendar_reminders", android.content.Context.MODE_PRIVATE)
             .getString(todayKey, "").orEmpty().trim()
+        val deliveryPrefs = context.getSharedPreferences("notification_delivery", android.content.Context.MODE_PRIVATE)
         if (reminderText.isBlank()) {
             val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
             manager.cancel(8302)
+            deliveryPrefs.edit().remove("last_reminder_signature").apply()
             return
         }
+        val deliverySignature = "$todayKey|$reminderText"
+        if (deliveryPrefs.getString("last_reminder_signature", "") == deliverySignature) return
         val (_, solarDate, _) = dateLines()
         val day = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
         val title = "یادآور شخصی شما"
@@ -4999,6 +5003,7 @@ internal object CalendarDateNotification {
             .build()
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(8302, notification)
+        deliveryPrefs.edit().putString("last_reminder_signature", deliverySignature).apply()
     }
 }
 

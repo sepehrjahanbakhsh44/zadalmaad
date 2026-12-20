@@ -27,7 +27,7 @@ internal object NotificationAppearance {
     fun build(context: Context, kind: String, title: String, body: String, day: String): Views {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val font = prefs.getInt("${kind}_font", 0).coerceIn(0, 2)
-        val size = prefs.getInt("${kind}_size", 14).coerceIn(11, 20).toFloat()
+        val size = prefs.getInt("${kind}_size", 12).coerceIn(10, 18).toFloat()
         val textColor = prefs.getInt("${kind}_text", textColors[0])
         val background = prefs.getInt("${kind}_background", backgroundColors[0])
         fun make(layout: Int): RemoteViews {
@@ -82,12 +82,12 @@ internal object NotificationAppearance {
             return view
         }
         root.addView(caption("فونت نوشته"))
-        val font = spinner(arrayOf("ساده و خوانا", "متوسط", "رسمی"), prefs.getInt("${kind}_font", 0).coerceIn(0, 2))
+        val font = spinner(arrayOf("وزیرمتن معمولی", "وزیرمتن متوسط", "وزیرمتن ضخیم"), prefs.getInt("${kind}_font", 0).coerceIn(0, 2))
         root.addView(font)
         root.addView(caption("اندازه نوشته"))
         val size = SeekBar(activity).apply {
-            max = 9
-            progress = (prefs.getInt("${kind}_size", 14) - 11).coerceIn(0, 9)
+            max = 8
+            progress = (prefs.getInt("${kind}_size", 12) - 10).coerceIn(0, 8)
         }
         root.addView(size)
         root.addView(caption("رنگ نوشته"))
@@ -102,7 +102,7 @@ internal object NotificationAppearance {
             .setPositiveButton("ذخیره") { _, _ ->
                 prefs.edit()
                     .putInt("${kind}_font", font.selectedItemPosition)
-                    .putInt("${kind}_size", size.progress + 11)
+                    .putInt("${kind}_size", size.progress + 10)
                     .putInt("${kind}_text", textColors[text.selectedItemPosition])
                     .putInt("${kind}_background", backgroundColors[background.selectedItemPosition])
                     .apply()

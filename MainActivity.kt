@@ -3700,7 +3700,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             background = GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT,
                 intArrayOf(Color.rgb(17, 103, 176), Color.rgb(10, 58, 117), Color.rgb(9, 44, 91))).apply {
                 cornerRadius = dp(21).toFloat()
-                setStroke(dp(1), Color.argb(150, goldAccent))
+                setStroke(dp(1), Color.argb(150, 222, 184, 112))
             }
             elevation = dp(5).toFloat()
         }

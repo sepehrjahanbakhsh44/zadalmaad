@@ -439,7 +439,7 @@ jobs:
         run: |
           mkdir -p release
           cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.50.apk
-          test -s release/ZadAlmaad-v0.2.49.apk
+          test -s release/ZadAlmaad-v0.2.50.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:

@@ -916,8 +916,12 @@ class MainActivity : Activity() {
      * Header, scrollable content and bottom navigation are independent view sections.
      */
     private fun showHome() {
-        window.statusBarColor = navy
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Draw the blue home header behind the transparent system status bar.
+        window.statusBarColor = Color.TRANSPARENT
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -980,9 +984,12 @@ class MainActivity : Activity() {
     // Full-width home header layout.
     private fun createHomeHeader(): View {
         // Premium blue identity header
+        val statusBarHeight = resources.getIdentifier("status_bar_height", "dimen", "android")
+            .takeIf { it > 0 }?.let { resources.getDimensionPixelSize(it) } ?: dp(24)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(22))
+            // Keep the content clear of status icons while the background reaches the screen edge.
+            setPadding(dp(18), statusBarHeight + dp(14), dp(18), dp(18))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
@@ -1041,6 +1048,23 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
 
+        // Refined gold bottom accent: a soft horizontal highlight that follows
+        // the rounded lower edge and complements the blue gradient.
+        header.addView(View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(
+                    Color.argb(0, 255, 220, 145),
+                    Color.argb(150, 255, 218, 130),
+                    Color.rgb(255, 235, 185),
+                    Color.argb(150, 255, 218, 130),
+                    Color.argb(0, 255, 220, 145)
+                )
+            ).apply { cornerRadius = dp(2).toFloat() }
+            alpha = 0.95f
+        }, LinearLayout.LayoutParams(-1, dp(2)).apply {
+            topMargin = dp(8)
+        })
 
         return header
     }

@@ -110,7 +110,8 @@ internal object NotificationAppearance {
             }
             .setNeutralButton("بازنشانی") { _, _ ->
                 prefs.edit().remove("${kind}_font").remove("${kind}_size")
-                    .remove("${kind}_text").remove("${kind}_background").apply()
+                     .remove("${kind}_text").remove("${kind}_background").apply()
+                CalendarDateNotification.schedule(activity)
             }
             .setNegativeButton("انصراف", null)
             .show()

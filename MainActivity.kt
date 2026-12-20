@@ -3704,6 +3704,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.48" -> tr(
+            "• افزودن کانال مستقل اعلان تقویم روزانه و کانال جداگانه یادآورهای شخصی\n• طراحی اختصاصی اعلان کوچک و بزرگ با امکان انتخاب فونت، اندازه نوشته، رنگ متن و پس‌زمینه برای هر کانال\n• نمایش یادآور ثبت‌شده در تقویم در روز مربوط؛ حفظ نشان دایره‌ای روز",
+            "• Added independent channels for the daily calendar and personal reminders\n• Added dedicated compact and expanded notification layouts, with separate font, text size, text color and background settings for each channel\n• Personal calendar reminders are delivered on their selected date; the day badge is preserved",
+            "• إضافة قناتين مستقلتين لإشعار التقويم اليومي والتذكيرات الشخصية\n• تصميم مخصص للإشعار المصغر والموسع مع إعدادات مستقلة للخط والحجم ولون النص والخلفية لكل قناة\n• عرض التذكير الشخصي في التاريخ المحدد مع الحفاظ على شارة اليوم الدائرية"
+        )
         "0.2.33" -> tr(
             "• بازطراحی صفحه بازی با تصویرسازی آرام و اختصاصی از کارگر، کلاه ایمنی، چکش، بیل، آجر و ماسه؛ هماهنگ با فضای متین زادالمعاد\n• افزودن شمارش معکوس ۱۵ روزه تا افتتاح صفحه بازی؛ زمان شروع برای همه کاربران بر اساس زمان ساخت نسخه و بدون وابستگی به اولین اجرای شخصی\n• حفظ نوار پیمایش و پشتیبانی از حالت روشن، تاریک و سه زبان برنامه",
             "• Redesigned the Games page with a restrained construction illustration featuring a worker, hard hat, hammer, shovel, bricks and sand\n• Added a 15-day opening countdown anchored to this release build, shared by all users rather than each user's first launch\n• Preserved navigation and support for light, dark and all three app languages",
@@ -4739,7 +4744,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
  * Notification permission is mandatory; exact-alarm access is optional and an
  * inexact idle-safe fallback is used when Android does not grant it.
  */
-private object CalendarDateNotification {
+internal object CalendarDateNotification {
     private const val CHANNEL_ID = "zad_almaad_daily_calendar"
     private const val NOTIFICATION_ID = 8301
     private const val REMINDER_CHANNEL_ID = "zad_almaad_personal_reminders"
@@ -4752,13 +4757,8 @@ private object CalendarDateNotification {
             return
         }
         createChannel(context)
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            if (manager.getNotificationChannel(CHANNEL_ID)?.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
-                cancel(context)
-                return
-            }
-        }
+        // Each notification channel is independent: disabling the calendar channel
+        // must not prevent a personal reminder from being delivered.
         postToday(context)
         postReminder(context)
         val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager

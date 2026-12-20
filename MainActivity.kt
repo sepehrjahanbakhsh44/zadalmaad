@@ -981,7 +981,7 @@ class MainActivity : Activity() {
     }
 
     /** Header section: brand identity and global appearance/language controls. */
-    // Full-width home header layout.
+    // Full-width home header layout, with seamless status-bar integration and gold lower trim.
     private fun createHomeHeader(): View {
         // Premium blue identity header
         val statusBarHeight = resources.getIdentifier("status_bar_height", "dimen", "android")

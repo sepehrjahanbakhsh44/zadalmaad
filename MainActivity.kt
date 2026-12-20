@@ -1050,6 +1050,16 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
 
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.islimi_header)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            alpha = 0.94f
+            contentDescription = "تزئین اسلیمی سفید"
+        }, LinearLayout.LayoutParams(-1, dp(42)).apply {
+            topMargin = dp(4)
+            bottomMargin = dp(2)
+        })
+
         return header
     }
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T22:42:03.534Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
   "announcements": [
     {
       "id": "game-construction-notice",
@@ -16,9 +16,9 @@
     },
     {
       "id": "new-version-available-notice",
-      "title": "❗️اطلاعیه❗️",
-      "body": "نسخه جدید ساخته شده و قابل بهره برداری میباشد. لطفا نسخه فعلی را بروز رسانی کنید.",
-      "published": false
+      "title": "📢 نسخه جدید منتشر شد",
+      "body": "نسخه ۵۲ منتشر شده و در بازار قابل نصب میباشد.",
+      "published": true
     },
     {
       "id": "quran-recitation-start-notice",

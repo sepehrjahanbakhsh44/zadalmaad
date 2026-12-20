@@ -977,6 +977,7 @@ class MainActivity : Activity() {
     }
 
     /** Header section: brand identity and global appearance/language controls. */
+    // Full-width home header layout.
     private fun createHomeHeader(): View {
         // Premium blue identity header
         val header = LinearLayout(this).apply {

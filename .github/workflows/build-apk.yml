@@ -314,6 +314,10 @@ jobs:
                   getByName("debug") {
                       signingConfig = signingConfigs.getByName("stableRelease")
                   }
+                  getByName("release") {
+                      isMinifyEnabled = false
+                      signingConfig = signingConfigs.getByName("stableRelease")
+                  }
               }
               compileSdk = 35
               compileOptions {
@@ -331,8 +335,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100147
-                  versionName = "0.2.46"
+                  versionCode = 100148
+                  versionName = "0.2.47"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -341,22 +345,32 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100147' app/build.gradle.kts
-          grep -q 'versionName = "0.2.46"' app/build.gradle.kts
-      - name: Build APK
+          grep -q 'versionCode = 100148' app/build.gradle.kts
+          grep -q 'versionName = "0.2.47"' app/build.gradle.kts
+      - name: Build signed release APK
         working-directory: zad_al_maad_android
-        run: gradle assembleDebug
+        run: gradle assembleRelease
+      - name: Verify release APK signature and package metadata
+        working-directory: zad_al_maad_android
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          apksigner verify --verbose --print-certs "$APK"
+          actual=$(apksigner verify --print-certs "$APK" | grep 'Signer #1 certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
+          test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
+          aapt dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100148' versionName='0.2.47'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.46.apk
-          test -s release/ZadAlmaad-v0.2.46.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.47.apk
+          test -s release/ZadAlmaad-v0.2.47.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.46-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.46.apk
+          name: ZadAlmaad-v0.2.47-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.47.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

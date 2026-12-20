@@ -20,6 +20,7 @@ on:
       - version-0.2.25-unified-bottom-navigation
       - version-0.2.27-beyekan-notification-date
       - version-0.2.33-game-construction-countdown
+      - version-0.2.46-based-on-0.2.45
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:

@@ -416,6 +416,130 @@ class MainActivity : Activity() {
         }
         if (view is android.view.ViewGroup) for (i in 0 until view.childCount) applyDarkTheme(view.getChildAt(i))
     }
+    private fun themeToggleButton(): View {
+        val button = FrameLayout(this).apply {
+            contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
+            isClickable = true
+            isFocusable = true
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            setOnClickListener { toggleTheme() }
+        }
+        val icon = object : View(this) {
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                canvas.save()
+                canvas.scale(width / 64f, height / 64f)
+                paint.style = Paint.Style.FILL
+                paint.shader = null
+                paint.color = Color.argb(75, 0, 0, 0)
+                canvas.drawOval(9f, 53f, 56f, 62f, paint)
+                paint.setShadowLayer(5f, 1f, 4f, Color.argb(95, 0, 0, 0))
+                paint.shader = android.graphics.LinearGradient(10f, 7f, 54f, 56f,
+                    if (isDarkTheme) Color.rgb(38, 63, 112) else Color.rgb(126, 211, 255),
+                    if (isDarkTheme) Color.rgb(9, 25, 65) else Color.rgb(27, 105, 198),
+                    android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.clearShadowLayer()
+                paint.shader = null
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2.2f
+                paint.color = Color.argb(210, 224, 242, 255)
+                canvas.drawCircle(32f, 30f, 23f, paint)
+                paint.style = Paint.Style.FILL
+                if (isDarkTheme) {
+                    paint.color = Color.rgb(255, 210, 93)
+                    for (a in 0 until 8) {
+                        val angle = Math.toRadians((a * 45).toDouble())
+                        val x1 = 32f + kotlin.math.cos(angle).toFloat() * 14f
+                        val y1 = 30f + kotlin.math.sin(angle).toFloat() * 14f
+                        val x2 = 32f + kotlin.math.cos(angle).toFloat() * 19f
+                        val y2 = 30f + kotlin.math.sin(angle).toFloat() * 19f
+                        paint.strokeWidth = 2.8f
+                        paint.strokeCap = Paint.Cap.ROUND
+                        canvas.drawLine(x1, y1, x2, y2, paint)
+                    }
+                    paint.style = Paint.Style.FILL
+                    paint.setShadowLayer(3f, 1f, 2f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(21f, 17f, 43f, 45f,
+                        Color.rgb(255, 250, 190), Color.rgb(244, 145, 43), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(32f, 30f, 10f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.argb(150, 255, 255, 255)
+                    canvas.drawCircle(28f, 26f, 3f, paint)
+                } else {
+                    paint.setShadowLayer(3f, 1f, 3f, Color.argb(110, 0, 0, 0))
+                    paint.shader = android.graphics.LinearGradient(17f, 13f, 45f, 48f,
+                        Color.rgb(255, 255, 226), Color.rgb(239, 177, 69), android.graphics.Shader.TileMode.CLAMP)
+                    canvas.drawCircle(29f, 29f, 15f, paint)
+                    paint.shader = null
+                    paint.clearShadowLayer()
+                    paint.color = Color.rgb(48, 132, 213)
+                    canvas.drawCircle(37f, 23f, 13f, paint)
+                    paint.color = Color.argb(170, 255, 255, 255)
+                    canvas.drawCircle(23f, 20f, 3f, paint)
+                    paint.color = Color.rgb(255, 235, 169)
+                    canvas.drawCircle(47f, 14f, 2f, paint)
+                    canvas.drawCircle(15f, 39f, 1.8f, paint)
+                }
+                canvas.restore()
+            }
+        }
+        button.addView(icon, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        return button
+    }
+
+    private fun languageToggleButton(): View {
+        val button = FrameLayout(this).apply {
+            contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
+            isClickable = true
+            isFocusable = true
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            setOnClickListener { showLanguagePicker() }
+        }
+        button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        return button
+    }
+
+    private fun globeIconView(size: Int): View = object : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 64f, height / 64f)
+            paint.style = Paint.Style.FILL
+            paint.shader = null
+            paint.color = Color.argb(75, 0, 0, 0)
+            canvas.drawOval(10f, 54f, 55f, 61f, paint)
+            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
+            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
+                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.shader = null
+            paint.clearShadowLayer()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.rgb(255, 218, 126)
+            canvas.drawCircle(32f, 30f, 23f, paint)
+            paint.strokeWidth = 2.6f
+            paint.color = Color.argb(225, 224, 247, 255)
+            canvas.drawOval(21f, 7f, 43f, 53f, paint)
+            canvas.drawOval(10f, 20f, 54f, 40f, paint)
+            canvas.drawLine(10f, 30f, 54f, 30f, paint)
+            paint.style = Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
+                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawOval(15f, 11f, 29f, 23f, paint)
+            paint.shader = null
+            paint.color = Color.argb(155, 255, 255, 255)
+            canvas.drawCircle(24f, 14f, 2.2f, paint)
+            canvas.restore()
+        }
+    }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
+
     private fun notificationBellButton(): View {
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val button = FrameLayout(this).apply {

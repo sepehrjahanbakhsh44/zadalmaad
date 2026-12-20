@@ -990,7 +990,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             // Keep the content clear of status icons while the background reaches the screen edge.
             setPadding(dp(18), statusBarHeight + dp(14), dp(18), dp(18))
-            background = GradientDrawable(
+            val blueGradient = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
             ).apply {
@@ -1003,6 +1003,47 @@ class MainActivity : Activity() {
                     dp(18).toFloat(), dp(18).toFloat()
                 ))
                 setStroke(dp(1), Color.argb(150, 255, 225, 160))
+            }
+            // A restrained, hand-drawn Islamic geometric motif sits within the
+            // blue gradient; its low-contrast gold lines keep the title readable.
+            background = object : android.graphics.drawable.Drawable() {
+                private val motifPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb(34, 255, 226, 164)
+                    style = android.graphics.Paint.Style.STROKE
+                    strokeWidth = dp(1).toFloat()
+                    strokeJoin = android.graphics.Paint.Join.ROUND
+                }
+                override fun draw(canvas: android.graphics.Canvas) {
+                    blueGradient.bounds = bounds
+                    blueGradient.draw(canvas)
+                    val save = canvas.save()
+                    canvas.clipRect(bounds)
+                    val step = dp(76).toFloat()
+                    val radius = dp(20).toFloat()
+                    var cy = bounds.top + dp(18).toFloat()
+                    while (cy < bounds.bottom) {
+                        var cx = bounds.left + dp(18).toFloat()
+                        while (cx < bounds.right) {
+                            val star = android.graphics.Path()
+                            for (i in 0 until 16) {
+                                val angle = Math.PI * i / 8.0 - Math.PI / 2.0
+                                val r = if (i % 2 == 0) radius else radius * 0.43f
+                                val x = cx + kotlin.math.cos(angle).toFloat() * r
+                                val y = cy + kotlin.math.sin(angle).toFloat() * r
+                                if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
+                            }
+                            star.close()
+                            canvas.drawPath(star, motifPaint)
+                            canvas.drawCircle(cx, cy, dp(3).toFloat(), motifPaint)
+                            cx += step
+                        }
+                        cy += step
+                    }
+                    canvas.restoreToCount(save)
+                }
+                override fun setAlpha(alpha: Int) { motifPaint.alpha = alpha }
+                override fun setColorFilter(filter: android.graphics.ColorFilter?) { motifPaint.colorFilter = filter }
+                override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
             }
             elevation = dp(12).toFloat()
             clipToOutline = true

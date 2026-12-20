@@ -19,16 +19,17 @@ internal object NotificationAppearance {
     data class Views(val compact: RemoteViews, val expanded: RemoteViews)
 
     private const val PREFS = "notification_appearance"
-    private val textColors = intArrayOf(Color.rgb(31, 45, 61), Color.WHITE, Color.rgb(17, 103, 207), Color.rgb(125, 75, 35))
+    private val textColors = intArrayOf(Color.rgb(31, 45, 61), Color.rgb(17, 103, 207), Color.rgb(125, 75, 35), Color.rgb(52, 73, 94))
     private val backgroundColors = intArrayOf(Color.WHITE, Color.rgb(239, 245, 251), Color.rgb(20, 35, 55), Color.rgb(255, 247, 230))
-    private val textColorNames = arrayOf("ذغالی", "سفید", "آبی", "قهوه‌ای")
+    private val textColorNames = arrayOf("ذغالی", "آبی", "قهوه‌ای", "سرمه‌ای")
     private val backgroundNames = arrayOf("سفید", "آبی بسیار روشن", "سرمه‌ای", "کرم")
 
     fun build(context: Context, kind: String, title: String, body: String, day: String): Views {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val font = prefs.getInt("${kind}_font", 0).coerceIn(0, 2)
         val size = prefs.getInt("${kind}_size", 12).coerceIn(10, 18).toFloat()
-        val textColor = prefs.getInt("${kind}_text", textColors[0])
+        val savedTextColor = prefs.getInt("${kind}_text", textColors[0])
+        val textColor = if (savedTextColor == Color.WHITE) textColors[0] else savedTextColor
         val background = prefs.getInt("${kind}_background", backgroundColors[0])
         fun make(layout: Int): RemoteViews {
             val rv = RemoteViews(context.packageName, layout)
@@ -91,7 +92,7 @@ internal object NotificationAppearance {
         }
         root.addView(size)
         root.addView(caption("رنگ نوشته"))
-        val text = spinner(textColorNames, textColors.indexOf(prefs.getInt("${kind}_text", textColors[0])).coerceAtLeast(0))
+        val text = spinner(textColorNames, textColors.indexOf(prefs.getInt("${kind}_text", textColors[0]).let { if (it == Color.WHITE) textColors[0] else it }).coerceAtLeast(0))
         root.addView(text)
         root.addView(caption("رنگ پس‌زمینه"))
         val background = spinner(backgroundNames, backgroundColors.indexOf(prefs.getInt("${kind}_background", backgroundColors[0])).coerceAtLeast(0))

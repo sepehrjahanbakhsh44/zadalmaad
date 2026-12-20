@@ -21,7 +21,7 @@ internal object NotificationAppearance {
     
     fun build(context: Context, kind: String, title: String, body: String, day: String): Views {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val font = prefs.getInt("${kind}_font", 0).coerceIn(0, 2)
+        val font = 1 // Vazirmatn Medium for all Persian notification text
         val size = prefs.getInt("${kind}_size", 12).coerceIn(10, 18).toFloat()
         val savedTextColor = prefs.getInt("${kind}_text", textColors[0])
         val textColor = textColors.firstOrNull { it == savedTextColor } ?: Color.WHITE

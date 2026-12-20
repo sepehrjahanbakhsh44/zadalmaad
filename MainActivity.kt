@@ -3704,6 +3704,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.49" -> tr(
+            "• تبدیل نشان روز سمت راست اعلان به یک دایره آبی یکپارچه با عدد سفید و حذف حلقه/دایره داخلی\n• انتقال متن اعلان به کارت سفید با گوشه‌های گرد و حذف نشان عددی تکراری از داخل کارت\n• استفاده از فونت وزیرمتن در متن اعلان‌ها و کاهش اندازه نوشته برای نمایش متناسب‌تر",
+            "• Replaced the right-side day marker with a single solid blue circle and white day number\n• Added a softly rounded white text card and removed the duplicate day badge from inside it\n• Applied Vazirmatn to notification text and reduced its size for a better fit",
+            "• استبدال علامة اليوم اليمنى بدائرة زرقاء موحدة ورقم أبيض مع إزالة الدائرة الداخلية\n• وضع نص الإشعار داخل بطاقة بيضاء بزوايا مستديرة وحذف شارة الرقم المكررة من داخلها\n• استخدام خط وزيرمتن لنص الإشعارات مع تقليل الحجم لعرض أنسب"
+        )
         "0.2.48" -> tr(
             "• افزودن کانال مستقل اعلان تقویم روزانه و کانال جداگانه یادآورهای شخصی\n• طراحی اختصاصی اعلان کوچک و بزرگ با امکان انتخاب فونت، اندازه نوشته، رنگ متن و پس‌زمینه برای هر کانال\n• نمایش یادآور ثبت‌شده در تقویم در روز مربوط؛ حفظ نشان دایره‌ای روز",
             "• Added independent channels for the daily calendar and personal reminders\n• Added dedicated compact and expanded notification layouts, with separate font, text size, text color and background settings for each channel\n• Personal calendar reminders are delivered on their selected date; the day badge is preserved",
@@ -4916,7 +4921,7 @@ internal object CalendarDateNotification {
             color = android.graphics.Color.rgb(17, 103, 207)
             style = android.graphics.Paint.Style.FILL
         }
-        largeIconCanvas.drawRoundRect(android.graphics.RectF(8f, 8f, 88f, 88f), 15f, 15f, blueCirclePaint)
+        largeIconCanvas.drawCircle(48f, 48f, 40f, blueCirclePaint)
         val largeNumberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL

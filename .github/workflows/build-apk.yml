@@ -355,11 +355,16 @@ jobs:
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          apksigner verify --verbose --print-certs "$APK"
-          actual=$(apksigner verify --print-certs "$APK" | grep 'Signer #1 certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$APKSIGNER" || { echo "::error::Android apksigner was not found in SDK build-tools."; exit 1; }
+          test -x "$AAPT" || { echo "::error::Android aapt was not found in SDK build-tools."; exit 1; }
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'Signer #1 certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          aapt dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100148' versionName='0.2.47'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100148' versionName='0.2.47'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |

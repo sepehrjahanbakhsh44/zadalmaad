@@ -1062,9 +1062,8 @@ class MainActivity : Activity() {
                 ))
                 setStroke(dp(1), Color.argb(150, 255, 225, 160))
             }
-            // White arabesque texture is layered over the blue gradient at 30% opacity.
-            val arabesque = getDrawable(R.drawable.islimi_header_texture)?.mutate()?.apply { alpha = (255 * 0.30f).toInt() }
-            background = if (arabesque != null) android.graphics.drawable.LayerDrawable(arrayOf(blueGradient, arabesque)) else blueGradient
+            // Clean blue gradient; the white arabesque is added as a separate image below.
+            background = blueGradient
             elevation = dp(12).toFloat()
             clipToOutline = true
         }
@@ -1108,6 +1107,16 @@ class MainActivity : Activity() {
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
+
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.islimi_header)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            alpha = 0.94f
+            contentDescription = "تزئین اسلیمی سفید"
+        }, LinearLayout.LayoutParams(-1, dp(42)).apply {
+            topMargin = dp(4)
+            bottomMargin = dp(2)
+        })
 
         return header
     }

@@ -114,26 +114,6 @@ jobs:
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt")
-          source = p.read_text(encoding="utf-8")
-          marker = "        return header"
-          addition = """        header.addView(ImageView(this).apply {
-                    setImageResource(R.drawable.islimi_header)
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    alpha = 0.94f
-                    contentDescription = "تزئین اسلیمی سفید"
-                }, LinearLayout.LayoutParams(-1, dp(42)).apply {
-                    topMargin = dp(4)
-                    bottomMargin = dp(2)
-                })
-
-"""
-          if source.count(marker) != 1:
-              raise SystemExit("Expected one home-header return point")
-          p.write_text(source.replace(marker, addition + marker, 1), encoding="utf-8")
-          PY
           mkdir -p app/src/main/res/layout app/src/main/res/drawable
           cat > app/src/main/res/drawable/notification_blue_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">

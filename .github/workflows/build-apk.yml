@@ -117,7 +117,7 @@ jobs:
           mkdir -p app/src/main/res/layout app/src/main/res/drawable
           cat > app/src/main/res/drawable/notification_blue_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0877AC" />
+              <solid android:color="#1167CF" />
               <corners android:radius="16dp" />
           </shape>
           EOF
@@ -141,7 +141,7 @@ jobs:
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="10dp">
                   <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
-                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:visibility="gone" />
                   <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
                   <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:maxLines="2" android:textColor="#F2F8FF" android:textSize="12sp" />
                   <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="2" android:textColor="#F2F8FF" android:textSize="12sp" android:visibility="gone" />
@@ -162,7 +162,7 @@ jobs:
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="12dp">
                   <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:visibility="gone" />
                   <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
                   <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:paddingTop="4dp" android:textColor="#F2F8FF" android:textSize="13sp" />
                   <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:paddingTop="4dp" android:textColor="#F2F8FF" android:textSize="13sp" android:visibility="gone" />

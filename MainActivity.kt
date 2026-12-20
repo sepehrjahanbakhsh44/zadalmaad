@@ -911,26 +911,73 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    /**
+     * Home screen composition root.
+     * Header, scrollable content and bottom navigation are independent view sections.
+     */
     private fun showHome() {
         window.statusBarColor = navy
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
-        val scroll = ScrollView(this).apply {
+        val header = createHomeHeader()
+        root.addView(header, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
+        val bodyScroll = ScrollView(this).apply {
             isFillViewport = false
             overScrollMode = View.OVER_SCROLL_NEVER
             setBackgroundColor(canvas)
         }
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(22))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
+        val body = createHomeBody()
+        bodyScroll.addView(body)
+        root.addView(bodyScroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
 
+        val footer = createHomeFooter()
+        root.addView(footer, LinearLayout.LayoutParams(-1, dp(76)).apply {
+            marginStart = dp(16)
+            marginEnd = dp(16)
+        })
+
+        // Animate each section independently; changes inside one section do not
+        // require rebuilding the layout rules of the other sections.
+        for (index in 0 until body.childCount) {
+            body.getChildAt(index).apply {
+                alpha = 0f
+                translationY = dp(14).toFloat()
+            }
+        }
+        footer.alpha = 0f
+        footer.translationY = dp(8).toFloat()
+        setContentView(root)
+        for (index in 0 until body.childCount) {
+            body.getChildAt(index).animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(index * 42L)
+                .setDuration(460)
+                .setInterpolator(DecelerateInterpolator(1.7f))
+                .start()
+        }
+        footer.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(180)
+            .setDuration(420)
+            .setInterpolator(DecelerateInterpolator(1.7f))
+            .start()
+    }
+
+    /** Header section: brand identity and global appearance/language controls. */
+    private fun createHomeHeader(): View {
         // Premium blue identity header
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -986,7 +1033,18 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
 
-        page.addView(header, match())
+
+        return header
+    }
+
+    /** Body section: announcements, daily verse, assistant banner and quick links. */
+    private fun createHomeBody(): LinearLayout {
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(12), dp(18), dp(22))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(canvas)
+        }
         addAnnouncementsSection(page)
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(18)))
@@ -1158,45 +1216,11 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(14), 0, dp(8))
         }, match())
-
-        scroll.addView(page)
-        root.addView(scroll, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-
-        // Shared blue-and-white navigation dock with a clear selected state.
-        val navFrame = createBottomNavigation("home")
-        root.addView(navFrame, LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = dp(16); marginEnd = dp(16) })
-        // Reveal the home screen with a restrained, staggered entrance.
-        // The small upward motion and fade create depth without slowing navigation.
-        for (index in 0 until page.childCount) {
-            page.getChildAt(index).apply {
-                alpha = 0f
-                translationY = dp(14).toFloat()
-            }
-        }
-        navFrame.alpha = 0f
-        navFrame.translationY = dp(8).toFloat()
-        setContentView(root)
-        for (index in 0 until page.childCount) {
-            page.getChildAt(index).animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay(index * 42L)
-                .setDuration(460)
-                .setInterpolator(DecelerateInterpolator(1.7f))
-                .start()
-        }
-        navFrame.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setStartDelay(180)
-            .setDuration(420)
-            .setInterpolator(DecelerateInterpolator(1.7f))
-            .start()
-        showReleaseNotes()
+        return page
     }
 
+    /** Footer section: bottom navigation only. */
+    private fun createHomeFooter(): View = createBottomNavigation("home")
 
     private fun createBottomNavigation(selected: String): View {
         val previousSelection = lastNavigationSelection

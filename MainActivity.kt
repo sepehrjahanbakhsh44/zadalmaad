@@ -4328,6 +4328,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             LinearLayout.LayoutParams(0, -2, 1f))
         languageCard.addView(languageToggleButton(), LinearLayout.LayoutParams(dp(48), dp(48)))
         content.addView(languageCard, match())
+        val notificationCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = rounded(Color.WHITE, 18, Color.rgb(225, 233, 243))
+            elevation = dp(2).toFloat()
+            isClickable = true
+            setOnClickListener { NotificationAppearance.showSettings(this@MainActivity) }
+        }
+        notificationCard.addView(label("ظاهر اعلان‌ها", 13f, ink, true), match())
+        notificationCard.addView(label("تنظیم جداگانه فونت، اندازه و رنگ تقویم و یادآور", 10f, muted).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(5), 0, 0)
+        }, match())
+        content.addView(notificationCard, match().apply { topMargin = dp(12) })
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("settings"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
         setContentView(root)
@@ -4591,11 +4605,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                             val value = input.text.toString().trim()
                             if (value.isBlank()) reminders.edit().remove(key(selectedDate)).apply()
                             else reminders.edit().putString(key(selectedDate), value).apply()
+                            CalendarDateNotification.schedule(this@MainActivity)
                             renderMonth()
                         }
                         .setNegativeButton(if (saved.isNotBlank()) tr("حذف", "Delete", "حذف") else tr("انصراف", "Cancel", "إلغاء")) { _, _ ->
                             if (saved.isNotBlank()) {
                                 reminders.edit().remove(key(selectedDate)).apply()
+                                CalendarDateNotification.schedule(this@MainActivity)
                                 renderMonth()
                             }
                         }
@@ -4726,6 +4742,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 private object CalendarDateNotification {
     private const val CHANNEL_ID = "zad_almaad_daily_calendar"
     private const val NOTIFICATION_ID = 8301
+    private const val REMINDER_CHANNEL_ID = "zad_almaad_personal_reminders"
     private const val REQUEST_CODE = 8301
     private const val ACTION_DAILY = "ir.sepehr.zadalmaad.ACTION_DAILY_CALENDAR"
 
@@ -4743,6 +4760,7 @@ private object CalendarDateNotification {
             }
         }
         postToday(context)
+        postReminder(context)
         val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
         val pending = alarmPendingIntent(context)
         alarmManager.cancel(pending)
@@ -4774,6 +4792,7 @@ private object CalendarDateNotification {
         alarmManager.cancel(alarmPendingIntent(context))
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.cancel(NOTIFICATION_ID)
+        manager.cancel(8302)
     }
 
     private fun notificationsAllowed(context: android.content.Context): Boolean {
@@ -4804,6 +4823,14 @@ private object CalendarDateNotification {
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
             manager.createNotificationChannel(channel)
+            val reminderChannel = android.app.NotificationChannel(
+                REMINDER_CHANNEL_ID, "یادآورهای شخصی زادالمعاد", android.app.NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "یادآوری‌های ثبت‌شده در تقویم زادالمعاد"
+                setShowBadge(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
+            }
+            manager.createNotificationChannel(reminderChannel)
         }
     }
 
@@ -4901,14 +4928,18 @@ private object CalendarDateNotification {
         val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
         largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
         val notificationBuilder = builder
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            val custom = NotificationAppearance.build(context, "calendar", "زادالمعاد • $weekday", details, solarDay)
+            notificationBuilder.setCustomContentView(custom.compact)
+                .setCustomBigContentView(custom.expanded)
+                .setStyle(android.app.Notification.DecoratedCustomViewStyle())
+        }
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
             .setLargeIcon(largeIconBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText(details)
-            .setStyle(android.app.Notification.BigTextStyle()
-                .setBigContentTitle("زادالمعاد  •  $weekday")
-                .bigText(details))
+            
             .setContentIntent(openApp)
             .setOngoing(true)
             .setAutoCancel(false)
@@ -4920,6 +4951,49 @@ private object CalendarDateNotification {
         val notification = notificationBuilder.build()
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun postReminder(context: android.content.Context) {
+        if (!notificationsAllowed(context)) return
+        val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        val reminderText = context.getSharedPreferences("calendar_reminders", android.content.Context.MODE_PRIVATE)
+            .getString(todayKey, "").orEmpty().trim()
+        if (reminderText.isBlank()) {
+            val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            manager.cancel(8302)
+            return
+        }
+        val (_, solarDate, _) = dateLines()
+        val day = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
+        val title = "یادآور شخصی شما"
+        val openApp = android.app.PendingIntent.getActivity(
+            context, 8303,
+            android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+        )
+        val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
+            android.app.Notification.Builder(context, REMINDER_CHANNEL_ID)
+        else android.app.Notification.Builder(context)
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            val custom = NotificationAppearance.build(context, "reminder", title, reminderText, day)
+            builder.setCustomContentView(custom.compact)
+                .setCustomBigContentView(custom.expanded)
+                .setStyle(android.app.Notification.DecoratedCustomViewStyle())
+        }
+        val notification = builder
+            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setContentTitle(title)
+            .setContentText(reminderText)
+            .setContentIntent(openApp)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(android.app.Notification.CATEGORY_REMINDER)
+            .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
+            .setPriority(android.app.Notification.PRIORITY_DEFAULT)
+            .build()
+        val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.notify(8302, notification)
     }
 }
 

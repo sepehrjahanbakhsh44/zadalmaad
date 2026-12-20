@@ -416,129 +416,139 @@ class MainActivity : Activity() {
         }
         if (view is android.view.ViewGroup) for (i in 0 until view.childCount) applyDarkTheme(view.getChildAt(i))
     }
-    private fun themeToggleButton(): View {
+    private fun notificationBellButton(): View {
+        val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val button = FrameLayout(this).apply {
-            contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
+            contentDescription = tr("اطلاعیه‌ها", "Announcements", "الإعلانات")
             isClickable = true
             isFocusable = true
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
-            setOnClickListener { toggleTheme() }
+            setOnClickListener { showAnnouncementsFeed() }
         }
-        val icon = object : View(this) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        val glyph = object : View(this) {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = 3.2f
+                strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+                color = Color.WHITE
+            }
             override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                canvas.save()
-                canvas.scale(width / 64f, height / 64f)
-                paint.style = Paint.Style.FILL
-                paint.shader = null
-                paint.color = Color.argb(75, 0, 0, 0)
-                canvas.drawOval(9f, 53f, 56f, 62f, paint)
-                paint.setShadowLayer(5f, 1f, 4f, Color.argb(95, 0, 0, 0))
-                paint.shader = android.graphics.LinearGradient(10f, 7f, 54f, 56f,
-                    if (isDarkTheme) Color.rgb(38, 63, 112) else Color.rgb(126, 211, 255),
-                    if (isDarkTheme) Color.rgb(9, 25, 65) else Color.rgb(27, 105, 198),
-                    android.graphics.Shader.TileMode.CLAMP)
-                canvas.drawCircle(32f, 30f, 23f, paint)
-                paint.clearShadowLayer()
-                paint.shader = null
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 2.2f
-                paint.color = Color.argb(210, 224, 242, 255)
-                canvas.drawCircle(32f, 30f, 23f, paint)
-                paint.style = Paint.Style.FILL
-                if (isDarkTheme) {
-                    paint.color = Color.rgb(255, 210, 93)
-                    for (a in 0 until 8) {
-                        val angle = Math.toRadians((a * 45).toDouble())
-                        val x1 = 32f + kotlin.math.cos(angle).toFloat() * 14f
-                        val y1 = 30f + kotlin.math.sin(angle).toFloat() * 14f
-                        val x2 = 32f + kotlin.math.cos(angle).toFloat() * 19f
-                        val y2 = 30f + kotlin.math.sin(angle).toFloat() * 19f
-                        paint.strokeWidth = 2.8f
-                        paint.strokeCap = Paint.Cap.ROUND
-                        canvas.drawLine(x1, y1, x2, y2, paint)
-                    }
-                    paint.style = Paint.Style.FILL
-                    paint.setShadowLayer(3f, 1f, 2f, Color.argb(110, 0, 0, 0))
-                    paint.shader = android.graphics.LinearGradient(21f, 17f, 43f, 45f,
-                        Color.rgb(255, 250, 190), Color.rgb(244, 145, 43), android.graphics.Shader.TileMode.CLAMP)
-                    canvas.drawCircle(32f, 30f, 10f, paint)
-                    paint.shader = null
-                    paint.clearShadowLayer()
-                    paint.color = Color.argb(150, 255, 255, 255)
-                    canvas.drawCircle(28f, 26f, 3f, paint)
-                } else {
-                    paint.setShadowLayer(3f, 1f, 3f, Color.argb(110, 0, 0, 0))
-                    paint.shader = android.graphics.LinearGradient(17f, 13f, 45f, 48f,
-                        Color.rgb(255, 255, 226), Color.rgb(239, 177, 69), android.graphics.Shader.TileMode.CLAMP)
-                    canvas.drawCircle(29f, 29f, 15f, paint)
-                    paint.shader = null
-                    paint.clearShadowLayer()
-                    paint.color = Color.rgb(48, 132, 213)
-                    canvas.drawCircle(37f, 23f, 13f, paint)
-                    paint.color = Color.argb(170, 255, 255, 255)
-                    canvas.drawCircle(23f, 20f, 3f, paint)
-                    paint.color = Color.rgb(255, 235, 169)
-                    canvas.drawCircle(47f, 14f, 2f, paint)
-                    canvas.drawCircle(15f, 39f, 1.8f, paint)
-                }
+                super.onDraw(canvas); canvas.save(); canvas.scale(width / 64f, height / 64f)
+                canvas.drawArc(RectF(17f, 13f, 47f, 49f), 180f, 180f, false, p)
+                canvas.drawLine(17f, 31f, 17f, 43f, p); canvas.drawLine(47f, 31f, 47f, 43f, p)
+                canvas.drawLine(17f, 43f, 11f, 49f, p); canvas.drawLine(47f, 43f, 53f, 49f, p)
+                canvas.drawLine(11f, 49f, 53f, 49f, p)
+                canvas.drawArc(RectF(25f, 43f, 39f, 57f), 0f, 180f, false, p)
                 canvas.restore()
             }
         }
-        button.addView(icon, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        button.addView(glyph, FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        fun refreshBadge() {
+            val raw = prefs.getString("feed", null) ?: return
+            try {
+                val arr = JSONObject(raw).optJSONArray("announcements") ?: return
+                val read = prefs.getStringSet("read_ids", emptySet()) ?: emptySet()
+                val count = (0 until arr.length()).count { i ->
+                    val item = arr.optJSONObject(i) ?: return@count false
+                    item.optBoolean("published", true) && item.optString("id") !in read
+                }
+                button.findViewWithTag<TextView>("unread_badge")?.let { button.removeView(it) }
+                if (count > 0) {
+                    val badge = TextView(this).apply {
+                        tag = "unread_badge"; text = if (count > 99) "99+" else count.toString()
+                        textSize = 9f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+                        setTextColor(Color.WHITE); background = rounded(Color.rgb(220, 55, 65), 10)
+                        minWidth = dp(17); setPadding(dp(4), 0, dp(4), 0)
+                    }
+                    button.addView(badge, FrameLayout.LayoutParams(-2, dp(17), Gravity.TOP or Gravity.END))
+                }
+            } catch (_: Exception) { }
+        }
+        refreshBadge()
+        button.tag = "announcement_bell"
         return button
     }
 
-    private fun languageToggleButton(): View {
-        val button = FrameLayout(this).apply {
-            contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
-            isClickable = true
-            isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
-            setOnClickListener { showLanguagePicker() }
+    private fun showAnnouncementsFeed() {
+        val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
-        return button
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(14))
+        }
+        header.addView(label("‹", 28f, blue, true).apply {
+            gravity = Gravity.CENTER; isClickable = true
+            setOnClickListener { showHome() }
+        }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        header.addView(label(tr("اطلاعیه‌ها", "Announcements", "الإعلانات"), 18f, if (isDarkTheme) white else navy, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(header, match())
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(4), dp(16), dp(24))
+        }
+        scroll.addView(list)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        fun render(raw: String) {
+            list.removeAllViews()
+            try {
+                val arr = JSONObject(raw).optJSONArray("announcements") ?: org.json.JSONArray()
+                val read = (prefs.getStringSet("read_ids", emptySet()) ?: emptySet()).toMutableSet()
+                val items = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
+                    .filter { it.optBoolean("published", true) }
+                    .sortedByDescending { it.optString("publishedAt") }
+                if (items.isEmpty()) {
+                    list.addView(label(tr("هنوز اطلاعیه‌ای منتشر نشده است.", "No announcements yet.", "لا توجد إعلانات حالياً."), 13f, muted).apply {
+                        gravity = Gravity.CENTER; setPadding(0, dp(40), 0, dp(40))
+                    }, match())
+                }
+                items.forEachIndexed { index, item ->
+                    val id = item.optString("id")
+                    val wasRead = id in read
+                    val card = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14))
+                        background = rounded(if (isDarkTheme) Color.rgb(35,45,62) else Color.WHITE, 17,
+                            if (isDarkTheme) Color.rgb(76,91,113) else Color.rgb(220,231,243))
+                    }
+                    val title = item.optString("title").ifBlank { tr("اطلاعیه", "Announcement", "إعلان") }
+                    card.addView(label(title, 14f, if (wasRead) muted else blue, true), match())
+                    val date = item.optString("publishedAt")
+                    if (date.isNotBlank()) card.addView(label(date.replace("T", " ").take(16), 10f, muted), match())
+                    card.addView(label(item.optString("body"), 12f, if (isDarkTheme) Color.rgb(230,235,243) else ink).apply {
+                        setPadding(0, dp(8), 0, 0); setLineSpacing(dp(3).toFloat(), 1.05f)
+                    }, match())
+                    if (!wasRead) {
+                        read.add(id)
+                        card.setOnClickListener {
+                            prefs.edit().putStringSet("read_ids", read).apply()
+                            render(raw)
+                        }
+                    }
+                    list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+                }
+                prefs.edit().putStringSet("read_ids", read).apply()
+            } catch (_: Exception) { }
+        }
+        val cached = prefs.getString("feed", null)
+        if (!cached.isNullOrBlank()) render(cached)
+        else list.addView(label(tr("در حال دریافت اطلاعیه‌ها…", "Loading announcements…", "جارٍ تحميل الإعلانات…"), 12f, muted), match())
+        setContentView(root)
+        Thread {
+            var c: HttpURLConnection? = null
+            try {
+                c = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json").openConnection() as HttpURLConnection
+                c.connectTimeout = 7000; c.readTimeout = 9000
+                if (c.responseCode in 200..299) {
+                    val fresh = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    prefs.edit().putString("feed", fresh).apply()
+                    runOnUiThread { if (!isFinishing) render(fresh) }
+                }
+            } catch (_: Exception) { } finally { c?.disconnect() }
+        }.start()
     }
 
-    private fun globeIconView(size: Int): View = object : View(this) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            canvas.save()
-            canvas.scale(width / 64f, height / 64f)
-            paint.style = Paint.Style.FILL
-            paint.shader = null
-            paint.color = Color.argb(75, 0, 0, 0)
-            canvas.drawOval(10f, 54f, 55f, 61f, paint)
-            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
-            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
-                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawCircle(32f, 30f, 23f, paint)
-            paint.shader = null
-            paint.clearShadowLayer()
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.2f
-            paint.color = Color.rgb(255, 218, 126)
-            canvas.drawCircle(32f, 30f, 23f, paint)
-            paint.strokeWidth = 2.6f
-            paint.color = Color.argb(225, 224, 247, 255)
-            canvas.drawOval(21f, 7f, 43f, 53f, paint)
-            canvas.drawOval(10f, 20f, 54f, 40f, paint)
-            canvas.drawLine(10f, 30f, 54f, 30f, paint)
-            paint.style = Paint.Style.FILL
-            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
-                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawOval(15f, 11f, 29f, 23f, paint)
-            paint.shader = null
-            paint.color = Color.argb(155, 255, 255, 255)
-            canvas.drawCircle(24f, 14f, 2.2f, paint)
-            canvas.restore()
-        }
-    }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
     private fun toggleTheme() {
         isDarkTheme = !isDarkTheme
         getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
@@ -1043,7 +1053,7 @@ class MainActivity : Activity() {
         top.addView(languageToggleButton().apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(themeToggleButton().apply {
+        top.addView(notificationBellButton().apply {
             translationY = -dp(3).toFloat()
         }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.START or Gravity.CENTER_VERTICAL))
         header.addView(top, FrameLayout.LayoutParams(
@@ -3754,6 +3764,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.54" -> tr(
+            "• جایگزینی آیکون تغییر حالت شب و روز در سربرگ صفحه اصلی با زنگوله اطلاعیه‌ها و شمارنده اطلاعیه‌های خوانده‌نشده\n• افزودن صفحه فید اطلاعیه‌ها با مرتب‌سازی از جدیدترین به قدیمی‌ترین و ثبت وضعیت خوانده‌شدن",
+            "• Replaced the home header theme toggle with an announcements bell and unread counter\n• Added a newest-first announcement feed with read tracking",
+            "• استبدال زر الوضع الليلي في الصفحة الرئيسية بجرس الإعلانات وعدّاد غير المقروء\n• إضافة موجز للإعلانات مرتباً من الأحدث إلى الأقدم مع تتبع المقروء"
+        )
+
         "0.2.51" -> tr(
             "• استفاده از وزیرمتن ضخیم برای اعداد داخل قاب روز و نشان عددی اعلان\\n• استفاده از وزیرمتن متوسط برای تمام متن‌های فارسی اعلان تقویم و یادآور\\n• حفظ طراحی کارت آبی و نمایش تاریخ شمسی و قمری بدون تاریخ میلادی",
             "• Applied Vazirmatn Bold to the day number in the frame and notification day badge\\n• Applied Vazirmatn Medium to all Persian calendar and reminder notification text\\n• Retained the blue card design and Solar Hijri/lunar dates without Gregorian date",

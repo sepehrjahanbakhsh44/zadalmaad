@@ -38,13 +38,13 @@ internal object NotificationAppearance {
             titleIds.forEachIndexed { index, id ->
                 rv.setTextViewText(id, title)
                 rv.setTextColor(id, textColor)
-                rv.setTextViewTextSize(id, 0, size + 1f)
+                rv.setTextViewTextSize(id, 2, size + 1f)
                 rv.setViewVisibility(id, if (index == font) android.view.View.VISIBLE else android.view.View.GONE)
             }
             bodyIds.forEachIndexed { index, id ->
                 rv.setTextViewText(id, body)
                 rv.setTextColor(id, textColor)
-                rv.setTextViewTextSize(id, 0, size)
+                rv.setTextViewTextSize(id, 2, size)
                 rv.setViewVisibility(id, if (index == font) android.view.View.VISIBLE else android.view.View.GONE)
             }
             rv.setTextViewText(R.id.day_number, day)
@@ -106,6 +106,7 @@ internal object NotificationAppearance {
                     .putInt("${kind}_text", textColors[text.selectedItemPosition])
                     .putInt("${kind}_background", backgroundColors[background.selectedItemPosition])
                     .apply()
+                CalendarDateNotification.schedule(activity)
             }
             .setNeutralButton("بازنشانی") { _, _ ->
                 prefs.edit().remove("${kind}_font").remove("${kind}_size")

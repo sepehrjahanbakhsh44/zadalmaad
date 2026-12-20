@@ -981,13 +981,13 @@ class MainActivity : Activity() {
     // Refined assistant conversation preview and accessible topic shortcuts.
     private fun showSmartAssistantChat() {
         showingQuickAccessPage = true
-        window.statusBarColor = Color.rgb(5, 43, 112)
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.statusBarColor = Color.rgb(3, 14, 43)
+        window.navigationBarColor = Color.rgb(3, 14, 43)
+        window.decorView.systemUiVisibility = 0
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setBackgroundColor(canvas)
+            background = ChatWallpaperDrawable()
         }
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val body = LinearLayout(this).apply {
@@ -1919,6 +1919,98 @@ class MainActivity : Activity() {
         }
         renderMonth()
         setContentView(root)
+    }
+
+    // Native, resolution-independent chat wallpaper inspired by the approved
+    // navy/blue artwork: subtle circuit traces, a faint open-book emblem and
+    // luminous flowing waves. Drawing it in Kotlin avoids network/image loading.
+    private inner class ChatWallpaperDrawable : android.graphics.drawable.Drawable() {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun draw(canvas: android.graphics.Canvas) {
+            val b = bounds
+            val w = b.width().toFloat()
+            val h = b.height().toFloat()
+            if (w <= 0f || h <= 0f) return
+            val save = canvas.save()
+            canvas.translate(b.left.toFloat(), b.top.toFloat())
+            canvas.scale(w / 420f, h / 900f)
+
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(0f, 0f, 420f, 900f,
+                intArrayOf(Color.rgb(2, 10, 32), Color.rgb(4, 25, 68), Color.rgb(2, 12, 39)),
+                null, android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, 420f, 900f, paint)
+            paint.shader = android.graphics.RadialGradient(360f, 80f, 330f,
+                intArrayOf(Color.argb(105, 0, 105, 255), Color.TRANSPARENT),
+                null, android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, 420f, 900f, paint)
+            paint.shader = null
+
+            // Delicate circuit traces in the upper-left and lower-right corners.
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeWidth = 1.4f
+            paint.color = Color.argb(95, 0, 111, 255)
+            val circuits = listOf(
+                floatArrayOf(0f, 0f, 0f, 115f, 38f, 115f, 38f, 150f),
+                floatArrayOf(0f, 35f, 70f, 35f, 70f, 8f, 145f, 8f),
+                floatArrayOf(420f, 760f, 365f, 760f, 365f, 805f, 320f, 805f),
+                floatArrayOf(420f, 820f, 390f, 820f, 390f, 870f, 330f, 870f)
+            )
+            circuits.forEach { p ->
+                val path = android.graphics.Path().apply {
+                    moveTo(p[0], p[1]); lineTo(p[2], p[3]); lineTo(p[4], p[5]); lineTo(p[6], p[7])
+                }
+                canvas.drawPath(path, paint)
+            }
+            paint.style = android.graphics.Paint.Style.FILL
+            listOf(38f to 150f, 145f to 8f, 320f to 805f, 330f to 870f).forEach {
+                canvas.drawCircle(it.first, it.second, 3.2f, paint)
+            }
+
+            // Faint open-book mark, intentionally low contrast behind messages.
+            paint.color = Color.argb(25, 35, 125, 255)
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeWidth = 12f
+            val book = android.graphics.Path().apply {
+                moveTo(210f, 468f); cubicTo(174f, 430f, 126f, 428f, 88f, 442f)
+                lineTo(88f, 510f); cubicTo(132f, 495f, 178f, 502f, 210f, 535f)
+                moveTo(210f, 468f); cubicTo(246f, 430f, 294f, 428f, 332f, 442f)
+                lineTo(332f, 510f); cubicTo(288f, 495f, 242f, 502f, 210f, 535f)
+                moveTo(210f, 468f); lineTo(210f, 535f)
+            }
+            canvas.drawPath(book, paint)
+            paint.strokeWidth = 3f
+            canvas.drawArc(178f, 390f, 242f, 454f, 205f, 130f, false, paint)
+            for (i in 0..6) {
+                val x = 210f + (i - 3) * 24f
+                val ray = android.graphics.Path().apply {
+                    moveTo(x, 380f); lineTo(x + (i - 3) * 7f, 350f - kotlin.math.abs(i - 3) * 3f)
+                }
+                canvas.drawPath(ray, paint)
+            }
+
+            // Soft luminous waves along the bottom edge.
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.argb(165, 0, 117, 255)
+            val wave1 = android.graphics.Path().apply {
+                moveTo(-20f, 760f); cubicTo(75f, 690f, 150f, 850f, 255f, 790f)
+                cubicTo(330f, 745f, 370f, 700f, 440f, 735f)
+            }
+            val wave2 = android.graphics.Path().apply {
+                moveTo(-20f, 805f); cubicTo(95f, 745f, 155f, 880f, 270f, 835f)
+                cubicTo(340f, 805f, 380f, 770f, 440f, 795f)
+            }
+            canvas.drawPath(wave1, paint)
+            paint.color = Color.argb(85, 0, 91, 220)
+            paint.strokeWidth = 8f
+            canvas.drawPath(wave2, paint)
+            canvas.restoreToCount(save)
+        }
+        override fun setAlpha(alpha: Int) { paint.alpha = alpha; invalidateSelf() }
+        override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { paint.colorFilter = colorFilter; invalidateSelf() }
+        @Deprecated("Deprecated in Android")
+        override fun getOpacity(): Int = android.graphics.PixelFormat.OPAQUE
     }
 
     private fun loadSahel(): Typeface = bodyTypeface

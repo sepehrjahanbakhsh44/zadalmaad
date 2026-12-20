@@ -3704,6 +3704,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.51" -> tr(
+            "• استفاده از وزیرمتن ضخیم برای اعداد داخل قاب روز و نشان عددی اعلان
+• استفاده از وزیرمتن متوسط برای تمام متن‌های فارسی اعلان تقویم و یادآور
+• حفظ طراحی کارت آبی و نمایش تاریخ شمسی و قمری بدون تاریخ میلادی",
+            "• Applied Vazirmatn Bold to the day number in the frame and notification day badge
+• Applied Vazirmatn Medium to all Persian calendar and reminder notification text
+• Retained the blue card design and Solar Hijri/lunar dates without Gregorian date",
+            "• استخدام خط وزيرمتن العريض لأرقام اليوم داخل الإطار وشارة الإشعار
+• استخدام خط وزيرمتن المتوسط لجميع النصوص الفارسية في إشعارات التقويم والتذكير
+• الحفاظ على البطاقة الزرقاء وعرض التاريخين الشمسي والهجري دون الميلادي"
+        )
         "0.2.50" -> tr(
             "• بازطراحی اعلان تقویم و یادآور با کارت آبی گوشه‌گرد و نوشته‌های سفید به سبک بادصبا\n• قاب سفید ظریف برای نشان روز و حفظ نمایش تاریخ شمسی و قمری؛ بدون تاریخ میلادی\n• یکسان‌سازی ظاهر اعلان کوچک و بازشده و حفظ فونت وزیرمتن",
             "• Redesigned calendar and reminder notifications with a rounded blue card and white text inspired by BadeSaba\n• Added a subtle white day frame while keeping Solar Hijri and lunar dates only; no Gregorian date\n• Unified compact and expanded layouts and retained Vazirmatn",

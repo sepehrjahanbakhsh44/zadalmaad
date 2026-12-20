@@ -1,44 +1,5 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-20T18:40:21.000Z",
-  "announcements": [
-    {
-      "id": "game-construction-notice",
-      "title": "⚠️ اطلاعیه",
-      "body": "صفحه بازی در حال تکمیل میباشد. به زودی بهره برداری خواهد شد.",
-      "published": false
-    },
-    {
-      "id": "calendar-disruption-notice",
-      "title": "⚠️ اطلاعیه",
-      "body": "احتمال اختلال در قسمت تقویم وجود دارد. این اشکال تا ۲۹ آذر رفع خواهد شد.",
-      "published": false
-    },
-    {
-      "id": "new-version-available-notice",
-      "title": "📢 نسخه جدید منتشر شد",
-      "body": "نسخه ۵۲ منتشر شده و در بازار قابل نصب میباشد.",
-      "published": false
-    },
-    {
-      "id": "quran-recitation-start-notice",
-      "title": "⚠️ اطلاعیه",
-      "body": "در ۱ دی ماه ختم قرآن کریم شروع خواهد شد.",
-      "published": false
-    },
-    {
-      "id": "version-0-2-55-released-notice",
-      "title": "نسخه جدید منتشر شده",
-      "body": "[ پیام از طرف مدیر برنامه ]\nنسخه جدید زادالمعاد ( ۰.۲.۵۵ ) تکمیل و ساخته شده و بازار انتشار یافته است. لطفاً برنامه را در روزهای آتی بروزرسانی کنید.\n\nتاریخ انتشار: ۲۹ آذر ۱۴۰۵\nزمان انتشار: ۲۱:۴۱ (UTC+۳:۳۰)",
-      "published": false,
-      "publishedAt": "2026-12-20T18:11:00.000Z"
-    },
-    {
-      "id": "test-announcement-2026-12-20",
-      "title": "تست اطلاعیه",
-      "body": "[ پیام مدیر برنامه ]\nتست اطلاعیه\nاین اطلاعیه جهت تست میباشد.\n\nزمان انتشار: ۲۲:۱۰ (UTC+۳:۳۰)\nتاریخ انتشار: ۲۹ آذر ۱۴۰۵",
-      "published": false,
-      "publishedAt": "2026-12-20T18:40:21.000Z"
-    }
-  ]
+  "announcements": []
 }

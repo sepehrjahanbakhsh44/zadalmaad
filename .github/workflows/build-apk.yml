@@ -114,6 +114,9 @@ jobs:
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp ../islimi_header_texture.png app/src/main/res/drawable-nodpi/islimi_header_texture.png
+          test -s app/src/main/res/drawable-nodpi/islimi_header_texture.png
           mkdir -p app/src/main/res/layout app/src/main/res/drawable
           cat > app/src/main/res/drawable/notification_blue_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">

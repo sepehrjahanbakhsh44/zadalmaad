@@ -567,25 +567,26 @@ class MainActivity : Activity() {
         }
         button.addView(glyph, FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
         fun refreshBadge() {
-            val raw = prefs.getString("feed", null) ?: return
-            try {
-                val arr = JSONObject(raw).optJSONArray("announcements") ?: return
+            val raw = prefs.getString("feed", null)
+            var count = 0
+            if (!raw.isNullOrBlank()) try {
+                val arr = JSONObject(raw).optJSONArray("announcements") ?: org.json.JSONArray()
                 val read = prefs.getStringSet("read_ids", emptySet()) ?: emptySet()
-                val count = (0 until arr.length()).count { i ->
+                count = (0 until arr.length()).count { i ->
                     val item = arr.optJSONObject(i) ?: return@count false
                     item.optBoolean("published", true) && item.optString("id") !in read
                 }
-                button.findViewWithTag<TextView>("unread_badge")?.let { button.removeView(it) }
-                if (count > 0) {
-                    val badge = TextView(this).apply {
-                        tag = "unread_badge"; text = if (count > 99) "99+" else count.toString()
-                        textSize = 9f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
-                        setTextColor(Color.WHITE); background = rounded(Color.rgb(220, 55, 65), 10)
-                        minWidth = dp(17); setPadding(dp(4), 0, dp(4), 0)
-                    }
-                    button.addView(badge, FrameLayout.LayoutParams(-2, dp(17), Gravity.TOP or Gravity.END))
-                }
             } catch (_: Exception) { }
+            button.findViewWithTag<TextView>("unread_badge")?.let { button.removeView(it) }
+            if (count > 0) {
+                val badge = TextView(this).apply {
+                    tag = "unread_badge"; text = if (count > 99) "99+" else count.toString()
+                    textSize = 9f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE); background = rounded(Color.rgb(220, 55, 65), 10)
+                    minWidth = dp(17); setPadding(dp(4), 0, dp(4), 0)
+                }
+                button.addView(badge, FrameLayout.LayoutParams(-2, dp(17), Gravity.TOP or Gravity.END))
+            }
         }
         refreshBadge()
         button.tag = "announcement_bell"
@@ -617,6 +618,15 @@ class MainActivity : Activity() {
         ), LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(header, match())
 
+        val status = label(
+            tr("در حال دریافت آخرین اطلاعیه‌ها…", "Refreshing announcements…", "جارٍ تحديث الإعلانات…"),
+            10.5f, muted
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(18), dp(2), dp(18), dp(8))
+        }
+        root.addView(status, match())
+
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -628,7 +638,8 @@ class MainActivity : Activity() {
         fun render(raw: String) {
             list.removeAllViews()
             try {
-                val arr = JSONObject(raw).optJSONArray("announcements") ?: org.json.JSONArray()
+                val arr = JSONObject(raw).optJSONArray("announcements")
+                    ?: throw org.json.JSONException("Missing announcements array")
                 val readIds = (prefs.getStringSet("read_ids", emptySet()) ?: emptySet()).toMutableSet()
                 val items = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
                     .filter { it.optBoolean("published", true) }
@@ -660,13 +671,9 @@ class MainActivity : Activity() {
                     val title = item.optString("title").ifBlank {
                         tr("اطلاعیه", "Announcement", "إعلان")
                     }
-                    card.addView(label(
-                        title, 14f, if (wasRead) muted else blue, true
-                    ), match())
+                    card.addView(label(title, 14f, if (wasRead) muted else blue, true), match())
                     val date = item.optString("publishedAt")
-                    if (date.isNotBlank()) {
-                        card.addView(label(date.replace("T", " ").take(16), 10f, muted), match())
-                    }
+                    if (date.isNotBlank()) card.addView(label(date.replace("T", " ").take(16), 10f, muted), match())
                     card.addView(label(
                         item.optString("body"), 12f,
                         if (isDarkTheme) Color.rgb(230,235,243) else ink
@@ -691,7 +698,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 list.removeAllViews()
                 list.addView(label(
-                    tr("دریافت اطلاعیه‌ها با مشکل روبه‌رو شد.", "Could not load announcements.", "تعذّر تحميل الإعلانات."),
+                    tr("ساختار اطلاعات اطلاعیه‌ها معتبر نیست.", "Announcement data is invalid.", "بيانات الإعلانات غير صالحة."),
                     12f, muted
                 ), match())
             }
@@ -700,7 +707,7 @@ class MainActivity : Activity() {
         val cached = prefs.getString("feed", null)
         if (!cached.isNullOrBlank()) render(cached)
         else list.addView(label(
-            tr("در حال دریافت اطلاعیه‌ها…", "Loading announcements…", "جارٍ تحميل الإعلانات…"),
+            tr("هنوز نسخه ذخیره‌شده‌ای از اطلاعیه‌ها وجود ندارد.", "No saved announcements are available yet.", "لا توجد إعلانات محفوظة بعد."),
             12f, muted
         ), match())
 
@@ -708,20 +715,60 @@ class MainActivity : Activity() {
         Thread {
             var connection: HttpURLConnection? = null
             try {
-                connection = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json")
-                    .openConnection() as HttpURLConnection
-                connection.connectTimeout = 7000
-                connection.readTimeout = 9000
-                connection.requestMethod = "GET"
-                connection.setRequestProperty("Cache-Control", "no-cache")
-                if (connection.responseCode in 200..299) {
-                    val fresh = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    JSONObject(fresh).optJSONArray("announcements")
-                    prefs.edit().putString("feed", fresh).apply()
-                    runOnUiThread { if (!isFinishing) render(fresh) }
+                val url = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json?t=" + System.currentTimeMillis())
+                connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000
+                    readTimeout = 12000
+                    requestMethod = "GET"
+                    useCaches = false
+                    setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
+                    setRequestProperty("Pragma", "no-cache")
+                    setRequestProperty("Accept", "application/json")
+                    setRequestProperty("Connection", "close")
                 }
-            } catch (_: Exception) {
-                // Keep the last successful cached feed available offline.
+                val responseCode = connection.responseCode
+                if (responseCode !in 200..299) throw java.io.IOException("HTTP $responseCode")
+                val fresh = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val freshArray = JSONObject(fresh).optJSONArray("announcements")
+                    ?: throw org.json.JSONException("Missing announcements array")
+                prefs.edit().putString("feed", fresh).putLong("feed_fetched_at", System.currentTimeMillis()).apply()
+                runOnUiThread {
+                    if (!isFinishing) {
+                        render(fresh)
+                        val publishedCount = (0 until freshArray.length()).count { i ->
+                            freshArray.optJSONObject(i)?.optBoolean("published", true) == true
+                        }
+                        status.text = tr(
+                            "اطلاعیه‌ها به‌روز شد؛ $publishedCount مورد منتشرشده",
+                            "Announcements updated; $publishedCount published",
+                            "تم تحديث الإعلانات؛ $publishedCount منشور"
+                        )
+                        status.setTextColor(if (isDarkTheme) Color.rgb(125, 205, 160) else Color.rgb(36, 132, 91))
+                    }
+                }
+            } catch (error: Exception) {
+                val detail = error.message?.take(100).orEmpty()
+                runOnUiThread {
+                    if (!isFinishing) {
+                        status.text = if (!cached.isNullOrBlank()) tr(
+                            "اتصال برقرار نشد؛ آخرین اطلاعیه‌های ذخیره‌شده نمایش داده می‌شوند.",
+                            "Could not connect; showing the last saved announcements.",
+                            "تعذر الاتصال؛ يتم عرض آخر الإعلانات المحفوظة."
+                        ) else tr(
+                            "دریافت اطلاعیه‌ها ناموفق بود. اتصال اینترنت را بررسی و دوباره وارد شوید.",
+                            "Could not load announcements. Check your connection and try again.",
+                            "تعذر تحميل الإعلانات. تحقق من الاتصال وحاول مجدداً."
+                        )
+                        status.setTextColor(Color.rgb(190, 105, 45))
+                        if (cached.isNullOrBlank()) {
+                            list.removeAllViews()
+                            list.addView(label(
+                                tr("خطا: $detail", "Error: $detail", "خطأ: $detail"),
+                                11f, muted
+                            ), match())
+                        }
+                    }
+                }
             } finally {
                 connection?.disconnect()
             }

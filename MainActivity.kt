@@ -4898,7 +4898,7 @@ internal object CalendarDateNotification {
         }
         iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
         val appTypeface = try {
-            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Lalezar-Regular.ttf")
+            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Vazirmatn-Bold.ttf")
         } catch (_: Exception) {
             android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }

@@ -4891,7 +4891,7 @@ internal object CalendarDateNotification {
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
         // Keep both calendar dates together on one line without calendar labels.
-        val details = listOf(solarDate, lunarDate).filter { it.isNotBlank() }.joinToString("\n")
+        val details = "$weekday | $solarDate"
         val solarDay = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
         // Android small icons are monochrome masks. Keep the day cut out so
         // Android can apply its notification tint consistently.
@@ -4927,18 +4927,18 @@ internal object CalendarDateNotification {
         val notificationBuilder = builder
         if (android.os.Build.VERSION.SDK_INT < 24) {
             notificationBuilder.setStyle(android.app.Notification.BigTextStyle()
-                .setBigContentTitle("زادالمعاد  •  $weekday")
+                .setBigContentTitle("زادالمعاد • همراه معنوی شما")
                 .bigText(details))
         }
         if (android.os.Build.VERSION.SDK_INT >= 24) {
-            val custom = NotificationAppearance.build(context, "calendar", "زادالمعاد • $weekday", details, solarDay)
+            val custom = NotificationAppearance.build(context, "calendar", "زادالمعاد • همراه معنوی شما", details, solarDay)
             notificationBuilder.setCustomContentView(custom.compact)
                 .setCustomBigContentView(custom.expanded)
                 .setStyle(android.app.Notification.DecoratedCustomViewStyle())
         }
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
-            .setContentTitle("زادالمعاد  •  $weekday")
+            .setContentTitle("زادالمعاد • همراه معنوی شما")
             .setContentText(details)
             
             .setContentIntent(openApp)

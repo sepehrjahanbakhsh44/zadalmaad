@@ -114,6 +114,26 @@ jobs:
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt")
+          source = p.read_text(encoding="utf-8")
+          marker = "        // Refined gold bottom accent:"
+          addition = """        header.addView(ImageView(this).apply {
+                    setImageResource(R.drawable.islimi_header)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    alpha = 0.94f
+                    contentDescription = "تزئین اسلیمی سفید"
+                }, LinearLayout.LayoutParams(-1, dp(42)).apply {
+                    topMargin = dp(4)
+                    bottomMargin = dp(2)
+                })
+
+"""
+          if source.count(marker) != 1:
+              raise SystemExit("Expected one home-header insertion point")
+          p.write_text(source.replace(marker, addition + marker, 1), encoding="utf-8")
+          PY
           mkdir -p app/src/main/res/layout app/src/main/res/drawable
           cat > app/src/main/res/drawable/notification_blue_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -204,6 +224,8 @@ jobs:
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
+          cp ../islimi_header.xml app/src/main/res/drawable/islimi_header.xml
+          test -s app/src/main/res/drawable/islimi_header.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
           # Reduce launcher artwork by 30% relative to v0.1.61, preserving the original art and centered alignment.
           mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi

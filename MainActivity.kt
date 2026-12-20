@@ -4740,7 +4740,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 }
 
 /**
- * Posts one ongoing calendar notification and keeps its daily 06:00 alarm alive.
+ * Posts one ongoing calendar notification and keeps its daily midnight refresh alarm alive.
  * Notification permission is mandatory; exact-alarm access is optional and an
  * inexact idle-safe fallback is used when Android does not grant it.
  */

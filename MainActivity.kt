@@ -3710,7 +3710,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(4), 0, 0)
         })
         hero.addView(heroCopy, LinearLayout.LayoutParams(0, -2, 1f))
-        val online = label("●  " + tr("آماده گفت‌وگو", "Ready", "جاهز"), 9f, Color.rgb(219,245,226), true).apply {
+        val online = label("✦  " + tr("دستیار تخصصی", "Specialist assistant", "مساعد متخصص"), 9f, Color.rgb(255,229,174), true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(9), dp(7), dp(9), dp(7))
             background = rounded(Color.argb(35,100,230,160), 18, Color.argb(90,150,240,190))

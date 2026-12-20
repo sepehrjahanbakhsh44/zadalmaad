@@ -11,24 +11,21 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.RemoteViews
 
-/**
- * Independent appearance preferences and RemoteViews for the two notification channels.
- * The day badge remains a fixed blue circle; user styling only affects surrounding text/background.
- */
+/** Independent appearance preferences and BadeSaba-inspired blue RemoteViews for both channels. */
 internal object NotificationAppearance {
     data class Views(val compact: RemoteViews, val expanded: RemoteViews)
 
     private const val PREFS = "notification_appearance"
     private val textColors = intArrayOf(Color.WHITE, Color.rgb(255, 230, 160), Color.rgb(220, 240, 255), Color.rgb(230, 255, 244))
-        private val textColorNames = arrayOf("ذغالی", "آبی", "قهوه‌ای", "سرمه‌ای")
+    private val textColorNames = arrayOf("سفید", "طلایی روشن", "آبی روشن", "سبز روشن")
     
     fun build(context: Context, kind: String, title: String, body: String, day: String): Views {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val font = prefs.getInt("${kind}_font", 0).coerceIn(0, 2)
         val size = prefs.getInt("${kind}_size", 12).coerceIn(10, 18).toFloat()
         val savedTextColor = prefs.getInt("${kind}_text", textColors[0])
-        val textColor = if (savedTextColor == Color.WHITE) textColors[0] else savedTextColor
-                fun make(layout: Int): RemoteViews {
+        val textColor = textColors.firstOrNull { it == savedTextColor } ?: Color.WHITE
+        fun make(layout: Int): RemoteViews {
             val rv = RemoteViews(context.packageName, layout)
             rv.setInt(R.id.notification_root, "setBackgroundResource", R.drawable.notification_blue_card)
             val titleIds = intArrayOf(R.id.title_sans, R.id.title_medium, R.id.title_serif)

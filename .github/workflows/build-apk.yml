@@ -453,7 +453,7 @@ jobs:
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
-# v0.2.52: Subtle Islamic geometric header motif and refined gold lower accent.
+# v0.2.52: Subtle Islamic geometric header motif, refined gold lower accent, and corrected APK artifact paths.
 
 # Build v0.2.14 with the cartoon Quran memorization game.
 

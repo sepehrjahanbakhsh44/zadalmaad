@@ -57,7 +57,8 @@ on:
       - version-0.2.33-game-construction-countdown
       - version-0.2.44-based-on-0.2.42
       - version-0.2.46-based-on-0.2.45
-      - release-v0.2.48-two-notification-channels
+      - release-v0.2.49-two-notification-channels
+      - release-v0.2.49-notification-redesign
  
 concurrency:
   group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
@@ -115,47 +116,52 @@ jobs:
               <solid android:color="#1167CF" />
           </shape>
           EOF
+          cat > app/src/main/res/drawable/notification_text_card.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FFFFFF" />
+              <corners android:radius="12dp" />
+          </shape>
+          EOF
           cat > app/src/main/res/layout/notification_compact.xml <<'EOF'
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/notification_root" android:layout_width="match_parent"
               android:layout_height="wrap_content" android:orientation="horizontal"
-              android:gravity="center_vertical" android:padding="10dp" android:layoutDirection="rtl">
+              android:gravity="center_vertical" android:padding="8dp" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="42dp" android:layout_height="42dp"
                   android:gravity="center" android:background="@drawable/notification_day_circle"
                   android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
-                  android:paddingStart="10dp">
-                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:maxLines="1" android:textSize="15sp" android:textStyle="bold" />
-                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:maxLines="1" android:textSize="15sp" android:textStyle="bold" android:visibility="gone" />
-                  <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:maxLines="1" android:textSize="15sp" android:textStyle="bold" android:visibility="gone" />
-                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:maxLines="2" android:textSize="13sp" />
-                  <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:maxLines="2" android:textSize="13sp" android:visibility="gone" />
-                  <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:maxLines="2" android:textSize="13sp" android:visibility="gone" />
+                  android:background="@drawable/notification_text_card" android:padding="9dp"
+                  android:layout_marginStart="8dp">
+                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:maxLines="1" android:textSize="13sp" android:textStyle="bold" />
+                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="1" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:maxLines="1" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:maxLines="2" android:textSize="12sp" />
+                  <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="2" android:textSize="12sp" android:visibility="gone" />
+                  <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:maxLines="2" android:textSize="12sp" android:visibility="gone" />
               </LinearLayout>
           </LinearLayout>
           EOF
           cat > app/src/main/res/layout/notification_expanded.xml <<'EOF'
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/notification_root" android:layout_width="match_parent"
-              android:layout_height="wrap_content" android:orientation="vertical"
-              android:padding="14dp" android:layoutDirection="rtl">
-              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                  android:orientation="horizontal" android:gravity="center_vertical">
-                  <TextView android:id="@+id/day_number" android:layout_width="48dp" android:layout_height="48dp"
-                      android:gravity="center" android:background="@drawable/notification_day_circle"
-                      android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
-                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                      android:layout_weight="1" android:orientation="vertical" android:gravity="right"
-                      android:paddingStart="12dp">
-                      <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:textSize="16sp" android:textStyle="bold" />
-                      <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:textSize="16sp" android:textStyle="bold" android:visibility="gone" />
-                      <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:textSize="16sp" android:textStyle="bold" android:visibility="gone" />
-                  </LinearLayout>
+              android:layout_height="wrap_content" android:orientation="horizontal"
+              android:gravity="center_vertical" android:padding="9dp" android:layoutDirection="rtl">
+              <TextView android:id="@+id/day_number" android:layout_width="46dp" android:layout_height="46dp"
+                  android:gravity="center" android:background="@drawable/notification_day_circle"
+                  android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
+              <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:gravity="right"
+                  android:background="@drawable/notification_text_card" android:padding="12dp"
+                  android:layout_marginStart="9dp">
+                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:textSize="13sp" android:textStyle="bold" />
+                  <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:paddingTop="3dp" android:textSize="12sp" />
+                  <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:paddingTop="3dp" android:textSize="12sp" android:visibility="gone" />
+                  <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:paddingTop="3dp" android:textSize="12sp" android:visibility="gone" />
               </LinearLayout>
-              <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:gravity="right" android:paddingTop="10dp" android:textSize="14sp" />
-              <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:gravity="right" android:paddingTop="10dp" android:textSize="14sp" android:visibility="gone" />
-              <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:gravity="right" android:paddingTop="10dp" android:textSize="14sp" android:visibility="gone" />
           </LinearLayout>
           EOF
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
@@ -168,7 +174,13 @@ jobs:
             base64 -d "../home_icons/${icon}.jpg.base64" > "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
             test -s "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
           done
-          mkdir -p app/src/main/assets/fonts
+          mkdir -p app/src/main/assets/fonts app/src/main/res/font
+          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Regular.ttf" -o app/src/main/res/font/vazirmatn_regular.ttf
+          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Medium.ttf" -o app/src/main/res/font/vazirmatn_medium.ttf
+          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Bold.ttf" -o app/src/main/res/font/vazirmatn_bold.ttf
+          test -s app/src/main/res/font/vazirmatn_regular.ttf
+          test -s app/src/main/res/font/vazirmatn_medium.ttf
+          test -s app/src/main/res/font/vazirmatn_bold.ttf
           base64 -d ../BYekanPlus-Bold.ttf.base64 > app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           test -s app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
@@ -387,8 +399,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100149
-                  versionName = "0.2.48"
+                  versionCode = 100150
+                  versionName = "0.2.49"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -397,8 +409,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100149' app/build.gradle.kts
-          grep -q 'versionName = "0.2.48"' app/build.gradle.kts
+          grep -q 'versionCode = 100150' app/build.gradle.kts
+          grep -q 'versionName = "0.2.49"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease
@@ -416,18 +428,18 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100149' versionName='0.2.48'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100150' versionName='0.2.49'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.48.apk
-          test -s release/ZadAlmaad-v0.2.48.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.49.apk
+          test -s release/ZadAlmaad-v0.2.49.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.48-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.48.apk
+          name: ZadAlmaad-v0.2.49-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.49.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

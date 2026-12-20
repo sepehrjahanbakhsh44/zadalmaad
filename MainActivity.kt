@@ -4913,25 +4913,7 @@ internal object CalendarDateNotification {
         val baseline = 48f - (metrics.ascent + metrics.descent) / 2f
         iconCanvas.drawText(solarDay, 48f, baseline, numberPaint)
 
-        // Full-colour notification icon: one blue circle only, with a white
-        // day number. The former blue outer rim and white inner disk are removed.
-        val largeIconBitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
-        val largeIconCanvas = android.graphics.Canvas(largeIconBitmap)
-        val blueCirclePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(17, 103, 207)
-            style = android.graphics.Paint.Style.FILL
-        }
-        largeIconCanvas.drawCircle(48f, 48f, 40f, blueCirclePaint)
-        val largeNumberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            style = android.graphics.Paint.Style.FILL
-            typeface = appTypeface
-            textAlign = android.graphics.Paint.Align.CENTER
-            textSize = numberPaint.textSize
-        }
-        val largeMetrics = largeNumberPaint.fontMetrics
-        val largeBaseline = 48f - (largeMetrics.ascent + largeMetrics.descent) / 2f
-        largeIconCanvas.drawText(solarDay, 48f, largeBaseline, largeNumberPaint)
+        // The only visible day badge is the RTL RemoteViews circle on the right.
         val notificationBuilder = builder
         if (android.os.Build.VERSION.SDK_INT < 24) {
             notificationBuilder.setStyle(android.app.Notification.BigTextStyle()
@@ -4945,7 +4927,6 @@ internal object CalendarDateNotification {
                 .setStyle(android.app.Notification.DecoratedCustomViewStyle())
         }
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
-            .setLargeIcon(largeIconBitmap)
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد  •  $weekday")
             .setContentText(details)

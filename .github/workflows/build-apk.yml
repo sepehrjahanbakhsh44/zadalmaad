@@ -136,7 +136,7 @@ jobs:
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="42dp" android:layout_height="42dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
-                  android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="10dp">
@@ -157,7 +157,7 @@ jobs:
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="48dp" android:layout_height="48dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
-                  android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
+                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="12dp">
@@ -187,6 +187,8 @@ jobs:
           test -s app/src/main/res/font/vazirmatn_regular.ttf
           test -s app/src/main/res/font/vazirmatn_medium.ttf
           test -s app/src/main/res/font/vazirmatn_bold.ttf
+          cp app/src/main/res/font/vazirmatn_bold.ttf app/src/main/assets/fonts/Vazirmatn-Bold.ttf
+          test -s app/src/main/assets/fonts/Vazirmatn-Bold.ttf
           base64 -d ../BYekanPlus-Bold.ttf.base64 > app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           test -s app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf

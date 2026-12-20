@@ -115,7 +115,48 @@ jobs:
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
           mkdir -p app/src/main/res/drawable-nodpi
-          cp ../islimi_header_texture.png app/src/main/res/drawable-nodpi/islimi_header_texture.png
+          # Generate a deterministic, valid transparent PNG ornament using only Python's standard library.
+          python3 - <<'PY'
+          import math, struct, zlib
+          W = H = 512
+          pixels = bytearray(W * H * 4)
+          def dot(x, y, radius=1.35):
+              x0, y0 = int(x), int(y)
+              r = max(1, int(radius))
+              for py in range(y0-r, y0+r+1):
+                  if not 0 <= py < H: continue
+                  for px in range(x0-r, x0+r+1):
+                      if 0 <= px < W and (px-x)**2 + (py-y)**2 <= radius**2:
+                          i = (py*W+px)*4
+                          pixels[i:i+4] = bytes((255,255,255,210))
+          def curve(fn, steps=180, radius=1.25):
+              for j in range(steps+1):
+                  x,y = fn(j/steps)
+                  dot(x,y,radius)
+          # Repeating eight-petal floral medallions, connected by flowing arabesque vines.
+          for cy in range(-32, H+64, 192):
+              for cx in range(-32, W+64, 192):
+                  for k in range(8):
+                      a = 2*math.pi*k/8
+                      def petal(t, a=a, cx=cx, cy=cy):
+                          ang = a + (t-.5)*math.pi/3
+                          r = 43*math.sin(math.pi*t)
+                          return cx + math.cos(ang)*r, cy + math.sin(ang)*r
+                      curve(petal, 64, 1.5)
+                  curve(lambda t,cx=cx,cy=cy:(cx+9*math.cos(2*math.pi*t),cy+9*math.sin(2*math.pi*t)),100,1.3)
+                  curve(lambda t,cx=cx,cy=cy:(cx+3*math.cos(2*math.pi*t),cy+3*math.sin(2*math.pi*t)),60,1.0)
+          for y0 in range(-128, H+128, 128):
+              curve(lambda t,y0=y0:(t*W, y0+28*math.sin(t*2*math.pi*2)), 500, 1.15)
+              curve(lambda t,y0=y0:(t*W, y0+28*math.sin(t*2*math.pi*2+math.pi)), 500, 1.15)
+          raw = b''.join(b'\x00' + pixels[y*W*4:(y+1)*W*4] for y in range(H))
+          def chunk(kind, data):
+              return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
+          png = b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',W,H,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
+          out='app/src/main/res/drawable-nodpi/islimi_header_texture.png'
+          open(out,'wb').write(png)
+          assert open(out,'rb').read(8)==b'\x89PNG\r\n\x1a\n'
+          print('Generated valid arabesque PNG:', len(png), 'bytes')
+          PY
           test -s app/src/main/res/drawable-nodpi/islimi_header_texture.png
           mkdir -p app/src/main/res/layout app/src/main/res/drawable
           cat > app/src/main/res/drawable/notification_blue_card.xml <<'EOF'

@@ -11,29 +11,23 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.RemoteViews
 
-/**
- * Independent appearance preferences and RemoteViews for the two notification channels.
- * The day badge remains a fixed blue circle; user styling only affects surrounding text/background.
- */
+/** Independent appearance preferences and BadeSaba-inspired blue RemoteViews for both channels. */
 internal object NotificationAppearance {
     data class Views(val compact: RemoteViews, val expanded: RemoteViews)
 
     private const val PREFS = "notification_appearance"
-    private val textColors = intArrayOf(Color.rgb(31, 45, 61), Color.rgb(17, 103, 207), Color.rgb(125, 75, 35), Color.rgb(52, 73, 94))
-    private val backgroundColors = intArrayOf(Color.WHITE, Color.rgb(239, 245, 251), Color.rgb(20, 35, 55), Color.rgb(255, 247, 230))
-    private val textColorNames = arrayOf("ذغالی", "آبی", "قهوه‌ای", "سرمه‌ای")
-    private val backgroundNames = arrayOf("سفید", "آبی بسیار روشن", "سرمه‌ای", "کرم")
-
+    private val textColors = intArrayOf(Color.WHITE, Color.rgb(255, 230, 160), Color.rgb(220, 240, 255), Color.rgb(230, 255, 244))
+    private val textColorNames = arrayOf("سفید", "طلایی روشن", "آبی روشن", "سبز روشن")
+    
     fun build(context: Context, kind: String, title: String, body: String, day: String): Views {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val font = prefs.getInt("${kind}_font", 0).coerceIn(0, 2)
+        val font = 1 // Vazirmatn Medium for all Persian notification text
         val size = prefs.getInt("${kind}_size", 12).coerceIn(10, 18).toFloat()
         val savedTextColor = prefs.getInt("${kind}_text", textColors[0])
-        val textColor = if (savedTextColor == Color.WHITE) textColors[0] else savedTextColor
-        val background = prefs.getInt("${kind}_background", backgroundColors[0])
+        val textColor = textColors.firstOrNull { it == savedTextColor } ?: Color.WHITE
         fun make(layout: Int): RemoteViews {
             val rv = RemoteViews(context.packageName, layout)
-            rv.setInt(R.id.notification_root, "setBackgroundColor", background)
+            rv.setInt(R.id.notification_root, "setBackgroundResource", R.drawable.notification_blue_card)
             val titleIds = intArrayOf(R.id.title_sans, R.id.title_medium, R.id.title_serif)
             val bodyIds = intArrayOf(R.id.body_sans, R.id.body_medium, R.id.body_serif)
             titleIds.forEachIndexed { index, id ->
@@ -94,9 +88,6 @@ internal object NotificationAppearance {
         root.addView(caption("رنگ نوشته"))
         val text = spinner(textColorNames, textColors.indexOf(prefs.getInt("${kind}_text", textColors[0]).let { if (it == Color.WHITE) textColors[0] else it }).coerceAtLeast(0))
         root.addView(text)
-        root.addView(caption("رنگ پس‌زمینه"))
-        val background = spinner(backgroundNames, backgroundColors.indexOf(prefs.getInt("${kind}_background", backgroundColors[0])).coerceAtLeast(0))
-        root.addView(background)
         AlertDialog.Builder(activity)
             .setTitle(if (kind == "calendar") "ظاهر اعلان تقویم" else "ظاهر اعلان یادآور")
             .setView(root)
@@ -105,7 +96,6 @@ internal object NotificationAppearance {
                     .putInt("${kind}_font", font.selectedItemPosition)
                     .putInt("${kind}_size", size.progress + 10)
                     .putInt("${kind}_text", textColors[text.selectedItemPosition])
-                    .putInt("${kind}_background", backgroundColors[background.selectedItemPosition])
                     .apply()
                 CalendarDateNotification.schedule(activity)
             }

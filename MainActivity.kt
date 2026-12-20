@@ -3704,6 +3704,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.50" -> tr(
+            "• بازطراحی اعلان تقویم و یادآور با کارت آبی گوشه‌گرد و نوشته‌های سفید به سبک بادصبا\n• قاب سفید ظریف برای نشان روز و حفظ نمایش تاریخ شمسی و قمری؛ بدون تاریخ میلادی\n• یکسان‌سازی ظاهر اعلان کوچک و بازشده و حفظ فونت وزیرمتن",
+            "• Redesigned calendar and reminder notifications with a rounded blue card and white text inspired by BadeSaba\n• Added a subtle white day frame while keeping Solar Hijri and lunar dates only; no Gregorian date\n• Unified compact and expanded layouts and retained Vazirmatn",
+            "• إعادة تصميم إشعارات التقويم والتذكير ببطاقة زرقاء مستديرة ونص أبيض مستوحى من بادصبا\n• إضافة إطار أبيض رقيق لرقم اليوم مع إبقاء التاريخين الهجري الشمسي والقمري فقط دون الميلادي\n• توحيد مظهر الإشعارين المصغر والموسع مع الحفاظ على خط وزيرمتن"
+        )
         "0.2.49" -> tr(
             "• تبدیل نشان روز سمت راست اعلان به یک دایره آبی یکپارچه با عدد سفید و حذف حلقه/دایره داخلی\n• انتقال متن اعلان به کارت سفید با گوشه‌های گرد و حذف نشان عددی تکراری از داخل کارت\n• استفاده از فونت وزیرمتن در متن اعلان‌ها و کاهش اندازه نوشته برای نمایش متناسب‌تر",
             "• Replaced the right-side day marker with a single solid blue circle and white day number\n• Added a softly rounded white text card and removed the duplicate day badge from inside it\n• Applied Vazirmatn to notification text and reduced its size for a better fit",
@@ -4881,7 +4886,7 @@ internal object CalendarDateNotification {
             android.app.Notification.Builder(context, CHANNEL_ID)
         else android.app.Notification.Builder(context)
         // Keep both calendar dates together on one line without calendar labels.
-        val details = listOf(solarDate, lunarDate).filter { it.isNotBlank() }.joinToString(" | ")
+        val details = listOf(solarDate, lunarDate).filter { it.isNotBlank() }.joinToString("\n")
         val solarDay = solarDate.substringBefore(" ").trim().ifBlank { solarDate.take(2) }
         // Android small icons are monochrome masks. Keep the day cut out so
         // Android can apply its notification tint consistently.
@@ -4893,7 +4898,7 @@ internal object CalendarDateNotification {
         }
         iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
         val appTypeface = try {
-            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Lalezar-Regular.ttf")
+            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Vazirmatn-Bold.ttf")
         } catch (_: Exception) {
             android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }

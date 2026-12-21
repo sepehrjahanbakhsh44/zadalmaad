@@ -643,6 +643,8 @@ class MainActivity : Activity() {
     }
 
     private fun showAnnouncementsFeed() {
+        currentSubPage = "announcements"
+        showingQuickAccessPage = false
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -652,34 +654,83 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(14))
+            setPadding(dp(18), dp(14), dp(18), dp(12))
         }
         header.addView(label("‹", 28f, blue, true).apply {
             gravity = Gravity.CENTER
+            background = rounded(if (isDarkTheme) Color.rgb(37,53,74) else Color.WHITE, 15,
+                if (isDarkTheme) Color.rgb(70,91,118) else Color.rgb(220,231,243))
             isClickable = true
             isFocusable = true
             contentDescription = tr("بازگشت", "Back", "رجوع")
-            setOnClickListener { showHome() }
-        }, LinearLayout.LayoutParams(dp(42), dp(42)))
-        header.addView(label(
-            tr("اطلاعیه‌ها", "Announcements", "الإعلانات"),
-            18f, if (isDarkTheme) white else navy, true
-        ), LinearLayout.LayoutParams(0, -2, 1f))
+            setOnClickListener {
+                currentSubPage = ""
+                showHome()
+            }
+        }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(13), 0, 0, 0)
+        }
+        heading.addView(label(
+            tr("مرکز اطلاعیه‌ها", "Announcement Center", "مركز الإعلانات"),
+            19f, if (isDarkTheme) white else navy, true
+        ), match())
+        heading.addView(label(
+            tr("آخرین خبرها و پیام‌های زادالمعاد", "News and updates from ZadAlmaad", "آخر الأخبار والتحديثات"),
+            10f, muted
+        ).apply { setPadding(0, dp(3), 0, 0) }, match())
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(header, match())
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(22), dp(20), dp(22), dp(20))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                if (isDarkTheme) intArrayOf(Color.rgb(20,72,112), Color.rgb(20,45,78))
+                else intArrayOf(Color.rgb(22,126,190), Color.rgb(14,68,139))
+            ).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.argb(65,255,255,255))
+            }
+            elevation = dp(3).toFloat()
+        }
+        hero.addView(label(
+            tr("همیشه در جریان باشید", "Stay in the know", "ابقَ على اطلاع"),
+            18f, Color.WHITE, true
+        ), match())
+        hero.addView(label(
+            tr("اطلاعیه‌ها، خبرهای تازه و پیام‌های مهم برنامه را اینجا دنبال کنید.",
+                "Find important messages, news and app updates in one place.",
+                "تابع الإعلانات والأخبار والرسائل المهمة هنا."),
+            11.5f, Color.rgb(226,242,255)
+        ).apply {
+            setPadding(0, dp(7), 0, 0)
+            setLineSpacing(dp(2).toFloat(), 1.04f)
+        }, match())
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(14); marginEnd = dp(14); bottomMargin = dp(14)
+        })
 
         val status = label(
             tr("در حال دریافت آخرین اطلاعیه‌ها…", "Refreshing announcements…", "جارٍ تحديث الإعلانات…"),
             10.5f, muted
         ).apply {
-            gravity = Gravity.RIGHT
-            setPadding(dp(18), dp(2), dp(18), dp(8))
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = rounded(if (isDarkTheme) Color.rgb(34,48,66) else Color.rgb(235,244,252), 13)
         }
-        root.addView(status, match())
+        root.addView(status, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(14); marginEnd = dp(14); bottomMargin = dp(10)
+        })
 
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(4), dp(16), dp(24))
+            setPadding(dp(12), dp(6), dp(12), dp(28))
         }
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -709,26 +760,55 @@ class MainActivity : Activity() {
                     val wasRead = id.isNotBlank() && id in readIds
                     val card = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
-                        setPadding(dp(16), dp(14), dp(16), dp(14))
+                        setPadding(dp(20), dp(18), dp(20), dp(18))
                         background = rounded(
-                            if (isDarkTheme) Color.rgb(35,45,62) else Color.WHITE, 17,
-                            if (isDarkTheme) Color.rgb(76,91,113) else Color.rgb(220,231,243)
+                            if (isDarkTheme) Color.rgb(31,43,60) else Color.WHITE, 21,
+                            if (isDarkTheme) Color.rgb(68,88,113) else Color.rgb(218,231,244)
                         )
+                        elevation = dp(2).toFloat()
                         isClickable = id.isNotBlank() && !wasRead
                         isFocusable = isClickable
                     }
+                    val meta = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                    val state = label(
+                        if (wasRead) tr("خوانده‌شده", "READ", "مقروء")
+                        else tr("تازه", "NEW", "جديد"),
+                        9f, if (wasRead) muted else Color.WHITE, true
+                    ).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(dp(10), dp(5), dp(10), dp(5))
+                        background = rounded(
+                            if (wasRead) (if (isDarkTheme) Color.rgb(52,65,82) else Color.rgb(237,242,247))
+                            else Color.rgb(24,145,126), 12
+                        )
+                    }
+                    meta.addView(state)
+                    val date = item.optString("publishedAt")
+                    if (date.isNotBlank()) {
+                        meta.addView(label(date.replace("T", " ").take(16), 10f, muted).apply {
+                            gravity = Gravity.CENTER_VERTICAL
+                            setPadding(dp(9), 0, 0, 0)
+                        }, LinearLayout.LayoutParams(0, -2, 1f))
+                    } else {
+                        meta.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                    }
+                    card.addView(meta, match())
                     val title = item.optString("title").ifBlank {
                         tr("اطلاعیه", "Announcement", "إعلان")
                     }
-                    card.addView(label(title, 14f, if (wasRead) muted else blue, true), match())
-                    val date = item.optString("publishedAt")
-                    if (date.isNotBlank()) card.addView(label(date.replace("T", " ").take(16), 10f, muted), match())
+                    card.addView(label(title, 16f, if (wasRead) muted else blue, true).apply {
+                        setPadding(0, dp(13), 0, 0)
+                        setLineSpacing(dp(2).toFloat(), 1.04f)
+                    }, match())
                     card.addView(label(
-                        item.optString("body"), 12f,
+                        item.optString("body"), 13f,
                         if (isDarkTheme) Color.rgb(230,235,243) else ink
                     ).apply {
-                        setPadding(0, dp(8), 0, 0)
-                        setLineSpacing(dp(3).toFloat(), 1.05f)
+                        setPadding(0, dp(9), 0, 0)
+                        setLineSpacing(dp(5).toFloat(), 1.08f)
                         gravity = Gravity.START
                     }, match())
 
@@ -741,7 +821,7 @@ class MainActivity : Activity() {
                         }
                     }
                     list.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-                        bottomMargin = dp(10)
+                        bottomMargin = dp(14)
                     })
                 }
             } catch (_: Exception) {
@@ -844,7 +924,7 @@ class MainActivity : Activity() {
                     showHome()
                 }
             }
-            "stories", "quran", "prayers", "game" -> {
+            "stories", "quran", "prayers", "game", "announcements" -> {
                 currentSubPage = ""
                 showingQuickAccessPage = false
                 showHome()

@@ -37,6 +37,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+// v0.2.66: Quran reading progress, memorization, search and typography controls.
 class MainActivity : Activity() {
     private var language: String = "fa"
     private var isDarkTheme: Boolean = false
@@ -3199,7 +3200,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        var currentPage = 1
+        val quranPrefs = getSharedPreferences("quran_reading_progress", MODE_PRIVATE)
+        val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        val dailyPages = quranPrefs.getStringSet("daily_" + todayKey, emptySet())?.toMutableSet() ?: mutableSetOf()
+        val memorizedPages = quranPrefs.getStringSet("memorized_pages", emptySet())?.toMutableSet() ?: mutableSetOf()
+        var quranFontSize = quranPrefs.getFloat("arabic_font_size", 25f).coerceIn(18f, 42f)
+        var currentPage = quranPrefs.getInt("last_page", 1).coerceIn(1, 604)
         val surahPicker = selector("☷  " + tr("سوره ۱", "Surah 1", "سورة ١") + "   ↕")
         val pagePicker = selector("▤  " + tr("صفحه ۱", "Page 1", "صفحة ١") + "   ↕")
         val juzPicker = selector("◈  " + tr("جزء ۱", "Juz 1", "جزء ١") + "   ↕")
@@ -3212,6 +3218,55 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         selectors.addView(pagePicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
         root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8); bottomMargin = dp(7) })
+
+        lateinit var arabic: TextView
+        var jumpToQuranPage: (Int) -> Unit = { }
+        val progressCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(13),dp(10),dp(13),dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(8,67,75),Color.rgb(12,104,92))).apply { cornerRadius=dp(17).toFloat(); setStroke(dp(1),gold) }
+        }
+        val dailyProgressLabel = label("",11f,Color.WHITE,true).apply { gravity=Gravity.RIGHT }
+        val memorizationProgressLabel = label("",11f,Color.rgb(255,229,170),true).apply { gravity=Gravity.RIGHT }
+        fun refreshQuranProgress() {
+            dailyProgressLabel.text = tr("مطالعه امروز: ","Today's reading: ","قراءة اليوم: ") + persianDigits((dailyPages.size*5).coerceAtMost(100).toString()+"%  •  "+dailyPages.size+"/20 "+tr("صفحه","pages","صفحة"))
+            memorizationProgressLabel.text = tr("پیشرفت حفظ: ","Memorization: ","تقدم الحفظ: ") + persianDigits((memorizedPages.size*100/604).toString()+"%  •  "+memorizedPages.size+"/604 "+tr("صفحه","pages","صفحة"))
+        }
+        progressCard.addView(dailyProgressLabel,match()); progressCard.addView(memorizationProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(4) })
+        refreshQuranProgress(); root.addView(progressCard,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
+        val quranTools=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; layoutDirection=View.LAYOUT_DIRECTION_RTL }
+        fun toolButton(c:String)=TextView(this).apply { text=c; textSize=11f; setTextColor(navy); gravity=Gravity.CENTER; typeface=bodyTypeface; setPadding(dp(4),dp(8),dp(4),dp(8)); background=rounded(Color.rgb(239,246,253),12,Color.rgb(211,225,240)); isClickable=true; isFocusable=true }
+        val searchWordsButton=toolButton("⌕ "+tr("جست‌وجو","Search","بحث"))
+        val zoomOutButton=toolButton("A−"); val zoomInButton=toolButton("A+")
+        val memorizeButton=toolButton(tr("☆ حفظ صفحه","☆ Memorize","☆ حفظ الصفحة"))
+        quranTools.addView(searchWordsButton,LinearLayout.LayoutParams(0,dp(42),1.25f))
+        quranTools.addView(zoomOutButton,LinearLayout.LayoutParams(0,dp(42),0.65f).apply { marginStart=dp(3); marginEnd=dp(3) })
+        quranTools.addView(zoomInButton,LinearLayout.LayoutParams(0,dp(42),0.65f).apply { marginStart=dp(3); marginEnd=dp(3) })
+        quranTools.addView(memorizeButton,LinearLayout.LayoutParams(0,dp(42),1.25f))
+        root.addView(quranTools,LinearLayout.LayoutParams(-1,dp(44)).apply { bottomMargin=dp(8) })
+        fun refreshMemorizeButton() { val done=memorizedPages.contains(currentPage.toString()); memorizeButton.text=if(done) tr("✓ حفظ شد","✓ Memorized","✓ تم الحفظ") else tr("☆ حفظ صفحه","☆ Memorize","☆ حفظ الصفحة") }
+        zoomOutButton.setOnClickListener { quranFontSize=(quranFontSize-2f).coerceAtLeast(18f); quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply(); arabic.textSize=quranFontSize }
+        zoomInButton.setOnClickListener { quranFontSize=(quranFontSize+2f).coerceAtMost(42f); quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply(); arabic.textSize=quranFontSize }
+        memorizeButton.setOnClickListener { val key=currentPage.toString(); if(!memorizedPages.add(key)) memorizedPages.remove(key); quranPrefs.edit().putStringSet("memorized_pages",memorizedPages.toSet()).apply(); refreshQuranProgress(); refreshMemorizeButton() }
+        searchWordsButton.setOnClickListener {
+            val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(12)); background=rounded(Color.rgb(249,251,255),20,Color.rgb(207,220,235)) }
+            panel.addView(label(tr("جست‌وجوی واژه در قرآن","Search the Quran","البحث في القرآن"),17f,navy,true),match())
+            val field=EditText(this).apply { hint=tr("واژه عربی یا فارسی","Arabic or Persian word","كلمة عربية أو فارسية"); textSize=14f; gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT; setSingleLine(true); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(Color.WHITE,12,Color.rgb(215,225,237)) }
+            panel.addView(field,LinearLayout.LayoutParams(-1,dp(48)).apply { topMargin=dp(10) })
+            val dialog=AlertDialog.Builder(this).setView(panel).setNegativeButton(tr("بستن","Close","إغلاق"),null).create()
+            val go=toolButton(tr("جست‌وجو","Search","بحث")); panel.addView(go,LinearLayout.LayoutParams(-1,dp(44)).apply { topMargin=dp(9) })
+            go.setOnClickListener {
+                val query=field.text.toString().trim()
+                if(query.isNotEmpty()) {
+                    fun norm(v:String):String { return v.replace(Regex("[\\u064B-\\u065F\\u0670]"),"").replace('ي','ی').replace('ك','ک').replace('أ','ا').replace('إ','ا').replace('آ','ا').lowercase() }
+                    val needle=norm(query); val translations=offlineTranslationMap(); val found=ArrayList<org.json.JSONObject>(); val all=offlineAyahs()
+                    for(i in 0 until all.length()) { val item=all.optJSONObject(i) ?: continue; val sn=item.optJSONObject("surah")?.optInt("number") ?: 0; val an=item.optInt("numberInSurah"); if(norm(item.optString("text")).contains(needle)||norm(translations.optString(sn.toString()+":"+an)).contains(needle)) found.add(item); if(found.size>=80) break }
+                    if(found.isEmpty()) toast(tr("نتیجه‌ای پیدا نشد.","No results found.","لم يتم العثور على نتائج."))
+                    else { val rows=found.map { item -> val sn=(item.optJSONObject("surah")?.optInt("number") ?: 1).coerceIn(1,114); persianDigits(surahNames[sn-1]+" • "+tr("آیه","Ayah","آية")+" "+item.optInt("numberInSurah")+" • "+tr("صفحه","Page","صفحة")+" "+item.optInt("page")) }.toTypedArray(); AlertDialog.Builder(this).setTitle(tr("نتایج جست‌وجو","Search results","نتائج البحث")).setItems(rows) { _,which -> jumpToQuranPage(found[which].optInt("page",1)) }.setNegativeButton(tr("بستن","Close","إغلاق"),null).show() }
+                }
+                dialog.dismiss()
+            }
+            dialog.show(); dialog.window?.setBackgroundDrawableResource(android.R.color.transparent); dialog.window?.setLayout((resources.displayMetrics.widthPixels*0.90f).toInt(),-2)
+        }
         val surahBanner = label("", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             typeface = quranArabicTypeface
@@ -3235,12 +3290,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val reference = label("", 12f, gold).apply { setPadding(0, dp(8), 0, dp(14)) }
-        val arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
+        arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.CENTER
             textDirection = View.TEXT_DIRECTION_RTL
             setLineSpacing(dp(12).toFloat(), 1.15f)
             setPadding(dp(12), dp(20), dp(12), dp(20))
             typeface = quranArabicTypeface
+            textSize = quranFontSize
         }
         val translation = label("", 15f, ink).apply {
             gravity = Gravity.CENTER
@@ -3355,6 +3411,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         fun loadMushafPage(number: Int) {
             if (number !in 1..604) return
             currentPage = number
+            quranPrefs.edit().putInt("last_page",number).apply()
+            dailyPages.add(number.toString())
+            quranPrefs.edit().putStringSet("daily_" + todayKey,dailyPages.toSet()).apply()
+            refreshQuranProgress()
+            refreshMemorizeButton()
             pagePicker.text = "▤  " + tr("صفحه ", "Page ", "صفحة ") + persianDigits(number.toString()) + "   ↕"
             try {
                 val all = offlineAyahs()
@@ -3387,6 +3448,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 translation.text = ""
             }
         }
+        jumpToQuranPage = { page -> loadMushafPage(page) }
         fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
             surah = number.coerceIn(1, 114)
             val all = offlineAyahs()
@@ -3618,7 +3680,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         surahPicker.setOnClickListener { showSurahPicker() }
         pagePicker.setOnClickListener { showIndexPicker("page") }
         juzPicker.setOnClickListener { showIndexPicker("juz") }
-        loadSurah(1)
+        refreshMemorizeButton()
+        loadMushafPage(currentPage)
         setContentView(root)
     }
 

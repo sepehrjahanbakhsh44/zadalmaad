@@ -1,0 +1,2056 @@
+{
+  "title": "کیهان — مجموعهٔ آغازین ۱۰۰ پرسش و پاسخ قرآنی",
+  "version": 1,
+  "scope": "religious",
+  "status": "awaiting_human_review",
+  "note": "تمام موارد صرفاً پیشنهادی‌اند؛ تا بازبینی انسانی منتشر نشوند. پاسخ‌ها خلاصه و مبتنی بر ارجاع آیه‌اند، نه ترجمهٔ لفظی یا تفسیر تخصصی.",
+  "items": [
+    {
+      "id": 1,
+      "category": "قرآن",
+      "question": "قرآن چیست؟",
+      "proposed_answer": "قرآن کتاب وحیانی مسلمانان است که در باور اسلامی کلام خدا و راهنمای انسان‌هاست؛ قرآن خود را هدایت برای پرهیزگاران معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:2",
+          "url": "https://quran.com/2/2"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 2,
+      "category": "قرآن",
+      "question": "قرآن به چه زبانی نازل شده است؟",
+      "proposed_answer": "قرآن در آیات متعدد، زبان نزول خود را عربی روشن معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 12:2",
+          "url": "https://quran.com/12/2"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 3,
+      "category": "قرآن",
+      "question": "قرآن چند سوره دارد؟",
+      "proposed_answer": "قرآن در ساختار رایج مصحف ۱۱۴ سوره دارد؛ فهرست سوره‌ها در متن مصحف قابل مشاهده است.",
+      "references": [
+        {
+          "title": "فهرست سوره‌های قرآن در Quran.com",
+          "url": "https://quran.com/"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 4,
+      "category": "قرآن",
+      "question": "سوره حمد درباره چیست؟",
+      "proposed_answer": "سوره حمد ستایش خدا، بیان رحمت و مالکیت روز جزا و درخواست هدایت به راه راست را دربرمی‌گیرد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 1:1-7",
+          "url": "https://quran.com/1/1-7"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 5,
+      "category": "قرآن",
+      "question": "آیه‌الکرسی در کدام سوره است؟",
+      "proposed_answer": "آیه‌الکرسی در سوره بقره، آیه ۲۵۵ قرار دارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:255",
+          "url": "https://quran.com/2/255"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 6,
+      "category": "قرآن",
+      "question": "آیه‌الکرسی چه موضوعی را بیان می‌کند؟",
+      "proposed_answer": "این آیه یگانگی و زنده و پاینده بودن خدا، علم و مالکیت او و احاطه‌اش بر آسمان‌ها و زمین را بیان می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:255",
+          "url": "https://quran.com/2/255"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 7,
+      "category": "قرآن",
+      "question": "قرآن درباره هدف نزول خود چه می‌گوید؟",
+      "proposed_answer": "قرآن خود را کتابی برای هدایت مردم و نشانه‌های روشن هدایت و فرقان معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:185",
+          "url": "https://quran.com/2/185"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 8,
+      "category": "قرآن",
+      "question": "آیا در قرآن به تدبر سفارش شده است؟",
+      "proposed_answer": "بله؛ قرآن مخاطبان را به تدبر در آیات و اندیشیدن در پیام آن فرامی‌خواند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:82",
+          "url": "https://quran.com/4/82"
+        },
+        {
+          "title": "قرآن کریم، 47:24",
+          "url": "https://quran.com/47/24"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 9,
+      "category": "قرآن",
+      "question": "قرآن درباره آسانی فهم و یادآوری چه می‌گوید؟",
+      "proposed_answer": "در سوره قمر آمده است که قرآن برای یادآوری آسان شده و پرسیده می‌شود آیا پندگیرنده‌ای هست؟",
+      "references": [
+        {
+          "title": "قرآن کریم، 54:17",
+          "url": "https://quran.com/54/17"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 10,
+      "category": "قرآن",
+      "question": "آیا ترجمه قرآن عین متن عربی قرآن است؟",
+      "proposed_answer": "ترجمه، برگردان و تفسیر معنای متن عربی است و ممکن است در انتخاب واژه‌ها و برداشت از برخی عبارت‌ها تفاوت داشته باشد.",
+      "references": [
+        {
+          "title": "Quran.com — درباره قرآن و تفاوت ترجمه‌ها",
+          "url": "https://quran.com/about-the-quran"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 11,
+      "category": "خداشناسی",
+      "question": "قرآن خدا را یگانه معرفی می‌کند؟",
+      "proposed_answer": "بله؛ سوره اخلاص بر یگانگی خدا تأکید می‌کند و او را بی‌نیاز می‌خواند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 112:1-4",
+          "url": "https://quran.com/112/1-4"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 12,
+      "category": "خداشناسی",
+      "question": "معنای توحید در سوره اخلاص چیست؟",
+      "proposed_answer": "سوره اخلاص خدا را یکتا و بی‌نیاز معرفی می‌کند و هرگونه همتا و زاده‌شدن یا زاییدن را نفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 112:1-4",
+          "url": "https://quran.com/112/1-4"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 13,
+      "category": "خداشناسی",
+      "question": "قرآن خدا را رحمان و رحیم می‌خواند؟",
+      "proposed_answer": "بله؛ وصف رحمان و رحیم در آغاز سوره حمد آمده و در آیات دیگر نیز تکرار شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 1:1",
+          "url": "https://quran.com/1/1"
+        },
+        {
+          "title": "قرآن کریم، 55:1",
+          "url": "https://quran.com/55/1"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 14,
+      "category": "خداشناسی",
+      "question": "آیا رحمت خدا در قرآن گسترده توصیف شده است؟",
+      "proposed_answer": "بله؛ قرآن از گستردگی رحمت الهی سخن می‌گوید و ناامیدی از رحمت خدا را نکوهش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 7:156",
+          "url": "https://quran.com/7/156"
+        },
+        {
+          "title": "قرآن کریم، 39:53",
+          "url": "https://quran.com/39/53"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 15,
+      "category": "خداشناسی",
+      "question": "قرآن درباره علم خدا چه می‌گوید؟",
+      "proposed_answer": "قرآن علم خدا را فراگیر می‌داند و می‌گوید چیزی در زمین و آسمان از او پنهان نیست.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:5",
+          "url": "https://quran.com/3/5"
+        },
+        {
+          "title": "قرآن کریم، 6:59",
+          "url": "https://quran.com/6/59"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 16,
+      "category": "خداشناسی",
+      "question": "آیا خدا در قرآن به انسان نزدیک معرفی شده است؟",
+      "proposed_answer": "بله؛ قرآن می‌گوید خدا نزدیک است و دعای دعاکننده را هنگامی که او را بخواند پاسخ می‌دهد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:186",
+          "url": "https://quran.com/2/186"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 17,
+      "category": "خداشناسی",
+      "question": "قرآن درباره آفرینش آسمان‌ها و زمین چه می‌گوید؟",
+      "proposed_answer": "قرآن آفرینش آسمان‌ها و زمین را از نشانه‌های قدرت و حکمت خدا معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:190",
+          "url": "https://quran.com/3/190"
+        },
+        {
+          "title": "قرآن کریم، 6:101",
+          "url": "https://quran.com/6/101"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 18,
+      "category": "خداشناسی",
+      "question": "آیا قرآن انسان را به تفکر در طبیعت دعوت می‌کند؟",
+      "proposed_answer": "بله؛ آیاتی درباره آفرینش آسمان‌ها و زمین، شب و روز و پدیده‌های طبیعی برای اندیشمندان نشانه می‌داند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:190-191",
+          "url": "https://quran.com/3/190-191"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 19,
+      "category": "خداشناسی",
+      "question": "قرآن درباره توکل چه آموزه‌ای دارد؟",
+      "proposed_answer": "قرآن مؤمنان را به توکل بر خدا دعوت می‌کند و خدا را برای کسی که بر او توکل کند کافی می‌داند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:159",
+          "url": "https://quran.com/3/159"
+        },
+        {
+          "title": "قرآن کریم، 65:3",
+          "url": "https://quran.com/65/3"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 20,
+      "category": "خداشناسی",
+      "question": "آیا قرآن از ناامیدی از رحمت خدا نهی می‌کند؟",
+      "proposed_answer": "بله؛ در آیه ۵۳ سوره زمر از بندگان خواسته می‌شود از رحمت خدا ناامید نشوند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 39:53",
+          "url": "https://quran.com/39/53"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 21,
+      "category": "پیامبران",
+      "question": "قرآن پیامبران را برای چه هدفی معرفی می‌کند؟",
+      "proposed_answer": "قرآن می‌گوید پیامبران برای بشارت و هشدار فرستاده شدند تا مردم پس از آمدن پیامبران حجتی در برابر خدا نداشته باشند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:165",
+          "url": "https://quran.com/4/165"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 22,
+      "category": "پیامبران",
+      "question": "آیا قرآن میان پیامبران الهی تفاوت اعتقادی می‌گذارد؟",
+      "proposed_answer": "قرآن ایمان به پیامبران را لازم می‌شمارد و از مؤمنان می‌خواهد میان پیامبران خدا در اصل ایمان تبعیض نگذارند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:285",
+          "url": "https://quran.com/2/285"
+        },
+        {
+          "title": "قرآن کریم، 3:84",
+          "url": "https://quran.com/3/84"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 23,
+      "category": "پیامبران",
+      "question": "نام نوح در قرآن آمده است؟",
+      "proposed_answer": "بله؛ نوح از پیامبران نام‌برده در قرآن است و سوره‌ای نیز به نام او وجود دارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 71:1",
+          "url": "https://quran.com/71/1"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 24,
+      "category": "پیامبران",
+      "question": "قرآن درباره دعوت حضرت نوح چه می‌گوید؟",
+      "proposed_answer": "در سوره نوح آمده است که او قومش را به پرستش خدا و پرهیزگاری دعوت کرد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 71:1-3",
+          "url": "https://quran.com/71/1-3"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 25,
+      "category": "پیامبران",
+      "question": "حضرت ابراهیم در قرآن چه جایگاهی دارد؟",
+      "proposed_answer": "قرآن ابراهیم را حنیف، فرمانبردار خدا و الگوی توحید معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:67",
+          "url": "https://quran.com/3/67"
+        },
+        {
+          "title": "قرآن کریم، 16:120",
+          "url": "https://quran.com/16/120"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 26,
+      "category": "پیامبران",
+      "question": "قرآن درباره حضرت موسی چه می‌گوید؟",
+      "proposed_answer": "موسی از پیامبران برجسته‌ای است که قرآن داستان دعوت او و رویارویی‌اش با فرعون را در چندین سوره بیان می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 20:9-14",
+          "url": "https://quran.com/20/9-14"
+        },
+        {
+          "title": "قرآن کریم، 28:3-4",
+          "url": "https://quran.com/28/3-4"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 27,
+      "category": "پیامبران",
+      "question": "قرآن حضرت عیسی را چگونه معرفی می‌کند؟",
+      "proposed_answer": "قرآن عیسی فرزند مریم را پیامبر خدا و دارای نشانه‌های الهی معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:45-49",
+          "url": "https://quran.com/3/45-49"
+        },
+        {
+          "title": "قرآن کریم، 5:75",
+          "url": "https://quran.com/5/75"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 28,
+      "category": "پیامبران",
+      "question": "قرآن درباره حضرت مریم چه جایگاهی بیان می‌کند؟",
+      "proposed_answer": "قرآن مریم را برگزیده و پاکیزه معرفی می‌کند و سوره‌ای به نام او دارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:42",
+          "url": "https://quran.com/3/42"
+        },
+        {
+          "title": "قرآن کریم، 19:1",
+          "url": "https://quran.com/19/1"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 29,
+      "category": "پیامبران",
+      "question": "قرآن پیامبر اسلام را خاتم پیامبران می‌داند؟",
+      "proposed_answer": "در آیه ۴۰ سوره احزاب، محمد رسول خدا و خاتم پیامبران معرفی شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 33:40",
+          "url": "https://quran.com/33/40"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 30,
+      "category": "پیامبران",
+      "question": "قرآن درباره اخلاق پیامبر اسلام چه می‌گوید؟",
+      "proposed_answer": "قرآن پیامبر را دارای خُلقی بزرگ توصیف می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 68:4",
+          "url": "https://quran.com/68/4"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 31,
+      "category": "عبادت",
+      "question": "نماز در قرآن چه جایگاهی دارد؟",
+      "proposed_answer": "قرآن بارها به برپاداشتن نماز فرمان می‌دهد و آن را از یاد خدا و اعمال مهم عبادی می‌شمارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:43",
+          "url": "https://quran.com/2/43"
+        },
+        {
+          "title": "قرآن کریم، 29:45",
+          "url": "https://quran.com/29/45"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 32,
+      "category": "عبادت",
+      "question": "قرآن درباره یاد خدا چه می‌گوید؟",
+      "proposed_answer": "قرآن یاد خدا را مایه آرامش دل‌ها معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 13:28",
+          "url": "https://quran.com/13/28"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 33,
+      "category": "عبادت",
+      "question": "آیا قرآن زمان‌های نماز را بیان می‌کند؟",
+      "proposed_answer": "قرآن به برپاداشتن نماز در بخش‌هایی از شب و روز و نیز اوقات مشخص اشاره می‌کند؛ تعیین جزئیات عملی نماز به سنت و فقه نیز وابسته است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 11:114",
+          "url": "https://quran.com/11/114"
+        },
+        {
+          "title": "قرآن کریم، 17:78",
+          "url": "https://quran.com/17/78"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 34,
+      "category": "عبادت",
+      "question": "قرآن درباره وضو چه می‌گوید؟",
+      "proposed_answer": "آیه ۶ سوره مائده دستورهای وضو، غسل و تیمم را در چارچوب طهارت برای نماز بیان می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 5:6",
+          "url": "https://quran.com/5/6"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 35,
+      "category": "عبادت",
+      "question": "قرآن چه زمانی تیمم را مطرح می‌کند؟",
+      "proposed_answer": "آیه ۶ سوره مائده در شرایطی مانند نبودن آب یا بیماری، حکم تیمم را بیان می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 5:6",
+          "url": "https://quran.com/5/6"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 36,
+      "category": "عبادت",
+      "question": "قرآن درباره پاکیزگی چه آموزه‌ای دارد؟",
+      "proposed_answer": "قرآن پاکیزگی را می‌ستاید و در آیه وضو نیز بر طهارت و پاک‌کردن تأکید می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:222",
+          "url": "https://quran.com/2/222"
+        },
+        {
+          "title": "قرآن کریم، 5:6",
+          "url": "https://quran.com/5/6"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 37,
+      "category": "عبادت",
+      "question": "آیا دعا در قرآن سفارش شده است؟",
+      "proposed_answer": "بله؛ قرآن به دعا کردن فرمان می‌دهد و وعده پاسخ‌گویی خدا را یادآور می‌شود.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:186",
+          "url": "https://quran.com/2/186"
+        },
+        {
+          "title": "قرآن کریم، 40:60",
+          "url": "https://quran.com/40/60"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 38,
+      "category": "عبادت",
+      "question": "قرآن درباره دعا با فروتنی چه می‌گوید؟",
+      "proposed_answer": "قرآن به خواندن خدا با فروتنی و پنهانی سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 7:55",
+          "url": "https://quran.com/7/55"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 39,
+      "category": "عبادت",
+      "question": "آیا قرآن از دعا نکردن و تکبر نهی می‌کند؟",
+      "proposed_answer": "آیه ۶۰ سوره غافر کسانی را که از عبادت خدا تکبر می‌ورزند به عذاب هشدار می‌دهد؛ دعا در این آیه در پیوند با عبادت آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 40:60",
+          "url": "https://quran.com/40/60"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 40,
+      "category": "عبادت",
+      "question": "قرآن درباره سجده چه می‌گوید؟",
+      "proposed_answer": "قرآن مؤمنان را به رکوع و سجود و عبادت پروردگار دعوت می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 22:77",
+          "url": "https://quran.com/22/77"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 41,
+      "category": "عبادت",
+      "question": "آیا قرآن به نماز شب اشاره دارد؟",
+      "proposed_answer": "بله؛ در سوره اسراء و مزمل به عبادت و تلاوت در بخشی از شب اشاره شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 17:79",
+          "url": "https://quran.com/17/79"
+        },
+        {
+          "title": "قرآن کریم، 73:1-4",
+          "url": "https://quran.com/73/1-4"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 42,
+      "category": "روزه و رمضان",
+      "question": "روزه ماه رمضان در کدام آیه آمده است؟",
+      "proposed_answer": "دستور روزه ماه رمضان و بیان هدف آن در آیات ۱۸۳ تا ۱۸۵ سوره بقره آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:183-185",
+          "url": "https://quran.com/2/183-185"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 43,
+      "category": "روزه و رمضان",
+      "question": "هدف روزه در قرآن چیست؟",
+      "proposed_answer": "آیه ۱۸۳ سوره بقره هدف روزه را رسیدن به تقوا بیان می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:183",
+          "url": "https://quran.com/2/183"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 44,
+      "category": "روزه و رمضان",
+      "question": "قرآن درباره آغاز و پایان روزه چه می‌گوید؟",
+      "proposed_answer": "آیه ۱۸۷ سوره بقره خوردن و آشامیدن را تا روشن‌شدن سپیده از سیاهی شب مجاز می‌داند و سپس روزه تا شب را بیان می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:187",
+          "url": "https://quran.com/2/187"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 45,
+      "category": "روزه و رمضان",
+      "question": "اگر کسی در رمضان بیمار یا مسافر باشد چه؟",
+      "proposed_answer": "آیه ۱۸۵ سوره بقره برای بیمار و مسافر، روزهای دیگری را برای جبران روزه مقرر می‌کند؛ جزئیات فقهی به شرایط و مرجع تقلید وابسته است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:185",
+          "url": "https://quran.com/2/185"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 46,
+      "category": "روزه و رمضان",
+      "question": "قرآن شب قدر را چگونه توصیف می‌کند؟",
+      "proposed_answer": "سوره قدر شب قدر را بهتر از هزار ماه معرفی می‌کند و از نزول فرشتگان در آن شب خبر می‌دهد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 97:1-5",
+          "url": "https://quran.com/97/1-5"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 47,
+      "category": "روزه و رمضان",
+      "question": "شب قدر در کدام سوره آمده است؟",
+      "proposed_answer": "شب قدر در سوره ۹۷ قرآن، سوره قدر، به‌صراحت مطرح شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 97:1-5",
+          "url": "https://quran.com/97/1-5"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 48,
+      "category": "روزه و رمضان",
+      "question": "قرآن درباره تلاوت قرآن در رمضان چه ارتباطی بیان می‌کند؟",
+      "proposed_answer": "آیه ۱۸۵ سوره بقره ماه رمضان را ماهی معرفی می‌کند که قرآن در آن نازل شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:185",
+          "url": "https://quran.com/2/185"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 49,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره انفاق چه می‌آموزد؟",
+      "proposed_answer": "قرآن به انفاق از آنچه انسان دوست دارد و از روزی پاکیزه سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:267",
+          "url": "https://quran.com/2/267"
+        },
+        {
+          "title": "قرآن کریم، 3:92",
+          "url": "https://quran.com/3/92"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 50,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن انفاق پنهانی را بهتر می‌داند یا آشکار؟",
+      "proposed_answer": "آیه ۲۷۱ سوره بقره هر دو را مطرح می‌کند و صدقه پنهانی به نیازمندان را برای انفاق‌کننده بهتر می‌داند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:271",
+          "url": "https://quran.com/2/271"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 51,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره ریا در انفاق چه هشدار می‌دهد؟",
+      "proposed_answer": "قرآن از باطل‌کردن صدقه با منت‌گذاری و آزار و نیز انفاق از روی ریا نهی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:264",
+          "url": "https://quran.com/2/264"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 52,
+      "category": "انفاق و اخلاق",
+      "question": "زکات در قرآن چه جایگاهی دارد؟",
+      "proposed_answer": "قرآن بارها نماز و زکات را کنار هم می‌آورد و پرداخت زکات را از وظایف دینی می‌شمارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:43",
+          "url": "https://quran.com/2/43"
+        },
+        {
+          "title": "قرآن کریم، 9:103",
+          "url": "https://quran.com/9/103"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 53,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره کمک به یتیم چه می‌گوید؟",
+      "proposed_answer": "قرآن به نیکی با یتیم و حفظ حقوق او سفارش می‌کند و خوردن ناحق مال یتیم را گناهی بزرگ می‌شمارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:2",
+          "url": "https://quran.com/4/2"
+        },
+        {
+          "title": "قرآن کریم، 93:9",
+          "url": "https://quran.com/93/9"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 54,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره نیازمندان چه توصیه‌ای دارد؟",
+      "proposed_answer": "قرآن به اطعام نیازمند و توجه به فقیر و محروم سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:177",
+          "url": "https://quran.com/2/177"
+        },
+        {
+          "title": "قرآن کریم، 90:14-16",
+          "url": "https://quran.com/90/14-16"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 55,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره راستگویی چه می‌گوید؟",
+      "proposed_answer": "قرآن مؤمنان را به تقوا و همراهی با راستگویان فرمان می‌دهد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 9:119",
+          "url": "https://quran.com/9/119"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 56,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره عدالت چه دستوری می‌دهد؟",
+      "proposed_answer": "قرآن فرمان می‌دهد حتی اگر عدالت به زیان خود یا نزدیکان باشد، برای عدالت قیام کنید.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:135",
+          "url": "https://quran.com/4/135"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 57,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره شهادت عادلانه چه می‌گوید؟",
+      "proposed_answer": "قرآن مؤمنان را به ادای درست شهادت و پرهیز از کتمان آن سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:283",
+          "url": "https://quran.com/2/283"
+        },
+        {
+          "title": "قرآن کریم، 5:8",
+          "url": "https://quran.com/5/8"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 58,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره امانت‌داری چه می‌گوید؟",
+      "proposed_answer": "قرآن فرمان می‌دهد امانت‌ها به صاحبانشان بازگردانده شوند و در داوری عدالت رعایت شود.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:58",
+          "url": "https://quran.com/4/58"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 59,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره وفای به عهد چه می‌گوید؟",
+      "proposed_answer": "قرآن وفای به عهد را مسئولیتی می‌داند که انسان درباره آن بازخواست می‌شود.",
+      "references": [
+        {
+          "title": "قرآن کریم، 17:34",
+          "url": "https://quran.com/17/34"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 60,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره غیبت چه حکمی بیان می‌کند؟",
+      "proposed_answer": "قرآن غیبت‌کردن را با خوردن گوشت برادر مرده تشبیه کرده و از آن نهی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 49:12",
+          "url": "https://quran.com/49/12"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 61,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره تمسخر دیگران چه می‌گوید؟",
+      "proposed_answer": "قرآن مؤمنان را از تمسخر، عیب‌جویی و لقب‌های ناخوشایند منع می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 49:11",
+          "url": "https://quran.com/49/11"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 62,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره بدگمانی چه هشداری می‌دهد؟",
+      "proposed_answer": "قرآن از بسیاری از گمان‌ها نهی می‌کند و برخی گمان‌ها را گناه می‌شمارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 49:12",
+          "url": "https://quran.com/49/12"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 63,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره فروتنی چه می‌گوید؟",
+      "proposed_answer": "قرآن از تکبر و خودپسندی نهی می‌کند و به راه‌رفتن متواضعانه سفارش دارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 17:37",
+          "url": "https://quran.com/17/37"
+        },
+        {
+          "title": "قرآن کریم، 31:18-19",
+          "url": "https://quran.com/31/18-19"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 64,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره خشم و گذشت چه می‌آموزد؟",
+      "proposed_answer": "قرآن پرهیزگاران را کسانی معرفی می‌کند که خشم خود را فرو می‌برند و از مردم درمی‌گذرند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:134",
+          "url": "https://quran.com/3/134"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 65,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره پاسخ بدی با نیکی چه می‌گوید؟",
+      "proposed_answer": "قرآن سفارش می‌کند بدی را با روشی بهتر دفع کنید تا دشمنی به دوستی نزدیک تبدیل شود.",
+      "references": [
+        {
+          "title": "قرآن کریم، 41:34",
+          "url": "https://quran.com/41/34"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 66,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره احترام به پدر و مادر چه می‌گوید؟",
+      "proposed_answer": "قرآن پس از فرمان به عبادت خدا، نیکی به پدر و مادر و سخن محترمانه با آنان را سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 17:23-24",
+          "url": "https://quran.com/17/23-24"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 67,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره اسراف چه می‌گوید؟",
+      "proposed_answer": "قرآن از اسراف نهی می‌کند و اسراف‌کنندگان را نکوهش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 7:31",
+          "url": "https://quran.com/7/31"
+        },
+        {
+          "title": "قرآن کریم، 17:26-27",
+          "url": "https://quran.com/17/26-27"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 68,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره خوردن مال مردم به ناحق چه می‌گوید؟",
+      "proposed_answer": "قرآن از تصرف ناحق در اموال دیگران و رشوه‌دادن برای خوردن بخشی از اموال مردم نهی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:188",
+          "url": "https://quran.com/2/188"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 69,
+      "category": "انفاق و اخلاق",
+      "question": "قرآن درباره پیمانه و وزن چه سفارش می‌کند؟",
+      "proposed_answer": "قرآن به کامل‌دادن پیمانه و وزن با عدالت سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 6:152",
+          "url": "https://quran.com/6/152"
+        },
+        {
+          "title": "قرآن کریم، 17:35",
+          "url": "https://quran.com/17/35"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 70,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره مهربانی میان همسران چه می‌گوید؟",
+      "proposed_answer": "قرآن از نشانه‌های خدا می‌داند که میان همسران مودت و رحمت قرار داده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 30:21",
+          "url": "https://quran.com/30/21"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 71,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره رفتار شایسته با همسران چه می‌گوید؟",
+      "proposed_answer": "قرآن به معاشرت شایسته با همسران سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:19",
+          "url": "https://quran.com/4/19"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 72,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره مشورت چه آموزه‌ای دارد؟",
+      "proposed_answer": "قرآن مشورت را از ویژگی‌های جامعه مؤمنان می‌شمارد و پیامبر را نیز به مشورت با مردم فرمان می‌دهد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:159",
+          "url": "https://quran.com/3/159"
+        },
+        {
+          "title": "قرآن کریم، 42:38",
+          "url": "https://quran.com/42/38"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 73,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره صلح میان مؤمنان چه می‌گوید؟",
+      "proposed_answer": "قرآن مؤمنان را برادر یکدیگر معرفی می‌کند و به اصلاح میان آنان سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 49:10",
+          "url": "https://quran.com/49/10"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 74,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره تنوع ملت‌ها و قبیله‌ها چه می‌گوید؟",
+      "proposed_answer": "قرآن می‌گوید انسان‌ها از مرد و زن آفریده شدند و ملت‌ها و قبیله‌ها قرار گرفتند تا یکدیگر را بشناسند؛ معیار کرامت، تقواست.",
+      "references": [
+        {
+          "title": "قرآن کریم، 49:13",
+          "url": "https://quran.com/49/13"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 75,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره اکراه در دین چه می‌گوید؟",
+      "proposed_answer": "آیه ۲۵۶ سوره بقره می‌گوید در پذیرش دین اکراهی نیست و راه هدایت از گمراهی روشن شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:256",
+          "url": "https://quran.com/2/256"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 76,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره صلح و آشتی چه می‌گوید؟",
+      "proposed_answer": "قرآن صلح را خیر می‌داند و به اصلاح و آشتی در روابط اجتماعی سفارش می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 4:128",
+          "url": "https://quran.com/4/128"
+        },
+        {
+          "title": "قرآن کریم، 49:9-10",
+          "url": "https://quran.com/49/9-10"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 77,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره حفظ جان انسان چه می‌گوید؟",
+      "proposed_answer": "قرآن کشتن ناحق انسان را بسیار بزرگ می‌شمارد و در آیه‌ای نجات یک انسان را به‌مانند نجات همه مردم توصیف می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 5:32",
+          "url": "https://quran.com/5/32"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 78,
+      "category": "خانواده و جامعه",
+      "question": "قرآن درباره کرامت فرزندان آدم چه می‌گوید؟",
+      "proposed_answer": "قرآن می‌گوید فرزندان آدم گرامی داشته شده‌اند و بسیاری از آفریده‌ها بر آنان برتری داده شده‌اند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 17:70",
+          "url": "https://quran.com/17/70"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 79,
+      "category": "تاریخ و داستان‌ها",
+      "question": "داستان اصحاب کهف در کدام سوره است؟",
+      "proposed_answer": "داستان اصحاب کهف در سوره کهف آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 18:9-26",
+          "url": "https://quran.com/18/9-26"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 80,
+      "category": "تاریخ و داستان‌ها",
+      "question": "قرآن از ذوالقرنین در کدام سوره یاد می‌کند؟",
+      "proposed_answer": "داستان ذوالقرنین در سوره کهف بیان شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 18:83-98",
+          "url": "https://quran.com/18/83-98"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 81,
+      "category": "تاریخ و داستان‌ها",
+      "question": "داستان یوسف در کدام سوره به‌تفصیل آمده است؟",
+      "proposed_answer": "داستان حضرت یوسف به‌صورت پیوسته و گسترده در سوره یوسف آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 12:1-111",
+          "url": "https://quran.com/12/1-111"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 82,
+      "category": "تاریخ و داستان‌ها",
+      "question": "قرآن داستان یوسف را چگونه توصیف می‌کند؟",
+      "proposed_answer": "در آغاز سوره یوسف، این روایت «بهترین داستان‌ها» خوانده شده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 12:3",
+          "url": "https://quran.com/12/3"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 83,
+      "category": "تاریخ و داستان‌ها",
+      "question": "داستان مادر موسی و نوزادی او در کدام سوره آمده است؟",
+      "proposed_answer": "بخشی از داستان مادر موسی و سپردن نوزاد به رود در سوره قصص آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 28:7-13",
+          "url": "https://quran.com/28/7-13"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 84,
+      "category": "تاریخ و داستان‌ها",
+      "question": "قرآن از اصحاب فیل در کدام سوره یاد می‌کند؟",
+      "proposed_answer": "ماجرای اصحاب فیل در سوره فیل آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 105:1-5",
+          "url": "https://quran.com/105/1-5"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 85,
+      "category": "تاریخ و داستان‌ها",
+      "question": "قرآن درباره قوم عاد چه می‌گوید؟",
+      "proposed_answer": "قرآن از قوم عاد و پیامبری هود برای آنان یاد می‌کند و سرانجام سرکشی آنان را گزارش می‌دهد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 7:65-72",
+          "url": "https://quran.com/7/65-72"
+        },
+        {
+          "title": "قرآن کریم، 11:50-60",
+          "url": "https://quran.com/11/50-60"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 86,
+      "category": "تاریخ و داستان‌ها",
+      "question": "قرآن درباره قوم ثمود چه می‌گوید؟",
+      "proposed_answer": "قرآن قوم ثمود را قومی می‌داند که صالح به سوی آنان فرستاده شد و نشانه الهی را تکذیب کردند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 7:73-79",
+          "url": "https://quran.com/7/73-79"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 87,
+      "category": "تاریخ و داستان‌ها",
+      "question": "داستان قارون در کدام سوره آمده است؟",
+      "proposed_answer": "داستان قارون و هشدار درباره غرور و ثروت‌اندوزی در سوره قصص آمده است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 28:76-82",
+          "url": "https://quran.com/28/76-82"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 88,
+      "category": "تاریخ و داستان‌ها",
+      "question": "قرآن درباره کشتی نوح چه می‌گوید؟",
+      "proposed_answer": "قرآن از فرمان ساخت کشتی به نوح و نجات مؤمنان در آن یاد می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 11:37-44",
+          "url": "https://quran.com/11/37-44"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 89,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره قیامت چه می‌گوید؟",
+      "proposed_answer": "قرآن بر وقوع روز قیامت و برانگیخته‌شدن انسان‌ها برای حسابرسی تأکید می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 22:7",
+          "url": "https://quran.com/22/7"
+        },
+        {
+          "title": "قرآن کریم، 99:6-8",
+          "url": "https://quran.com/99/6-8"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 90,
+      "category": "آخرت و معنویت",
+      "question": "آیا در قیامت اعمال انسان سنجیده می‌شود؟",
+      "proposed_answer": "قرآن از برپاشدن میزان عدالت و سنجش اعمال سخن می‌گوید.",
+      "references": [
+        {
+          "title": "قرآن کریم، 21:47",
+          "url": "https://quran.com/21/47"
+        },
+        {
+          "title": "قرآن کریم، 101:6-9",
+          "url": "https://quran.com/101/6-9"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 91,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره مسئولیت فردی چه می‌گوید؟",
+      "proposed_answer": "قرآن تأکید می‌کند هیچ‌کس بار گناه دیگری را برنمی‌دارد و هرکس در گرو دستاورد خویش است.",
+      "references": [
+        {
+          "title": "قرآن کریم، 6:164",
+          "url": "https://quran.com/6/164"
+        },
+        {
+          "title": "قرآن کریم، 74:38",
+          "url": "https://quran.com/74/38"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 92,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره توبه چه می‌گوید؟",
+      "proposed_answer": "قرآن از بندگان می‌خواهد به سوی خدا بازگردند و از رحمت او ناامید نشوند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 39:53-54",
+          "url": "https://quran.com/39/53-54"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 93,
+      "category": "آخرت و معنویت",
+      "question": "قرآن چه کسانی را دوست‌دار خدا معرفی می‌کند؟",
+      "proposed_answer": "قرآن از نیکوکاران، توبه‌کنندگان و پاکیزگان به‌عنوان کسانی یاد می‌کند که خدا آنان را دوست دارد.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:195",
+          "url": "https://quran.com/2/195"
+        },
+        {
+          "title": "قرآن کریم، 2:222",
+          "url": "https://quran.com/2/222"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 94,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره صبر چه پاداشی بیان می‌کند؟",
+      "proposed_answer": "قرآن وعده می‌دهد پاداش شکیبایان بی‌حساب داده می‌شود.",
+      "references": [
+        {
+          "title": "قرآن کریم، 39:10",
+          "url": "https://quran.com/39/10"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 95,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره شکرگزاری چه می‌گوید؟",
+      "proposed_answer": "قرآن شکرگزاری را سبب فزونی نعمت معرفی می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 14:7",
+          "url": "https://quran.com/14/7"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 96,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره دنیا و آخرت چه توازنی سفارش می‌کند؟",
+      "proposed_answer": "قرآن سفارش می‌کند با آنچه خدا داده سرای آخرت را بجویید و بهره مشروع خود از دنیا را نیز فراموش نکنید.",
+      "references": [
+        {
+          "title": "قرآن کریم، 28:77",
+          "url": "https://quran.com/28/77"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 97,
+      "category": "آخرت و معنویت",
+      "question": "آیا قرآن درباره بهشت توصیف‌هایی دارد؟",
+      "proposed_answer": "بله؛ قرآن از باغ‌ها، نهرها، آرامش و نعمت‌های بهشتی در آیات گوناگون سخن می‌گوید.",
+      "references": [
+        {
+          "title": "قرآن کریم، 2:25",
+          "url": "https://quran.com/2/25"
+        },
+        {
+          "title": "قرآن کریم، 47:15",
+          "url": "https://quran.com/47/15"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 98,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره جهنم چه هشداری می‌دهد؟",
+      "proposed_answer": "قرآن از عذاب آخرت هشدار می‌دهد و انسان را به ایمان و عمل صالح فرامی‌خواند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 3:131",
+          "url": "https://quran.com/3/131"
+        },
+        {
+          "title": "قرآن کریم، 66:6",
+          "url": "https://quran.com/66/6"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 99,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره معیار ارزش انسان‌ها چه می‌گوید؟",
+      "proposed_answer": "قرآن معیار برتری نزد خدا را تقواتر بودن می‌داند، نه تبار و قومیت.",
+      "references": [
+        {
+          "title": "قرآن کریم، 49:13",
+          "url": "https://quran.com/49/13"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    },
+    {
+      "id": 100,
+      "category": "آخرت و معنویت",
+      "question": "قرآن درباره امید و بیم چه رویکردی دارد؟",
+      "proposed_answer": "قرآن مؤمنان را به امیدواری به رحمت خدا و در عین حال پرهیزگاری و پاسخ‌گویی در برابر اعمال دعوت می‌کند.",
+      "references": [
+        {
+          "title": "قرآن کریم، 7:56",
+          "url": "https://quran.com/7/56"
+        },
+        {
+          "title": "قرآن کریم، 39:53",
+          "url": "https://quran.com/39/53"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": null,
+        "verified_references": []
+      }
+    }
+  ],
+  "review_workflow": {
+    "policy": "human_approval_required",
+    "publication_rule": "Only items with review.status=approved, reviewer identity, reviewed_at, and verified_references may be imported into kihaan_knowledge.",
+    "statuses": [
+      "pending",
+      "needs_revision",
+      "approved",
+      "rejected"
+    ],
+    "note": "Current seed entries are proposals, not scholarly-approved answers. Do not serve them to users."
+  }
+}

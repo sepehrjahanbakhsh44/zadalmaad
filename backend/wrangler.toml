@@ -1,0 +1,14 @@
+name = "kihaan-zadalmaad"
+main = "kihaan-worker.js"
+compatibility_date = "2026-12-20"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "KIHAAN_DB"
+database_name = "kihaan-knowledge"
+database_id = "ae23fd9d-bcfb-44b4-b883-b2e78ad289d7"
+
+[vars]
+KIHAAN_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"

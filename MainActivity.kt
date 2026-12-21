@@ -499,10 +499,12 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { showLanguagePicker() }
         }
+        // Keep the globe glyph exactly the same 30dp size as the bell glyph.
         button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         return button
     }
 
+    // Flat blue-and-turquoise globe, drawn at the same 64x64 scale as the bell.
     private fun globeIconView(size: Int): View = object : View(this) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
@@ -510,32 +512,50 @@ class MainActivity : Activity() {
             super.onDraw(canvas)
             canvas.save()
             canvas.scale(width / 64f, height / 64f)
+
             paint.style = Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(
+                11f, 9f, 53f, 55f,
+                Color.rgb(38, 157, 221), Color.rgb(15, 83, 164),
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(32f, 32f, 25f, paint)
             paint.shader = null
-            paint.color = Color.argb(75, 0, 0, 0)
-            canvas.drawOval(10f, 54f, 55f, 61f, paint)
-            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
-            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
-                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawCircle(32f, 30f, 23f, paint)
-            paint.shader = null
-            paint.clearShadowLayer()
+
+            // Turquoise land shapes keep the globe colorful but visually simple.
+            paint.color = Color.rgb(57, 218, 196)
+            val landA = Path().apply {
+                moveTo(15f, 19f); cubicTo(19f, 13f, 26f, 12f, 31f, 16f)
+                cubicTo(34f, 19f, 31f, 22f, 28f, 24f)
+                cubicTo(25f, 27f, 25f, 31f, 21f, 31f)
+                cubicTo(17f, 29f, 14f, 25f, 15f, 19f); close()
+            }
+            canvas.drawPath(landA, paint)
+            val landB = Path().apply {
+                moveTo(36f, 29f); cubicTo(40f, 25f, 48f, 26f, 50f, 31f)
+                cubicTo(52f, 35f, 47f, 37f, 45f, 41f)
+                cubicTo(43f, 47f, 38f, 49f, 36f, 44f)
+                cubicTo(34f, 40f, 31f, 36f, 33f, 33f); close()
+            }
+            canvas.drawPath(landB, paint)
+
+            // White latitude/longitude strokes, clipped to the circular globe.
+            val globeClip = Path().apply { addCircle(32f, 32f, 24.2f, Path.Direction.CW) }
+            canvas.save()
+            canvas.clipPath(globeClip)
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.2f
-            paint.color = Color.rgb(255, 218, 126)
-            canvas.drawCircle(32f, 30f, 23f, paint)
-            paint.strokeWidth = 2.6f
-            paint.color = Color.argb(225, 224, 247, 255)
-            canvas.drawOval(21f, 7f, 43f, 53f, paint)
-            canvas.drawOval(10f, 20f, 54f, 40f, paint)
-            canvas.drawLine(10f, 30f, 54f, 30f, paint)
-            paint.style = Paint.Style.FILL
-            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
-                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawOval(15f, 11f, 29f, 23f, paint)
-            paint.shader = null
-            paint.color = Color.argb(155, 255, 255, 255)
-            canvas.drawCircle(24f, 14f, 2.2f, paint)
+            paint.strokeWidth = 1.8f
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.color = Color.argb(225, 239, 252, 255)
+            canvas.drawOval(RectF(21f, 7f, 43f, 57f), paint)
+            canvas.drawOval(RectF(7f, 21f, 57f, 43f), paint)
+            canvas.drawLine(8f, 32f, 56f, 32f, paint)
+            canvas.restore()
+
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2f
+            paint.color = Color.WHITE
+            canvas.drawCircle(32f, 32f, 25f, paint)
             canvas.restore()
         }
     }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
@@ -551,21 +571,50 @@ class MainActivity : Activity() {
         }
         val glyph = object : View(this) {
             private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE; strokeWidth = 3.2f
-                strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
-                color = Color.WHITE
+                style = Paint.Style.FILL
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
             }
             override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas); canvas.save(); canvas.scale(width / 64f, height / 64f)
-                canvas.drawArc(RectF(17f, 13f, 47f, 49f), 180f, 180f, false, p)
-                canvas.drawLine(17f, 31f, 17f, 43f, p); canvas.drawLine(47f, 31f, 47f, 43f, p)
-                canvas.drawLine(17f, 43f, 11f, 49f, p); canvas.drawLine(47f, 43f, 53f, 49f, p)
-                canvas.drawLine(11f, 49f, 53f, 49f, p)
-                canvas.drawArc(RectF(25f, 43f, 39f, 57f), 0f, 180f, false, p)
+                super.onDraw(canvas)
+                canvas.save()
+                canvas.scale(width / 64f, height / 64f)
+
+                // Blue bell body with a turquoise lower rim.
+                val bell = Path().apply {
+                    moveTo(32f, 8f)
+                    cubicTo(22f, 8f, 16f, 16f, 16f, 27f)
+                    lineTo(16f, 39f)
+                    cubicTo(16f, 43f, 12f, 46f, 10f, 49f)
+                    cubicTo(9f, 52f, 12f, 54f, 17f, 54f)
+                    lineTo(47f, 54f)
+                    cubicTo(52f, 54f, 55f, 52f, 54f, 49f)
+                    cubicTo(52f, 46f, 48f, 43f, 48f, 39f)
+                    lineTo(48f, 27f)
+                    cubicTo(48f, 16f, 42f, 8f, 32f, 8f)
+                    close()
+                }
+                p.shader = android.graphics.LinearGradient(
+                    15f, 10f, 48f, 53f,
+                    Color.rgb(49, 166, 226), Color.rgb(15, 83, 164),
+                    android.graphics.Shader.TileMode.CLAMP
+                )
+                canvas.drawPath(bell, p)
+                p.shader = null
+
+                // Small turquoise highlight and clapper.
+                p.color = Color.rgb(71, 224, 202)
+                canvas.drawRoundRect(RectF(14f, 48f, 50f, 53f), 2.5f, 2.5f, p)
+                canvas.drawCircle(32f, 57f, 5f, p)
+                p.color = Color.argb(115, 255, 255, 255)
+                canvas.drawRoundRect(RectF(21f, 15f, 25f, 36f), 2f, 2f, p)
+                canvas.drawCircle(32f, 7f, 4f, p)
+
                 canvas.restore()
             }
         }
-        button.addView(glyph, FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        // Match the globe's 30dp glyph size; the two 36dp header buttons remain mirrored.
+        button.addView(glyph, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         fun refreshBadge() {
             val raw = prefs.getString("feed", null)
             var count = 0
@@ -3692,32 +3741,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         toolbar.addView(newChat, LinearLayout.LayoutParams(-2, dp(40)))
         root.addView(toolbar, match())
 
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT,
-                intArrayOf(Color.rgb(17, 103, 176), Color.rgb(10, 58, 117), Color.rgb(9, 44, 91))).apply {
-                cornerRadius = dp(21).toFloat()
-                setStroke(dp(1), Color.argb(150, 222, 184, 112))
-            }
-            elevation = dp(5).toFloat()
-        }
-        val heroCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        heroCopy.addView(label(tr("همراه دانایی و آرامش", "A companion for knowledge and peace", "رفيق المعرفة والسكينة"), 15f, Color.WHITE, true))
-        heroCopy.addView(label(tr("پاسخ‌گوی پرسش‌های قرآن، تفسیر و معارف اسلامی", "Quran, tafsir and Islamic knowledge", "لأسئلة القرآن والتفسير والمعارف الإسلامية"), 9.5f, Color.rgb(214,231,249)).apply {
-            setPadding(0, dp(4), 0, 0)
-        })
-        hero.addView(heroCopy, LinearLayout.LayoutParams(0, -2, 1f))
-        val online = label("✦  " + tr("دستیار تخصصی", "Specialist assistant", "مساعد متخصص"), 9f, Color.rgb(255,229,174), true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(9), dp(7), dp(9), dp(7))
-            background = rounded(Color.argb(35,100,230,160), 18, Color.argb(90,150,240,190))
-        }
-        hero.addView(online)
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-
         val transcriptCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(pale, 22, Color.rgb(191,215,240))
@@ -3809,7 +3832,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         fun showWelcome() {
             val welcome = tr(
-                "سلام! من کیهان هستم؛ همراه هوشمند شما در فهم قرآن کریم و معارف اسلامی.\n\nمی‌توانید دربارهٔ آیات، ترجمه و تفسیر، پیامبران، تاریخ اسلام، دعاها و احکام شرعی بپرسید.\n\nپاسخ‌ها را با دقت و با پرهیز از نقل آیه یا حدیث نامعتبر ارائه می‌کنم.",
+                "سلام، من کیهانم! 🌱\nهمراه هوشمند شما برای درک بهتر قرآن کریم و شناخت معارف اسلامی.",
                 "Peace be upon you! I am Kihaan, your companion for the Quran and Islamic knowledge. Ask about verses, translation, tafsir, prophets, Islamic history, supplications and religious rulings. I aim to distinguish established sources from uncertainty.",
                 "السلام عليكم! أنا كيهان، رفيقك لفهم القرآن والمعارف الإسلامية. اسأل عن الآيات والترجمة والتفسير والأنبياء والتاريخ الإسلامي والأدعية والأحكام الشرعية."
             )
@@ -3825,47 +3848,107 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         newChat.setOnClickListener {
             if (history.isNotEmpty()) {
-                AlertDialog.Builder(this)
-                    .setMessage(tr("گفت‌وگوی فعلی پاک شود؟", "Clear this conversation?", "هل تريد مسح المحادثة الحالية؟"))
-                    .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
-                    .setPositiveButton(tr("گفت‌وگوی تازه", "New chat", "محادثة جديدة")) { _, _ ->
+                val dialogPanel = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    setPadding(dp(22), dp(22), dp(22), dp(18))
+                    background = rounded(Color.WHITE, 24, Color.rgb(226, 233, 243))
+                }
+
+                val iconWrap = TextView(this).apply {
+                    text = "⌫"
+                    textSize = 27f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.rgb(190, 72, 79))
+                    background = rounded(Color.rgb(255, 239, 239), 22)
+                }
+                dialogPanel.addView(iconWrap, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
+                    gravity = Gravity.CENTER
+                    bottomMargin = dp(13)
+                })
+
+                val dialogTitle = label(
+                    tr("گفت‌وگوی فعلی پاک شود؟", "Clear this conversation?", "هل تريد مسح المحادثة الحالية؟"),
+                    18f, Color.rgb(25, 43, 70), true
+                ).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                }
+                dialogPanel.addView(dialogTitle, LinearLayout.LayoutParams(-1, -2))
+
+                val dialogDescription = label(
+                    tr(
+                        "پیام‌های این گفت‌وگو حذف می‌شوند و می‌توانید گفت‌وگویی تازه را آغاز کنید.",
+                        "Messages in this conversation will be cleared so you can start a new one.",
+                        "ستُحذف رسائل هذه المحادثة لتتمكن من بدء محادثة جديدة."
+                    ),
+                    12.5f, Color.rgb(111, 125, 145)
+                ).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                    setPadding(dp(4), dp(9), dp(4), dp(18))
+                }
+                dialogPanel.addView(dialogDescription, LinearLayout.LayoutParams(-1, -2))
+
+                val dialog = AlertDialog.Builder(this).setView(dialogPanel).create()
+                val actions = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                }
+                val cancelButton = label(
+                    tr("ادامهٔ گفت‌وگو", "Keep chatting", "متابعة المحادثة"),
+                    13f, Color.rgb(54, 91, 133), true
+                ).apply {
+                    gravity = Gravity.CENTER
+                    background = rounded(Color.rgb(239, 244, 250), 14)
+                    setPadding(dp(13), dp(13), dp(13), dp(13))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { dialog.dismiss() }
+                }
+                val clearButton = label(
+                    tr("گفت‌وگوی تازه", "New chat", "محادثة جديدة"),
+                    13f, Color.WHITE, true
+                ).apply {
+                    gravity = Gravity.CENTER
+                    background = rounded(Color.rgb(190, 72, 79), 14)
+                    setPadding(dp(17), dp(13), dp(17), dp(13))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
                         history.clear()
                         persistHistory()
                         rebuildTranscript()
-                    }.show()
+                        dialog.dismiss()
+                    }
+                }
+                actions.addView(cancelButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginEnd = dp(8)
+                })
+                actions.addView(clearButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(8)
+                })
+                dialogPanel.addView(actions, LinearLayout.LayoutParams(-1, -2))
+                dialog.show()
+                dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+                dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
             }
         }
 
-        val suggestionsScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            clipToPadding = false
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val suggestions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(0, dp(9), 0, dp(7))
-        }
         val prompts = listOf(
             tr("تفسیر آیه", "Explain a verse", "تفسير آية"),
             tr("داستان پیامبران", "Prophets' stories", "قصص الأنبياء"),
             tr("احکام نماز", "Prayer rulings", "أحكام الصلاة"),
             tr("فضیلت دعا", "Virtue of dua", "فضل الدعاء")
         )
-        prompts.forEach { prompt ->
-            val chip = label(prompt, 9.5f, Color.rgb(224,239,255), true).apply {
-                gravity = Gravity.CENTER
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                background = rounded(Color.argb(35,255,255,255), 18, Color.argb(75,170,205,238))
-                isClickable = true
-                isFocusable = true
-            }
-            suggestions.addView(chip, LinearLayout.LayoutParams(-2, dp(35)).apply {
-                marginStart = dp(6)
-            })
-        }
-        suggestionsScroll.addView(suggestions)
-        root.addView(suggestionsScroll, LinearLayout.LayoutParams(-1, -2))
+        val starters = listOf(
+            tr("لطفاً یک آیه از سوره حمد را تفسیر کن.", "Please explain a verse from Al-Fatiha.", "فسّر لي آية من سورة الفاتحة."),
+            tr("یکی از داستان‌های قرآنی پیامبران را توضیح بده.", "Tell me a Quranic story about a prophet.", "اشرح لي قصة نبي من القرآن."),
+            tr("شرایط و احکام صحیح بودن نماز چیست؟", "What are the conditions for a valid prayer?", "ما شروط صحة الصلاة؟"),
+            tr("درباره جایگاه دعا در قرآن توضیح بده.", "Explain the place of supplication in the Quran.", "اشرح مكانة الدعاء في القرآن.")
+        )
 
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -3889,6 +3972,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(9), dp(8), dp(9), dp(8))
             background = null
         }
+        val topicButton = label("＋", 22f, Color.rgb(12,91,174), true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(232,242,253), 15, Color.rgb(179,205,232))
+            isClickable = true
+            isFocusable = true
+        }
+        topicButton.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(tr("پیشنهادهای گفت‌وگو", "Suggested topics", "موضوعات مقترحة"))
+                .setItems(prompts.toTypedArray()) { _, which ->
+                    input.setText(starters[which])
+                    input.setSelection(input.text.length)
+                    input.requestFocus()
+                }
+                .setNegativeButton(tr("بستن", "Close", "إغلاق"), null)
+                .show()
+        }
+        composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(44)).apply { marginEnd = dp(5) })
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
         val send = label("➤", 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
@@ -3971,18 +4072,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND) { sendMessage(); true } else false
         }
-        prompts.forEachIndexed { index, _ ->
-            (suggestions.getChildAt(index) as? View)?.setOnClickListener {
-                input.setText(when(index) {
-                    0 -> tr("لطفاً یک آیه از سوره حمد را تفسیر کن.", "Please explain a verse from Al-Fatiha.", "فسّر لي آية من سورة الفاتحة.")
-                    1 -> tr("یکی از داستان‌های قرآنی پیامبران را توضیح بده.", "Tell me a Quranic story about a prophet.", "اشرح لي قصة نبي من القرآن.")
-                    2 -> tr("شرایط و احکام صحیح بودن نماز چیست؟", "What are the conditions for a valid prayer?", "ما شروط صحة الصلاة؟")
-                    else -> tr("درباره جایگاه دعا در قرآن توضیح بده.", "Explain the place of supplication in the Quran.", "اشرح مكانة الدعاء في القرآن.")
-                })
-                input.setSelection(input.text.length)
-                input.requestFocus()
-            }
-        }
+
 
         if (history.isEmpty()) showWelcome() else rebuildTranscript()
         setContentView(root)
@@ -5203,7 +5293,8 @@ internal object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
+        // Enlarge the white inner notification emblem by 25% while keeping Android's icon canvas fixed.
+        iconCanvas.drawCircle(48f, 48f, 50f, circlePaint)
         val appTypeface = try {
             android.graphics.Typeface.createFromAsset(context.assets, "fonts/Vazirmatn-Bold.ttf")
         } catch (_: Exception) {

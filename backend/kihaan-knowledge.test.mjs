@@ -103,3 +103,68 @@ test("initial review corpus contains 100 sourced, unpublished candidates", async
     })
   ), "every candidate must have a valid Quran.com source URL and remain pending");
 });
+
+import { validateApprovedReviewItem } from "./kihaan-review-import.js";
+
+function approvedFixture(overrides = {}) {
+  return {
+    id: 9001,
+    category: "قرآن",
+    question: "قرآن چیست؟",
+    proposed_answer: "قرآن کتاب هدایت است.",
+    references: [{ title: "Quran 2:2", url: "https://quran.com/2/2" }],
+    review: {
+      status: "approved",
+      reviewer: "qualified-reviewer",
+      reviewed_at: "2026-12-21T10:00:00Z",
+      notes: "Reviewed",
+      verified_references: [{ title: "Quran 2:2", url: "https://quran.com/2/2" }]
+    },
+    ...overrides
+  };
+}
+
+test("publication gate rejects pending, needs_revision and rejected candidates", () => {
+  for (const status of ["pending", "needs_revision", "rejected"]) {
+    const result = validateApprovedReviewItem(approvedFixture({
+      review: { ...approvedFixture().review, status }
+    }));
+    assert.equal(result.ok, false);
+    assert.equal(result.record, null);
+    assert.ok(result.errors.some(error => error.includes("only approved")));
+  }
+});
+
+test("publication gate accepts a fully reviewed item and creates a published record", () => {
+  const result = validateApprovedReviewItem(approvedFixture());
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.record.status, "published");
+  assert.equal(result.record.question_norm, "قرآن چیست");
+  assert.equal(result.record.source_url, "https://quran.com/2/2");
+});
+
+test("publication gate rejects missing reviewer, timestamp or verified references", () => {
+  const fixture = approvedFixture();
+  fixture.review.reviewer = " ";
+  fixture.review.reviewed_at = "yesterday";
+  fixture.review.verified_references = [];
+  const result = validateApprovedReviewItem(fixture);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(error => error.includes("reviewer")));
+  assert.ok(result.errors.some(error => error.includes("reviewed_at")));
+  assert.ok(result.errors.some(error => error.includes("verified reference")));
+});
+
+test("publication gate rejects unsafe verified source URLs", () => {
+  const fixture = approvedFixture();
+  fixture.review.verified_references = [{ title: "Unsafe", url: "http://example.com/source" }];
+  const result = validateApprovedReviewItem(fixture);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(error => error.includes("safe HTTPS")));
+});
+
+test("publication gate rejects malformed records", () => {
+  assert.equal(validateApprovedReviewItem(null).ok, false);
+  assert.equal(validateApprovedReviewItem({}).ok, false);
+});

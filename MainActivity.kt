@@ -3783,7 +3783,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         fun showWelcome() {
             val welcome = tr(
-                "سلام! من کیهان هستم؛ همراه هوشمند شما در فهم قرآن کریم و معارف اسلامی.\n\nمی‌توانید دربارهٔ آیات، ترجمه و تفسیر، پیامبران، تاریخ اسلام، دعاها و احکام شرعی بپرسید.\n\nپاسخ‌ها را با دقت و با پرهیز از نقل آیه یا حدیث نامعتبر ارائه می‌کنم.",
+                "سلام، من کیهانم! 🌱\nهمراه هوشمند شما برای درک بهتر قرآن کریم و شناخت معارف اسلامی.",
                 "Peace be upon you! I am Kihaan, your companion for the Quran and Islamic knowledge. Ask about verses, translation, tafsir, prophets, Islamic history, supplications and religious rulings. I aim to distinguish established sources from uncertainty.",
                 "السلام عليكم! أنا كيهان، رفيقك لفهم القرآن والمعارف الإسلامية. اسأل عن الآيات والترجمة والتفسير والأنبياء والتاريخ الإسلامي والأدعية والأحكام الشرعية."
             )

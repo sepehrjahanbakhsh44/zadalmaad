@@ -29,3 +29,16 @@ publish unreviewed web results. The online research adapter and reviewer workflo
 are a subsequent step; they require a selected search provider and an authenticated
 review process. The initial 1,000-answer corpus must be curated and source-checked,
 not fabricated from generic templates.
+
+## Unit tests
+
+The knowledge helper has Node.js built-in tests covering Persian/Arabic normalization,
+empty input handling, published exact matches, lookup misses, and research-queue
+insertion. Run them from the repository root with:
+
+```sh
+node --experimental-default-type=module --test backend/kihaan-knowledge.test.mjs
+```
+
+These tests use a small D1 statement mock; they do not replace a remote D1 migration
+or Worker integration smoke test.

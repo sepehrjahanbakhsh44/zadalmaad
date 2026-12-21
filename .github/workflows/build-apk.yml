@@ -29,6 +29,7 @@ on:
       - feature/github-announcements-no-firebase
       - feature/kihaan-knowledge-engine-v0.2.60
       - feature/announcements-back-ui-v0.2.63
+      - feature/responsive-ui-calendar-badges-v0.2.64
       - main
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game
@@ -185,7 +186,7 @@ jobs:
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="46dp" android:layout_height="46dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
-                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="21.6sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="10dp">
@@ -206,7 +207,7 @@ jobs:
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="53dp" android:layout_height="53dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
-                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
+                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="24.3sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="12dp">
@@ -459,8 +460,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100164
-                  versionName = "0.2.63"
+                  versionCode = 100165
+                  versionName = "0.2.64"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -469,8 +470,12 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100164' app/build.gradle.kts
-          grep -q 'versionName = "0.2.63"' app/build.gradle.kts
+          grep -q 'versionCode = 100165' app/build.gradle.kts
+          grep -q 'versionName = "0.2.64"' app/build.gradle.kts
+          grep -q 'fun responsiveScale()' ../MainActivity.kt
+          grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
+          grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
+          grep -q 'textSize="24.3sp"' app/src/main/res/layout/notification_expanded.xml
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease
@@ -493,13 +498,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.63.apk
-          test -s release/ZadAlmaad-v0.2.63.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.64.apk
+          test -s release/ZadAlmaad-v0.2.64.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.63-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.63.apk
+          name: ZadAlmaad-v0.2.64-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.64.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

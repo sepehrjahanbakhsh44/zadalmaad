@@ -37,6 +37,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+// v0.2.66: Quran reading progress, memorization, search and typography controls.
 class MainActivity : Activity() {
     private var language: String = "fa"
     private var isDarkTheme: Boolean = false

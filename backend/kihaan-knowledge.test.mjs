@@ -80,3 +80,16 @@ test("does not queue an empty question", async () => {
   await queueUnansweredQuestion(db, "   ؟ ");
   assert.equal(db.calls.length, 0);
 });
+
+test("initial review corpus contains 100 sourced, unpublished candidates", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { fileURLToPath } = await import("node:url");
+  const path = fileURLToPath(new URL("./seeds/kihaan-initial-100-review.json", import.meta.url));
+  const corpus = JSON.parse(await readFile(path, "utf8"));
+  assert.equal(corpus.items.length, 100);
+  assert.equal(corpus.status, "awaiting_human_review");
+  assert.ok(corpus.items.every(item =>
+    item.question && item.proposed_answer && item.references?.length &&
+    item.references.every(source => source.title && source.url.startsWith("https://"))
+  ));
+});

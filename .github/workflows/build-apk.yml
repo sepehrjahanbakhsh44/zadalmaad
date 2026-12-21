@@ -469,8 +469,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100163' app/build.gradle.kts
-          grep -q 'versionName = "0.2.62"' app/build.gradle.kts
+          grep -q 'versionCode = 100164' app/build.gradle.kts
+          grep -q 'versionName = "0.2.63"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease

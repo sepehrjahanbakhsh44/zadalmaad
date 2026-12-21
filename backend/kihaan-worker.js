@@ -1,4 +1,5 @@
 import { findPublishedAnswer, queueUnansweredQuestion, formatKnowledgeReply } from "./kihaan-knowledge.js";
+import { handleKihaanReviewRequest } from "./kihaan-review-api.js";
 
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 
@@ -42,7 +43,10 @@ function json(data, status = 200) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const reviewResponse = await handleKihaanReviewRequest(request, env, ctx);
+    if (reviewResponse) return reviewResponse;
+
     if (request.method === "OPTIONS") return new Response(null, {
       status: 204,
       headers: {

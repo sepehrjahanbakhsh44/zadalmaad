@@ -274,3 +274,95 @@ test("staging review Worker does not expose unrelated public routes", async () =
   );
   assert.equal(response.status, 404);
 });
+
+
+import kihaanWorker from "./kihaan-worker.js";
+
+test("Kihaan answers online through Workers AI when no reviewed answer matches", async () => {
+  let received;
+  const response = await kihaanWorker.fetch(
+    new Request("https://kihaan.example/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "وضو چیست؟" }] })
+    }),
+    {
+      AI: {
+        async run(model, input) {
+          received = { model, input };
+          return { response: "وضو در اسلام..." };
+        }
+      }
+    },
+    {}
+  );
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.reply, "وضو در اسلام...");
+  assert.equal(data.answer_source, "workers_ai");
+  assert.equal(received.model, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+  assert.match(received.input.messages[0].content, /کیهان/);
+});
+
+test("Kihaan uses a published knowledge answer before calling the live model", async () => {
+  const db = createDb([{
+    id: 42, category: "quran", question: "قرآن چیست؟",
+    answer: "کتاب هدایت است.", source_title: "منبع تأییدشده",
+    source_url: "https://example.org/source", source_note: null
+  }]);
+  let modelCalled = false;
+  const response = await kihaanWorker.fetch(
+    new Request("https://kihaan.example/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "قرآن چیست؟" }] })
+    }),
+    {
+      KIHAAN_DB: db,
+      AI: { async run() { modelCalled = true; return { response: "generated" }; } }
+    },
+    {}
+  );
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(data.reply, /کتاب هدایت است/);
+  assert.equal(data.answer_source, "kihaan_knowledge");
+  assert.equal(modelCalled, false);
+});
+
+test("Kihaan queues an unanswered question and still generates an online answer", async () => {
+  const db = createDb([null, null, null]);
+  let modelCalled = false;
+  const response = await kihaanWorker.fetch(
+    new Request("https://kihaan.example/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "پرسش تازه دینی چیست؟" }] })
+    }),
+    {
+      KIHAAN_DB: db,
+      AI: { async run() { modelCalled = true; return { choices: [{ message: { content: "پاسخ آنلاین" } }] }; } }
+    },
+    {}
+  );
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.reply, "پاسخ آنلاین");
+  assert.equal(data.answer_source, "workers_ai");
+  assert.equal(modelCalled, true);
+  assert.match(db.calls.at(-1).sql, /INSERT OR IGNORE/);
+});
+
+test("Kihaan returns a clear service error when no online model is configured", async () => {
+  const response = await kihaanWorker.fetch(
+    new Request("https://kihaan.example/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "سلام" }] })
+    }),
+    {},
+    {}
+  );
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /not configured/);
+});

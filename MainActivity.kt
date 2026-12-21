@@ -3701,65 +3701,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         pagePicker.setOnClickListener { showIndexPicker("page") }
         juzPicker.setOnClickListener { showIndexPicker("juz") }
         val drawer=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL; layoutDirection=View.LAYOUT_DIRECTION_RTL; setPadding(dp(18),dp(22),dp(18),dp(18))
-            background=ColorDrawable(Color.WHITE)
+            orientation=LinearLayout.VERTICAL
+            layoutDirection=View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(7),dp(7),dp(7),dp(7))
+            background=rounded(Color.WHITE,14,Color.rgb(210,226,247))
         }
-        val drawerHeader=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setPadding(dp(12),dp(18),dp(12),dp(18))
-            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(18).toFloat() }
+        val drawerHeader=label(tr("تنظیمات","Settings","الإعدادات"),14f,Color.WHITE,true).apply {
+            gravity=Gravity.CENTER
+            setPadding(dp(12),dp(8),dp(12),dp(8))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(10).toFloat() }
         }
-        drawerHeader.addView(label("۞",30f,Color.WHITE,true),match())
-        drawerHeader.addView(label(tr("کتابخانه قرآن","QURAN LIBRARY","مكتبة القرآن"),15f,Color.WHITE,true),match())
-        drawerHeader.addView(label(tr("راه‌یابی و ابزارهای مطالعه","Navigation & reading tools","التنقل وأدوات القراءة"),10f,Color.rgb(229,240,255)),match())
-        drawer.addView(drawerHeader,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(16) })
-        fun drawerItem(icon:String,title:String,subtitle:String="",action:()->Unit) {
-            val item=LinearLayout(this).apply {
-                orientation=LinearLayout.VERTICAL; setPadding(dp(13),dp(11),dp(13),dp(11))
-                background=rounded(Color.WHITE,14,Color.rgb(210,226,247)); isClickable=true; isFocusable=true; setOnClickListener { action() }
-            }
-            item.addView(label(icon+"   "+title,13f,Color.rgb(7,65,135),true).apply { gravity=Gravity.RIGHT },match())
-            if(subtitle.isNotBlank()) item.addView(label(subtitle,9f,muted).apply { gravity=Gravity.RIGHT },LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(3) })
-            drawer.addView(item,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
-        }
-        val drawerScroll=ScrollView(this).apply { addView(drawer) }
-        val drawerPopup=PopupWindow(drawerScroll,dp(292),-1,true).apply {
-            setBackgroundDrawable(ColorDrawable(Color.WHITE)); isOutsideTouchable=true; elevation=dp(18).toFloat(); animationStyle=android.R.style.Animation_Dialog
-        }
-        drawerItem("⌂",tr("ادامه از آخرین صفحه","Continue reading","متابعة القراءة"),tr("صفحه ","Page ","صفحة ")+persianDigits(currentPage.toString())) { drawerPopup.dismiss(); loadMushafPage(currentPage) }
-        drawerItem("⌕",tr("جست‌وجو در متن قرآن","Search Quran text","البحث في القرآن"),tr("جست‌وجوی واژه عربی یا فارسی","Arabic or Persian word search","البحث بكلمة عربية أو فارسية")) { drawerPopup.dismiss(); searchWordsButton.performClick() }
-        drawerItem("☷",tr("فهرست سوره‌ها","Surah index","فهرس السور"),tr("انتخاب از میان ۱۱۴ سوره","Choose from 114 surahs","اختر من ١١٤ سورة")) { drawerPopup.dismiss(); showSurahPicker() }
-        drawerItem("▤",tr("فهرست صفحات","Page index","فهرس الصفحات"),tr("دسترسی سریع به ۶۰۴ صفحه","Jump to any of 604 pages","انتقال سريع إلى ٦٠٤ صفحات")) { drawerPopup.dismiss(); showIndexPicker("page") }
-        drawerItem("◈",tr("فهرست جزءها","Juz index","فهرس الأجزاء"),tr("انتخاب جزء از ۱ تا ۳۰","Choose juz 1–30","اختر الجزء من ١ إلى ٣٠")) { drawerPopup.dismiss(); showIndexPicker("juz") }
-        drawerItem("✧",tr("حفظ قرآن کریم","Quran memorization","حفظ القرآن الكريم"),tr("افزودن یا برداشتن صفحه جاری از فهرست حفظ","Add or remove the current page from memorization","إضافة الصفحة الحالية إلى قائمة الحفظ أو إزالتها")) { drawerPopup.dismiss(); memorizeButton.performClick() }
-        drawerItem("↗",tr("رفتن به آیه","Go to ayah","الانتقال إلى آية"),tr("نشانی دقیق سوره و آیه","Enter a surah and ayah reference","أدخل رقم السورة والآية")) { drawerPopup.dismiss(); promptQuranNumber("ayah") }
-        val settingsPanel=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL; layoutDirection=View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(14),dp(14),dp(14),dp(14)); background=ColorDrawable(Color.WHITE)
-        }
-        settingsPanel.addView(label(tr("تنظیمات متن قرآن","Quran text settings","إعدادات نص القرآن"),14f,Color.rgb(7,65,135),true).apply { gravity=Gravity.RIGHT; setPadding(0,0,0,dp(8)) },match())
-        var settingsPopup: PopupWindow? = null
-        fun fontChoice(title:String, delta:Float) {
-            val choice=label(title,13f,Color.rgb(7,65,135),true).apply {
-                gravity=Gravity.CENTER; setPadding(dp(12),dp(12),dp(12),dp(12))
-                background=rounded(Color.WHITE,12,Color.rgb(210,226,247)); isClickable=true; isFocusable=true
-                setOnClickListener {
-                    quranFontSize=(quranFontSize+delta).coerceIn(18f,34f)
-                    quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply()
-                    arabic.textSize=quranFontSize
-                    settingsPopup?.dismiss()
-                    toast(tr("اندازه متن قرآن تغییر کرد","Quran text size updated","تم تحديث حجم نص القرآن"))
-                }
-            }
-            settingsPanel.addView(choice,LinearLayout.LayoutParams(-1,dp(48)).apply { bottomMargin=dp(7) })
-        }
-        fontChoice("＋  "+tr("بزرگ‌نمایی متن قرآن","Enlarge Quran text","تكبير نص القرآن"),2f)
-        fontChoice("－  "+tr("کوچک‌نمایی متن قرآن","Reduce Quran text","تصغير نص القرآن"),-2f)
-        settingsPopup=PopupWindow(settingsPanel,dp(260),-2,true).apply {
-            setBackgroundDrawable(ColorDrawable(Color.WHITE)); isOutsideTouchable=true; elevation=dp(16).toFloat()
-        }
-        drawerItem("⚙",tr("تنظیمات","Settings","الإعدادات"),tr("تنظیم اندازه نمایش متن قرآن","Adjust Quran text size","ضبط حجم نص القرآن")) {
-            drawerPopup.dismiss()
-            root.post { settingsPopup?.showAtLocation(root,Gravity.TOP or Gravity.RIGHT,dp(12),dp(172)) }
+        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(142),dp(42)))
+        val drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            isOutsideTouchable=true
+            elevation=dp(12).toFloat()
+            animationStyle=android.R.style.Animation_Dialog
         }
         menuButton.setOnClickListener { if(!drawerPopup.isShowing) drawerPopup.showAtLocation(root,Gravity.TOP or Gravity.RIGHT,dp(7),dp(8)) else drawerPopup.dismiss() }
         refreshMemorizeButton()

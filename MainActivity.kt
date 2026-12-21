@@ -499,10 +499,12 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { showLanguagePicker() }
         }
+        // Keep the globe glyph exactly the same 30dp size as the bell glyph.
         button.addView(globeIconView(dp(30)), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         return button
     }
 
+    // Flat blue-and-turquoise globe, drawn at the same 64x64 scale as the bell.
     private fun globeIconView(size: Int): View = object : View(this) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
@@ -510,32 +512,50 @@ class MainActivity : Activity() {
             super.onDraw(canvas)
             canvas.save()
             canvas.scale(width / 64f, height / 64f)
+
             paint.style = Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(
+                11f, 9f, 53f, 55f,
+                Color.rgb(38, 157, 221), Color.rgb(15, 83, 164),
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(32f, 32f, 25f, paint)
             paint.shader = null
-            paint.color = Color.argb(75, 0, 0, 0)
-            canvas.drawOval(10f, 54f, 55f, 61f, paint)
-            paint.setShadowLayer(5f, 1f, 4f, Color.argb(100, 0, 0, 0))
-            paint.shader = android.graphics.LinearGradient(9f, 7f, 54f, 57f,
-                Color.rgb(113, 220, 255), Color.rgb(12, 76, 169), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawCircle(32f, 30f, 23f, paint)
-            paint.shader = null
-            paint.clearShadowLayer()
+
+            // Turquoise land shapes keep the globe colorful but visually simple.
+            paint.color = Color.rgb(57, 218, 196)
+            val landA = Path().apply {
+                moveTo(15f, 19f); cubicTo(19f, 13f, 26f, 12f, 31f, 16f)
+                cubicTo(34f, 19f, 31f, 22f, 28f, 24f)
+                cubicTo(25f, 27f, 25f, 31f, 21f, 31f)
+                cubicTo(17f, 29f, 14f, 25f, 15f, 19f); close()
+            }
+            canvas.drawPath(landA, paint)
+            val landB = Path().apply {
+                moveTo(36f, 29f); cubicTo(40f, 25f, 48f, 26f, 50f, 31f)
+                cubicTo(52f, 35f, 47f, 37f, 45f, 41f)
+                cubicTo(43f, 47f, 38f, 49f, 36f, 44f)
+                cubicTo(34f, 40f, 31f, 36f, 33f, 33f); close()
+            }
+            canvas.drawPath(landB, paint)
+
+            // White latitude/longitude strokes, clipped to the circular globe.
+            val globeClip = Path().apply { addCircle(32f, 32f, 24.2f, Path.Direction.CW) }
+            canvas.save()
+            canvas.clipPath(globeClip)
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.2f
-            paint.color = Color.rgb(255, 218, 126)
-            canvas.drawCircle(32f, 30f, 23f, paint)
-            paint.strokeWidth = 2.6f
-            paint.color = Color.argb(225, 224, 247, 255)
-            canvas.drawOval(21f, 7f, 43f, 53f, paint)
-            canvas.drawOval(10f, 20f, 54f, 40f, paint)
-            canvas.drawLine(10f, 30f, 54f, 30f, paint)
-            paint.style = Paint.Style.FILL
-            paint.shader = android.graphics.LinearGradient(14f, 10f, 32f, 32f,
-                Color.argb(175, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawOval(15f, 11f, 29f, 23f, paint)
-            paint.shader = null
-            paint.color = Color.argb(155, 255, 255, 255)
-            canvas.drawCircle(24f, 14f, 2.2f, paint)
+            paint.strokeWidth = 1.8f
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.color = Color.argb(225, 239, 252, 255)
+            canvas.drawOval(RectF(21f, 7f, 43f, 57f), paint)
+            canvas.drawOval(RectF(7f, 21f, 57f, 43f), paint)
+            canvas.drawLine(8f, 32f, 56f, 32f, paint)
+            canvas.restore()
+
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2f
+            paint.color = Color.WHITE
+            canvas.drawCircle(32f, 32f, 25f, paint)
             canvas.restore()
         }
     }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
@@ -551,21 +571,50 @@ class MainActivity : Activity() {
         }
         val glyph = object : View(this) {
             private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE; strokeWidth = 3.2f
-                strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
-                color = Color.WHITE
+                style = Paint.Style.FILL
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
             }
             override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas); canvas.save(); canvas.scale(width / 64f, height / 64f)
-                canvas.drawArc(RectF(17f, 13f, 47f, 49f), 180f, 180f, false, p)
-                canvas.drawLine(17f, 31f, 17f, 43f, p); canvas.drawLine(47f, 31f, 47f, 43f, p)
-                canvas.drawLine(17f, 43f, 11f, 49f, p); canvas.drawLine(47f, 43f, 53f, 49f, p)
-                canvas.drawLine(11f, 49f, 53f, 49f, p)
-                canvas.drawArc(RectF(25f, 43f, 39f, 57f), 0f, 180f, false, p)
+                super.onDraw(canvas)
+                canvas.save()
+                canvas.scale(width / 64f, height / 64f)
+
+                // Blue bell body with a turquoise lower rim.
+                val bell = Path().apply {
+                    moveTo(32f, 8f)
+                    cubicTo(22f, 8f, 16f, 16f, 16f, 27f)
+                    lineTo(16f, 39f)
+                    cubicTo(16f, 43f, 12f, 46f, 10f, 49f)
+                    cubicTo(9f, 52f, 12f, 54f, 17f, 54f)
+                    lineTo(47f, 54f)
+                    cubicTo(52f, 54f, 55f, 52f, 54f, 49f)
+                    cubicTo(52f, 46f, 48f, 43f, 48f, 39f)
+                    lineTo(48f, 27f)
+                    cubicTo(48f, 16f, 42f, 8f, 32f, 8f)
+                    close()
+                }
+                p.shader = android.graphics.LinearGradient(
+                    15f, 10f, 48f, 53f,
+                    Color.rgb(49, 166, 226), Color.rgb(15, 83, 164),
+                    android.graphics.Shader.TileMode.CLAMP
+                )
+                canvas.drawPath(bell, p)
+                p.shader = null
+
+                // Small turquoise highlight and clapper.
+                p.color = Color.rgb(71, 224, 202)
+                canvas.drawRoundRect(RectF(14f, 48f, 50f, 53f), 2.5f, 2.5f, p)
+                canvas.drawCircle(32f, 57f, 5f, p)
+                p.color = Color.argb(115, 255, 255, 255)
+                canvas.drawRoundRect(RectF(21f, 15f, 25f, 36f), 2f, 2f, p)
+                canvas.drawCircle(32f, 7f, 4f, p)
+
                 canvas.restore()
             }
         }
-        button.addView(glyph, FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        // Match the globe's 30dp glyph size; the two 36dp header buttons remain mirrored.
+        button.addView(glyph, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         fun refreshBadge() {
             val raw = prefs.getString("feed", null)
             var count = 0

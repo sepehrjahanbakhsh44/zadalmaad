@@ -3703,16 +3703,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val drawer=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             layoutDirection=View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(7),dp(7),dp(7),dp(7))
-            background=rounded(Color.WHITE,14,Color.rgb(210,226,247))
+            setPadding(dp(4),dp(4),dp(4),dp(4))
+            background=rounded(Color.WHITE,12,Color.rgb(210,226,247))
         }
-        val drawerHeader=label(tr("تنظیمات","Settings","الإعدادات"),14f,Color.WHITE,true).apply {
+        val drawerHeader=label(tr("تنظیمات","Settings","الإعدادات"),13f,Color.WHITE,true).apply {
             gravity=Gravity.CENTER
-            setPadding(dp(12),dp(8),dp(12),dp(8))
-            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(10).toFloat() }
+            setPadding(dp(8),dp(5),dp(8),dp(5))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(8).toFloat() }
         }
-        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(142),dp(42)))
-        val drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
+        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(104),dp(34)))
+        val drawerPopup=PopupWindow(drawer,dp(114),-2,true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             isOutsideTouchable=true
             elevation=dp(12).toFloat()

@@ -51,7 +51,7 @@ on:
       - version-0.1.78
       - version-0.1.54-ui-polish
       - feature/kihaan-openai-chat-v0.2.57
-      - feature/kihaan-knowledge-engine-v0.2.60
+      - feature/kihaan-knowledge-engine-v0.2.61
       - feature/kihaan-diagnostics-v0.2.58
       - version-0.1.98-kotlin-animated-game
       - version-0.1.99-premium-puzzle-ui
@@ -181,7 +181,7 @@ jobs:
               android:layout_height="wrap_content" android:orientation="horizontal"
               android:gravity="center_vertical" android:padding="10dp"
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
-              <TextView android:id="@+id/day_number" android:layout_width="42dp" android:layout_height="42dp"
+              <TextView android:id="@+id/day_number" android:layout_width="46dp" android:layout_height="46dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
                   android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
@@ -202,7 +202,7 @@ jobs:
               android:layout_height="wrap_content" android:orientation="horizontal"
               android:gravity="center_vertical" android:padding="12dp"
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
-              <TextView android:id="@+id/day_number" android:layout_width="48dp" android:layout_height="48dp"
+              <TextView android:id="@+id/day_number" android:layout_width="53dp" android:layout_height="53dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
                   android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
@@ -457,8 +457,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100161
-                  versionName = "0.2.60"
+                  versionCode = 100162
+                  versionName = "0.2.61"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -467,8 +467,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100161' app/build.gradle.kts
-          grep -q 'versionName = "0.2.60"' app/build.gradle.kts
+          grep -q 'versionCode = 100162' app/build.gradle.kts
+          grep -q 'versionName = "0.2.61"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease
@@ -486,25 +486,25 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100161' versionName='0.2.60'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100162' versionName='0.2.61'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.60.apk
-          test -s release/ZadAlmaad-v0.2.60.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.61.apk
+          test -s release/ZadAlmaad-v0.2.61.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.60-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.60.apk
+          name: ZadAlmaad-v0.2.61-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.61.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
 # v0.2.56: Premium Kihaan chat UI; secure OpenAI Worker backend scaffold; strict religious-topic routing.
 # v0.2.57: Connect Android chat to the deployed Cloudflare Worker endpoint; corrected artifact filename.
-# v0.2.60: Ship Kihaan reviewed-knowledge lookup integration through the existing chat endpoint; keep all unreviewed content unpublished.
+# v0.2.61: Ship Kihaan reviewed-knowledge lookup integration through the existing chat endpoint; keep all unreviewed content unpublished.
 # v0.2.54: White arabesque header ornament; previous geometric motif and gold trim removed. Header helper methods restored in MainActivity.kt.
 
 # Build v0.2.14 with the cartoon Quran memorization game.

@@ -40,6 +40,11 @@ import java.net.URLEncoder
 class MainActivity : Activity() {
     private var language: String = "fa"
     private var isDarkTheme: Boolean = false
+    // Track the home header separately so display-cutout insets can protect its content
+    // without moving the full-bleed background away from the top edge.
+    private var homeRootForInsets: View? = null
+    private var homeHeaderForInsets: View? = null
+    private var homeHeaderBasePaddingTop: Int = 0
     private var showingQuickAccessPage: Boolean = false
     private var currentSubPage: String = ""
     private var lastNavigationSelection: String = "home"
@@ -394,7 +399,60 @@ class MainActivity : Activity() {
 
     override fun setContentView(view: View) {
         if (isDarkTheme) applyDarkTheme(view)
+        val isHomeRoot = view === homeRootForInsets
+        if (!isHomeRoot) {
+            homeRootForInsets = null
+            homeHeaderForInsets = null
+            homeHeaderBasePaddingTop = 0
+        }
+        val baseLeft = view.paddingLeft
+        val baseTop = view.paddingTop
+        val baseRight = view.paddingRight
+        val baseBottom = view.paddingBottom
         super.setContentView(view)
+        // Android 15 enforces edge-to-edge for targetSdk 35. Apply safe system-bar
+        // and display-cutout insets to every screen so controls never sit under a
+        // camera hole, status icons, gesture bar, or three-button navigation bar.
+        view.setOnApplyWindowInsetsListener { target, insets ->
+            var safeLeft: Int
+            var safeTop: Int
+            var safeRight: Int
+            var safeBottom: Int
+            if (Build.VERSION.SDK_INT >= 30) {
+                val safe = insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() or
+                        android.view.WindowInsets.Type.displayCutout()
+                )
+                safeLeft = safe.left
+                safeTop = safe.top
+                safeRight = safe.right
+                safeBottom = safe.bottom
+            } else {
+                val cutout = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout else null
+                safeLeft = maxOf(insets.systemWindowInsetLeft, cutout?.safeInsetLeft ?: 0)
+                safeTop = maxOf(insets.systemWindowInsetTop, cutout?.safeInsetTop ?: 0)
+                safeRight = maxOf(insets.systemWindowInsetRight, cutout?.safeInsetRight ?: 0)
+                safeBottom = maxOf(insets.systemWindowInsetBottom, cutout?.safeInsetBottom ?: 0)
+            }
+            target.setPadding(
+                baseLeft + safeLeft,
+                baseTop + if (isHomeRoot) 0 else safeTop,
+                baseRight + safeRight,
+                baseBottom + safeBottom
+            )
+            if (isHomeRoot) {
+                homeHeaderForInsets?.let { header ->
+                    header.setPadding(
+                        header.paddingLeft,
+                        maxOf(homeHeaderBasePaddingTop, safeTop + dp(14)),
+                        header.paddingRight,
+                        header.paddingBottom
+                    )
+                }
+            }
+            insets
+        }
+        view.requestApplyInsets()
         if (isDarkTheme) { window.statusBarColor = Color.rgb(18,25,38); window.navigationBarColor = Color.rgb(18,25,38); window.decorView.systemUiVisibility = 0 }
     }
     private fun applyDarkTheme(view: View) {
@@ -1164,6 +1222,9 @@ class MainActivity : Activity() {
         }
 
         val header = createHomeHeader()
+        homeRootForInsets = root
+        homeHeaderForInsets = header
+        homeHeaderBasePaddingTop = header.paddingTop
         root.addView(header, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ))
@@ -5176,8 +5237,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
     }
 
+    // Compact phones and landscape layouts receive proportionally tighter spacing;
+    // larger phones retain the original comfortable 360dp baseline.
+    private fun responsiveScale(): Float {
+        val widthDp = resources.configuration.screenWidthDp.takeIf { it > 0 } ?: 360
+        val heightDp = resources.configuration.screenHeightDp.takeIf { it > 0 } ?: 640
+        return minOf(1f, maxOf(0.86f, minOf(widthDp / 360f, heightDp / 640f)))
+    }
+
     private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+        (value * resources.displayMetrics.density * responsiveScale()).toInt()
 
     private fun match() = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -5209,7 +5278,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = persianDigits(value)
-            textSize = size
+            textSize = size * responsiveScale()
             setTextColor(color)
             gravity = Gravity.CENTER
             setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
@@ -5384,8 +5453,10 @@ internal object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
             typeface = appTypeface
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = if (solarDay.length >= 2) 88f else 92f
-            val maxTextExtent = 90f
+            // Increase the day glyph by 15% while keeping it inside the same
+            // circular notification emblem.
+            textSize = (if (solarDay.length >= 2) 88f else 92f) * 1.15f
+            val maxTextExtent = 96f
             val measuredWidth = measureText(solarDay).coerceAtLeast(1f)
             val measuredHeight = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)
             textSize *= minOf(1f, maxTextExtent / measuredWidth, maxTextExtent / measuredHeight)

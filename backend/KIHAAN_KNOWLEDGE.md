@@ -52,3 +52,17 @@ D1 database; no public/admin review endpoint exists yet.
 Never copy a seed item into `kihaan_knowledge` merely because it exists in the
 JSON file. Only a separate, authenticated, audited approval/import operation may
 publish an item after checking its status and verified references.
+
+## Offline publication gate
+
+`backend/kihaan-review-import.js` exports the pure function
+`validateApprovedReviewItem(item)`. It permits conversion to a
+`status: published` knowledge record only when the review state is exactly
+`approved`, the reviewer and UTC review timestamp are present, the question
+and answer are non-empty, and at least one verified reference has a title and
+a safe HTTPS URL. Pending, needs-revision, rejected, malformed, and incomplete
+records return validation errors and no publishable record.
+
+This helper performs no network access and writes nothing to D1. It is a
+publication safety gate for a future authenticated import command, not an
+approval interface and not evidence that any seed item has been reviewed.

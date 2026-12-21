@@ -3172,8 +3172,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val cache = getSharedPreferences("quran_surah_cache", MODE_PRIVATE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(8), dp(10), dp(12))
-            setBackgroundColor(Color.WHITE)
+            setPadding(dp(12), dp(10), dp(12), dp(12))
+            setBackgroundColor(Color.rgb(246, 244, 237))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -3186,8 +3186,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 20f, navy, true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER).apply { leftMargin = dp(76); rightMargin = dp(76) })
-        root.addView(top, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.rgb(10,48,66), true), FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER).apply { leftMargin=dp(82); rightMargin=dp(82) })
+        val menuButton = label("☰",23f,Color.rgb(9,83,82),true).apply {
+            gravity=Gravity.CENTER; background=rounded(Color.WHITE,14,Color.rgb(218,207,177)); elevation=dp(2).toFloat()
+            isClickable=true; isFocusable=true
+            contentDescription=tr("فهرست و ابزارهای قرآن","Quran navigation and tools","فهرس وأدوات القرآن")
+        }
+        top.addView(menuButton,FrameLayout.LayoutParams(dp(46),dp(44),Gravity.END or Gravity.CENTER_VERTICAL))
+        root.addView(top,LinearLayout.LayoutParams(-1,dp(50)).apply { bottomMargin=dp(5) })
+        root.addView(label(tr("تلاوت • تدبّر • حفظ","RECITE • REFLECT • MEMORIZE","تلاوة • تدبر • حفظ"),9f,Color.rgb(139,111,62),true).apply {
+            gravity=Gravity.CENTER; letterSpacing=0.12f; setPadding(0,0,0,dp(7))
+        },LinearLayout.LayoutParams(-1,dp(22)))
         fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(10), dp(5), dp(10))
@@ -3222,30 +3231,38 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         lateinit var arabic: TextView
         var jumpToQuranPage: (Int) -> Unit = { }
         val progressCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(13),dp(10),dp(13),dp(10))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(8,67,75),Color.rgb(12,104,92))).apply { cornerRadius=dp(17).toFloat(); setStroke(dp(1),gold) }
+            orientation=LinearLayout.VERTICAL; setPadding(dp(15),dp(13),dp(15),dp(13))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.WHITE,Color.rgb(250,248,240))).apply {
+                cornerRadius=dp(19).toFloat(); setStroke(dp(1),Color.rgb(222,211,183))
+            }; elevation=dp(2).toFloat()
         }
-        val dailyProgressLabel = label("",11f,Color.WHITE,true).apply { gravity=Gravity.RIGHT }
-        val memorizationProgressLabel = label("",11f,Color.rgb(255,229,170),true).apply { gravity=Gravity.RIGHT }
+        val progressHeading=label(tr("مسیر تلاوت شما","YOUR QURAN JOURNEY","رحلتك مع القرآن"),10f,Color.rgb(139,111,62),true).apply { gravity=Gravity.RIGHT; letterSpacing=0.10f }
+        val dailyProgressLabel=label("",11f,Color.rgb(18,57,66),true).apply { gravity=Gravity.RIGHT }
+        val memorizationProgressLabel=label("",11f,Color.rgb(18,57,66),true).apply { gravity=Gravity.RIGHT }
+        fun progressTrack(): ProgressBar = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply {
+            max=100; progress=0
+            progressTintList=android.content.res.ColorStateList.valueOf(Color.rgb(13,121,111))
+            progressBackgroundTintList=android.content.res.ColorStateList.valueOf(Color.rgb(232,228,215))
+            minimumHeight=dp(5)
+        }
+        val dailyTrack=progressTrack(); val memorizationTrack=progressTrack()
         fun refreshQuranProgress() {
-            dailyProgressLabel.text = tr("مطالعه امروز: ","Today's reading: ","قراءة اليوم: ") + persianDigits((dailyPages.size*5).coerceAtMost(100).toString()+"%  •  "+dailyPages.size+"/20 "+tr("صفحه","pages","صفحة"))
-            memorizationProgressLabel.text = tr("پیشرفت حفظ: ","Memorization: ","تقدم الحفظ: ") + persianDigits((memorizedPages.size*100/604).toString()+"%  •  "+memorizedPages.size+"/604 "+tr("صفحه","pages","صفحة"))
+            val dailyPercent=(dailyPages.size*5).coerceAtMost(100)
+            val memorizedPercent=memorizedPages.size*100/604
+            dailyProgressLabel.text=tr("مطالعه امروز","TODAY'S READING","قراءة اليوم")+"   "+persianDigits(dailyPercent.toString()+"%  •  "+dailyPages.size+"/20 "+tr("صفحه","pages","صفحة"))
+            memorizationProgressLabel.text=tr("حفظ قرآن","MEMORIZATION","حفظ القرآن")+"   "+persianDigits(memorizedPercent.toString()+"%  •  "+memorizedPages.size+"/604 "+tr("صفحه","pages","صفحة"))
+            dailyTrack.progress=dailyPercent; memorizationTrack.progress=memorizedPercent
         }
-        progressCard.addView(dailyProgressLabel,match()); progressCard.addView(memorizationProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(4) })
-        refreshQuranProgress(); root.addView(progressCard,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
-        val quranTools=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; layoutDirection=View.LAYOUT_DIRECTION_RTL }
-        fun toolButton(c:String)=TextView(this).apply { text=c; textSize=11f; setTextColor(navy); gravity=Gravity.CENTER; typeface=bodyTypeface; setPadding(dp(4),dp(8),dp(4),dp(8)); background=rounded(Color.rgb(239,246,253),12,Color.rgb(211,225,240)); isClickable=true; isFocusable=true }
+        progressCard.addView(progressHeading,match())
+        progressCard.addView(dailyProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(9) })
+        progressCard.addView(dailyTrack,LinearLayout.LayoutParams(-1,dp(5)).apply { topMargin=dp(6) })
+        progressCard.addView(memorizationProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(11) })
+        progressCard.addView(memorizationTrack,LinearLayout.LayoutParams(-1,dp(5)).apply { topMargin=dp(6) })
+        refreshQuranProgress(); root.addView(progressCard,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
+        fun toolButton(c:String)=TextView(this).apply { text=c; textSize=12f; setTextColor(Color.rgb(14,65,69)); gravity=Gravity.CENTER; typeface=bodyTypeface; setPadding(dp(10),dp(10),dp(10),dp(10)); background=rounded(Color.rgb(245,242,232),14,Color.rgb(218,207,177)); isClickable=true; isFocusable=true }
         val searchWordsButton=toolButton("⌕ "+tr("جست‌وجو","Search","بحث"))
-        val zoomOutButton=toolButton("A−"); val zoomInButton=toolButton("A+")
-        val memorizeButton=toolButton(tr("☆ حفظ صفحه","☆ Memorize","☆ حفظ الصفحة"))
-        quranTools.addView(searchWordsButton,LinearLayout.LayoutParams(0,dp(42),1.25f))
-        quranTools.addView(zoomOutButton,LinearLayout.LayoutParams(0,dp(42),0.65f).apply { marginStart=dp(3); marginEnd=dp(3) })
-        quranTools.addView(zoomInButton,LinearLayout.LayoutParams(0,dp(42),0.65f).apply { marginStart=dp(3); marginEnd=dp(3) })
-        quranTools.addView(memorizeButton,LinearLayout.LayoutParams(0,dp(42),1.25f))
-        root.addView(quranTools,LinearLayout.LayoutParams(-1,dp(44)).apply { bottomMargin=dp(8) })
-        fun refreshMemorizeButton() { val done=memorizedPages.contains(currentPage.toString()); memorizeButton.text=if(done) tr("✓ حفظ شد","✓ Memorized","✓ تم الحفظ") else tr("☆ حفظ صفحه","☆ Memorize","☆ حفظ الصفحة") }
-        zoomOutButton.setOnClickListener { quranFontSize=(quranFontSize-2f).coerceAtLeast(18f); quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply(); arabic.textSize=quranFontSize }
-        zoomInButton.setOnClickListener { quranFontSize=(quranFontSize+2f).coerceAtMost(42f); quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply(); arabic.textSize=quranFontSize }
+        val memorizeButton=toolButton(tr("☆ حفظ این صفحه","☆ Memorize page","☆ حفظ الصفحة"))
+        fun refreshMemorizeButton() { val done=memorizedPages.contains(currentPage.toString()); memorizeButton.text=if(done) tr("✓ در فهرست حفظ","✓ In memorization list","✓ ضمن قائمة الحفظ") else tr("☆ حفظ این صفحه","☆ Memorize page","☆ حفظ الصفحة") }
         memorizeButton.setOnClickListener { val key=currentPage.toString(); if(!memorizedPages.add(key)) memorizedPages.remove(key); quranPrefs.edit().putStringSet("memorized_pages",memorizedPages.toSet()).apply(); refreshQuranProgress(); refreshMemorizeButton() }
         searchWordsButton.setOnClickListener {
             val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(12)); background=rounded(Color.rgb(249,251,255),20,Color.rgb(207,220,235)) }
@@ -3283,9 +3300,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(14), dp(20), dp(14), dp(20))
-            background = ColorDrawable(Color.WHITE)
-            elevation = 0f
+            setPadding(dp(16),dp(22),dp(16),dp(22))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(255,253,247),Color.rgb(248,245,235))).apply {
+                cornerRadius=dp(20).toFloat(); setStroke(dp(1),Color.rgb(226,216,191))
+            }; elevation=dp(1).toFloat()
         }
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -3308,9 +3326,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val verseCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(18), dp(16), dp(18))
-            background = ColorDrawable(Color.WHITE)
-            elevation = 0f
+            setPadding(dp(17),dp(20),dp(17),dp(20))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(255,254,249),Color.rgb(252,249,240))).apply {
+                cornerRadius=dp(16).toFloat(); setStroke(dp(1),Color.rgb(231,220,194))
+            }; elevation=dp(1).toFloat()
         }
         verseCard.addView(reference, match())
         verseCard.addView(arabic, match())
@@ -3680,6 +3699,42 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         surahPicker.setOnClickListener { showSurahPicker() }
         pagePicker.setOnClickListener { showIndexPicker("page") }
         juzPicker.setOnClickListener { showIndexPicker("juz") }
+        val drawer=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL; layoutDirection=View.LAYOUT_DIRECTION_RTL; setPadding(dp(18),dp(22),dp(18),dp(18))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(252,251,246),Color.rgb(240,245,239))).apply {
+                cornerRadii=floatArrayOf(dp(22).toFloat(),dp(22).toFloat(),0f,0f,0f,0f,dp(22).toFloat(),dp(22).toFloat())
+                setStroke(dp(1),Color.rgb(220,207,172))
+            }
+        }
+        val drawerHeader=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setPadding(dp(12),dp(18),dp(12),dp(18))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,54,66),Color.rgb(10,104,91))).apply { cornerRadius=dp(18).toFloat(); setStroke(dp(1),gold) }
+        }
+        drawerHeader.addView(label("۞",30f,Color.rgb(239,207,139),true),match())
+        drawerHeader.addView(label(tr("کتابخانه قرآن","QURAN LIBRARY","مكتبة القرآن"),15f,white,true),match())
+        drawerHeader.addView(label(tr("راه‌یابی و ابزارهای مطالعه","Navigation & reading tools","التنقل وأدوات القراءة"),10f,Color.rgb(222,238,229)),match())
+        drawer.addView(drawerHeader,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(16) })
+        fun drawerItem(icon:String,title:String,subtitle:String="",action:()->Unit) {
+            val item=LinearLayout(this).apply {
+                orientation=LinearLayout.VERTICAL; setPadding(dp(13),dp(11),dp(13),dp(11))
+                background=rounded(Color.WHITE,14,Color.rgb(226,220,202)); isClickable=true; isFocusable=true; setOnClickListener { action() }
+            }
+            item.addView(label(icon+"   "+title,13f,Color.rgb(17,58,65),true).apply { gravity=Gravity.RIGHT },match())
+            if(subtitle.isNotBlank()) item.addView(label(subtitle,9f,muted).apply { gravity=Gravity.RIGHT },LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(3) })
+            drawer.addView(item,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
+        }
+        val drawerScroll=ScrollView(this).apply { addView(drawer) }
+        val drawerPopup=PopupWindow(drawerScroll,dp(292),-1,true).apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)); isOutsideTouchable=true; elevation=dp(18).toFloat(); animationStyle=android.R.style.Animation_Dialog
+        }
+        drawerItem("⌂",tr("ادامه از آخرین صفحه","Continue reading","متابعة القراءة"),tr("صفحه ","Page ","صفحة ")+persianDigits(currentPage.toString())) { drawerPopup.dismiss(); loadMushafPage(currentPage) }
+        drawerItem("⌕",tr("جست‌وجو در متن قرآن","Search Quran text","البحث في القرآن"),tr("جست‌وجوی واژه عربی یا فارسی","Arabic or Persian word search","البحث بكلمة عربية أو فارسية")) { drawerPopup.dismiss(); searchWordsButton.performClick() }
+        drawerItem("☷",tr("فهرست سوره‌ها","Surah index","فهرس السور"),tr("انتخاب از میان ۱۱۴ سوره","Choose from 114 surahs","اختر من ١١٤ سورة")) { drawerPopup.dismiss(); showSurahPicker() }
+        drawerItem("▤",tr("فهرست صفحات","Page index","فهرس الصفحات"),tr("دسترسی سریع به ۶۰۴ صفحه","Jump to any of 604 pages","انتقال سريع إلى ٦٠٤ صفحات")) { drawerPopup.dismiss(); showIndexPicker("page") }
+        drawerItem("◈",tr("فهرست جزءها","Juz index","فهرس الأجزاء"),tr("انتخاب جزء از ۱ تا ۳۰","Choose juz 1–30","اختر الجزء من ١ إلى ٣٠")) { drawerPopup.dismiss(); showIndexPicker("juz") }
+        drawerItem("✧",tr("حفظ و مرور","Memorization","الحفظ والمراجعة"),tr("افزودن یا برداشتن صفحه از فهرست حفظ","Toggle this page in your memorization list","إضافة الصفحة إلى قائمة الحفظ أو إزالتها")) { drawerPopup.dismiss(); memorizeButton.performClick() }
+        drawerItem("↗",tr("رفتن به آیه","Go to ayah","الانتقال إلى آية"),tr("نشانی دقیق سوره و آیه","Enter a surah and ayah reference","أدخل رقم السورة والآية")) { drawerPopup.dismiss(); promptQuranNumber("ayah") }
+        menuButton.setOnClickListener { if(!drawerPopup.isShowing) drawerPopup.showAtLocation(root,Gravity.TOP or Gravity.END,dp(7),dp(8)) else drawerPopup.dismiss() }
         refreshMemorizeButton()
         loadMushafPage(currentPage)
         setContentView(root)

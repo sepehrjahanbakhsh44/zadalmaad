@@ -513,6 +513,7 @@ jobs:
 # v0.2.56: Premium Kihaan chat UI; secure OpenAI Worker backend scaffold; strict religious-topic routing.
 # v0.2.57: Connect Android chat to the deployed Cloudflare Worker endpoint; corrected artifact filename.
 # v0.2.66: Upgrade Quran reading with daily progress, saved resume page, memorization tracking, offline Arabic/Persian word search and adjustable text size.
+# v0.2.66 build refresh after Kotlin initialization correction.
 # v0.2.63: Fix system Back from announcements and redesign the announcements center with spacious cards and a polished header.
 # v0.2.62: Ship Kihaan reviewed-knowledge lookup integration through the existing chat endpoint; keep all unreviewed content unpublished.
 # v0.2.54: White arabesque header ornament; previous geometric motif and gold trim removed. Header helper methods restored in MainActivity.kt.

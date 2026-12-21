@@ -56,6 +56,10 @@ export async function handleKihaanReviewRequest(request, env, ctx) {
     return response({ error: "Reviewer access is not configured." }, 503);
   }
 
+  if (!ctx?.access || typeof ctx.access.getIdentity !== "function") {
+    return response({ error: "Cloudflare Access authentication is required." }, 401);
+  }
+
   let reviewer;
   try {
     reviewer = await getAuthorizedReviewer(ctx, env);

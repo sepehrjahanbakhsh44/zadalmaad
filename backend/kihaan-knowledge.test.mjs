@@ -168,3 +168,67 @@ test("publication gate rejects malformed records", () => {
   assert.equal(validateApprovedReviewItem(null).ok, false);
   assert.equal(validateApprovedReviewItem({}).ok, false);
 });
+
+import { handleKihaanReviewRequest } from "./kihaan-review-api.js";
+
+function reviewEnv(overrides = {}) {
+  return {
+    KIHAAN_DB: {},
+    KIHAAN_REVIEWER_EMAILS: "reviewer@example.org",
+    KIHAAN_REVIEW_ORIGINS: "https://review.example.org",
+    ...overrides
+  };
+}
+
+function accessContext(email = "reviewer@example.org") {
+  return { access: { async getIdentity() { return { email }; } } };
+}
+
+test("review API ignores non-review paths", async () => {
+  const result = await handleKihaanReviewRequest(
+    new Request("https://worker.example.org/chat", { method: "POST" }),
+    reviewEnv(),
+    accessContext()
+  );
+  assert.equal(result, null);
+});
+
+test("review API fails closed when Cloudflare Access did not authenticate", async () => {
+  const result = await handleKihaanReviewRequest(
+    new Request("https://worker.example.org/admin/reviews"),
+    reviewEnv(),
+    {}
+  );
+  assert.equal(result.status, 401);
+});
+
+test("review API rejects authenticated users outside the reviewer allowlist", async () => {
+  const result = await handleKihaanReviewRequest(
+    new Request("https://worker.example.org/admin/reviews"),
+    reviewEnv(),
+    accessContext("other@example.org")
+  );
+  assert.equal(result.status, 403);
+});
+
+test("review API rejects writes from unapproved browser origins", async () => {
+  const result = await handleKihaanReviewRequest(
+    new Request("https://worker.example.org/admin/reviews/4/decision", {
+      method: "POST",
+      headers: { origin: "https://attacker.example" },
+      body: JSON.stringify({ status: "approved" })
+    }),
+    reviewEnv(),
+    accessContext()
+  );
+  assert.equal(result.status, 403);
+});
+
+test("review API remains disabled until reviewer configuration is present", async () => {
+  const result = await handleKihaanReviewRequest(
+    new Request("https://worker.example.org/admin/reviews"),
+    reviewEnv({ KIHAAN_REVIEWER_EMAILS: "" }),
+    accessContext()
+  );
+  assert.equal(result.status, 503);
+});

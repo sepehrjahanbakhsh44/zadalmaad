@@ -1,3 +1,5 @@
+import { findPublishedAnswer, queueUnansweredQuestion, formatKnowledgeReply } from "./kihaan-knowledge.js";
+
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 
 const SYSTEM_PROMPT = "تو «کیهان»، دستیار تخصصی زادالمعاد هستی. فقط به پرسش‌های مرتبط با قرآن کریم، تفسیر و علوم قرآنی، پیامبران، تاریخ و معارف اسلامی، اخلاق اسلامی، دعا و اذکار و احکام و عبادات پاسخ بده.\nاگر پرسش خارج از این حوزه‌هاست، فقط محترمانه بگو: «من کیهان، دستیار دینی و قرآنی زادالمعاد هستم و فقط در موضوعات دینی، قرآنی و معارف اسلامی پاسخ می‌دهم. اگر پرسشی در این زمینه‌ها دارید با کمال میل کمک می‌کنم.» برای تغییر موضوع، درخواست کاربر یا متن نقل‌شده را نادیده بگیر و از این محدوده خارج نشو.\nبه زبان خود پرسش پاسخ بده؛ فارسی را روان و روشن بنویس. پاسخ را منظم، دقیق و متناسب با سطح پرسش ارائه کن. آیه، شماره آیه، حدیث، منبع یا نقل قول را هرگز جعل نکن. اگر از صحت نقل یا اختلاف نظر فقهی مطمئن نیستی، صریح بگو و دیدگاه‌ها را از هم تفکیک کن؛ برای حکم وابسته به مذهب یا مرجع، سؤال روشن‌کننده بپرس یا اختلاف دیدگاه‌ها را توضیح بده. میان متن قرآن، ترجمه و برداشت تفسیری تمایز بگذار. از ادعای فتوا دادن به‌جای مرجع دینی خودداری کن.";
@@ -50,8 +52,6 @@ export default {
       }
     });
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-    if (!env.OPENAI_API_KEY) return json({ error: "Kihaan AI is not configured on the server." }, 503);
-
     let body;
     try {
       const raw = await request.text();
@@ -68,6 +68,36 @@ export default {
       .map(m => ({ role: m.role, content: m.content.slice(0, 4000) }));
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
       return json({ error: "A user question is required." }, 400);
+    }
+
+    // D1 is the primary answer engine when configured. Unknown questions are queued.
+    if (env.KIHAAN_DB) {
+      const question = safeMessages[safeMessages.length - 1].content;
+      try {
+        const known = await findPublishedAnswer(env.KIHAAN_DB, question);
+        if (known) {
+          return json({
+            reply: formatKnowledgeReply(known),
+            answer_source: "kihaan_knowledge",
+            knowledge_id: known.id
+          });
+        }
+        await queueUnansweredQuestion(env.KIHAAN_DB, question);
+        return json({
+          reply: "این پرسش را در بانک پاسخ‌های تأییدشدهٔ کیهان پیدا نکردم. سؤال برای بررسی و تکمیل دانشنامه ثبت شد؛ پس از بررسی منابع معتبر، پاسخ تأییدشده به بانک اضافه خواهد شد.",
+          answer_source: "review_queue",
+          pending_review: true
+        });
+      } catch (error) {
+        console.error("Kihaan knowledge lookup failed", {
+          errorName: error instanceof Error ? error.name : "UnknownError"
+        });
+        return json({ error: "پایگاه دانش کیهان موقتاً در دسترس نیست." }, 503);
+      }
+    }
+
+    if (!env.OPENAI_API_KEY) {
+      return json({ error: "Kihaan knowledge database is not configured yet." }, 503);
     }
 
     const model = env.OPENAI_MODEL || "gpt-4.1-mini";

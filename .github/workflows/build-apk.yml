@@ -501,7 +501,7 @@ jobs:
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
 # v0.2.56: Premium Kihaan chat UI; secure OpenAI Worker backend scaffold; strict religious-topic routing.
-# v0.2.57: Connect Android chat to the deployed Cloudflare Worker endpoint.
+# v0.2.57: Connect Android chat to the deployed Cloudflare Worker endpoint; corrected artifact filename.
 # v0.2.54: White arabesque header ornament; previous geometric motif and gold trim removed. Header helper methods restored in MainActivity.kt.
 
 # Build v0.2.14 with the cartoon Quran memorization game.

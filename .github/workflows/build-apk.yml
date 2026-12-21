@@ -30,6 +30,7 @@ on:
       - feature/kihaan-knowledge-engine-v0.2.60
       - feature/announcements-back-ui-v0.2.63
       - feature/responsive-ui-calendar-badges-v0.2.64
+      - feature/quran-experience-v0.2.66
       - main
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game
@@ -460,8 +461,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100166
-                  versionName = "0.2.65"
+                  versionCode = 100167
+                  versionName = "0.2.66"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -470,8 +471,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100166' app/build.gradle.kts
-          grep -q 'versionName = "0.2.65"' app/build.gradle.kts
+          grep -q 'versionCode = 100167' app/build.gradle.kts
+          grep -q 'versionName = "0.2.66"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -498,12 +499,12 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.65.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.66.apk
           test -s release/ZadAlmaad-v0.2.65.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.65-Release-APK
+          name: ZadAlmaad-v0.2.66-Release-APK
           path: zad_al_maad_android/release/ZadAlmaad-v0.2.65.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
@@ -511,6 +512,7 @@ jobs:
 # Retain the original v0.1.52 signing cache when building the versioned PR.
 # v0.2.56: Premium Kihaan chat UI; secure OpenAI Worker backend scaffold; strict religious-topic routing.
 # v0.2.57: Connect Android chat to the deployed Cloudflare Worker endpoint; corrected artifact filename.
+# v0.2.66: Upgrade Quran reading with daily progress, saved resume page, memorization tracking, offline Arabic/Persian word search and adjustable text size.
 # v0.2.63: Fix system Back from announcements and redesign the announcements center with spacious cards and a polished header.
 # v0.2.62: Ship Kihaan reviewed-knowledge lookup integration through the existing chat endpoint; keep all unreviewed content unpublished.
 # v0.2.54: White arabesque header ornament; previous geometric motif and gold trim removed. Header helper methods restored in MainActivity.kt.

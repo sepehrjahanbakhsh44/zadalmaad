@@ -25,10 +25,7 @@ Worker until the binding exists and the migration has succeeded.
 
 The first implementation provides exact lookup, FTS5 token matching and a conservative phrase fallback, plus a durable
 unanswered-question queue. It deliberately does not invent answers and does not
-publish unreviewed web results. The online research adapter and reviewer workflow
-are a subsequent step; they require a selected search provider and an authenticated
-review process. The initial 1,000-answer corpus must be curated and source-checked,
-not fabricated from generic templates.
+publish unreviewed web results. The online research adapter and authenticated reviewer UI/API are not implemented yet. Migration 0003 defines isolated review staging and an append-only decision history, but is not applied to the provisioned D1 database. It must not be exposed until authenticated reviewer identity, authorization, CSRF/origin protection, and audit handling are implemented and tested. The initial 100-answer seed is a candidate review batch only. Each item has explicit pending review metadata; no item is approved or published. A qualified reviewer must verify the Quran references, translation/tafsir context, and wording before approval. The initial 1,000-answer corpus must be curated and source-checked, not fabricated from generic templates.
 
 ## Unit tests
 
@@ -42,3 +39,16 @@ node --experimental-default-type=module --test backend/kihaan-knowledge.test.mjs
 
 These tests use a small D1 statement mock; they do not replace a remote D1 migration
 or Worker integration smoke test.
+
+## Human review staging (migration 0003)
+
+Migration `0003_kihaan_human_review.sql` creates `kihaan_content_reviews` for
+isolated candidate answers and `kihaan_review_events` for decision history.
+Allowed states are `pending`, `needs_revision`, `approved`, and `rejected`.
+Approval requires a reviewer identity, review timestamp, and verified source
+references. The migration is committed but deliberately not applied to the remote
+D1 database; no public/admin review endpoint exists yet.
+
+Never copy a seed item into `kihaan_knowledge` merely because it exists in the
+JSON file. Only a separate, authenticated, audited approval/import operation may
+publish an item after checking its status and verified references.

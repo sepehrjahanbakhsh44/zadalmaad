@@ -3287,7 +3287,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val reference = label("", 12f, gold).apply { setPadding(0, dp(8), 0, dp(14)) }
-        val arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
+        lateinit var arabic: TextView
+        arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.CENTER
             textDirection = View.TEXT_DIRECTION_RTL
             setLineSpacing(dp(12).toFloat(), 1.15f)

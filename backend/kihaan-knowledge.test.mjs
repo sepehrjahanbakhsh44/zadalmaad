@@ -88,8 +88,18 @@ test("initial review corpus contains 100 sourced, unpublished candidates", async
   const corpus = JSON.parse(await readFile(path, "utf8"));
   assert.equal(corpus.items.length, 100);
   assert.equal(corpus.status, "awaiting_human_review");
+  assert.equal(corpus.review_workflow.policy, "human_approval_required");
+  const ids = corpus.items.map(item => item.id);
+  assert.equal(new Set(ids).size, 100, "candidate IDs must be unique");
   assert.ok(corpus.items.every(item =>
     item.question && item.proposed_answer && item.references?.length &&
-    item.references.every(source => source.title && source.url.startsWith("https://"))
-  ));
+    item.review?.status === "pending" &&
+    item.review.reviewer === null &&
+    item.review.reviewed_at === null &&
+    item.review.verified_references.length === 0 &&
+    item.references.every(source => {
+      const url = new URL(source.url);
+      return source.title && url.protocol === "https:" && url.hostname === "quran.com";
+    })
+  ), "every candidate must have a valid Quran.com source URL and remain pending");
 });

@@ -4844,6 +4844,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(15), 0, dp(8))
         }, match())
         val rows = mutableListOf<LinearLayout>()
+        lateinit var refreshLanguagePreview: () -> Unit
         codes.forEachIndexed { index, code ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -4862,7 +4863,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(dp(12), 0, 0, 0)
             }, LinearLayout.LayoutParams(0, dp(42), 1f))
             row.addView(label("", 18f, blue, true).apply { tag = "language_selected_mark"; gravity = Gravity.CENTER })
-            row.setOnClickListener { selectedCode = code; refreshLanguagePreview() }
+            row.setOnClickListener { selectedCode = code; refreshLanguagePreview.invoke() }
             rows.add(row)
             panel.addView(row, LinearLayout.LayoutParams(-1, dp(60)).apply { bottomMargin = dp(6) })
         }
@@ -4878,7 +4879,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         preview.addView(previewBody, match())
         panel.addView(preview, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
 
-        fun refreshLanguagePreview() {
+        refreshLanguagePreview = {
             rows.forEachIndexed { index, row ->
                 val active = codes[index] == selectedCode
                 row.background = rounded(if (active) Color.rgb(229, 241, 255) else Color.rgb(249, 251, 254),
@@ -5016,7 +5017,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(dp(12), dp(11), dp(12), dp(11))
                 background = rounded(Color.WHITE, 17, Color.rgb(225, 234, 244))
-                elevation = dp(1.5f).toFloat()
+                elevation = dp(2).toFloat()
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { onClick() }

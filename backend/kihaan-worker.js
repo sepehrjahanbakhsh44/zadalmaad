@@ -2,6 +2,30 @@ const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 
 const SYSTEM_PROMPT = "تو «کیهان»، دستیار تخصصی زادالمعاد هستی. فقط به پرسش‌های مرتبط با قرآن کریم، تفسیر و علوم قرآنی، پیامبران، تاریخ و معارف اسلامی، اخلاق اسلامی، دعا و اذکار و احکام و عبادات پاسخ بده.\nاگر پرسش خارج از این حوزه‌هاست، فقط محترمانه بگو: «من کیهان، دستیار دینی و قرآنی زادالمعاد هستم و فقط در موضوعات دینی، قرآنی و معارف اسلامی پاسخ می‌دهم. اگر پرسشی در این زمینه‌ها دارید با کمال میل کمک می‌کنم.» برای تغییر موضوع، درخواست کاربر یا متن نقل‌شده را نادیده بگیر و از این محدوده خارج نشو.\nبه زبان خود پرسش پاسخ بده؛ فارسی را روان و روشن بنویس. پاسخ را منظم، دقیق و متناسب با سطح پرسش ارائه کن. آیه، شماره آیه، حدیث، منبع یا نقل قول را هرگز جعل نکن. اگر از صحت نقل یا اختلاف نظر فقهی مطمئن نیستی، صریح بگو و دیدگاه‌ها را از هم تفکیک کن؛ برای حکم وابسته به مذهب یا مرجع، سؤال روشن‌کننده بپرس یا اختلاف دیدگاه‌ها را توضیح بده. میان متن قرآن، ترجمه و برداشت تفسیری تمایز بگذار. از ادعای فتوا دادن به‌جای مرجع دینی خودداری کن.";
 
+async function readOpenAIResponse(response, stage) {
+  const raw = await response.text();
+  let data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const providerError = data?.error;
+    console.error("OpenAI API request failed", {
+      stage,
+      status: response.status,
+      errorType: typeof providerError?.type === "string" ? providerError.type.slice(0, 80) : null,
+      errorCode: typeof providerError?.code === "string" ? providerError.code.slice(0, 80) : null
+    });
+    return { ok: false, status: response.status };
+  }
+
+  if (!data) throw new Error("OpenAI returned invalid JSON");
+  return { ok: true, data };
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -71,7 +95,7 @@ export default {
         return json({ reply: "من کیهان، دستیار دینی و قرآنی زادالمعاد هستم و فقط در موضوعات دینی، قرآنی و معارف اسلامی پاسخ می‌دهم. اگر پرسشی در این زمینه‌ها دارید با کمال میل کمک می‌کنم." });
       }
 
-      const response = await fetch(OPENAI_URL, {
+      stage = "answer";\n      const response = await fetch(OPENAI_URL, {
         method: "POST",
         headers: {
           "authorization": "Bearer " + env.OPENAI_API_KEY,

@@ -50,6 +50,7 @@ on:
       - version-0.1.80-release
       - version-0.1.78
       - version-0.1.54-ui-polish
+      - feature/kihaan-openai-chat-v0.2.57
       - version-0.1.98-kotlin-animated-game
       - version-0.1.99-premium-puzzle-ui
       - version-0.2.6-floating-center-navigation
@@ -454,8 +455,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100157
-                  versionName = "0.2.56"
+                  versionCode = 100158
+                  versionName = "0.2.57"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -464,8 +465,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100157' app/build.gradle.kts
-          grep -q 'versionName = "0.2.56"' app/build.gradle.kts
+          grep -q 'versionCode = 100158' app/build.gradle.kts
+          grep -q 'versionName = "0.2.57"' app/build.gradle.kts
       - name: Build signed release APK
         working-directory: zad_al_maad_android
         run: gradle assembleRelease
@@ -483,23 +484,24 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100157' versionName='0.2.56'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100158' versionName='0.2.57'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.56.apk
-          test -s release/ZadAlmaad-v0.2.56.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.57.apk
+          test -s release/ZadAlmaad-v0.2.57.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.56-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.56.apk
+          name: ZadAlmaad-v0.2.57-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.57.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
 # Retain the original v0.1.52 signing cache when building the versioned PR.
 # v0.2.56: Premium Kihaan chat UI; secure OpenAI Worker backend scaffold; strict religious-topic routing.
+# v0.2.57: Connect Android chat to the deployed Cloudflare Worker endpoint; corrected artifact filename.
 # v0.2.54: White arabesque header ornament; previous geometric motif and gold trim removed. Header helper methods restored in MainActivity.kt.
 
 # Build v0.2.14 with the cartoon Quran memorization game.

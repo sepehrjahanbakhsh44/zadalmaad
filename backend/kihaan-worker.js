@@ -71,6 +71,7 @@ export default {
     }
 
     const model = env.OPENAI_MODEL || "gpt-4.1-mini";
+    let stage = "scope";
     try {
       const scopeResponse = await fetch(OPENAI_URL, {
         method: "POST",
@@ -88,9 +89,9 @@ export default {
           ]
         })
       });
-      if (!scopeResponse.ok) return json({ error: "The AI service is temporarily unavailable." }, 502);
-      const scopeData = await scopeResponse.json();
-      const scope = scopeData.choices?.[0]?.message?.content?.trim();
+      const scopeResult = await readOpenAIResponse(scopeResponse, stage);
+      if (!scopeResult.ok) return json({ error: "The AI service is temporarily unavailable.", diagnostic: { stage, upstream_status: scopeResult.status } }, 502);
+      const scope = scopeResult.data.choices?.[0]?.message?.content?.trim();
       if (scope !== "IN_SCOPE") {
         return json({ reply: "من کیهان، دستیار دینی و قرآنی زادالمعاد هستم و فقط در موضوعات دینی، قرآنی و معارف اسلامی پاسخ می‌دهم. اگر پرسشی در این زمینه‌ها دارید با کمال میل کمک می‌کنم." });
       }
@@ -111,13 +112,14 @@ export default {
           ]
         })
       });
-      if (!response.ok) return json({ error: "The AI service is temporarily unavailable." }, 502);
-      const data = await response.json();
-      const reply = data.choices?.[0]?.message?.content?.trim();
+      const answerResult = await readOpenAIResponse(response, stage);
+      if (!answerResult.ok) return json({ error: "The AI service is temporarily unavailable.", diagnostic: { stage, upstream_status: answerResult.status } }, 502);
+      const reply = answerResult.data.choices?.[0]?.message?.content?.trim();
       if (!reply) return json({ error: "No answer was returned." }, 502);
       return json({ reply });
-    } catch {
-      return json({ error: "Could not reach the AI service." }, 502);
+    } catch (error) {
+      console.error("OpenAI request could not be completed", { stage, errorName: error instanceof Error ? error.name : "UnknownError" });
+      return json({ error: "Could not reach the AI service.", diagnostic: { stage, kind: "network_or_response_error" } }, 502);
     }
   }
 };

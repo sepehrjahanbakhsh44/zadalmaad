@@ -3218,6 +3218,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
         root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8); bottomMargin = dp(7) })
 
+        lateinit var arabic: TextView
+        var jumpToQuranPage: (Int) -> Unit = { }
         val progressCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(13),dp(10),dp(13),dp(10))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(8,67,75),Color.rgb(12,104,92))).apply { cornerRadius=dp(17).toFloat(); setStroke(dp(1),gold) }
@@ -3258,7 +3260,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     val needle=norm(query); val translations=offlineTranslationMap(); val found=ArrayList<org.json.JSONObject>(); val all=offlineAyahs()
                     for(i in 0 until all.length()) { val item=all.optJSONObject(i) ?: continue; val sn=item.optJSONObject("surah")?.optInt("number") ?: 0; val an=item.optInt("numberInSurah"); if(norm(item.optString("text")).contains(needle)||norm(translations.optString(sn.toString()+":"+an)).contains(needle)) found.add(item); if(found.size>=80) break }
                     if(found.isEmpty()) toast(tr("نتیجه‌ای پیدا نشد.","No results found.","لم يتم العثور على نتائج."))
-                    else { val rows=found.map { item -> val sn=(item.optJSONObject("surah")?.optInt("number") ?: 1).coerceIn(1,114); persianDigits(surahNames[sn-1]+" • "+tr("آیه","Ayah","آية")+" "+item.optInt("numberInSurah")+" • "+tr("صفحه","Page","صفحة")+" "+item.optInt("page")) }.toTypedArray(); AlertDialog.Builder(this).setTitle(tr("نتایج جست‌وجو","Search results","نتائج البحث")).setItems(rows) { _,which -> loadMushafPage(found[which].optInt("page",1)) }.setNegativeButton(tr("بستن","Close","إغلاق"),null).show() }
+                    else { val rows=found.map { item -> val sn=(item.optJSONObject("surah")?.optInt("number") ?: 1).coerceIn(1,114); persianDigits(surahNames[sn-1]+" • "+tr("آیه","Ayah","آية")+" "+item.optInt("numberInSurah")+" • "+tr("صفحه","Page","صفحة")+" "+item.optInt("page")) }.toTypedArray(); AlertDialog.Builder(this).setTitle(tr("نتایج جست‌وجو","Search results","نتائج البحث")).setItems(rows) { _,which -> jumpToQuranPage(found[which].optInt("page",1)) }.setNegativeButton(tr("بستن","Close","إغلاق"),null).show() }
                 }
                 dialog.dismiss()
             }
@@ -3287,7 +3289,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val reference = label("", 12f, gold).apply { setPadding(0, dp(8), 0, dp(14)) }
-        lateinit var arabic: TextView
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.CENTER
             textDirection = View.TEXT_DIRECTION_RTL
@@ -3446,6 +3447,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 translation.text = ""
             }
         }
+        jumpToQuranPage = { page -> loadMushafPage(page) }
         fun loadSurah(number: Int, startAtEnd: Boolean = false, startAtAyah: Int = -1) {
             surah = number.coerceIn(1, 114)
             val all = offlineAyahs()

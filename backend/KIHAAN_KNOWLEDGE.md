@@ -66,3 +66,46 @@ records return validation errors and no publishable record.
 This helper performs no network access and writes nothing to D1. It is a
 publication safety gate for a future authenticated import command, not an
 approval interface and not evidence that any seed item has been reviewed.
+
+## Authenticated review API (not enabled in production)
+
+The Worker now routes `/admin/reviews` requests to
+`backend/kihaan-review-api.js`. The API uses the Workers runtime
+`ctx.access.getIdentity()` identity (not a caller-supplied header), then
+checks the normalized email against the explicit
+`KIHAAN_REVIEWER_EMAILS` allowlist. Writes also require an exact match in
+`KIHAAN_REVIEW_ORIGINS`; the review API does not enable wildcard CORS.
+
+Before enabling this API in any environment:
+
+1. Apply migration 0003 to that environment's D1 database.
+2. Bind that database as `KIHAAN_DB`.
+3. Create a Cloudflare Access application scoped only to the review hostname
+   and `/admin/*` path. Do not protect the public `/chat` endpoint as part
+   of this review-only application.
+4. Configure an Access allow policy for the intended reviewer identities.
+5. Set `KIHAAN_REVIEWER_EMAILS` to the exact comma-separated reviewer email
+   allowlist and `KIHAAN_REVIEW_ORIGINS` to the exact allowed review-console
+   origin(s). Do not use wildcard origins.
+6. Test authenticated, unauthenticated, non-allowlisted, invalid-origin,
+   duplicate-question, and concurrent-decision behavior in an isolated
+   environment before any production rollout.
+
+Endpoints:
+- `GET /admin/reviews?status=pending&limit=30` — list review items.
+- `GET /admin/reviews/:id` — read one item.
+- `POST /admin/reviews/:id/decision` — decide with
+  `{ "status": "approved", "verified_sources": [{ "title": "...", "url": "https://..." }] }`,
+  or `{ "status": "needs_revision", "note": "..." }`, or
+  `{ "status": "rejected", "note": "..." }`.
+
+Approval requires verified HTTPS references, records the Access-authenticated
+reviewer and timestamp, appends an audit event, and inserts the published
+knowledge row. Finalized items cannot be decided again. Non-approved decisions
+never create a published knowledge row. The API intentionally has no public
+seed-import endpoint and does not expose pending records without Access.
+
+This is code scaffolding only. No Access application/policy, D1 migration,
+Worker binding, environment variable, or deployment has been configured by
+this change; the endpoints therefore remain fail-closed until those steps are
+completed.

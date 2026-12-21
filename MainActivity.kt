@@ -3300,22 +3300,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(3).toFloat()
         }
-        root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(66)).apply { bottomMargin = dp(10) })
+        root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(66)).apply { bottomMargin = dp(4) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16),dp(22),dp(16),dp(22))
+            setPadding(dp(16),dp(8),dp(16),dp(22))
             background=ColorDrawable(Color.WHITE); elevation=0f
         }
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val reference = label("", 12f, gold).apply { setPadding(0, dp(8), 0, dp(14)) }
+        val reference = label("", 12f, gold).apply { setPadding(0, dp(2), 0, dp(6)) }
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.CENTER
             textDirection = View.TEXT_DIRECTION_RTL
             setLineSpacing(dp(12).toFloat(), 1.15f)
-            setPadding(dp(12), dp(20), dp(12), dp(20))
+            setPadding(dp(12), dp(10), dp(12), dp(20))
             typeface = quranArabicTypeface
             textSize = quranFontSize
         }
@@ -3329,7 +3329,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val verseCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16),dp(18),dp(16),dp(18))
+            setPadding(dp(16),dp(8),dp(16),dp(18))
             background=ColorDrawable(Color.WHITE); elevation=0f
         }
         verseCard.addView(reference, match())

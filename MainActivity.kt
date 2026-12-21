@@ -3473,7 +3473,7 @@ internal object CalendarDateNotification {
             color = android.graphics.Color.WHITE
             style = android.graphics.Paint.Style.FILL
         }
-        iconCanvas.drawCircle(48f, 48f, 40f, circlePaint)
+        iconCanvas.drawCircle(48f, 48f, 44f, circlePaint)
         val appTypeface = try {
             android.graphics.Typeface.createFromAsset(context.assets, "fonts/Vazirmatn-Bold.ttf")
         } catch (_: Exception) {

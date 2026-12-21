@@ -5,6 +5,10 @@ on:
     paths:
       - "backend/kihaan-knowledge.js"
       - "backend/kihaan-knowledge.test.mjs"
+      - "backend/kihaan-review-api.js"
+      - "backend/kihaan-review-import.js"
+      - "backend/kihaan-worker.js"
+      - "backend/migrations/0003_kihaan_human_review.sql"
       - "backend/seeds/**"
       - ".github/workflows/kihaan-knowledge-tests.yml"
   push:

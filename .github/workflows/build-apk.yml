@@ -27,6 +27,7 @@ on:
   push:
     branches:
       - feature/github-announcements-no-firebase
+      - feature/kihaan-knowledge-engine-v0.2.60
       - main
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game

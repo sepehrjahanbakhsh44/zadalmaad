@@ -232,3 +232,45 @@ test("review API remains disabled until reviewer configuration is present", asyn
   );
   assert.equal(result.status, 503);
 });
+
+import stagingReviewWorker from "./kihaan-review-staging-worker.js";
+
+test("staging review console rejects requests without Cloudflare Access", async () => {
+  const response = await stagingReviewWorker.fetch(
+    new Request("https://staging.example.org/"),
+    { KIHAAN_DB: {}, KIHAAN_REVIEWER_EMAILS: "reviewer@example.org" },
+    {}
+  );
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get("content-type"), "application/json; charset=utf-8");
+});
+
+test("staging review console serves HTML only to an allowlisted Access identity", async () => {
+  const response = await stagingReviewWorker.fetch(
+    new Request("https://staging.example.org/"),
+    { KIHAAN_DB: {}, KIHAAN_REVIEWER_EMAILS: "reviewer@example.org" },
+    accessContext("reviewer@example.org")
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /text\/html/);
+  assert.match(await response.text(), /تأیید و انتشار در بانک آزمایشی/);
+  assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+});
+
+test("staging review console rejects non-allowlisted Access identities", async () => {
+  const response = await stagingReviewWorker.fetch(
+    new Request("https://staging.example.org/"),
+    { KIHAAN_DB: {}, KIHAAN_REVIEWER_EMAILS: "reviewer@example.org" },
+    accessContext("outsider@example.org")
+  );
+  assert.equal(response.status, 403);
+});
+
+test("staging review Worker does not expose unrelated public routes", async () => {
+  const response = await stagingReviewWorker.fetch(
+    new Request("https://staging.example.org/chat", { method: "POST" }),
+    { KIHAAN_DB: {}, KIHAAN_REVIEWER_EMAILS: "reviewer@example.org" },
+    accessContext("reviewer@example.org")
+  );
+  assert.equal(response.status, 404);
+});

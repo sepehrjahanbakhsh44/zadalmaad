@@ -3799,14 +3799,92 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         newChat.setOnClickListener {
             if (history.isNotEmpty()) {
-                AlertDialog.Builder(this)
-                    .setMessage(tr("گفت‌وگوی فعلی پاک شود؟", "Clear this conversation?", "هل تريد مسح المحادثة الحالية؟"))
-                    .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
-                    .setPositiveButton(tr("گفت‌وگوی تازه", "New chat", "محادثة جديدة")) { _, _ ->
+                val dialogPanel = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    setPadding(dp(22), dp(22), dp(22), dp(18))
+                    background = rounded(Color.WHITE, 24, Color.rgb(226, 233, 243))
+                }
+
+                val iconWrap = TextView(this).apply {
+                    text = "⌫"
+                    textSize = 27f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.rgb(190, 72, 79))
+                    background = rounded(Color.rgb(255, 239, 239), 22)
+                }
+                dialogPanel.addView(iconWrap, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
+                    gravity = Gravity.CENTER
+                    bottomMargin = dp(13)
+                })
+
+                val dialogTitle = label(
+                    tr("گفت‌وگوی فعلی پاک شود؟", "Clear this conversation?", "هل تريد مسح المحادثة الحالية؟"),
+                    18f, Color.rgb(25, 43, 70), true
+                ).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                }
+                dialogPanel.addView(dialogTitle, LinearLayout.LayoutParams(-1, -2))
+
+                val dialogDescription = label(
+                    tr(
+                        "پیام‌های این گفت‌وگو حذف می‌شوند و می‌توانید گفت‌وگویی تازه را آغاز کنید.",
+                        "Messages in this conversation will be cleared so you can start a new one.",
+                        "ستُحذف رسائل هذه المحادثة لتتمكن من بدء محادثة جديدة."
+                    ),
+                    12.5f, Color.rgb(111, 125, 145)
+                ).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                    setPadding(dp(4), dp(9), dp(4), dp(18))
+                }
+                dialogPanel.addView(dialogDescription, LinearLayout.LayoutParams(-1, -2))
+
+                val dialog = AlertDialog.Builder(this).setView(dialogPanel).create()
+                val actions = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                }
+                val cancelButton = label(
+                    tr("ادامهٔ گفت‌وگو", "Keep chatting", "متابعة المحادثة"),
+                    13f, Color.rgb(54, 91, 133), true
+                ).apply {
+                    gravity = Gravity.CENTER
+                    background = rounded(Color.rgb(239, 244, 250), 14)
+                    setPadding(dp(13), dp(13), dp(13), dp(13))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { dialog.dismiss() }
+                }
+                val clearButton = label(
+                    tr("گفت‌وگوی تازه", "New chat", "محادثة جديدة"),
+                    13f, Color.WHITE, true
+                ).apply {
+                    gravity = Gravity.CENTER
+                    background = rounded(Color.rgb(190, 72, 79), 14)
+                    setPadding(dp(17), dp(13), dp(17), dp(13))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
                         history.clear()
                         persistHistory()
                         rebuildTranscript()
-                    }.show()
+                        dialog.dismiss()
+                    }
+                }
+                actions.addView(cancelButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginEnd = dp(8)
+                })
+                actions.addView(clearButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    marginStart = dp(8)
+                })
+                dialogPanel.addView(actions, LinearLayout.LayoutParams(-1, -2))
+                dialog.show()
+                dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+                dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
             }
         }
 

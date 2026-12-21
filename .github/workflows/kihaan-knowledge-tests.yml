@@ -5,6 +5,7 @@ on:
     paths:
       - "backend/kihaan-knowledge.js"
       - "backend/kihaan-knowledge.test.mjs"
+      - "backend/seeds/**"
       - ".github/workflows/kihaan-knowledge-tests.yml"
   push:
     branches:

@@ -3952,7 +3952,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 } catch (e: Exception) {
                     answer = if (e.message == "KIHAAN_BACKEND_NOT_CONFIGURED")
                         tr("اتصال امن هوش مصنوعی هنوز راه‌اندازی نشده است. پس از استقرار سرور کیهان، این بخش فعال می‌شود.", "Secure AI connection is not configured yet. It will be available after the Kihaan server is deployed.", "لم يتم إعداد اتصال الذكاء الاصطناعي الآمن بعد.")
-                    else tr("ارتباط با کیهان برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.", "Could not connect to Kihaan. Check your internet connection and try again.", "تعذر الاتصال بكيهان. تحقق من الإنترنت وحاول مجدداً.")
+                    else {
+                        val detail = e.javaClass.simpleName + (e.message?.takeIf { it.isNotBlank() }?.let { ": " + it.take(120) } ?: "")
+                        tr("خطای ارتباط با کیهان: " + detail, "Kihaan connection error: " + detail, "خطأ الاتصال بكيهان: " + detail)
+                    }
                 }
                 answer = sanitizePersianAssistantAnswer(answer)
                 runOnUiThread {

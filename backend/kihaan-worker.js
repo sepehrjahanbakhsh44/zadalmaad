@@ -96,7 +96,8 @@ export default {
         return json({ reply: "من کیهان، دستیار دینی و قرآنی زادالمعاد هستم و فقط در موضوعات دینی، قرآنی و معارف اسلامی پاسخ می‌دهم. اگر پرسشی در این زمینه‌ها دارید با کمال میل کمک می‌کنم." });
       }
 
-      stage = "answer";\n      const response = await fetch(OPENAI_URL, {
+      stage = "answer";
+      const response = await fetch(OPENAI_URL, {
         method: "POST",
         headers: {
           "authorization": "Bearer " + env.OPENAI_API_KEY,

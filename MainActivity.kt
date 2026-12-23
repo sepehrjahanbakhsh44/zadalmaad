@@ -110,9 +110,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        val introCompleted = getSharedPreferences("app_settings", MODE_PRIVATE)
-            .getBoolean("calendar_permission_prompt_completed", false)
-        if (hasCalendarNotificationPermission() && (Build.VERSION.SDK_INT >= 33 || introCompleted))
+        val calendarEnabled = getSharedPreferences("app_settings", MODE_PRIVATE)
+            .getBoolean("calendar_notifications_enabled", false)
+        if (hasCalendarNotificationPermission() && calendarEnabled)
             CalendarDateNotification.schedule(this)
         else CalendarDateNotification.cancel(this)
         refreshAnnouncementBadge()
@@ -223,7 +223,8 @@ class MainActivity : Activity() {
 
     private fun continueCalendarActivation() {
         getSharedPreferences("app_settings", MODE_PRIVATE).edit()
-            .putBoolean("calendar_permission_prompt_completed", true).apply()
+            .putBoolean("calendar_permission_prompt_completed", true)
+            .putBoolean("calendar_notifications_enabled", true).apply()
         if (requestExactAlarmAccessIfNeeded()) return
         CalendarDateNotification.schedule(this)
         showHome()
@@ -482,7 +483,8 @@ class MainActivity : Activity() {
             contentDescription = tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now; do this later", "ليس الآن؛ أفعل ذلك لاحقاً")
             setOnClickListener {
                 getSharedPreferences("app_settings", MODE_PRIVATE).edit()
-                    .putBoolean("calendar_permission_prompt_completed", true).apply()
+                    .putBoolean("calendar_permission_prompt_completed", true)
+                    .putBoolean("calendar_notifications_enabled", false).apply()
                 CalendarDateNotification.cancel(this@MainActivity)
                 showHome()
             }
@@ -518,7 +520,8 @@ class MainActivity : Activity() {
                 continueCalendarActivation()
             } else {
                 // A denial is not a blocker: record the onboarding choice and continue to home.
-                prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
+                prefs.edit().putBoolean("calendar_permission_prompt_completed", true)
+                    .putBoolean("calendar_notifications_enabled", false).apply()
                 CalendarDateNotification.cancel(this)
                 Toast.makeText(this, tr("مجوز اعلان فعال نشد؛ هر زمان خواستید می‌توانید بعداً آن را فعال کنید.", "Notifications were not enabled. You can turn them on later in settings.", "لم يتم تفعيل الإشعارات؛ يمكنك تفعيلها لاحقاً من الإعدادات."), Toast.LENGTH_LONG).show()
                 showHome()

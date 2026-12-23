@@ -50,6 +50,7 @@ class MainActivity : Activity() {
     private var homeHeaderBasePaddingTop: Int = 0
     private var showingQuickAccessPage: Boolean = false
     private var releaseNotesPromptedThisSession: Boolean = false
+    @Volatile private var announcementRefreshInFlight: Boolean = false
     private var currentSubPage: String = ""
     private var lastNavigationSelection: String = "home"
     private var worshipSelectedChapterIndex: Int? = null
@@ -114,7 +115,94 @@ class MainActivity : Activity() {
         if (hasCalendarNotificationPermission() && (Build.VERSION.SDK_INT >= 33 || introCompleted))
             CalendarDateNotification.schedule(this)
         else CalendarDateNotification.cancel(this)
+        refreshAnnouncementBadge()
+        refreshAnnouncementsSilently()
     }
+
+    private fun unreadAnnouncementCount(raw: String?): Int {
+        if (raw.isNullOrBlank()) return 0
+        return try {
+            val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
+            val arr = JSONObject(raw).optJSONArray("announcements") ?: org.json.JSONArray()
+            val read = prefs.getStringSet("read_ids", emptySet()) ?: emptySet()
+            (0 until arr.length()).count { i ->
+                val item = arr.optJSONObject(i) ?: return@count false
+                item.optBoolean("published", true) && item.optString("id") !in read
+            }
+        } catch (_: Exception) { 0 }
+    }
+
+    private fun refreshAnnouncementBadge() {
+        val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
+        val count = unreadAnnouncementCount(prefs.getString("feed", null))
+        val button = window.decorView.findViewWithTag<View>("announcement_bell") as? FrameLayout ?: return
+        button.findViewWithTag<TextView>("unread_badge")?.let { button.removeView(it) }
+        if (count > 0) {
+            val badge = TextView(this).apply {
+                tag = "unread_badge"; text = if (count > 99) "99+" else count.toString()
+                textSize = 9f; typeface = sgKaraSemiBoldTypeface; gravity = Gravity.CENTER
+                setTextColor(Color.WHITE); background = rounded(Color.rgb(220, 55, 65), 10)
+                minWidth = dp(17); setPadding(dp(4), 0, dp(4), 0)
+            }
+            button.addView(badge, FrameLayout.LayoutParams(-2, dp(17), Gravity.TOP or Gravity.END))
+        }
+    }
+
+    private fun refreshAnnouncementsSilently() {
+        if (announcementRefreshInFlight || isFinishing || isDestroyed) return
+        announcementRefreshInFlight = true
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                val url = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json?t=" + System.currentTimeMillis())
+                connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000; readTimeout = 12000; requestMethod = "GET"; useCaches = false
+                    setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
+                    setRequestProperty("Pragma", "no-cache"); setRequestProperty("Accept", "application/json")
+                    setRequestProperty("Connection", "close")
+                }
+                val code = connection.responseCode
+                if (code !in 200..299) throw java.io.IOException("HTTP $code")
+                val fresh = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                JSONObject(fresh).optJSONArray("announcements") ?: throw org.json.JSONException("Missing announcements array")
+                getSharedPreferences("announcement_cache", MODE_PRIVATE).edit()
+                    .putString("feed", fresh).putLong("feed_fetched_at", System.currentTimeMillis()).apply()
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        refreshAnnouncementBadge()
+                        if (currentSubPage == "announcements") {
+                            val feedRoot = window.decorView.findViewWithTag<View>("announcement_feed_root")
+                            feedRoot?.post { if (currentSubPage == "announcements" && !isFinishing) showAnnouncementsFeed() }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // Keep the last known feed and its unread badge available offline.
+            } finally {
+                connection?.disconnect()
+                announcementRefreshInFlight = false
+            }
+        }.start()
+    }
+
+    private fun standardBackButton(action: () -> Unit): TextView =
+        label("‹", 27f, blue, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(if (isDarkTheme) Color.rgb(37,53,74) else Color.WHITE, 15,
+                if (isDarkTheme) Color.rgb(70,91,118) else Color.rgb(220,231,243))
+            isClickable = true; isFocusable = true
+            contentDescription = tr("بازگشت", "Back", "رجوع")
+            setOnClickListener { action() }
+        }
+
+    private fun centeredPageHeader(title: String, onBack: () -> Unit): FrameLayout =
+        FrameLayout(this).apply {
+            addView(standardBackButton(onBack), FrameLayout.LayoutParams(dp(46), dp(46), Gravity.START or Gravity.CENTER_VERTICAL))
+            addView(label(title, 19f, if (isDarkTheme) white else navy, true).apply {
+                gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
+            }, FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
+            applySgKaraText(this)
+        }
 
     // Android requires the user to grant exact-alarm access in system settings.
     // Open that system page directly from the calendar notification enable action;
@@ -715,38 +803,27 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            tag = "announcement_feed_root"
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(12))
         }
-        header.addView(label("‹", 28f, blue, true).apply {
-            gravity = Gravity.CENTER
-            background = rounded(if (isDarkTheme) Color.rgb(37,53,74) else Color.WHITE, 15,
-                if (isDarkTheme) Color.rgb(70,91,118) else Color.rgb(220,231,243))
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("بازگشت", "Back", "رجوع")
-            setOnClickListener {
-                currentSubPage = ""
-                showHome()
-            }
+        header.addView(standardBackButton {
+            currentSubPage = ""; showHome()
         }, LinearLayout.LayoutParams(dp(46), dp(46)))
-        val heading = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), 0, 0, 0)
-        }
+        val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         heading.addView(label(
             tr("مرکز اطلاعیه‌ها", "Announcement Center", "مركز الإعلانات"),
             19f, if (isDarkTheme) white else navy, true
-        ), match())
+        ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
         heading.addView(label(
             tr("آخرین خبرها و پیام‌های زادالمعاد", "News and updates from ZadAlmaad", "آخر الأخبار والتحديثات"),
             10f, muted
-        ).apply { setPadding(0, dp(3), 0, 0) }, match())
-        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(3), 0, 0) }, match())
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8); marginEnd = dp(8) })
+        header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
         root.addView(header, match())
 
         val hero = LinearLayout(this).apply {
@@ -826,11 +903,13 @@ class MainActivity : Activity() {
                     val card = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         setPadding(dp(20), dp(18), dp(20), dp(18))
-                        background = rounded(
-                            if (isDarkTheme) Color.rgb(31,43,60) else Color.WHITE, 21,
-                            if (isDarkTheme) Color.rgb(68,88,113) else Color.rgb(218,231,244)
-                        )
-                        elevation = dp(2).toFloat()
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                            if (isDarkTheme) intArrayOf(Color.rgb(35,49,68), Color.rgb(27,39,55))
+                            else intArrayOf(Color.WHITE, Color.rgb(248,251,255))).apply {
+                            cornerRadius = dp(20).toFloat()
+                            setStroke(dp(1), if (isDarkTheme) Color.rgb(68,91,117) else Color.rgb(219,231,244))
+                        }
+                        elevation = dp(3).toFloat()
                         isClickable = id.isNotBlank() && !wasRead
                         isFocusable = isClickable
                     }
@@ -861,12 +940,22 @@ class MainActivity : Activity() {
                         meta.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
                     }
                     card.addView(meta, match())
+                    val separator = View(this).apply {
+                        background = GradientDrawable().apply {
+                            setColor(if (isDarkTheme) Color.rgb(59,76,97) else Color.rgb(233,239,247))
+                            cornerRadius = dp(2).toFloat()
+                        }
+                    }
+                    card.addView(separator, LinearLayout.LayoutParams(dp(38), dp(2)).apply {
+                        topMargin = dp(11); bottomMargin = dp(1)
+                    })
                     val title = item.optString("title").ifBlank {
                         tr("اطلاعیه", "Announcement", "إعلان")
                     }
                     card.addView(label(title, 16f, if (wasRead) muted else blue, true).apply {
                         setPadding(0, dp(13), 0, 0)
                         setLineSpacing(dp(2).toFloat(), 1.04f)
+                        typeface = loadSahel()
                     }, match())
                     card.addView(label(
                         item.optString("body"), 13f,
@@ -1268,6 +1357,8 @@ class MainActivity : Activity() {
         footer.alpha = 0f
         footer.translationY = dp(8).toFloat()
         setContentView(root)
+        refreshAnnouncementBadge()
+        refreshAnnouncementsSilently()
         for (index in 0 until body.childCount) {
             body.getChildAt(index).animate()
                 .alpha(1f)
@@ -2272,9 +2363,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(18), dp(18), dp(22))
         }
-        content.addView(label(tr("بازی‌های زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد"), 20f, primaryInk, true).apply {
-            gravity = Gravity.RIGHT
-        }, LinearLayout.LayoutParams(-1, -2))
+        val gameHeader = centeredPageHeader(tr("بازی‌های زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد")) {
+            currentSubPage = ""; showingQuickAccessPage = false; showHome()
+        }
+        root.addView(gameHeader, LinearLayout.LayoutParams(-1, dp(54)).apply {
+            leftMargin = dp(18); rightMargin = dp(18); topMargin = dp(8)
+        })
+        applySgKaraText(gameHeader)
         content.addView(label(
             tr("فضایی تازه برای یادگیری و سرگرمی؛ در حال آماده‌سازی", "A new space for learning and discovery is being prepared", "مساحة جديدة للتعلّم والمتعة قيد التجهيز"),
             10.5f, secondaryInk
@@ -2416,6 +2511,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             marginStart=dp(16); marginEnd=dp(16)
         })
         setContentView(root)
+        refreshAnnouncementBadge()
 
         val countdown=object:Runnable {
             override fun run() {
@@ -5210,10 +5306,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val top = FrameLayout(this)
-        top.addView(label(tr("تنظیمات", "Settings", "الإعدادات"), 21f, navy, true),
-            FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
-        applySgKaraText(top)
+        val top = centeredPageHeader(tr("تنظیمات", "Settings", "الإعدادات")) {
+            showingQuickAccessPage = false
+            currentSubPage = ""
+            showHome()
+        }
         root.addView(top, match())
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(1), dp(8), dp(1), dp(20)) }

@@ -3237,7 +3237,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val cache = getSharedPreferences("quran_surah_cache", MODE_PRIVATE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(12))
+            setPadding(dp(12), dp(4), dp(12), dp(12))
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -3259,10 +3259,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(menuButton,FrameLayout.LayoutParams(dp(46),dp(44),Gravity.RIGHT or Gravity.CENTER_VERTICAL))
         root.addView(top,LinearLayout.LayoutParams(-1,dp(50)).apply { bottomMargin=dp(5) })
-        root.addView(label(tr("تلاوت • تدبّر • حفظ","RECITE • REFLECT • MEMORIZE","تلاوة • تدبر • حفظ"),9f,Color.rgb(139,111,62),true).apply {
-            gravity=Gravity.CENTER; letterSpacing=0.12f; setPadding(0,0,0,dp(7))
-        },LinearLayout.LayoutParams(-1,dp(22)))
-        fun selector(caption: String) = label(caption, 12f, navy, true).apply {
+                fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(10), dp(5), dp(10))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -3278,10 +3275,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
         val dailyPages = quranPrefs.getStringSet("daily_" + todayKey, emptySet())?.toMutableSet() ?: mutableSetOf()
         val memorizedPages = quranPrefs.getStringSet("memorized_pages", emptySet())?.toMutableSet() ?: mutableSetOf()
-        if (!quranPrefs.getBoolean("reader_font_reset_v0268", false)) {
-            quranPrefs.edit().putFloat("arabic_font_size", 25f).putBoolean("reader_font_reset_v0268", true).apply()
+        if (!quranPrefs.getBoolean("reader_font_reset_v0271", false)) {
+            quranPrefs.edit().putFloat("arabic_font_size", 19.5f).putBoolean("reader_font_reset_v0271", true).apply()
         }
-        var quranFontSize = quranPrefs.getFloat("arabic_font_size", 25f).coerceIn(18f, 34f)
+        var quranFontSize = quranPrefs.getFloat("arabic_font_size", 19.5f).coerceIn(17f, 26f)
         var currentPage = quranPrefs.getInt("last_page", 1).coerceIn(1, 604)
         val surahPicker = selector("☷  " + tr("سوره ۱", "Surah 1", "سورة ١") + "   ↕")
         val pagePicker = selector("▤  " + tr("صفحه ۱", "Page 1", "صفحة ١") + "   ↕")
@@ -3294,7 +3291,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         selectors.addView(surahPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = dp(4) })
         selectors.addView(pagePicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
-        root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8); bottomMargin = dp(7) })
+        root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(3); bottomMargin = dp(5) })
 
         lateinit var arabic: TextView
         var jumpToQuranPage: (Int) -> Unit = { }
@@ -3377,8 +3374,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.CENTER
             textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(12).toFloat(), 1.15f)
-            setPadding(dp(12), dp(10), dp(12), dp(20))
+            setLineSpacing(dp(7).toFloat(), 1.08f)
+            setPadding(dp(4), dp(6), dp(4), dp(12))
             typeface = quranArabicTypeface
             textSize = quranFontSize
         }
@@ -3392,7 +3389,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val verseCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16),dp(8),dp(16),dp(18))
+            setPadding(dp(4),dp(6),dp(4),dp(12))
             background=ColorDrawable(Color.WHITE); elevation=0f
         }
         verseCard.addView(reference, match())
@@ -3769,13 +3766,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(4),dp(4),dp(4),dp(4))
             background=rounded(Color.WHITE,12,Color.rgb(210,226,247))
         }
-        val drawerHeader=label(tr("تنظیمات","Settings","الإعدادات"),13f,Color.WHITE,true).apply {
+        val drawerHeader=label(tr("ابزارهای قرآنی","Quran tools","أدوات القرآن"),13f,Color.WHITE,true).apply {
             gravity=Gravity.CENTER
-            setPadding(dp(8),dp(5),dp(8),dp(5))
-            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(8).toFloat() }
+            setPadding(dp(8),dp(7),dp(8),dp(7))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(9).toFloat() }
         }
-        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(104),dp(34)))
-        val drawerPopup=PopupWindow(drawer,dp(114),-2,true).apply {
+        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(150),dp(40)))
+        val settingsItem=label("⚙  "+tr("تنظیمات","Settings","الإعدادات"),12f,navy,true).apply {
+            gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            setPadding(dp(12),dp(11),dp(12),dp(11))
+            isClickable=true; isFocusable=true
+            setOnClickListener { drawerPopup.dismiss(); showSettingsPage() }
+        }
+        drawer.addView(settingsItem,LinearLayout.LayoutParams(dp(150),dp(46)))
+        val drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             isOutsideTouchable=true
             elevation=dp(12).toFloat()

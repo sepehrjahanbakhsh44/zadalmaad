@@ -998,7 +998,6 @@ class MainActivity : Activity() {
         ), match())
 
         applySgKaraText(root)
-        ensureBottomNavigation(root, "home")
         setContentView(root)
         Thread {
             var connection: HttpURLConnection? = null
@@ -1618,6 +1617,8 @@ class MainActivity : Activity() {
             tr("پاسخ‌گو، همراه و همیشه در دسترس", "Ask, explore and find guidance", "اسأل واستكشف واعثر على الإرشاد"),
             9f, Color.rgb(210, 230, 243)
         ).apply { gravity = Gravity.RIGHT }, match())
+        applySgKaraText(assistantText.getChildAt(1))
+        applySgKaraText(assistantText.getChildAt(2))
         assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
         val assistantAction = TextView(this).apply {
             text = "‹"
@@ -2820,7 +2821,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
         renderCategories(); renderStories()
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -2882,7 +2882,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             card.addView(label("←", 22f, gold, true), LinearLayout.LayoutParams(dp(28), dp(36)))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -2953,7 +2952,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }, match())
             content.addView(lineCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3198,7 +3196,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3348,7 +3345,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setLineSpacing(dp(3).toFloat(), 1.05f)
             background = rounded(Color.rgb(239,247,252), 14, Color.rgb(211,228,240))
         }, match())
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3379,14 +3375,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
             setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.rgb(10,48,66), true), FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER).apply { leftMargin=dp(82); rightMargin=dp(82) })
         val menuButton = label("☰",23f,Color.rgb(9,83,82),true).apply {
             gravity=Gravity.CENTER; background=rounded(Color.rgb(17,103,207),14,Color.rgb(17,103,207)); elevation=dp(2).toFloat(); setTextColor(Color.WHITE)
             isClickable=true; isFocusable=true
             contentDescription=tr("فهرست و ابزارهای قرآن","Quran navigation and tools","فهرس وأدوات القرآن")
         }
-        top.addView(menuButton,FrameLayout.LayoutParams(dp(46),dp(44),Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+        top.addView(menuButton,FrameLayout.LayoutParams(dp(54),dp(46),Gravity.LEFT or Gravity.CENTER_VERTICAL))
         root.addView(top,LinearLayout.LayoutParams(-1,dp(50)).apply { bottomMargin=dp(5) })
                 fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
@@ -3900,7 +3896,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(8),dp(7),dp(8),dp(7))
             background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(9).toFloat() }
         }
-        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(150),dp(40)))
+        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(188),dp(44)))
         lateinit var drawerPopup: PopupWindow
         val settingsItem=label("⚙  "+tr("تنظیمات","Settings","الإعدادات"),12f,navy,true).apply {
             gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT
@@ -3908,17 +3904,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable=true; isFocusable=true
             setOnClickListener { drawerPopup.dismiss(); showSettingsPage() }
         }
-        drawer.addView(settingsItem,LinearLayout.LayoutParams(dp(150),dp(46)))
-        drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
+        drawer.addView(settingsItem,LinearLayout.LayoutParams(dp(188),dp(48)))
+        drawerPopup=PopupWindow(drawer,dp(196),-2,true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             isOutsideTouchable=true
             elevation=dp(12).toFloat()
             animationStyle=android.R.style.Animation_Dialog
         }
-        menuButton.setOnClickListener { if(!drawerPopup.isShowing) drawerPopup.showAtLocation(root,Gravity.TOP or Gravity.RIGHT,dp(7),dp(8)) else drawerPopup.dismiss() }
+        menuButton.setOnClickListener { if(!drawerPopup.isShowing) drawerPopup.showAtLocation(root,Gravity.TOP or Gravity.LEFT,dp(7),dp(8)) else drawerPopup.dismiss() }
         refreshMemorizeButton()
         loadMushafPage(currentPage)
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -4109,7 +4104,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(resetButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply {
             topMargin = dp(12)
         })
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 

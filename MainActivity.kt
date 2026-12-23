@@ -908,6 +908,7 @@ class MainActivity : Activity() {
         ), match())
 
         applySgKaraText(root)
+        ensureBottomNavigation(root, "home")
         setContentView(root)
         Thread {
             var connection: HttpURLConnection? = null
@@ -1767,6 +1768,15 @@ class MainActivity : Activity() {
         return frame
     }
 
+    private fun ensureBottomNavigation(root: LinearLayout, selected: String = lastNavigationSelection) {
+        if (root.findViewWithTag<View>("zad_bottom_navigation") != null) return
+        val navigation = createBottomNavigation(selected).apply { tag = "zad_bottom_navigation" }
+        root.addView(navigation, LinearLayout.LayoutParams(-1, dp(76)).apply {
+            marginStart = -dp(2)
+            marginEnd = -dp(2)
+        })
+    }
+
     private fun navigationIcon(kind: String, tint: Int, filled: Boolean = false): View = object : View(this) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = tint
@@ -2484,6 +2494,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 "     " + tr("ستاره: ", "Stars: ", "النجوم: ") + persianDigits(prefs.getInt("stars", 0).toString()),
             13f, gold, true
         ).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }, match())
+        ensureBottomNavigation(root, "game")
         setContentView(root)
     }
 
@@ -2632,6 +2643,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             body.addView(check, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
             refreshPuzzle()
         }
+        ensureBottomNavigation(root, "game")
         setContentView(root)
     }
 
@@ -2711,6 +2723,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
         renderCategories(); renderStories()
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -2772,6 +2785,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             card.addView(label("←", 22f, gold, true), LinearLayout.LayoutParams(dp(28), dp(36)))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -2842,6 +2856,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }, match())
             content.addView(lineCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3086,6 +3101,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3235,6 +3251,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setLineSpacing(dp(3).toFloat(), 1.05f)
             background = rounded(Color.rgb(239,247,252), 14, Color.rgb(211,228,240))
         }, match())
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3804,6 +3821,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         menuButton.setOnClickListener { if(!drawerPopup.isShowing) drawerPopup.showAtLocation(root,Gravity.TOP or Gravity.RIGHT,dp(7),dp(8)) else drawerPopup.dismiss() }
         refreshMemorizeButton()
         loadMushafPage(currentPage)
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -3994,6 +4012,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(resetButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply {
             topMargin = dp(12)
         })
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -4470,6 +4489,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
 
         if (history.isEmpty()) showWelcome() else rebuildTranscript()
+        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 

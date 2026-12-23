@@ -441,7 +441,10 @@ class MainActivity : Activity() {
             ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2))
             setOnClickListener {
                 val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-                if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
+                val notificationManager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+                if (Build.VERSION.SDK_INT >= 24 && !notificationManager.areNotificationsEnabled()) {
+                    openAppNotificationSettings()
+                } else if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
                     val alreadyRequested = prefs.getBoolean("calendar_permission_requested", false)
                     val shouldExplain = shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)
                     if (alreadyRequested && !shouldExplain) {

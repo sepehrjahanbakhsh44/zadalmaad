@@ -27,10 +27,10 @@ on:
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:
-      - release/v0.2.78-ui-polish-kihaan-keyboard
-      - release/v0.2.78-sgkara-unified-navigation
+      - release/v0.2.78-cumulative-v76-v77
+      - release/v0.2.76-sgkara-unified-navigation
       - release/v0.2.73-sgkara-about-announcements
-      - release/v0.2.78-sgkara-navigation-headers
+      - release/v0.2.76-sgkara-navigation-headers
       - release/v0.2.78-sgkara-about-announcements
       - feature/github-announcements-no-firebase
       - feature/kihaan-knowledge-engine-v0.2.60

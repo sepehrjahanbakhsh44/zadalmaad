@@ -1488,21 +1488,6 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(15), dp(12), dp(15), dp(12))
         }
-        val assistantMark = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(255, 229, 174), Color.rgb(205, 157, 73))
-            ).apply {
-                cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), Color.argb(220, 255, 246, 220))
-            }
-            elevation = dp(3).toFloat()
-        }
-        assistantMark.addView(label("✦", 29f, Color.rgb(7, 54, 91), true),
-            FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        assistantContent.addView(assistantMark, LinearLayout.LayoutParams(dp(54), dp(54)).apply {
-            marginStart = dp(13)
-        })
         val assistantText = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL

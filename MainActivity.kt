@@ -896,7 +896,6 @@ class MainActivity : Activity() {
                     12f, muted
                 ), match())
             }
-            applySgKaraTypeface(list)
         }
 
         val cached = prefs.getString("feed", null)
@@ -906,7 +905,6 @@ class MainActivity : Activity() {
             12f, muted
         ), match())
 
-        applySgKaraTypeface(root)
         setContentView(root)
         Thread {
             var connection: HttpURLConnection? = null
@@ -5356,10 +5354,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
         setContentView(root)
-        // Apply the bundled SGKara family consistently to all text on the About page.
         applySgKaraTypeface(content)
-        (hero.getChildAt(1) as? TextView)?.typeface = loadLalezar()
-        (footer.getChildAt(1) as? TextView)?.typeface = loadLalezar()
+        hero.getChildAt(1).typeface = loadLalezar()
+        footer.getChildAt(1).typeface = loadLalezar()
     }
 
     private fun showCalendarPage() {
@@ -5635,7 +5632,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(monthPanel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         }
         renderMonth()
-        applySgKaraTypeface(root)
         setContentView(root)
     }
 
@@ -5654,6 +5650,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
     }
+
 
     private fun loadSahel(): Typeface = bodyTypeface
 

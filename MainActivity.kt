@@ -825,6 +825,7 @@ class MainActivity : Activity() {
         ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(3), 0, 0) }, match())
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8); marginEnd = dp(8) })
         header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+        applySgKaraText(header)
         root.addView(header, match())
 
         val hero = LinearLayout(this).apply {
@@ -997,7 +998,6 @@ class MainActivity : Activity() {
             12f, muted
         ), match())
 
-        applySgKaraText(root)
         ensureBottomNavigation(root, "home")
         setContentView(root)
         Thread {
@@ -1596,12 +1596,20 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        assistantEyebrow.addView(View(this).apply {
+        val assistantStatusDot = View(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.rgb(105, 229, 184))
             }
-        }, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
+        }
+        assistantEyebrow.addView(assistantStatusDot, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
+        ValueAnimator.ofFloat(0.18f, 1f).apply {
+            duration = 620L
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { assistantStatusDot.alpha = it.animatedValue as Float }
+            start()
+        }
         assistantEyebrow.addView(label(
             tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
             8.5f, Color.rgb(171, 224, 235), true
@@ -1617,11 +1625,11 @@ class MainActivity : Activity() {
         assistantText.addView(label(
             tr("پاسخ‌گو، همراه و همیشه در دسترس", "Ask, explore and find guidance", "اسأل واستكشف واعثر على الإرشاد"),
             9f, Color.rgb(210, 230, 243)
-        ).apply { gravity = Gravity.RIGHT }, match())
+        ).apply { gravity = Gravity.RIGHT; typeface = sgKaraRegularTypeface }, match())
         assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
         val assistantAction = TextView(this).apply {
-            text = "‹"
-            textSize = 25f
+            text = "◀"
+            textSize = 18f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(255, 231, 183))
             background = rounded(Color.argb(32, 255, 255, 255), 13, Color.argb(75, 255, 255, 255))
@@ -2752,10 +2760,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(dp(16), dp(10), dp(16), dp(16)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }
+        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
@@ -2847,10 +2852,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            setPadding(dp(4), dp(8), dp(4), dp(8)); isClickable = true
-            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
-        }
+        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
@@ -2894,10 +2896,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("همه ادعیه و زیارات", "All prayers & ziyarat", "كل الأدعية والزيارات"), 12f, navy, true).apply {
-            setPadding(dp(4), dp(8), dp(4), dp(8)); isClickable = true
-            setOnClickListener { showPrayersPage() }
-        }
+        val back = standardBackButton { showPrayersPage() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(title, 17f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
@@ -2991,11 +2990,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            setPadding(dp(4), dp(8), dp(4), dp(8))
-            isClickable = true
-            setOnClickListener { onBackPressed() }
-        }
+        val back = standardBackButton { onBackPressed() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
@@ -3371,22 +3366,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹   " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4), dp(8), dp(4), dp(8))
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
-            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
-        }
+        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.rgb(10,48,66), true), FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER).apply { leftMargin=dp(82); rightMargin=dp(82) })
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.rgb(10,48,66), true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
         val menuButton = label("☰",23f,Color.rgb(9,83,82),true).apply {
             gravity=Gravity.CENTER; background=rounded(Color.rgb(17,103,207),14,Color.rgb(17,103,207)); elevation=dp(2).toFloat(); setTextColor(Color.WHITE)
             isClickable=true; isFocusable=true
             contentDescription=tr("فهرست و ابزارهای قرآن","Quran navigation and tools","فهرس وأدوات القرآن")
         }
         top.addView(menuButton,FrameLayout.LayoutParams(dp(46),dp(44),Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+        applySgKaraText(top)
         root.addView(top,LinearLayout.LayoutParams(-1,dp(50)).apply { bottomMargin=dp(5) })
                 fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
@@ -3943,16 +3932,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹   " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            background = rounded(white, 16, Color.rgb(211,224,239))
-            elevation = dp(2).toFloat()
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }
+        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), 20f, navy, true),
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(44), Gravity.CENTER))
@@ -4191,7 +4171,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.statusBarColor = Color.rgb(5, 24, 58)
         window.navigationBarColor = Color.rgb(5, 24, 58)
         window.decorView.systemUiVisibility = 0
-        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
 
         val prefs = getSharedPreferences("kihaan_chat", MODE_PRIVATE)
         val history = mutableListOf<Pair<String, Boolean>>()
@@ -4517,6 +4497,23 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(7), 0, 0)
         }, match())
 
+        // Android 11+ reports IME insets explicitly (including edge-to-edge Android 15);
+        // older releases use ADJUST_RESIZE. Reserve that space so the composer stays above the keyboard.
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val imeBottom = if (Build.VERSION.SDK_INT >= 30 &&
+                insets.isVisible(android.view.WindowInsets.Type.ime())) {
+                insets.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            } else 0
+            view.setPadding(dp(13), dp(8), dp(13), dp(10) + imeBottom)
+            insets
+        }
+        input.setOnFocusChangeListener { field, hasFocus ->
+            if (hasFocus) field.postDelayed({
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                imm.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+            }, 120L)
+        }
+
         var waiting = false
         fun sendMessage() {
             val question = input.text.toString().trim()
@@ -4586,7 +4583,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
 
         if (history.isEmpty()) showWelcome() else rebuildTranscript()
-        ensureBottomNavigation(root, "home")
         setContentView(root)
     }
 
@@ -5413,12 +5409,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 13f, navy, true).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }
+        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("درباره ما", "About us", "من نحن"), 20f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
@@ -5524,10 +5515,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), 0); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("بازگشت", "Back", "رجوع"), 14f, navy, true).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8)); isClickable = true
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }
+        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("تقویم و مناسبت‌ها", "Calendar & occasions", "التقويم والمناسبات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)

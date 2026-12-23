@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.ScrollView
 import android.widget.RemoteViews
 
 /** Independent appearance preferences and BadeSaba-inspired blue RemoteViews for both channels. */
@@ -49,13 +50,105 @@ internal object NotificationAppearance {
     }
 
     fun showSettings(activity: Activity) {
-        AlertDialog.Builder(activity)
-            .setTitle("تنظیم ظاهر اعلان")
-            .setItems(arrayOf("اعلان تقویم روزانه", "اعلان یادآور")) { _, which ->
-                showEditor(activity, if (which == 0) "calendar" else "reminder")
+        val density = activity.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val navy = Color.rgb(7, 42, 94)
+        val blue = Color.rgb(17, 103, 190)
+        val gold = Color.rgb(211, 171, 91)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(12))
+            setBackgroundColor(Color.rgb(246, 249, 253))
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+        }
+        val hero = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(18), dp(20), dp(18), dp(18))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(navy, blue, Color.rgb(20, 128, 164))
+            ).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
+            elevation = dp(4).toFloat()
+        }
+        hero.addView(TextView(activity).apply {
+            text = "تنظیمات حرفه‌ای اعلان‌ها"
+            textSize = 18f
+            setTextColor(Color.WHITE)
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }, LinearLayout.LayoutParams(-1, -2))
+        hero.addView(TextView(activity).apply {
+            text = "نمایش اعلان‌های تقویم و یادآور را مطابق سلیقه خود شخصی‌سازی کنید."
+            textSize = 11f
+            setTextColor(Color.rgb(224, 239, 255))
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, dp(7), 0, 0)
+        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
+        fun option(title: String, subtitle: String, icon: String, kind: String): LinearLayout {
+            val card = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE); cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), Color.rgb(220, 230, 242))
+                }
+                elevation = dp(2).toFloat()
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { showEditor(activity, kind) }
             }
+            val iconView = TextView(activity).apply {
+                text = icon; textSize = 23f; gravity = android.view.Gravity.CENTER
+                setTextColor(blue)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.rgb(232, 242, 255)); cornerRadius = dp(13).toFloat()
+                }
+            }
+            card.addView(iconView, LinearLayout.LayoutParams(dp(48), dp(48)))
+            val labels = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), 0, 0, 0)
+            }
+            labels.addView(TextView(activity).apply {
+                text = title; textSize = 14f; setTextColor(navy)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }, LinearLayout.LayoutParams(-1, -2))
+            labels.addView(TextView(activity).apply {
+                text = subtitle; textSize = 10f; setTextColor(Color.rgb(111, 128, 148))
+                setPadding(0, dp(4), 0, 0)
+            }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(TextView(activity).apply {
+                text = "‹"; textSize = 25f; setTextColor(gold); gravity = android.view.Gravity.CENTER
+            }, LinearLayout.LayoutParams(dp(24), dp(40)))
+            return card
+        }
+        root.addView(option("اعلان تقویم روزانه", "فونت، اندازه و رنگ پیام‌های تقویم", "▦", "calendar"),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        root.addView(option("اعلان یادآور", "شخصی‌سازی ظاهر اعلان‌های یادآوری", "◷", "reminder"),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        val scroll = ScrollView(activity).apply {
+            isFillViewport = true
+            clipToPadding = false
+            overScrollMode = android.view.View.OVER_SCROLL_NEVER
+            setPadding(0, 0, 0, dp(4))
+            addView(root, android.view.ViewGroup.LayoutParams(-1, -2))
+        }
+        val dialog = AlertDialog.Builder(activity)
+            .setView(scroll)
             .setNegativeButton("بستن", null)
-            .show()
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setLayout(
+                (activity.resources.displayMetrics.widthPixels - dp(32)).coerceAtLeast(dp(280)),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+            )
+        }
+        dialog.show()
     }
 
     private fun showEditor(activity: Activity, kind: String) {

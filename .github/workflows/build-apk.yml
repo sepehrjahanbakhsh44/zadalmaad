@@ -105,6 +105,11 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
+          cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
+          mkdir -p app/src/main/res/drawable
+          cp ../islimi_header.xml app/src/main/res/drawable/islimi_header.xml
+          test -s app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt
+          test -s app/src/main/res/drawable/islimi_header.xml
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi

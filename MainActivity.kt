@@ -190,6 +190,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             background = rounded(if (isDarkTheme) Color.rgb(37,53,74) else Color.WHITE, 15,
                 if (isDarkTheme) Color.rgb(70,91,118) else Color.rgb(220,231,243))
+            minWidth = dp(46); minHeight = dp(44)
             isClickable = true; isFocusable = true
             contentDescription = tr("بازگشت", "Back", "رجوع")
             setOnClickListener { action() }
@@ -5844,6 +5845,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER
             setTypeface(if (bold) Typeface.create(bodyTypeface, Typeface.BOLD) else bodyTypeface)
             includeFontPadding = false
+            if (value.trimStart().startsWith("‹") && value.trim().length > 1) {
+                gravity = Gravity.CENTER
+                setTextColor(if (isDarkTheme) Color.rgb(125, 190, 242) else blue)
+                background = rounded(if (isDarkTheme) Color.rgb(37,53,74) else Color.WHITE, 15,
+                    if (isDarkTheme) Color.rgb(70,91,118) else Color.rgb(220,231,243))
+                minWidth = dp(46)
+                minHeight = dp(44)
+                setPadding(dp(7), dp(6), dp(7), dp(6))
+            }
         }
 
     private fun actionIcon(symbol: String, description: String, action: () -> Unit) =

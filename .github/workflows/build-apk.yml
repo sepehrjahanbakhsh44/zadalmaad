@@ -1,4 +1,5 @@
 # v0.2.82: Centered basmala, refined announcements/language/notification UI, and Kihaan PDF export.
+# Build retry after PDF StaticLayout API compatibility fix.
 name: Build ZadAlMaad APK
 
 on:

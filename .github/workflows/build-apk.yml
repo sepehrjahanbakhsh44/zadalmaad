@@ -1,4 +1,4 @@
-# v0.2.78: consistent back-arrow buttons, centered titles and live announcement badge refresh.
+# v0.2.79: always-visible notification activation flow and persistent Android calendar reminders.
 name: Build ZadAlMaad APK
 
 on:
@@ -28,6 +28,7 @@ on:
   push:
     branches:
       - release/v0.2.78-cumulative-v76-v77
+      - release/v0.2.79-always-show-calendar-permission
       - release/v0.2.76-sgkara-unified-navigation
       - release/v0.2.73-sgkara-about-announcements
       - release/v0.2.76-sgkara-navigation-headers
@@ -483,8 +484,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100178
-                  versionName = "0.2.78"
+                  versionCode = 100179
+                  versionName = "0.2.79"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -493,7 +494,7 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100178' app/build.gradle.kts
+          grep -q 'versionCode = 100179' app/build.gradle.kts
           grep -q 'versionName = "0.2.78"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
@@ -521,7 +522,7 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.78.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.79.apk
           test -s release/ZadAlmaad-v0.2.78.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4

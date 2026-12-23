@@ -5419,6 +5419,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         addSettingRow("文", tr("زبان برنامه", "App language", "لغة التطبيق"),
             tr("فارسی، انگلیسی یا عربی؛ همراه با پیش‌نمایش", "Persian, English or Arabic with preview", "الفارسية أو الإنجليزية أو العربية مع معاينة"),
             when (language) { "en" -> "English"; "ar" -> "العربية"; else -> "فارسی" }) { showLanguagePicker() }
+        val calendarNotificationsEnabled = getSharedPreferences("app_settings", MODE_PRIVATE)
+            .getBoolean("calendar_notifications_enabled", false)
+        addSettingRow("♧", tr("اعلان تقویم و یادآور", "Calendar and reminder notifications", "إشعارات التقويم والتذكير"),
+            tr("فعال‌سازی یا تغییر مجوزهای اعلان و یادآور", "Enable or review notification and reminder permissions", "تفعيل أو مراجعة أذونات الإشعارات والتذكير"),
+            if (calendarNotificationsEnabled) tr("فعال", "On", "مفعّل") else tr("فعال‌سازی", "Enable", "تفعيل")) {
+            getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                .putBoolean("calendar_permission_prompt_completed", false)
+                .putBoolean("calendar_activation_skipped", false).apply()
+            showNotificationPermissionScreen()
+        }
         addSettingRow("◉", tr("ظاهر اعلان‌ها", "Notification appearance", "مظهر الإشعارات"),
             tr("فونت، اندازه و رنگ اعلان تقویم و یادآور", "Font, size and colors for calendar and reminder alerts", "الخط والحجم والألوان لإشعارات التقويم والتذكير"),
             tr("تنظیم", "Configure", "ضبط")) { NotificationAppearance.showSettings(this@MainActivity) }

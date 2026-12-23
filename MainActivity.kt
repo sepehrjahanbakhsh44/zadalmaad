@@ -1457,19 +1457,97 @@ class MainActivity : Activity() {
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        // Full-width assistant banner artwork, preserving the former card's 74dp height (v0.2.44).
-        val reminder = ImageView(this).apply {
-            setImageResource(R.drawable.dastiarhushmand_icon)
-            scaleType = ImageView.ScaleType.FIT_XY
-            background = rounded(Color.TRANSPARENT, 19)
+        // Premium native assistant card: replaces the old static banner artwork.
+        val reminder = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(4, 27, 67), Color.rgb(8, 75, 126), Color.rgb(10, 112, 137))
+            ).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(205, 164, 79))
+            }
             clipToOutline = true
+            elevation = dp(7).toFloat()
             isClickable = true
             isFocusable = true
-            contentDescription = tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي")
+            contentDescription = tr("گفت‌وگو با دستیار هوشمند زادالمعاد", "Chat with Zad Al-Maad AI Assistant", "تحدث مع مساعد زاد المعاد الذكي")
             setOnClickListener { showSmartAssistantChat() }
         }
+        // Subtle decorative glow, kept behind the readable content.
+        reminder.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(24, 115, 224, 231))
+            }
+        }, FrameLayout.LayoutParams(dp(112), dp(112), Gravity.TOP or Gravity.END).apply {
+            topMargin = -dp(43); rightMargin = -dp(24)
+        })
+        val assistantContent = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+        }
+        val assistantMark = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 229, 174), Color.rgb(205, 157, 73))
+            ).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), Color.argb(220, 255, 246, 220))
+            }
+            elevation = dp(3).toFloat()
+        }
+        assistantMark.addView(label("✦", 29f, Color.rgb(7, 54, 91), true),
+            FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+        assistantContent.addView(assistantMark, LinearLayout.LayoutParams(dp(54), dp(54)).apply {
+            marginStart = dp(13)
+        })
+        val assistantText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val assistantEyebrow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        assistantEyebrow.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(105, 229, 184))
+            }
+        }, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
+        assistantEyebrow.addView(label(
+            tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
+            8.5f, Color.rgb(171, 224, 235), true
+        ).apply { gravity = Gravity.CENTER_VERTICAL })
+        assistantText.addView(assistantEyebrow, match())
+        assistantText.addView(label(
+            tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"),
+            14f, Color.WHITE, true
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(4), 0, dp(3))
+        }, match())
+        assistantText.addView(label(
+            tr("پاسخ‌گو، همراه و همیشه در دسترس", "Ask, explore and find guidance", "اسأل واستكشف واعثر على الإرشاد"),
+            9f, Color.rgb(210, 230, 243)
+        ).apply { gravity = Gravity.RIGHT }, match())
+        assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
+        val assistantAction = TextView(this).apply {
+            text = "‹"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(255, 231, 183))
+            background = rounded(Color.argb(32, 255, 255, 255), 13, Color.argb(75, 255, 255, 255))
+        }
+        assistantContent.addView(assistantAction, LinearLayout.LayoutParams(dp(34), dp(38)).apply {
+            marginStart = dp(8)
+        })
+        reminder.addView(assistantContent, FrameLayout.LayoutParams(-1, -1))
         page.addView(reminder, match().apply {
-            height = dp(90)
+            height = dp(104)
             bottomMargin = dp(18)
         })
 

@@ -4249,8 +4249,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
             }
             val paint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(38,52,70); textSize=14f; typeface=bodyTypeface }
-            val layout=StaticLayout(text,0,text.length,paint,pageWidth-margin*2,Layout.Alignment.ALIGN_NORMAL,
-                TextDirectionHeuristics.FIRSTSTRONG_RTL,1.18f,5f,false)
+            val layout=StaticLayout(text,0,text.length,paint,pageWidth-margin*2,
+                Layout.Alignment.ALIGN_NORMAL,1.18f,5f,false)
             val pages=((layout.height+contentHeight-1)/contentHeight).coerceAtLeast(1)
             val pdf=PdfDocument()
             val titlePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(7,45,99); textSize=19f; typeface=sgKaraSemiBoldTypeface }

@@ -1600,6 +1600,7 @@ class MainActivity : Activity() {
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     maxLines = 2
                     setLineSpacing(dp(1).toFloat(), 1f)
+                    typeface = sgKaraSemiBoldTypeface
                 }, LinearLayout.LayoutParams(-1, dp(30)))
                 tileRow.addView(card, LinearLayout.LayoutParams(0, dp(98), 1f).apply {
                     marginStart = dp(4)
@@ -1668,6 +1669,7 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER
                     includeFontPadding = false
                     setPadding(0, dp(3), 0, 0)
+                    typeface = sgKaraSemiBoldTypeface
                 })
             }
             itemViews[key] = view
@@ -2433,6 +2435,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("پازل حفظ قرآن", "Quran Memory Puzzle", "أحجية حفظ القرآن"), 18f, navy, true),
             FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
@@ -2505,6 +2508,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("مرحله ", "Stage ", "المرحلة ") + persianDigits(ayah.toString()), 18f, navy, true),
             FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this)
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(12), dp(4), dp(24)) }
@@ -2645,6 +2649,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(24)) }
@@ -2738,6 +2743,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
@@ -2783,6 +2789,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(title, 17f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(24)) }
@@ -2879,6 +2886,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
 
         val search = EditText(this).apply {
@@ -3164,6 +3172,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("روایت قرآنی", "Quranic narrative", "قصة قرآنية"), 17f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(24)) }
@@ -3832,6 +3841,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         top.addView(back, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), 20f, navy, true),
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
 
         root.addView(label(tr("ذکر مورد نظر را انتخاب کنید", "Choose a remembrance", "اختر الذكر"), 13f, muted).apply {
@@ -4475,6 +4485,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.74" -> tr(
+            "• گسترش فونت SGKara به نوشته‌های نوار پایین، عنوان کارت‌های دسترسی سریع، و عنوان و دکمه بازگشت سربرگ صفحه‌ها؛ به‌جز صفحه خوش‌آمدگویی و عبارت زادالمعاد.\n• بازگرداندن فونت قبلی کادرهای آبی بالای و پایین صفحه درباره ما.",
+            "• Extended SGKara to bottom navigation labels, quick-access card titles, and page-header titles and back controls, excluding the welcome screen and the ZadAlmaad wordmark.\n• Restored the original typeface in the top and bottom blue panels on the About page.",
+            "• توسيع خط SGKara ليشمل تسميات شريط التنقل السفلي وعناوين بطاقات الوصول السريع وعناوين الصفحات وأزرار الرجوع، باستثناء شاشة الترحيب واسم زادالمعاد.\n• استعادة الخط الأصلي في اللوحتين الزرقاوين أعلى وأسفل صفحة من نحن."
+        )
         "0.2.73" -> tr(
             "• اعمال فونت SGKara در تمام متن‌های صفحه درباره ما و مرکز اطلاعیه‌های زنگوله صفحه اصلی؛ سایر بخش‌های برنامه بدون تغییر مانده‌اند.",
             "• Applied the SGKara font family to all text on the About page and the home announcements feed; all other app sections remain unchanged.",
@@ -4989,6 +5004,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
     private fun applySgKaraText(view: View) {
         if (view is TextView) {
+            if (view.text?.toString()?.trim() == "زادالمعاد") return
             val sizeSp = view.textSize / resources.displayMetrics.scaledDensity
             view.typeface = when {
                 view.typeface?.isBold == true -> sgKaraSemiBoldTypeface
@@ -5177,6 +5193,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val top = FrameLayout(this)
         top.addView(label(tr("تنظیمات", "Settings", "الإعدادات"), 21f, navy, true),
             FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(1), dp(8), dp(1), dp(20)) }
@@ -5286,6 +5303,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("درباره ما", "About us", "من نحن"), 20f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(9), 0, dp(24)) }
@@ -5375,7 +5393,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
-        applySgKaraText(root)
+        applySgKaraText(top)
+        for (index in 1 until content.childCount - 1) applySgKaraText(content.getChildAt(index))
         setContentView(root)
     }
 
@@ -5393,6 +5412,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("تقویم و مناسبت‌ها", "Calendar & occasions", "التقويم والمناسبات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
         root.addView(top, match())
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())

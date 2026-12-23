@@ -3772,6 +3772,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(9).toFloat() }
         }
         drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(150),dp(40)))
+        lateinit var drawerPopup: PopupWindow
         val settingsItem=label("⚙  "+tr("تنظیمات","Settings","الإعدادات"),12f,navy,true).apply {
             gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT
             setPadding(dp(12),dp(11),dp(12),dp(11))
@@ -3779,7 +3780,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setOnClickListener { drawerPopup.dismiss(); showSettingsPage() }
         }
         drawer.addView(settingsItem,LinearLayout.LayoutParams(dp(150),dp(46)))
-        val drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
+        drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             isOutsideTouchable=true
             elevation=dp(12).toFloat()

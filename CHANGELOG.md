@@ -356,3 +356,10 @@
 
 ## نسخه 0.1.61
 - کوچک‌تر کردن جزئی تصویر آیکون برنامه با حفظ طرح، رنگ و وضوح لوگو و افزایش فضای خالی اطراف آن.
+
+
+## 0.2.77
+- Removed the bottom navigation bar from Quran, Quranic stories, prayers and ziyarat, prayer details, worship, Quran story details, Quran reader, Dhikr counter, and announcements screens.
+- Moved Quran back control and wider navigation drawer to opposite sides; drawer now opens from the left.
+- Applied SGKara to the two lower lines of the home smart-assistant card.
+- Redesigned notification appearance settings chooser with premium card layout.

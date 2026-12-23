@@ -114,6 +114,11 @@ jobs:
             test -s "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
           done
           mkdir -p app/src/main/assets/fonts
+          # Bundle the exact SGKara family from the current app source branch.
+          for weight in Light Regular SemiBold; do
+            curl -fL --retry 4 --retry-all-errors --retry-delay 2 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/feature/premium-quran-reader-v0.2.67/fonts/SGKara-${weight}.ttf" -o "app/src/main/assets/fonts/SGKara-${weight}.ttf"
+            test -s "app/src/main/assets/fonts/SGKara-${weight}.ttf"
+          done
           base64 -d ../BYekanPlus-Bold.ttf.base64 > app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           test -s app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
@@ -124,6 +129,9 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
+          test -s app/src/main/assets/fonts/SGKara-Light.ttf
+          test -s app/src/main/assets/fonts/SGKara-Regular.ttf
+          test -s app/src/main/assets/fonts/SGKara-SemiBold.ttf
           cp ../file_0000000021188210bb771a06aba55f0e.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
@@ -328,8 +336,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100143
-                  versionName = "0.2.42"
+                  versionCode = 100174
+                  versionName = "0.2.73"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -338,8 +346,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100143' app/build.gradle.kts
-          grep -q 'versionName = "0.2.42"' app/build.gradle.kts
+          grep -q 'versionCode = 100174' app/build.gradle.kts
+          grep -q 'versionName = "0.2.73"' app/build.gradle.kts
       - name: Build APK
         working-directory: zad_al_maad_android
         run: gradle assembleDebug
@@ -347,13 +355,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.42.apk
-          test -s release/ZadAlmaad-v0.2.42.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release/ZadAlmaad-v0.2.73.apk
+          test -s release/ZadAlmaad-v0.2.73.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.42-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.42.apk
+          name: ZadAlmaad-v0.2.73-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.73.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

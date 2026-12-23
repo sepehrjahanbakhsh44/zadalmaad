@@ -223,21 +223,22 @@ class MainActivity : Activity() {
     }
 
     private fun showNotificationPermissionIntroThenHome() {
-        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        val introCompleted = prefs.getBoolean("calendar_permission_prompt_completed", false)
-        if (introCompleted) {
-            if (hasCalendarNotificationPermission()) {
-                requestExactAlarmAccessIfNeeded()
-                CalendarDateNotification.schedule(this)
-            }
-            showHome()
-        } else if (Build.VERSION.SDK_INT >= 33 && hasCalendarNotificationPermission()) {
-            prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
-            requestExactAlarmAccessIfNeeded()
-            CalendarDateNotification.schedule(this)
-            showHome()
-        } else {
-            showNotificationPermissionScreen()
+        // v0.2.79: never silently bypass the notification activation page.
+        // Show it on every fresh launch, even when permission was granted before.
+        showNotificationPermissionScreen()
+    }
+
+    private fun openAppNotificationSettings() {
+        try {
+            val intent = if (Build.VERSION.SDK_INT >= 26) {
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                }
+            } else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            startActivity(intent)
+        } catch (_: Exception) {
+            try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            catch (_: Exception) { Toast.makeText(this, tr("تنظیمات اعلان برنامه در دسترس نیست.", "App notification settings are unavailable.", "إعدادات إشعارات التطبيق غير متاحة."), Toast.LENGTH_LONG).show() }
         }
     }
 
@@ -439,11 +440,18 @@ class MainActivity : Activity() {
                 13f, Color.rgb(47, 43, 35), true
             ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2))
             setOnClickListener {
-                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
-                    .putBoolean("calendar_permission_prompt_completed", true).apply()
+                val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
                 if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
-                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+                    val alreadyRequested = prefs.getBoolean("calendar_permission_requested", false)
+                    val shouldExplain = shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)
+                    if (alreadyRequested && !shouldExplain) {
+                        openAppNotificationSettings()
+                    } else {
+                        prefs.edit().putBoolean("calendar_permission_requested", true).apply()
+                        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+                    }
                 } else {
+                    prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
                     requestExactAlarmAccessIfNeeded()
                     CalendarDateNotification.schedule(this@MainActivity)
                     showHome()
@@ -453,19 +461,11 @@ class MainActivity : Activity() {
         content.addView(enable, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
 
         content.addView(label(
-            tr("فعلاً نه، بعداً", "Not now, maybe later", "ليس الآن، لاحقاً"),
-            11f, Color.rgb(230, 240, 252)
+            tr("برای نمایش اعلان تقویم، مجوز اعلان را فعال کنید.", "Allow notifications to keep the daily calendar visible.", "اسمح بالإشعارات لإبقاء التقويم اليومي ظاهراً."),
+            10.5f, Color.rgb(230, 240, 252)
         ).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(13), dp(18), dp(10))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener {
-                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
-                    .putBoolean("calendar_permission_prompt_completed", true).apply()
-                CalendarDateNotification.cancel(this@MainActivity)
-                showHome()
-            }
+            setPadding(dp(12), dp(13), dp(12), dp(10))
         }, LinearLayout.LayoutParams(-1, -2))
 
         content.addView(label(
@@ -484,12 +484,18 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 8301) {
+            val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
             if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                prefs.edit().putBoolean("calendar_permission_prompt_completed", true).apply()
                 requestExactAlarmAccessIfNeeded()
                 CalendarDateNotification.schedule(this)
+                showHome()
+            } else {
+                prefs.edit().putBoolean("calendar_permission_prompt_completed", false).apply()
+                CalendarDateNotification.cancel(this)
+                Toast.makeText(this, tr("برای فعال شدن اعلان تقویم، مجوز اعلان اندروید را صادر کنید.", "Grant Android notification permission to enable the calendar reminder.", "امنح إذن إشعارات أندرويد لتفعيل تذكير التقويم."), Toast.LENGTH_LONG).show()
+                showNotificationPermissionScreen()
             }
-            else CalendarDateNotification.cancel(this)
-            showHome()
         }
     }
 

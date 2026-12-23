@@ -1358,15 +1358,7 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
 
-        header.addView(ImageView(this).apply {
-            setImageResource(R.drawable.islimi_header)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            alpha = 0.94f
-            contentDescription = "تزئین اسلیمی سفید"
-        }, LinearLayout.LayoutParams(-1, dp(42)).apply {
-            topMargin = dp(4)
-            bottomMargin = dp(2)
-        })
+        // Decorative header image omitted here because this project bundle does not contain islimi_header.
 
         return header
     }
@@ -5226,9 +5218,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         addSettingRow("文", tr("زبان برنامه", "App language", "لغة التطبيق"),
             tr("فارسی، انگلیسی یا عربی؛ همراه با پیش‌نمایش", "Persian, English or Arabic with preview", "الفارسية أو الإنجليزية أو العربية مع معاينة"),
             when (language) { "en" -> "English"; "ar" -> "العربية"; else -> "فارسی" }) { showLanguagePicker() }
-        addSettingRow("◉", tr("ظاهر اعلان‌ها", "Notification appearance", "مظهر الإشعارات"),
-            tr("فونت، اندازه و رنگ اعلان تقویم و یادآور", "Font, size and colors for calendar and reminder alerts", "الخط والحجم والألوان لإشعارات التقويم والتذكير"),
-            tr("تنظیم", "Configure", "ضبط")) { NotificationAppearance.showSettings(this@MainActivity) }
         content.addView(label(tr("اطلاعات برنامه", "About the app", "حول التطبيق"), 13f, navy, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(4), dp(8), dp(4), dp(9))
@@ -5358,8 +5347,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
         // Apply the bundled SGKara family consistently to all text on the About page.
         applySgKaraTypeface(content)
-        hero.getChildAt(1).typeface = loadLalezar()
-        footer.getChildAt(1).typeface = loadLalezar()
+        (hero.getChildAt(1) as? TextView)?.typeface = loadLalezar()
+        (footer.getChildAt(1) as? TextView)?.typeface = loadLalezar()
     }
 
     private fun showCalendarPage() {
@@ -5898,12 +5887,6 @@ internal object CalendarDateNotification {
                 .setBigContentTitle("زادالمعاد • همراه معنوی شما")
                 .bigText(details))
         }
-        if (android.os.Build.VERSION.SDK_INT >= 24) {
-            val custom = NotificationAppearance.build(context, "calendar", "زادالمعاد • همراه معنوی شما", details, solarDay)
-            notificationBuilder.setCustomContentView(custom.compact)
-                .setCustomBigContentView(custom.expanded)
-                .setStyle(android.app.Notification.DecoratedCustomViewStyle())
-        }
         notificationBuilder.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(smallIconBitmap))
         notificationBuilder.setColor(android.graphics.Color.rgb(17, 103, 207))
             .setContentTitle("زادالمعاد • همراه معنوی شما")
@@ -5948,12 +5931,6 @@ internal object CalendarDateNotification {
         val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.app.Notification.Builder(context, REMINDER_CHANNEL_ID)
         else android.app.Notification.Builder(context)
-        if (android.os.Build.VERSION.SDK_INT >= 24) {
-            val custom = NotificationAppearance.build(context, "reminder", title, reminderText, day)
-            builder.setCustomContentView(custom.compact)
-                .setCustomBigContentView(custom.expanded)
-                .setStyle(android.app.Notification.DecoratedCustomViewStyle())
-        }
         val notification = builder
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle(title)

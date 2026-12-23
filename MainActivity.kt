@@ -65,6 +65,9 @@ class MainActivity : Activity() {
     private val white = Color.WHITE
     private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
     private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
+    private val sgKaraLightTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Light.ttf") }
+    private val sgKaraRegularTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Regular.ttf") }
+    private val sgKaraSemiBoldTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-SemiBold.ttf") }
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
     private val offlineQuranData: JSONObject by lazy {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
@@ -692,7 +695,7 @@ class MainActivity : Activity() {
             if (count > 0) {
                 val badge = TextView(this).apply {
                     tag = "unread_badge"; text = if (count > 99) "99+" else count.toString()
-                    textSize = 9f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+                    textSize = 9f; typeface = sgKaraSemiBoldTypeface; gravity = Gravity.CENTER
                     setTextColor(Color.WHITE); background = rounded(Color.rgb(220, 55, 65), 10)
                     minWidth = dp(17); setPadding(dp(4), 0, dp(4), 0)
                 }
@@ -895,6 +898,8 @@ class MainActivity : Activity() {
             }
         }
 
+        applySgKaraText(list)
+
         val cached = prefs.getString("feed", null)
         if (!cached.isNullOrBlank()) render(cached)
         else list.addView(label(
@@ -902,6 +907,7 @@ class MainActivity : Activity() {
             12f, muted
         ), match())
 
+        applySgKaraText(root)
         setContentView(root)
         Thread {
             var connection: HttpURLConnection? = null
@@ -4469,6 +4475,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.73" -> tr(
+            "• اعمال فونت SGKara در تمام متن‌های صفحه درباره ما و مرکز اطلاعیه‌های زنگوله صفحه اصلی؛ سایر بخش‌های برنامه بدون تغییر مانده‌اند.",
+            "• Applied the SGKara font family to all text on the About page and the home announcements feed; all other app sections remain unchanged.",
+            "• تطبيق عائلة خطوط SGKara على جميع نصوص صفحة من نحن وموجز إعلانات جرس الصفحة الرئيسية؛ مع إبقاء بقية أقسام التطبيق دون تغيير."
+        )
         "0.2.65" -> tr(
             "• نمایش مطمئن پیغام تغییرات پس از نصب هر نسخهٔ جدید؛ ثبت نسخه فقط پس از تأیید کاربر\n• بازطراحی صفحهٔ کیهان و پنجرهٔ پیشنهادهای دکمهٔ + با کارت‌های دسته‌بندی‌شده\n• انتخاب زبان با پیش‌نمایش زندهٔ متن و ظاهر هر زبان پیش از اعمال\n• ارتقای صفحه‌های تنظیمات و درباره ما با ردیف‌های کاملاً قابل لمس و چیدمان حرفه‌ای",
             "• Reliable release notes after each new version; a version is marked seen only after acknowledgement\n• Refreshed Kihaan chat and a categorized, premium topic picker for the + button\n• Language selection now includes a live preview before applying\n• Upgraded Settings and About pages with fully tappable rows and polished layouts",
@@ -4976,6 +4987,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         translationView.visibility = View.GONE
     }
 
+    private fun applySgKaraText(view: View) {
+        if (view is TextView) {
+            val sizeSp = view.textSize / resources.displayMetrics.scaledDensity
+            view.typeface = when {
+                view.typeface?.isBold == true -> sgKaraSemiBoldTypeface
+                sizeSp <= 10.5f -> sgKaraLightTypeface
+                else -> sgKaraRegularTypeface
+            }
+        }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) applySgKaraText(view.getChildAt(index))
+        }
+    }
+
     private fun appVersionName(): String = try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: "نامشخص"
     } catch (_: Exception) { "نامشخص" }
@@ -5350,6 +5375,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
+        applySgKaraText(root)
         setContentView(root)
     }
 

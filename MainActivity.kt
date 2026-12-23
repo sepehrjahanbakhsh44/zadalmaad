@@ -17,6 +17,11 @@ import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.pdf.PdfDocument
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.Layout
+import android.text.TextDirectionHeuristics
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -70,6 +75,7 @@ class MainActivity : Activity() {
     private val sgKaraRegularTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Regular.ttf") }
     private val sgKaraSemiBoldTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-SemiBold.ttf") }
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
+    private var pendingChatPdfBytes: ByteArray? = null
     private val offlineQuranData: JSONObject by lazy {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
     }
@@ -250,7 +256,18 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 8302) {
+        if (requestCode == 8282) {
+            val bytes = pendingChatPdfBytes
+            pendingChatPdfBytes = null
+            if (resultCode == RESULT_OK && data?.data != null && bytes != null) {
+                try {
+                    contentResolver.openOutputStream(data.data!!)?.use { it.write(bytes) }
+                    Toast.makeText(this, tr("فایل PDF گفتگو ذخیره شد.", "Chat PDF saved.", "تم حفظ ملف PDF للمحادثة."), Toast.LENGTH_LONG).show()
+                } catch (_: Exception) {
+                    Toast.makeText(this, tr("ذخیره فایل PDF ناموفق بود.", "Could not save the PDF.", "تعذر حفظ ملف PDF."), Toast.LENGTH_LONG).show()
+                }
+            }
+        } else if (requestCode == 8302) {
             getSharedPreferences("app_settings", MODE_PRIVATE).edit()
                 .putBoolean("calendar_permission_prompt_completed", true).apply()
             if (hasCalendarNotificationPermission()) CalendarDateNotification.schedule(this)
@@ -1003,26 +1020,33 @@ class MainActivity : Activity() {
                     val title = item.optString("title").ifBlank {
                         tr("اطلاعیه", "Announcement", "إعلان")
                     }
-                    card.addView(label(title, 16f, if (wasRead) muted else blue, true).apply {
+                    val titleView = label(title, 16f, if (wasRead) muted else blue, true).apply {
                         setPadding(0, dp(13), 0, 0)
                         setLineSpacing(dp(2).toFloat(), 1.04f)
-                        typeface = loadSahel()
-                    }, match())
-                    card.addView(label(
-                        item.optString("body"), 13f,
-                        if (isDarkTheme) Color.rgb(230,235,243) else ink
-                    ).apply {
+                        typeface = sgKaraSemiBoldTypeface
+                        isClickable = true
+                        isFocusable = true
+                    }
+                    card.addView(titleView, match())
+                    val bodyView = label(item.optString("body"), 13f,
+                        if (isDarkTheme) Color.rgb(230,235,243) else ink).apply {
                         setPadding(0, dp(9), 0, 0)
                         setLineSpacing(dp(5).toFloat(), 1.08f)
                         gravity = Gravity.START
-                    }, match())
-
-                    if (!wasRead && id.isNotBlank()) {
-                        card.setOnClickListener {
-                            val updatedReadIds = (prefs.getStringSet("read_ids", emptySet()) ?: emptySet()).toMutableSet()
-                            updatedReadIds.add(id)
-                            prefs.edit().putStringSet("read_ids", updatedReadIds).apply()
-                            render(raw)
+                        visibility = if (wasRead) View.VISIBLE else View.GONE
+                    }
+                    card.addView(bodyView, match())
+                    titleView.setOnClickListener {
+                        val reveal = bodyView.visibility != View.VISIBLE
+                        bodyView.visibility = if (reveal) View.VISIBLE else View.GONE
+                        if (reveal && id.isNotBlank() && id !in readIds) {
+                            readIds.add(id)
+                            prefs.edit().putStringSet("read_ids", readIds).apply()
+                            state.text = tr("خوانده‌شده", "READ", "مقروء")
+                            state.setTextColor(muted)
+                            state.background = rounded(if (isDarkTheme) Color.rgb(52,65,82) else Color.rgb(237,242,247), 12)
+                            titleView.setTextColor(muted)
+                            refreshAnnouncementBadge()
                         }
                     }
                     list.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
@@ -3641,6 +3665,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     val basmalaEnd = arabicPage.length
                     arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.92f),
                         basmalaStart, basmalaEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    arabicPage.setSpan(android.text.style.AlignmentSpan.Standard(android.text.Layout.Alignment.ALIGN_CENTER),
+                        basmalaStart, basmalaEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     arabicPage.append("\n")
                 } else if (i > 0 && arabicPage.isNotEmpty()) {
                     arabicPage.append(" ")
@@ -4160,77 +4186,104 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    private fun showKihaanTopicPicker(input: EditText, prompts: List<String>, starters: List<String>) {
+    private fun showKihaanExportOptions(history: List<Pair<String, Boolean>>) {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(18), dp(18), dp(16))
-            background = rounded(Color.WHITE, 26, Color.rgb(211, 227, 243))
+            background = rounded(if (isDarkTheme) Color.rgb(20,34,52) else Color.WHITE, 24,
+                if (isDarkTheme) Color.rgb(68,91,117) else Color.rgb(211,227,243))
         }
-        val dialog = AlertDialog.Builder(this).setView(panel).create()
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(15), dp(15), dp(15), dp(15))
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(dp(18), dp(17), dp(18), dp(17))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 29, 68), Color.rgb(9, 78, 143), Color.rgb(15, 119, 180))).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.rgb(222, 184, 112))
+                intArrayOf(Color.rgb(5,29,68), Color.rgb(9,78,143), Color.rgb(15,119,180))).apply {
+                cornerRadius = dp(20).toFloat(); setStroke(dp(1), Color.rgb(222,184,112))
             }
         }
-        hero.addView(label("✦", 27f, Color.rgb(255, 224, 153), true), LinearLayout.LayoutParams(dp(42), dp(42)))
-        val heroText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
-        heroText.addView(label(tr("شروع یک گفت‌وگوی تازه", "Start a meaningful conversation", "ابدأ حواراً هادفاً"), 15f, Color.WHITE, true), match())
-        heroText.addView(label(tr("موضوعی را انتخاب کنید تا پرسش آماده شود", "Choose a topic to prepare your question", "اختر موضوعاً لتجهيز سؤالك"), 9f, Color.rgb(215, 234, 253)), match())
-        hero.addView(heroText, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
-        panel.addView(hero, match())
-        panel.addView(label(tr("موضوعات پیشنهادی", "Explore topics", "موضوعات مقترحة"), 13f, navy, true).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, dp(15), 0, dp(8))
-        }, match())
-        val descriptions = arrayOf(
-            tr("فهم معنا و پیام آیات", "Meaning and message of verses", "فهم معاني الآيات"),
-            tr("زندگی و سیره پیامبران", "Lives and stories of prophets", "حياة وقصص الأنبياء"),
-            tr("عبادت و احکام شرعی", "Worship and religious guidance", "العبادات والأحكام"),
-            tr("دعا، نیایش و معنویت", "Supplication and spirituality", "الدعاء والروحانية")
-        )
-        val symbols = arrayOf("۞", "◇", "✧", "❋")
-        prompts.forEachIndexed { index, prompt ->
-            val tile = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                background = rounded(Color.rgb(247, 250, 254), 16, Color.rgb(224, 234, 245))
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    input.setText(starters[index])
-                    input.setSelection(input.text.length)
-                    dialog.dismiss()
-                    input.requestFocus()
+        hero.addView(label("＋", 27f, Color.rgb(255,224,153), true), match())
+        hero.addView(label(tr("ابزارهای گفت‌وگوی کیهان", "Kihaan conversation tools", "أدوات محادثة كيهان"),16f,Color.WHITE,true).apply { gravity=Gravity.CENTER },match())
+        hero.addView(label(tr("مدیریت و دریافت نسخه‌ای از گفت‌وگو", "Manage and export your conversation", "إدارة المحادثة وتصديرها"),10f,Color.rgb(215,234,253)).apply { gravity=Gravity.CENTER },match())
+        panel.addView(hero, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        val exportCard = LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; layoutDirection=View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(14),dp(14),dp(14),dp(14))
+            background=rounded(if(isDarkTheme) Color.rgb(31,49,71) else Color.rgb(246,250,255),18,
+                if(isDarkTheme) Color.rgb(76,101,130) else Color.rgb(215,229,245))
+            isClickable=true; isFocusable=true
+            setOnClickListener {
+                if(history.isEmpty()) Toast.makeText(this@MainActivity,tr("هنوز پیامی برای خروجی گرفتن وجود ندارد.","There are no messages to export yet.","لا توجد رسائل لتصديرها بعد."),Toast.LENGTH_LONG).show()
+                else { dialog.dismiss(); showChatPdfSaveDialog(history) }
+            }
+        }
+        exportCard.addView(label("PDF",17f,Color.WHITE,true).apply {
+            gravity=Gravity.CENTER; background=rounded(Color.rgb(16,105,185),13)
+        },LinearLayout.LayoutParams(dp(54),dp(54)))
+        val details=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER_VERTICAL }
+        details.addView(label(tr("دریافت فایل PDF گفتگو","Export chat as PDF","تصدير المحادثة PDF"),13f,if(isDarkTheme) Color.WHITE else navy,true),match())
+        details.addView(label(tr("همراه با مشخصات برنامه، زمان و شماره صفحات","Includes app details, timestamp and page numbers","مع بيانات التطبيق والوقت وأرقام الصفحات"),9f,muted).apply { setPadding(0,dp(4),0,0) },match())
+        exportCard.addView(details,LinearLayout.LayoutParams(0,-2,1f).apply { marginStart=dp(12) })
+        exportCard.addView(label("‹",24f,gold,true))
+        panel.addView(exportCard,match())
+        val close=label(tr("بستن","Close","إغلاق"),12f,if(isDarkTheme) Color.WHITE else navy,true).apply {
+            gravity=Gravity.CENTER; background=rounded(if(isDarkTheme) Color.rgb(39,56,78) else Color.rgb(237,243,250),14)
+            setPadding(dp(12),dp(12),dp(12),dp(12)); isClickable=true; setOnClickListener { dialog.dismiss() }
+        }
+        panel.addView(close,LinearLayout.LayoutParams(-1,dp(46)).apply { topMargin=dp(12) })
+        dialog.setCanceledOnTouchOutside(true); dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels*0.91f).toInt(),-2)
+    }
+
+    private fun showChatPdfSaveDialog(history: List<Pair<String, Boolean>>) {
+        try {
+            val pageWidth=595; val pageHeight=842; val margin=44; val contentTop=112; val contentBottom=790
+            val contentHeight=contentBottom-contentTop
+            val text=buildString {
+                history.forEachIndexed { index,item ->
+                    append(if(item.second) tr("شما","You","أنت") else "کیهان")
+                    append("  •  "); append(item.first.trim())
+                    if(index!=history.lastIndex) append("\n\n")
                 }
             }
-            tile.addView(label(symbols[index], 21f, gold, true).apply {
-                gravity = Gravity.CENTER
-                background = rounded(Color.rgb(232, 242, 253), 13)
-            }, LinearLayout.LayoutParams(dp(42), dp(42)))
-            val textBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
-            textBlock.addView(label(prompt, 12.5f, navy, true), match())
-            textBlock.addView(label(descriptions[index], 9f, muted), match())
-            tile.addView(textBlock, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(11); marginEnd = dp(8) })
-            tile.addView(label("‹", 22f, blue, true))
-            panel.addView(tile, LinearLayout.LayoutParams(-1, dp(64)).apply { bottomMargin = dp(7) })
+            val paint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(38,52,70); textSize=14f; typeface=bodyTypeface }
+            val layout=StaticLayout(text,0,text.length,paint,pageWidth-margin*2,Layout.Alignment.ALIGN_NORMAL,
+                TextDirectionHeuristics.FIRSTSTRONG_RTL,1.18f,5f,false)
+            val pages=((layout.height+contentHeight-1)/contentHeight).coerceAtLeast(1)
+            val pdf=PdfDocument()
+            val titlePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(7,45,99); textSize=19f; typeface=sgKaraSemiBoldTypeface }
+            val metaPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(91,108,128); textSize=10f; typeface=bodyTypeface }
+            val footerPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(91,108,128); textSize=10f; typeface=bodyTypeface; textAlign=Paint.Align.CENTER }
+            val linePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(213,226,240); strokeWidth=1f }
+            val stamp=java.text.SimpleDateFormat("yyyy/MM/dd  HH:mm",java.util.Locale("fa")).format(java.util.Date())
+            for(pageIndex in 0 until pages) {
+                val info=PdfDocument.PageInfo.Builder(pageWidth,pageHeight,pageIndex+1).create()
+                val page=pdf.startPage(info); val c=page.canvas; c.drawColor(Color.WHITE)
+                c.drawText(tr("گفت‌وگوی شما با کیهان","Your conversation with Kihaan","محادثتك مع كيهان"),margin.toFloat(),48f,titlePaint)
+                c.drawText(tr("زادالمعاد  •  دستیار هوشمند کیهان","Zad Al-Maad  •  Kihaan AI assistant","زاد المعاد  •  المساعد الذكي كيهان"),margin.toFloat(),70f,metaPaint)
+                c.drawText(tr("تاریخ و ساعت: ","Date and time: ","التاريخ والوقت: ")+stamp+
+                    tr("  •  نسخه ","  •  Version ","  •  الإصدار ")+appVersionName(),margin.toFloat(),88f,metaPaint)
+                c.drawLine(margin.toFloat(),98f,(pageWidth-margin).toFloat(),98f,linePaint)
+                c.save(); c.clipRect(margin,contentTop,pageWidth-margin,contentBottom)
+                c.translate(margin.toFloat(),(contentTop-pageIndex*contentHeight).toFloat()); layout.draw(c); c.restore()
+                c.drawLine(margin.toFloat(),810f,(pageWidth-margin).toFloat(),810f,linePaint)
+                val pageLabel=if(language=="en") "${pageIndex+1} of $pages" else "[ ${persianDigits((pageIndex+1).toString())} از ${persianDigits(pages.toString())} ]"
+                c.drawText(pageLabel,pageWidth/2f,829f,footerPaint); pdf.finishPage(page)
+            }
+            val output=java.io.ByteArrayOutputStream(); pdf.writeTo(output); pdf.close()
+            pendingChatPdfBytes=output.toByteArray()
+            val intent=Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE); type="application/pdf"
+                putExtra(Intent.EXTRA_TITLE,"ZadAlmaad-Kihaan-Chat-${appVersionName()}.pdf")
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent,8282)
+        } catch(e:Exception) {
+            pendingChatPdfBytes=null
+            Toast.makeText(this,tr("ساخت فایل PDF ناموفق بود: ","Could not create PDF: ","تعذر إنشاء PDF: ")+(e.message?:""),Toast.LENGTH_LONG).show()
         }
-        panel.addView(label(tr("می‌توانید پرسش خود را نیز مستقیماً در کادر پایین بنویسید.", "You can also type your own question in the composer.", "يمكنك أيضاً كتابة سؤالك مباشرة في الحقل أدناه."), 9f, muted).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(4), dp(7), dp(4), dp(2))
-        }, match())
-        dialog.setCanceledOnTouchOutside(true)
-        dialog.show()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.91f).toInt(), -2)
     }
 
     private fun showSmartAssistantChat() {
@@ -4546,7 +4599,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        topicButton.setOnClickListener { showKihaanTopicPicker(input, prompts, starters) }
+        topicButton.setOnClickListener { showKihaanExportOptions(history) }
         composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(44)).apply { marginEnd = dp(5) })
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
         val send = label("➤", 19f, Color.WHITE, true).apply {
@@ -4665,6 +4718,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.82" -> tr(
+            "• وسط‌چین شدن بسم‌الله در ابتدای سوره‌ها، به‌جز فاتحه و توبه\n• بازطراحی مرکز اطلاعیه‌ها؛ نمایش متن پیام با لمس عنوان و ثبت خودکار وضعیت خوانده‌شده\n• ارتقای صفحه انتخاب زبان با چینش راست‌چین برای فارسی و عربی و حفظ ساختار چپ‌چین انگلیسی\n• نوسازی ظاهر پنجره تغییرات نسخه و تنظیمات ظاهر اعلان‌ها\n• تبدیل دکمه + کیهان به ابزار خروجی PDF گفتگو با مشخصات کامل برنامه و شماره‌گذاری صفحات",
+            "• Centered the basmala at the beginning of each surah except Al-Fatiha and At-Tawbah\n• Refreshed announcements: tap a title to reveal its message and mark it as read\n• Improved language selection with RTL Persian and Arabic rows and an LTR English row\n• Polished release notes and notification appearance settings\n• Replaced Kihaan’s + menu with a PDF chat export tool including app metadata and page numbering",
+            "• توسيط البسملة في بداية السور باستثناء الفاتحة والتوبة\n• تطوير الإعلانات: اضغط على العنوان لإظهار الرسالة وتسجيلها كمقروءة\n• تحسين اختيار اللغة مع اتجاه من اليمين لليسار للفارسية والعربية ومن اليسار لليمين للإنجليزية\n• تحسين مظهر ملاحظات الإصدار وإعدادات الإشعارات\n• استبدال قائمة زر + في كيهان بأداة تصدير المحادثة إلى PDF مع بيانات التطبيق وترقيم الصفحات"
+        )
         "0.2.74" -> tr(
             "• گسترش فونت SGKara به نوشته‌های نوار پایین، عنوان کارت‌های دسترسی سریع، و عنوان و دکمه بازگشت سربرگ صفحه‌ها؛ به‌جز صفحه خوش‌آمدگویی و عبارت زادالمعاد.\n• بازگرداندن فونت قبلی کادرهای آبی بالای و پایین صفحه درباره ما.",
             "• Extended SGKara to bottom navigation labels, quick-access card titles, and page-header titles and back controls, excluding the welcome screen and the ZadAlmaad wordmark.\n• Restored the original typeface in the top and bottom blue panels on the About page.",
@@ -5012,12 +5070,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
         hero.addView(label("✧", 27f, Color.rgb(255, 224, 153), true), match())
-        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 17f, white, true), match())
-        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, Color.rgb(255, 226, 164)), match())
+        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 17f, white, true).apply { typeface = sgKaraSemiBoldTypeface }, match())
+        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, Color.rgb(255, 226, 164)).apply { typeface = sgKaraRegularTypeface }, match())
         panel.addView(hero, match())
 
         panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 15f, navy, true).apply {
             gravity = Gravity.RIGHT
+            typeface = sgKaraSemiBoldTypeface
             setPadding(0, dp(14), 0, dp(9))
         }, match())
 
@@ -5030,18 +5089,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12), dp(11), dp(12), dp(11))
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(248, 251, 255))
-                    cornerRadius = dp(14).toFloat()
-                    setStroke(dp(1), Color.rgb(222, 233, 245))
+                    setColor(Color.rgb(247, 250, 255))
+                    cornerRadius = dp(16).toFloat()
+                    setStroke(dp(1), Color.rgb(211, 226, 243))
                 }
             }
             item.addView(View(this).apply { background = rounded(gold, 4) },
                 LinearLayout.LayoutParams(dp(3), dp(28)).apply { marginEnd = dp(10) })
             item.addView(label(line.removePrefix("• ").trim(), 12f, ink).apply {
                 gravity = Gravity.RIGHT
-                setLineSpacing(dp(3).toFloat(), 1.05f)
+                setLineSpacing(dp(4).toFloat(), 1.06f)
                 includeFontPadding = false
-                typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
+                typeface = bodyTypeface
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             notesList.addView(item, match().apply { bottomMargin = dp(8) })
         }
@@ -5245,13 +5304,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 isClickable = true
                 isFocusable = true
             }
+            row.layoutDirection = if (code == "en") View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL
             row.addView(label(arrayOf("ف", "A", "ع")[index], 19f, gold, true).apply {
                 gravity = Gravity.CENTER
                 background = rounded(Color.rgb(235, 244, 253), 13)
             }, LinearLayout.LayoutParams(dp(40), dp(40)))
             row.addView(label(labels[index], 14f, ink, true).apply {
-                gravity = Gravity.CENTER_VERTICAL or Gravity.LEFT
-                setPadding(dp(12), 0, 0, 0)
+                gravity = Gravity.CENTER_VERTICAL or if (code == "en") Gravity.LEFT else Gravity.RIGHT
+                setPadding(if (code == "en") dp(12) else 0, 0, if (code == "en") 0 else dp(12), 0)
             }, LinearLayout.LayoutParams(0, dp(42), 1f))
             row.addView(label("", 18f, blue, true).apply { tag = "language_selected_mark"; gravity = Gravity.CENTER })
             row.setOnClickListener { selectedCode = code; refreshLanguagePreview.invoke() }

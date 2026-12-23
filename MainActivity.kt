@@ -3534,18 +3534,30 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val reference = label("", 12f, gold).apply { setPadding(0, dp(2), 0, dp(6)) }
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.RIGHT
             textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(7).toFloat(), 1.08f)
-            setPadding(dp(4), dp(6), dp(4), dp(12))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setLineSpacing(dp(4).toFloat(), 1.04f)
+            setPadding(dp(3), dp(5), dp(3), dp(8))
+            includeFontPadding = false
+            if (Build.VERSION.SDK_INT >= 26) {
+                justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+                breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+            }
             typeface = quranArabicTypeface
             textSize = quranFontSize
         }
-        val translation = label("", 15f, ink).apply {
-            gravity = Gravity.CENTER
+        val translation = label("", 14.5f, ink).apply {
+            gravity = if (language == "en") Gravity.LEFT else Gravity.RIGHT
             textDirection = if (language == "en") View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(7).toFloat(), 1.12f)
-            setPadding(dp(14), dp(16), dp(14), dp(16))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setLineSpacing(dp(3).toFloat(), 1.04f)
+            setPadding(dp(7), dp(8), dp(7), dp(8))
+            includeFontPadding = false
+            if (Build.VERSION.SDK_INT >= 26 && language != "en") {
+                justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
+                breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+            }
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
         }
         val verseCard = LinearLayout(this).apply {
@@ -3619,20 +3631,33 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 if (i == 0) { firstSurah = surahNumber; firstAyah = ayahNumber }
                 lastSurah = surahNumber
                 lastAyah = ayahNumber
-                if (i > 0) arabicPage.append("   ")
+
+                // At each surah's first ayah, place basmala on a separate first line except At-Tawbah.
+                // Al-Fatiha's first ayah is already the basmala and must not be duplicated.
+                if (ayahNumber == 1 && surahNumber != 1 && surahNumber != 9) {
+                    if (arabicPage.isNotEmpty()) arabicPage.append("\n")
+                    val basmalaStart = arabicPage.length
+                    arabicPage.append("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+                    val basmalaEnd = arabicPage.length
+                    arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.92f),
+                        basmalaStart, basmalaEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    arabicPage.append("\n")
+                } else if (i > 0 && arabicPage.isNotEmpty()) {
+                    arabicPage.append(" ")
+                }
+
                 arabicPage.append(item.optString("text"))
                 val markerStart = arabicPage.length
-                arabicPage.append("  ۝").append(persianDigits(ayahNumber.toString())).append("  ")
+                arabicPage.append(" ۝").append(persianDigits(ayahNumber.toString())).append(" ")
                 val markerEnd = arabicPage.length
                 arabicPage.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(177, 133, 48)),
                     markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.82f),
+                arabicPage.setSpan(android.text.style.RelativeSizeSpan(0.78f),
                     markerStart, markerEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 val key = "$surahNumber:$ayahNumber"
                 val translated = pageTranslationMap[key].orEmpty()
                 if (language != "ar" && translated.isNotBlank()) {
-                    if (translationPage.isNotEmpty()) translationPage.append("\n\n")
-                    val name = surahObject?.optString("name", "") ?: ""
+                    if (translationPage.isNotEmpty()) translationPage.append("\n")
                     translationPage.append(persianDigits(ayahNumber.toString())).append(" ـ ").append(translated)
                 }
             }

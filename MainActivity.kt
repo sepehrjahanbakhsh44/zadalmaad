@@ -3672,7 +3672,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     arabicPage.append(" ")
                 }
 
-                arabicPage.append(item.optString("text"))
+                val verseText = item.optString("text")
+                arabicPage.append(
+                    if (ayahNumber == 1 && surahNumber != 1 && surahNumber != 9)
+                        removeLeadingBasmala(verseText)
+                    else verseText
+                )
                 val markerStart = arabicPage.length
                 arabicPage.append(" ۝").append(persianDigits(ayahNumber.toString())).append(" ")
                 val markerEnd = arabicPage.length
@@ -4253,18 +4258,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 Layout.Alignment.ALIGN_NORMAL,1.18f,5f,false)
             val pages=((layout.height+contentHeight-1)/contentHeight).coerceAtLeast(1)
             val pdf=PdfDocument()
-            val titlePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(7,45,99); textSize=19f; typeface=sgKaraSemiBoldTypeface }
-            val metaPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(91,108,128); textSize=10f; typeface=bodyTypeface }
+            val titlePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(7,45,99); textSize=19f; typeface=sgKaraSemiBoldTypeface; textAlign=Paint.Align.CENTER }
+            val metaPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(91,108,128); textSize=10f; typeface=bodyTypeface; textAlign=Paint.Align.CENTER }
             val footerPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(91,108,128); textSize=10f; typeface=bodyTypeface; textAlign=Paint.Align.CENTER }
             val linePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.rgb(213,226,240); strokeWidth=1f }
-            val stamp=java.text.SimpleDateFormat("yyyy/MM/dd  HH:mm",java.util.Locale("fa")).format(java.util.Date())
+            val stamp=tehranJalaliTimestamp()
             for(pageIndex in 0 until pages) {
                 val info=PdfDocument.PageInfo.Builder(pageWidth,pageHeight,pageIndex+1).create()
                 val page=pdf.startPage(info); val c=page.canvas; c.drawColor(Color.WHITE)
-                c.drawText(tr("گفت‌وگوی شما با کیهان","Your conversation with Kihaan","محادثتك مع كيهان"),margin.toFloat(),48f,titlePaint)
-                c.drawText(tr("زادالمعاد  •  دستیار هوشمند کیهان","Zad Al-Maad  •  Kihaan AI assistant","زاد المعاد  •  المساعد الذكي كيهان"),margin.toFloat(),70f,metaPaint)
+                c.drawText(tr("گفت‌وگوی شما با کیهان","Your conversation with Kihaan","محادثتك مع كيهان"),pageWidth/2f,48f,titlePaint)
+                c.drawText(tr("زادالمعاد  •  دستیار هوشمند کیهان","Zad Al-Maad  •  Kihaan AI assistant","زاد المعاد  •  المساعد الذكي كيهان"),pageWidth/2f,70f,metaPaint)
                 c.drawText(tr("تاریخ و ساعت: ","Date and time: ","التاريخ والوقت: ")+stamp+
-                    tr("  •  نسخه ","  •  Version ","  •  الإصدار ")+appVersionName(),margin.toFloat(),88f,metaPaint)
+                    tr("  •  نسخه ","  •  Version ","  •  الإصدار ")+appVersionName(),pageWidth/2f,88f,metaPaint)
                 c.drawLine(margin.toFloat(),98f,(pageWidth-margin).toFloat(),98f,linePaint)
                 c.save(); c.clipRect(margin,contentTop,pageWidth-margin,contentBottom)
                 c.translate(margin.toFloat(),(contentTop-pageIndex*contentHeight).toFloat()); layout.draw(c); c.restore()
@@ -5062,17 +5067,19 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 39, 91), Color.rgb(10, 91, 166), Color.rgb(28, 137, 213))).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.rgb(92, 174, 235))
-            }
+            setPadding(dp(10), dp(10), dp(10), dp(12))
         }
-        hero.addView(label("✧", 27f, Color.rgb(255, 224, 153), true), match())
-        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 17f, white, true).apply { typeface = sgKaraSemiBoldTypeface }, match())
-        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, Color.rgb(255, 226, 164)).apply { typeface = sgKaraRegularTypeface }, match())
-        panel.addView(hero, match())
+        hero.addView(label(tr("به‌روزرسانی زادالمعاد", "Zad Al-Maad update", "تحديث زاد المعاد"), 18f, navy, true).apply {
+            typeface = sgKaraSemiBoldTypeface
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, LinearLayout.LayoutParams(-1, -2))
+        hero.addView(label(tr("نسخه $version", "Version $version", "الإصدار $version"), 12f, muted).apply {
+            typeface = sgKaraRegularTypeface
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        panel.addView(hero, LinearLayout.LayoutParams(-1, -2))
 
         panel.addView(label(tr("تغییرات این نسخه", "What’s new", "ما الجديد"), 15f, navy, true).apply {
             gravity = Gravity.RIGHT
@@ -5114,12 +5121,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val notesHeight = (screenHeightDp * 0.30f).toInt().coerceIn(130, 260)
         panel.addView(notesScroll, LinearLayout.LayoutParams(-1, dp(notesHeight)))
 
-        val confirm = label(tr("متوجه شدم", "Got it", "حسناً"), 14f, white, true).apply {
+        val confirm = label(tr("متوجه شدم", "Got it", "حسناً"), 14f, navy, true).apply {
             gravity = Gravity.CENTER
             typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf")
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(111, 76, 220), Color.rgb(31, 100, 220))).apply {
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(246, 249, 253))
                 cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(211, 190, 145))
             }
             isClickable = true
             isFocusable = true
@@ -5254,6 +5262,53 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) applySgKaraText(view.getChildAt(index))
         }
+    }
+
+    private fun tehranJalaliTimestamp(): String {
+        val calendar = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Tehran"), java.util.Locale.US)
+        val gy = calendar.get(java.util.Calendar.YEAR)
+        val gm = calendar.get(java.util.Calendar.MONTH) + 1
+        val gd = calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        val gDays = intArrayOf(0,31, if (gy % 4 == 0 && (gy % 100 != 0 || gy % 400 == 0)) 29 else 28,31,30,31,30,31,31,30,31,30,31)
+        var days = 355666 + 365 * gy + (gy + 3) / 4 - (gy + 99) / 100 + (gy + 399) / 400 + gd
+        for (month in 1 until gm) days += gDays[month]
+        var jy = -1595 + 33 * (days / 12053)
+        days %= 12053
+        jy += 4 * (days / 1461)
+        days %= 1461
+        if (days > 365) {
+            jy += (days - 1) / 365
+            days = (days - 1) % 365
+        }
+        val jm = if (days < 186) 1 + days / 31 else 7 + (days - 186) / 30
+        val jd = 1 + if (days < 186) days % 31 else (days - 186) % 30
+        val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+        val minute = calendar.get(java.util.Calendar.MINUTE)
+        return persianDigits(String.format(java.util.Locale.US, "%04d/%02d/%02d  %02d:%02d", jy, jm, jd, hour, minute))
+    }
+
+    private fun removeLeadingBasmala(text: String): String {
+        val normalized = StringBuilder()
+        val sourceIndexes = ArrayList<Int>()
+        var previousWasSpace = true
+        for (index in text.indices) {
+            val ch = text[index]
+            if (ch in '\u064B'..'\u065F' || ch == '\u0670') continue
+            if (ch.isWhitespace()) {
+                if (!previousWasSpace) {
+                    normalized.append(' ')
+                    sourceIndexes.add(index)
+                    previousWasSpace = true
+                }
+                continue
+            }
+            normalized.append(if (ch == 'ٱ') 'ا' else ch)
+            sourceIndexes.add(index)
+            previousWasSpace = false
+        }
+        val prefix = "بسم الله الرحمن الرحيم"
+        if (!normalized.toString().startsWith(prefix) || sourceIndexes.size < prefix.length) return text
+        return text.substring(sourceIndexes[prefix.length - 1] + 1).trimStart()
     }
 
     private fun appVersionName(): String = try {
@@ -5449,15 +5504,21 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(3).toFloat()
         }
-        intro.addView(label(tr("شخصی‌سازی زادالمعاد", "Personalize Zad Al-Maad", "تخصيص زاد المعاد"), 17f, Color.WHITE, true), match())
+        intro.addView(label(tr("شخصی‌سازی زادالمعاد", "Personalize Zad Al-Maad", "تخصيص زاد المعاد"), 17f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, match())
         intro.addView(label(tr("ظاهر و تجربه برنامه را مطابق سلیقه خود تنظیم کنید.", "Shape the app experience to suit your preferences.", "اضبط مظهر التطبيق وتجربتك حسب تفضيلاتك."), 10f, Color.rgb(220, 237, 255)).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, dp(5), 0, dp(10))
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(0, dp(7), 0, dp(12))
         }, match())
         intro.addView(label(tr("نسخه ${appVersionName()}", "Version ${appVersionName()}", "الإصدار ${appVersionName()}"), 9f, Color.rgb(255, 226, 164), true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
             background = rounded(Color.argb(35, 255, 255, 255), 10)
             setPadding(dp(10), dp(6), dp(10), dp(6))
-        }, LinearLayout.LayoutParams(-2, -2))
+        }, LinearLayout.LayoutParams(-1, -2))
         content.addView(intro, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18) })
         content.addView(label(tr("نمایش و شخصی‌سازی", "Display & personalization", "العرض والتخصيص"), 13f, navy, true).apply {
             gravity = Gravity.RIGHT

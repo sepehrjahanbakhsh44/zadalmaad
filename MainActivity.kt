@@ -224,16 +224,27 @@ class MainActivity : Activity() {
     private fun continueCalendarActivation() {
         getSharedPreferences("app_settings", MODE_PRIVATE).edit()
             .putBoolean("calendar_permission_prompt_completed", true)
-            .putBoolean("calendar_notifications_enabled", true).apply()
+            .putBoolean("calendar_notifications_enabled", true)
+            .putBoolean("calendar_activation_skipped", false).apply()
         if (requestExactAlarmAccessIfNeeded()) return
         CalendarDateNotification.schedule(this)
         showHome()
     }
 
     private fun showNotificationPermissionIntroThenHome() {
-        val completed = getSharedPreferences("app_settings", MODE_PRIVATE)
-            .getBoolean("calendar_permission_prompt_completed", false)
-        if (completed) showHome() else showNotificationPermissionScreen()
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val completed = prefs.getBoolean("calendar_permission_prompt_completed", false)
+        val skipped = prefs.getBoolean("calendar_activation_skipped", false)
+        when {
+            skipped -> showHome()
+            completed && hasCalendarNotificationPermission() -> {
+                // Migrate users who enabled notifications in v0.2.79 before the explicit opt-in flag existed.
+                prefs.edit().putBoolean("calendar_notifications_enabled", true).apply()
+                CalendarDateNotification.schedule(this)
+                showHome()
+            }
+            else -> showNotificationPermissionScreen()
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -484,7 +495,8 @@ class MainActivity : Activity() {
             setOnClickListener {
                 getSharedPreferences("app_settings", MODE_PRIVATE).edit()
                     .putBoolean("calendar_permission_prompt_completed", true)
-                    .putBoolean("calendar_notifications_enabled", false).apply()
+                    .putBoolean("calendar_notifications_enabled", false)
+                    .putBoolean("calendar_activation_skipped", true).apply()
                 CalendarDateNotification.cancel(this@MainActivity)
                 showHome()
             }
@@ -521,7 +533,8 @@ class MainActivity : Activity() {
             } else {
                 // A denial is not a blocker: record the onboarding choice and continue to home.
                 prefs.edit().putBoolean("calendar_permission_prompt_completed", true)
-                    .putBoolean("calendar_notifications_enabled", false).apply()
+                    .putBoolean("calendar_notifications_enabled", false)
+                    .putBoolean("calendar_activation_skipped", true).apply()
                 CalendarDateNotification.cancel(this)
                 Toast.makeText(this, tr("مجوز اعلان فعال نشد؛ هر زمان خواستید می‌توانید بعداً آن را فعال کنید.", "Notifications were not enabled. You can turn them on later in settings.", "لم يتم تفعيل الإشعارات؛ يمكنك تفعيلها لاحقاً من الإعدادات."), Toast.LENGTH_LONG).show()
                 showHome()

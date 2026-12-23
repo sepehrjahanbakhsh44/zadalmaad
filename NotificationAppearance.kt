@@ -130,6 +130,17 @@ internal object NotificationAppearance {
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         root.addView(option("اعلان یادآور", "شخصی‌سازی ظاهر اعلان‌های یادآوری", "◷", "reminder"),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        lateinit var dialog: AlertDialog
+        val closeInside = TextView(activity).apply {
+            text = "بستن"; textSize = 13f; gravity = android.view.Gravity.CENTER
+            setTextColor(navy); typeface = android.graphics.Typeface.DEFAULT_BOLD
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(232,240,249)); cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), Color.rgb(210,224,240))
+            }
+            isClickable = true; isFocusable = true; setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(closeInside, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(12) })
         val scroll = ScrollView(activity).apply {
             isFillViewport = true
             clipToPadding = false
@@ -137,9 +148,8 @@ internal object NotificationAppearance {
             setPadding(0, 0, 0, dp(4))
             addView(root, android.view.ViewGroup.LayoutParams(-1, -2))
         }
-        val dialog = AlertDialog.Builder(activity)
+        dialog = AlertDialog.Builder(activity)
             .setView(scroll)
-            .setNegativeButton("بستن", null)
             .create()
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)

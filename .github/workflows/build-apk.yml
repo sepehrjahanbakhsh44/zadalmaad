@@ -251,6 +251,13 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
+          # Use the supplied SG Kara family on the About and announcements screens only.
+          cp ../fonts/SGKara-Light.ttf app/src/main/assets/fonts/SGKara-Light.ttf
+          cp ../fonts/SGKara-Regular.ttf app/src/main/assets/fonts/SGKara-Regular.ttf
+          cp ../fonts/SGKara-SemiBold.ttf app/src/main/assets/fonts/SGKara-SemiBold.ttf
+          test -s app/src/main/assets/fonts/SGKara-Light.ttf
+          test -s app/src/main/assets/fonts/SGKara-Regular.ttf
+          test -s app/src/main/assets/fonts/SGKara-SemiBold.ttf
           curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000299c81f59b2259e386d70ad6.png" -o app/src/main/res/drawable-nodpi/zadalmaad_art.png
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
@@ -462,8 +469,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100173
-                  versionName = "0.2.72"
+                  versionCode = 100174
+                  versionName = "0.2.73"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -472,8 +479,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100173' app/build.gradle.kts
-          grep -q 'versionName = "0.2.72"' app/build.gradle.kts
+          grep -q 'versionCode = 100174' app/build.gradle.kts
+          grep -q 'versionName = "0.2.73"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -495,18 +502,18 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100173' versionName='0.2.72'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100174' versionName='0.2.73'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.72.apk
-          test -s release/ZadAlmaad-v0.2.72.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.73.apk
+          test -s release/ZadAlmaad-v0.2.73.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.72-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.72.apk
+          name: ZadAlmaad-v0.2.73-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.73.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

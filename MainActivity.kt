@@ -65,6 +65,9 @@ class MainActivity : Activity() {
     private val white = Color.WHITE
     private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
     private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
+    private val sgKaraLightTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Light.ttf") }
+    private val sgKaraRegularTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Regular.ttf") }
+    private val sgKaraSemiBoldTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-SemiBold.ttf") }
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
     private val offlineQuranData: JSONObject by lazy {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
@@ -893,6 +896,7 @@ class MainActivity : Activity() {
                     12f, muted
                 ), match())
             }
+            applySgKaraTypeface(list)
         }
 
         val cached = prefs.getString("feed", null)
@@ -902,6 +906,7 @@ class MainActivity : Activity() {
             12f, muted
         ), match())
 
+        applySgKaraTypeface(root)
         setContentView(root)
         Thread {
             var connection: HttpURLConnection? = null
@@ -5626,7 +5631,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(monthPanel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         }
         renderMonth()
+        applySgKaraTypeface(root)
         setContentView(root)
+    }
+
+    private fun applySgKaraTypeface(view: View) {
+        when (view) {
+            is TextView -> {
+                val original = view.typeface
+                view.typeface = when {
+                    original?.isBold == true -> sgKaraSemiBoldTypeface
+                    view.textSize <= 10f -> sgKaraLightTypeface
+                    else -> sgKaraRegularTypeface
+                }
+            }
+            is android.view.ViewGroup -> {
+                for (index in 0 until view.childCount) applySgKaraTypeface(view.getChildAt(index))
+            }
+        }
     }
 
     private fun loadSahel(): Typeface = bodyTypeface

@@ -28,6 +28,8 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -63,6 +65,9 @@ class MainActivity : Activity() {
     private val white = Color.WHITE
     private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
     private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
+    private val sgKaraLightTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Light.ttf") }
+    private val sgKaraRegularTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Regular.ttf") }
+    private val sgKaraSemiBoldTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-SemiBold.ttf") }
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
     private val offlineQuranData: JSONObject by lazy {
         assets.open("quran_offline.json").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
@@ -891,6 +896,7 @@ class MainActivity : Activity() {
                     12f, muted
                 ), match())
             }
+            applySgKaraTypeface(list)
         }
 
         val cached = prefs.getString("feed", null)
@@ -900,6 +906,7 @@ class MainActivity : Activity() {
             12f, muted
         ), match())
 
+        applySgKaraTypeface(root)
         setContentView(root)
         Thread {
             var connection: HttpURLConnection? = null
@@ -1455,19 +1462,82 @@ class MainActivity : Activity() {
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        // Full-width assistant banner artwork, preserving the former card's 74dp height (v0.2.44).
-        val reminder = ImageView(this).apply {
-            setImageResource(R.drawable.dastiarhushmand_icon)
-            scaleType = ImageView.ScaleType.FIT_XY
-            background = rounded(Color.TRANSPARENT, 19)
+        // Premium native assistant card: replaces the old static banner artwork.
+        val reminder = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(4, 27, 67), Color.rgb(8, 75, 126), Color.rgb(10, 112, 137))
+            ).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.rgb(205, 164, 79))
+            }
             clipToOutline = true
+            elevation = dp(7).toFloat()
             isClickable = true
             isFocusable = true
-            contentDescription = tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي")
+            contentDescription = tr("گفت‌وگو با دستیار هوشمند زادالمعاد", "Chat with Zad Al-Maad AI Assistant", "تحدث مع مساعد زاد المعاد الذكي")
             setOnClickListener { showSmartAssistantChat() }
         }
+        // Subtle decorative glow, kept behind the readable content.
+        reminder.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(24, 115, 224, 231))
+            }
+        }, FrameLayout.LayoutParams(dp(112), dp(112), Gravity.TOP or Gravity.END).apply {
+            topMargin = -dp(43); rightMargin = -dp(24)
+        })
+        val assistantContent = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+        }
+        val assistantText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val assistantEyebrow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        assistantEyebrow.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(105, 229, 184))
+            }
+        }, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
+        assistantEyebrow.addView(label(
+            tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
+            8.5f, Color.rgb(171, 224, 235), true
+        ).apply { gravity = Gravity.CENTER_VERTICAL })
+        assistantText.addView(assistantEyebrow, match())
+        assistantText.addView(label(
+            tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"),
+            14f, Color.WHITE, true
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(4), 0, dp(3))
+        }, match())
+        assistantText.addView(label(
+            tr("پاسخ‌گو، همراه و همیشه در دسترس", "Ask, explore and find guidance", "اسأل واستكشف واعثر على الإرشاد"),
+            9f, Color.rgb(210, 230, 243)
+        ).apply { gravity = Gravity.RIGHT }, match())
+        assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
+        val assistantAction = TextView(this).apply {
+            text = "‹"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(255, 231, 183))
+            background = rounded(Color.argb(32, 255, 255, 255), 13, Color.argb(75, 255, 255, 255))
+        }
+        assistantContent.addView(assistantAction, LinearLayout.LayoutParams(dp(34), dp(38)).apply {
+            marginStart = dp(8)
+        })
+        reminder.addView(assistantContent, FrameLayout.LayoutParams(-1, -1))
         page.addView(reminder, match().apply {
-            height = dp(90)
+            height = dp(104)
             bottomMargin = dp(18)
         })
 
@@ -3172,7 +3242,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val cache = getSharedPreferences("quran_surah_cache", MODE_PRIVATE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(8), dp(10), dp(12))
+            setPadding(dp(12), dp(4), dp(12), dp(12))
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -3185,10 +3255,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             contentDescription = tr("بازگشت به صفحه اصلی", "Back to home", "العودة إلى الرئيسية")
             setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 20f, navy, true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER).apply { leftMargin = dp(76); rightMargin = dp(76) })
-        root.addView(top, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
-        fun selector(caption: String) = label(caption, 12f, navy, true).apply {
+        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.rgb(10,48,66), true), FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER).apply { leftMargin=dp(82); rightMargin=dp(82) })
+        val menuButton = label("☰",23f,Color.rgb(9,83,82),true).apply {
+            gravity=Gravity.CENTER; background=rounded(Color.rgb(17,103,207),14,Color.rgb(17,103,207)); elevation=dp(2).toFloat(); setTextColor(Color.WHITE)
+            isClickable=true; isFocusable=true
+            contentDescription=tr("فهرست و ابزارهای قرآن","Quran navigation and tools","فهرس وأدوات القرآن")
+        }
+        top.addView(menuButton,FrameLayout.LayoutParams(dp(46),dp(44),Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+        root.addView(top,LinearLayout.LayoutParams(-1,dp(50)).apply { bottomMargin=dp(5) })
+                fun selector(caption: String) = label(caption, 12f, navy, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(10), dp(5), dp(10))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -3204,7 +3280,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
         val dailyPages = quranPrefs.getStringSet("daily_" + todayKey, emptySet())?.toMutableSet() ?: mutableSetOf()
         val memorizedPages = quranPrefs.getStringSet("memorized_pages", emptySet())?.toMutableSet() ?: mutableSetOf()
-        var quranFontSize = quranPrefs.getFloat("arabic_font_size", 25f).coerceIn(18f, 42f)
+        if (!quranPrefs.getBoolean("reader_font_reset_v0271", false)) {
+            quranPrefs.edit().putFloat("arabic_font_size", 19.5f).putBoolean("reader_font_reset_v0271", true).apply()
+        }
+        var quranFontSize = quranPrefs.getFloat("arabic_font_size", 19.5f).coerceIn(17f, 26f)
         var currentPage = quranPrefs.getInt("last_page", 1).coerceIn(1, 604)
         val surahPicker = selector("☷  " + tr("سوره ۱", "Surah 1", "سورة ١") + "   ↕")
         val pagePicker = selector("▤  " + tr("صفحه ۱", "Page 1", "صفحة ١") + "   ↕")
@@ -3217,35 +3296,43 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         selectors.addView(surahPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = dp(4) })
         selectors.addView(pagePicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
-        root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8); bottomMargin = dp(7) })
+        root.addView(selectors, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(3); bottomMargin = dp(5) })
 
         lateinit var arabic: TextView
         var jumpToQuranPage: (Int) -> Unit = { }
         val progressCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(13),dp(10),dp(13),dp(10))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(8,67,75),Color.rgb(12,104,92))).apply { cornerRadius=dp(17).toFloat(); setStroke(dp(1),gold) }
+            orientation=LinearLayout.VERTICAL; setPadding(dp(15),dp(13),dp(15),dp(13))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.WHITE,Color.rgb(250,248,240))).apply {
+                cornerRadius=dp(19).toFloat(); setStroke(dp(1),Color.rgb(222,211,183))
+            }; elevation=dp(2).toFloat()
         }
-        val dailyProgressLabel = label("",11f,Color.WHITE,true).apply { gravity=Gravity.RIGHT }
-        val memorizationProgressLabel = label("",11f,Color.rgb(255,229,170),true).apply { gravity=Gravity.RIGHT }
+        val progressHeading=label(tr("مسیر تلاوت شما","YOUR QURAN JOURNEY","رحلتك مع القرآن"),10f,Color.rgb(139,111,62),true).apply { gravity=Gravity.RIGHT; letterSpacing=0.10f }
+        val dailyProgressLabel=label("",11f,Color.rgb(18,57,66),true).apply { gravity=Gravity.RIGHT }
+        val memorizationProgressLabel=label("",11f,Color.rgb(18,57,66),true).apply { gravity=Gravity.RIGHT }
+        fun progressTrack(): ProgressBar = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply {
+            max=100; progress=0
+            progressTintList=android.content.res.ColorStateList.valueOf(Color.rgb(13,121,111))
+            progressBackgroundTintList=android.content.res.ColorStateList.valueOf(Color.rgb(232,228,215))
+            minimumHeight=dp(5)
+        }
+        val dailyTrack=progressTrack(); val memorizationTrack=progressTrack()
         fun refreshQuranProgress() {
-            dailyProgressLabel.text = tr("مطالعه امروز: ","Today's reading: ","قراءة اليوم: ") + persianDigits((dailyPages.size*5).coerceAtMost(100).toString()+"%  •  "+dailyPages.size+"/20 "+tr("صفحه","pages","صفحة"))
-            memorizationProgressLabel.text = tr("پیشرفت حفظ: ","Memorization: ","تقدم الحفظ: ") + persianDigits((memorizedPages.size*100/604).toString()+"%  •  "+memorizedPages.size+"/604 "+tr("صفحه","pages","صفحة"))
+            val dailyPercent=(dailyPages.size*5).coerceAtMost(100)
+            val memorizedPercent=memorizedPages.size*100/604
+            dailyProgressLabel.text=tr("مطالعه امروز","TODAY'S READING","قراءة اليوم")+"   "+persianDigits(dailyPercent.toString()+"%  •  "+dailyPages.size+"/20 "+tr("صفحه","pages","صفحة"))
+            memorizationProgressLabel.text=tr("حفظ قرآن","MEMORIZATION","حفظ القرآن")+"   "+persianDigits(memorizedPercent.toString()+"%  •  "+memorizedPages.size+"/604 "+tr("صفحه","pages","صفحة"))
+            dailyTrack.progress=dailyPercent; memorizationTrack.progress=memorizedPercent
         }
-        progressCard.addView(dailyProgressLabel,match()); progressCard.addView(memorizationProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(4) })
-        refreshQuranProgress(); root.addView(progressCard,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
-        val quranTools=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; layoutDirection=View.LAYOUT_DIRECTION_RTL }
-        fun toolButton(c:String)=TextView(this).apply { text=c; textSize=11f; setTextColor(navy); gravity=Gravity.CENTER; typeface=bodyTypeface; setPadding(dp(4),dp(8),dp(4),dp(8)); background=rounded(Color.rgb(239,246,253),12,Color.rgb(211,225,240)); isClickable=true; isFocusable=true }
+        progressCard.addView(progressHeading,match())
+        progressCard.addView(dailyProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(9) })
+        progressCard.addView(dailyTrack,LinearLayout.LayoutParams(-1,dp(5)).apply { topMargin=dp(6) })
+        progressCard.addView(memorizationProgressLabel,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(11) })
+        progressCard.addView(memorizationTrack,LinearLayout.LayoutParams(-1,dp(5)).apply { topMargin=dp(6) })
+        refreshQuranProgress()
+        fun toolButton(c:String)=TextView(this).apply { text=c; textSize=12f; setTextColor(Color.rgb(14,65,69)); gravity=Gravity.CENTER; typeface=bodyTypeface; setPadding(dp(10),dp(10),dp(10),dp(10)); background=rounded(Color.rgb(245,242,232),14,Color.rgb(218,207,177)); isClickable=true; isFocusable=true }
         val searchWordsButton=toolButton("⌕ "+tr("جست‌وجو","Search","بحث"))
-        val zoomOutButton=toolButton("A−"); val zoomInButton=toolButton("A+")
-        val memorizeButton=toolButton(tr("☆ حفظ صفحه","☆ Memorize","☆ حفظ الصفحة"))
-        quranTools.addView(searchWordsButton,LinearLayout.LayoutParams(0,dp(42),1.25f))
-        quranTools.addView(zoomOutButton,LinearLayout.LayoutParams(0,dp(42),0.65f).apply { marginStart=dp(3); marginEnd=dp(3) })
-        quranTools.addView(zoomInButton,LinearLayout.LayoutParams(0,dp(42),0.65f).apply { marginStart=dp(3); marginEnd=dp(3) })
-        quranTools.addView(memorizeButton,LinearLayout.LayoutParams(0,dp(42),1.25f))
-        root.addView(quranTools,LinearLayout.LayoutParams(-1,dp(44)).apply { bottomMargin=dp(8) })
-        fun refreshMemorizeButton() { val done=memorizedPages.contains(currentPage.toString()); memorizeButton.text=if(done) tr("✓ حفظ شد","✓ Memorized","✓ تم الحفظ") else tr("☆ حفظ صفحه","☆ Memorize","☆ حفظ الصفحة") }
-        zoomOutButton.setOnClickListener { quranFontSize=(quranFontSize-2f).coerceAtLeast(18f); quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply(); arabic.textSize=quranFontSize }
-        zoomInButton.setOnClickListener { quranFontSize=(quranFontSize+2f).coerceAtMost(42f); quranPrefs.edit().putFloat("arabic_font_size",quranFontSize).apply(); arabic.textSize=quranFontSize }
+        val memorizeButton=toolButton(tr("☆ حفظ این صفحه","☆ Memorize page","☆ حفظ الصفحة"))
+        fun refreshMemorizeButton() { val done=memorizedPages.contains(currentPage.toString()); memorizeButton.text=if(done) tr("✓ در فهرست حفظ","✓ In memorization list","✓ ضمن قائمة الحفظ") else tr("☆ حفظ این صفحه","☆ Memorize page","☆ حفظ الصفحة") }
         memorizeButton.setOnClickListener { val key=currentPage.toString(); if(!memorizedPages.add(key)) memorizedPages.remove(key); quranPrefs.edit().putStringSet("memorized_pages",memorizedPages.toSet()).apply(); refreshQuranProgress(); refreshMemorizeButton() }
         searchWordsButton.setOnClickListener {
             val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(12)); background=rounded(Color.rgb(249,251,255),20,Color.rgb(207,220,235)) }
@@ -3270,7 +3357,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val surahBanner = label("", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             typeface = quranArabicTypeface
-            setPadding(dp(12), dp(13), dp(12), dp(13))
+            setPadding(dp(12), dp(9), dp(12), dp(9))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 48, 105), Color.rgb(18, 105, 174), Color.rgb(7, 48, 105))).apply {
                 cornerRadius = dp(22).toFloat()
@@ -3278,23 +3365,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(3).toFloat()
         }
-        root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(66)).apply { bottomMargin = dp(10) })
+        root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(60)).apply { bottomMargin = dp(4) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(14), dp(20), dp(14), dp(20))
-            background = ColorDrawable(Color.WHITE)
-            elevation = 0f
+            setPadding(dp(16),dp(8),dp(16),dp(22))
+            background=ColorDrawable(Color.WHITE); elevation=0f
         }
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val reference = label("", 12f, gold).apply { setPadding(0, dp(8), 0, dp(14)) }
+        val reference = label("", 12f, gold).apply { setPadding(0, dp(2), 0, dp(6)) }
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.CENTER
             textDirection = View.TEXT_DIRECTION_RTL
-            setLineSpacing(dp(12).toFloat(), 1.15f)
-            setPadding(dp(12), dp(20), dp(12), dp(20))
+            setLineSpacing(dp(7).toFloat(), 1.08f)
+            setPadding(dp(4), dp(6), dp(4), dp(12))
             typeface = quranArabicTypeface
             textSize = quranFontSize
         }
@@ -3308,9 +3394,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val verseCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(18), dp(16), dp(18))
-            background = ColorDrawable(Color.WHITE)
-            elevation = 0f
+            setPadding(dp(4),dp(6),dp(4),dp(12))
+            background=ColorDrawable(Color.WHITE); elevation=0f
         }
         verseCard.addView(reference, match())
         verseCard.addView(arabic, match())
@@ -3680,6 +3765,33 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         surahPicker.setOnClickListener { showSurahPicker() }
         pagePicker.setOnClickListener { showIndexPicker("page") }
         juzPicker.setOnClickListener { showIndexPicker("juz") }
+        val drawer=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            layoutDirection=View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(4),dp(4),dp(4),dp(4))
+            background=rounded(Color.WHITE,12,Color.rgb(210,226,247))
+        }
+        val drawerHeader=label(tr("ابزارهای قرآنی","Quran tools","أدوات القرآن"),13f,Color.WHITE,true).apply {
+            gravity=Gravity.CENTER
+            setPadding(dp(8),dp(7),dp(8),dp(7))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(Color.rgb(7,48,105),Color.rgb(17,103,207))).apply { cornerRadius=dp(9).toFloat() }
+        }
+        drawer.addView(drawerHeader,LinearLayout.LayoutParams(dp(150),dp(40)))
+        lateinit var drawerPopup: PopupWindow
+        val settingsItem=label("⚙  "+tr("تنظیمات","Settings","الإعدادات"),12f,navy,true).apply {
+            gravity=Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            setPadding(dp(12),dp(11),dp(12),dp(11))
+            isClickable=true; isFocusable=true
+            setOnClickListener { drawerPopup.dismiss(); showSettingsPage() }
+        }
+        drawer.addView(settingsItem,LinearLayout.LayoutParams(dp(150),dp(46)))
+        drawerPopup=PopupWindow(drawer,dp(158),-2,true).apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            isOutsideTouchable=true
+            elevation=dp(12).toFloat()
+            animationStyle=android.R.style.Animation_Dialog
+        }
+        menuButton.setOnClickListener { if(!drawerPopup.isShowing) drawerPopup.showAtLocation(root,Gravity.TOP or Gravity.RIGHT,dp(7),dp(8)) else drawerPopup.dismiss() }
         refreshMemorizeButton()
         loadMushafPage(currentPage)
         setContentView(root)
@@ -5244,6 +5356,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })
         setContentView(root)
+        // Apply the bundled SGKara family consistently to all text on the About page.
+        applySgKaraTypeface(content)
+        hero.getChildAt(1).typeface = loadLalezar()
+        footer.getChildAt(1).typeface = loadLalezar()
     }
 
     private fun showCalendarPage() {
@@ -5519,7 +5635,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(monthPanel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         }
         renderMonth()
+        applySgKaraTypeface(root)
         setContentView(root)
+    }
+
+    private fun applySgKaraTypeface(view: View) {
+        when (view) {
+            is TextView -> {
+                val original = view.typeface
+                view.typeface = when {
+                    original?.isBold == true -> sgKaraSemiBoldTypeface
+                    view.textSize <= 10f -> sgKaraLightTypeface
+                    else -> sgKaraRegularTypeface
+                }
+            }
+            is android.view.ViewGroup -> {
+                for (index in 0 until view.childCount) applySgKaraTypeface(view.getChildAt(index))
+            }
+        }
     }
 
     private fun loadSahel(): Typeface = bodyTypeface

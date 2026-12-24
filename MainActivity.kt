@@ -4120,22 +4120,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             applyReaderTypography(); refreshSizeCaption()
         }, LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginStart = dp(5) })
         settingsSubmenu.addView(sizeControls, LinearLayout.LayoutParams(-1, dp(36)).apply { bottomMargin = dp(7) })
-        val boldItem = drawerAction("", {
-            quranFontBold = !quranFontBold
-            quranPrefs.edit().putBoolean("arabic_font_bold", quranFontBold).apply()
-            applyReaderTypography()
-            settingsSubmenu.removeViewAt(settingsSubmenu.indexOfChild(boldItem))
-        })
-        boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
-        boldItem.setOnClickListener {
+        lateinit var boldItem: TextView
+        boldItem = drawerAction("", {
             quranFontBold = !quranFontBold
             quranPrefs.edit().putBoolean("arabic_font_bold", quranFontBold).apply()
             applyReaderTypography()
             boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
-        }
+        })
+        boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
         boldItem.background = rounded(Color.WHITE, 9, Color.rgb(220, 226, 218))
         settingsSubmenu.addView(boldItem, LinearLayout.LayoutParams(-1, dp(38)).apply { bottomMargin = dp(6) })
-        val fontItem = drawerAction(tr("نوع قلم: امیری", "Font: Amiri", "الخط: أميري"), {
+        lateinit var fontItem: TextView
+        fontItem = drawerAction(tr("نوع قلم: امیری", "Font: Amiri", "الخط: أميري"), {
             AlertDialog.Builder(this)
                 .setTitle(tr("انتخاب قلم متن قرآن", "Choose Quran font", "اختر خط القرآن"))
                 .setItems(arrayOf(tr("امیری (نسخ)", "Amiri (Naskh)", "أميري (نسخ)"), tr("سریف ساده", "Classic Serif", "سيريف كلاسيكي"))) { _, which ->

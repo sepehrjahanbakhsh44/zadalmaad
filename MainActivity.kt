@@ -4537,20 +4537,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             hero.addView(View(this).apply {
                 background = rounded(Color.rgb(220, 183, 104), 4, Color.rgb(220, 183, 104))
             }, LinearLayout.LayoutParams(dp(54), dp(3)).apply { bottomMargin = dp(13) })
-            hero.addView(label("دفترچه مراقبه اعمال شهید علی بلورچی", 18f, Color.WHITE, true).apply {
+            hero.addView(label("دفترچه مراقبه اعمال شهید علی بلورچی", 14f, Color.WHITE, true).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 includeFontPadding = true
-                setLineSpacing(dp(8).toFloat(), 1.12f)
-                setPadding(dp(5), dp(8), dp(5), dp(9))
+                maxLines = 1
+                setSingleLine(true)
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(dp(5), dp(7), dp(5), dp(7))
                 typeface = sgKaraSemiBoldTypeface
-            }, match())
-            hero.addView(label("مرور صادقانه، بدون سرزنش؛ برای شناختن خود و برداشتن قدمی بهتر", 11.5f, Color.rgb(232, 243, 255)).apply {
-                gravity = Gravity.CENTER
-                textAlignment = View.TEXT_ALIGNMENT_CENTER
-                includeFontPadding = true
-                setPadding(dp(4), dp(7), dp(4), dp(5))
-                setLineSpacing(dp(6).toFloat(), 1.1f)
             }, match())
             content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 

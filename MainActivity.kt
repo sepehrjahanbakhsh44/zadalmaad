@@ -6379,11 +6379,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(8), dp(8), dp(8), dp(8))
             background = ColorDrawable(Color.TRANSPARENT)
         }
-        footer.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 12f, navy, true), match())
+        footer.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 12f, navy, true).apply {
+            gravity = Gravity.CENTER
+            typeface = loadSahel()
+            includeFontPadding = true
+            setPadding(0, dp(2), 0, dp(2))
+        }, match())
         footer.addView(label("سپهر جهانبخش", 17f, blue, true).apply {
             gravity = Gravity.CENTER
-            typeface = loadLalezar()
-            setPadding(0, dp(6), 0, 0)
+            typeface = loadSahel()
+            includeFontPadding = true
+            setPadding(0, dp(6), 0, dp(2))
         }, match())
         content.addView(footer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val contactSection = LinearLayout(this).apply {

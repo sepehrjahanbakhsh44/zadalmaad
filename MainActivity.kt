@@ -4244,8 +4244,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             label(value, size, color).apply {
                 gravity = Gravity.RIGHT
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-                setLineSpacing(dp(4).toFloat(), 1.04f)
+                includeFontPadding = true
+                setLineSpacing(dp(7).toFloat(), 1.1f)
+                setPadding(paddingLeft, dp(3), paddingRight, dp(5))
             }
+
+        fun decorativeCross(): FrameLayout = FrameLayout(this).apply {
+            isClickable = false
+            isFocusable = false
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(255, 239, 241))
+                setStroke(dp(1), Color.rgb(244, 190, 197))
+            }
+            addView(View(this@MainActivity).apply { setBackgroundColor(Color.rgb(190, 35, 52)); rotation = 45f },
+                FrameLayout.LayoutParams(dp(18), dp(3), Gravity.CENTER))
+            addView(View(this@MainActivity).apply { setBackgroundColor(Color.rgb(190, 35, 52)); rotation = -45f },
+                FrameLayout.LayoutParams(dp(18), dp(3), Gravity.CENTER))
+        }
         fun actionButton(title: String, backgroundColor: Int = blue, foreground: Int = Color.WHITE): android.widget.Button =
             android.widget.Button(this).apply {
                 text = title
@@ -4328,16 +4344,23 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
                 elevation = dp(5).toFloat()
             }
-            hero.addView(label("دفترچه مراقبه اعمال شهید علی بلورچی", 17f, Color.WHITE, true).apply {
+            hero.addView(View(this).apply {
+                background = rounded(Color.rgb(220, 183, 104), 4, Color.rgb(220, 183, 104))
+            }, LinearLayout.LayoutParams(dp(54), dp(3)).apply { bottomMargin = dp(13) })
+            hero.addView(label("دفترچه مراقبه اعمال شهید علی بلورچی", 18f, Color.WHITE, true).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setLineSpacing(dp(3).toFloat(), 1f)
+                includeFontPadding = true
+                setLineSpacing(dp(8).toFloat(), 1.12f)
+                setPadding(dp(5), dp(8), dp(5), dp(9))
+                typeface = sgKaraSemiBoldTypeface
             }, match())
             hero.addView(label("مرور صادقانه، بدون سرزنش؛ برای شناختن خود و برداشتن قدمی بهتر", 11.5f, Color.rgb(232, 243, 255)).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(0, dp(10), 0, dp(2))
-                setLineSpacing(dp(3).toFloat(), 1f)
+                includeFontPadding = true
+                setPadding(dp(4), dp(7), dp(4), dp(5))
+                setLineSpacing(dp(6).toFloat(), 1.1f)
             }, match())
             content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 
@@ -4389,8 +4412,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 Color.rgb(183, 139, 49)
             )
             accordion(
-                "راهنمایی",
-                "۱) هر روز در زمانی آرام، چند دقیقه برای مرور رفتارهایت وقت بگذار.\\n۲) فقط یک رفتار روشن و قابل اصلاح را ثبت کن؛ از برچسب‌زدن به شخصیت خودت بپرهیز.\\n۳) اگر می‌توانی، موقعیت یا احساسی را که پیش از آن رفتار وجود داشت بشناس.\\n۴) برای دفعهٔ بعد یک جایگزین کوچک و عملی انتخاب کن.\\n۵) اگر در روزی لغزیدی، ناامید نشو؛ ثبت صادقانه خودش شروع اصلاح است.\\n۶) روند روزانه، هفتگی و ماهانه را ببین؛ تعداد ثبت‌ها ابزار توجه و خودشناسی است، نه معیار ارزش انسان یا قضاوت قطعی دربارهٔ گناه.",
+                "راهنمای استفاده از مراقبه اعمال",
+                "۱) پرسش‌های نمونه را بخوان و از آن‌ها برای مرور رفتارهای روزانه کمک بگیر؛ ضربدر قرمز فقط نشانه‌ای تزئینی است.\\n۲) برای ثبت یادداشت شخصی روی کادر آبی «ثبت مورد تازه» بزن.\\n۳) رفتار یا موضوعی را که می‌خواهی اصلاح کنی کوتاه و روشن بنویس و ثبت را تأیید کن.\\n۴) یادداشت‌ها همراه با تاریخ در پایین صفحه نمایش داده می‌شوند.\\n۵) در بخش روند، تعداد ثبت‌های ۲۴ ساعت، ۷ روز و ۳۰ روز اخیر را با بازهٔ پیش از هرکدام مقایسه کن؛ درصد تغییر بر اساس مقایسهٔ ۳۰ روز اخیر با ۳۰ روز قبل محاسبه می‌شود.\\n۶) داده‌ها فقط روی همین دستگاه ذخیره می‌شوند. دکمهٔ پاک‌کردن همهٔ داده‌ها پس از تأیید، یادداشت‌ها را پاک و نمونه‌ها را به حالت اولیه برمی‌گرداند.",
                 Color.rgb(36, 145, 117)
             )
 
@@ -4400,8 +4423,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             samplePanel.addView(bodyText("۱۵ نمونه برای مراقبهٔ روزانه", 14f, navy).apply {
                 typeface = sgKaraSemiBoldTypeface
             })
-            samplePanel.addView(bodyText("این جمله‌ها بازنویسیِ الهام‌گرفته از موضوعات دفترچه‌اند و نقل‌قول لفظ‌به‌لفظ نیستند. با ضربدر قرمز می‌توانی هر مورد را از فهرست خود برداری.", 10.5f, muted).apply {
-                setPadding(0, dp(5), 0, dp(10))
+            samplePanel.addView(bodyText("این جمله‌ها یادآورهایی برای مرور روزانه‌اند. علامت قرمز کنار هر مورد صرفاً جلوهٔ بصری دارد و قابل لمس یا حذف نیست.", 10.5f, muted).apply {
+                setPadding(0, dp(7), 0, dp(12))
             })
             if (sampleData.length() == 0) {
                 samplePanel.addView(bodyText("نمونه‌ای باقی نمانده است؛ دفترچهٔ شخصی خودت را ادامه بده.", 11f, muted))
@@ -4414,25 +4437,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         layoutDirection = View.LAYOUT_DIRECTION_RTL
                         setPadding(0, dp(4), 0, dp(4))
                     }
-                    val remove = android.widget.Button(this).apply {
-                        text = "×"
-                        textSize = 19f
-                        isAllCaps = false
-                        setTextColor(Color.rgb(196, 48, 57))
-                        background = rounded(Color.rgb(255, 242, 243), 10, Color.rgb(248, 213, 216))
-                        minimumWidth = dp(34)
-                        minimumHeight = dp(34)
-                        setPadding(0, 0, 0, 0)
-                        setOnClickListener {
-                            val revised = org.json.JSONArray()
-                            for (j in 0 until sampleData.length()) if (j != i) revised.put(sampleData.get(j))
-                            saveExamples(revised)
-                            render()
-                        }
-                    }
-                    row.addView(remove, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(8) })
-                    row.addView(bodyText(persianDigits((i + 1).toString()) + ". " + phrase, 11f, ink),
-                        LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(decorativeCross(), LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(10) })
+                    row.addView(bodyText(persianDigits((i + 1).toString()) + ". " + phrase, 11f, ink).apply {
+                        typeface = sgKaraRegularTypeface
+                        setLineSpacing(dp(8).toFloat(), 1.12f)
+                        setPadding(0, dp(7), 0, dp(9))
+                    }, LinearLayout.LayoutParams(0, -2, 1f))
                     samplePanel.addView(row)
                     if (i < sampleData.length() - 1) {
                         samplePanel.addView(View(this).apply { setBackgroundColor(Color.rgb(237, 242, 248)) },
@@ -4452,41 +4462,94 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
                 return count
             }
-            fun comparisonCard(title: String, duration: Long) {
-                val current = countBetween(now - duration, now)
-                val previous = countBetween(now - (duration * 2L), now - duration)
-                val trend = when {
-                    current < previous -> "در این بازه موارد کمتری ثبت کرده‌ای. این می‌تواند نشانهٔ توجه و تلاش تو باشد؛ همین قدم‌های کوچک را با آرامش ادامه بده."
-                    current > previous -> "این بار موارد بیشتری ثبت شده است. شاید دقیق‌تر به رفتارهایت توجه کرده‌ای؛ خودت را سرزنش نکن و روی یک تغییر کوچک تمرکز کن."
-                    else -> "تعداد ثبت‌ها مانند بازهٔ قبل است. استمرار در مرور رفتارها ارزشمند است؛ برای قدم بعدی یک هدف کوچک انتخاب کن."
-                }
-                val panel = card()
-                panel.addView(bodyText(title, 12.5f, navy).apply { typeface = sgKaraSemiBoldTypeface })
-                panel.addView(bodyText(
-                    "بازهٔ اخیر: " + persianDigits(current.toString()) +
-                        "     |     بازهٔ پیشین: " + persianDigits(previous.toString()),
-                    11f, blue
-                ).apply { setPadding(0, dp(7), 0, dp(5)) })
-                panel.addView(bodyText(trend, 10.5f, muted))
-                content.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            fun periodCount(duration: Long): Pair<Int, Int> =
+                countBetween(now - duration, now) to countBetween(now - duration * 2L, now - duration)
+            val dayCounts = periodCount(24L * 60L * 60L * 1000L)
+            val weekCounts = periodCount(7L * 24L * 60L * 60L * 1000L)
+            val monthCounts = periodCount(30L * 24L * 60L * 60L * 1000L)
+            val previousMonth = monthCounts.second
+            val currentMonth = monthCounts.first
+            val changePercent = when {
+                previousMonth == 0 && currentMonth == 0 -> 0
+                previousMonth == 0 -> -100
+                else -> (((previousMonth - currentMonth).toDouble() / previousMonth.toDouble()) * 100.0).toInt()
             }
-            val analysis = card()
+            val analysis = card().apply {
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+                background = rounded(Color.WHITE, 20, Color.rgb(202, 220, 241))
+            }
             analysis.addView(bodyText("روند مراقبهٔ تو", 15f, navy).apply { typeface = sgKaraSemiBoldTypeface })
-            analysis.addView(bodyText("مقایسه بر اساس تعداد مواردی است که خودت در دفترچه ثبت کرده‌ای؛ این آمار حکم قطعی دربارهٔ رفتار یا ارزش تو نیست.", 10.5f, muted).apply {
-                setPadding(0, dp(4), 0, dp(9))
-            })
-            content.addView(analysis, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-            comparisonCard("مقایسهٔ ۲۴ ساعت اخیر با ۲۴ ساعت پیش از آن", 24L * 60L * 60L * 1000L)
-            comparisonCard("مقایسهٔ ۷ روز اخیر با ۷ روز پیش از آن", 7L * 24L * 60L * 60L * 1000L)
-            comparisonCard("مقایسهٔ ۳۰ روز اخیر با ۳۰ روز پیش از آن", 30L * 24L * 60L * 60L * 1000L)
+            analysis.addView(bodyText("مقایسهٔ سه بازه در کنار هم؛ درصد تغییر بر اساس ۳۰ روز اخیر نسبت به ۳۰ روز قبل است.", 10.5f, muted))
+            val statsRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                gravity = Gravity.CENTER
+                setPadding(0, dp(12), 0, dp(10))
+            }
+            fun statCell(caption: String, counts: Pair<Int, Int>) = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(3), dp(8), dp(3), dp(8))
+                background = rounded(Color.rgb(241, 247, 255), 13, Color.rgb(220, 232, 247))
+                addView(bodyText(caption, 10.5f, navy).apply { typeface = sgKaraSemiBoldTypeface; gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
+                addView(bodyText("اخیر  ${persianDigits(counts.first.toString())}", 10f, blue).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(5), 0, dp(2)) }, match())
+                addView(bodyText("قبل  ${persianDigits(counts.second.toString())}", 9.5f, muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
+            }
+            statsRow.addView(statCell("۲۴ ساعت", dayCounts), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
+            statsRow.addView(statCell("۷ روز", weekCounts), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
+            statsRow.addView(statCell("۳۰ روز", monthCounts), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4) })
+            analysis.addView(statsRow)
+            val percentColor = if (changePercent >= 0) Color.rgb(24, 132, 93) else Color.rgb(190, 75, 58)
+            val percentPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(232, 246, 241), Color.rgb(238, 246, 255))).apply { cornerRadius = dp(14).toFloat() }
+            }
+            percentPanel.addView(label(persianDigits((if (changePercent > 0) "+" else "") + changePercent.toString()) + "٪", 25f, percentColor, true).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(dp(4), dp(7), dp(4), dp(8))
+                setLineSpacing(dp(6).toFloat(), 1.1f)
+                typeface = sgKaraSemiBoldTypeface
+            }, match())
+            percentPanel.addView(bodyText("درصد کاهش / افزایش موارد ثبت‌شده در ۳۰ روز اخیر", 10f, muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
+            analysis.addView(percentPanel)
+            val trend = when {
+                currentMonth < previousMonth -> "تعداد ثبت‌ها کمتر شده است؛ این تغییر را فرصتی برای ادامهٔ آرام مسیر بدان."
+                currentMonth > previousMonth -> "تعداد ثبت‌ها بیشتر شده است؛ شاید توجهت دقیق‌تر شده باشد. آمار را بدون سرزنش مرور کن."
+                else -> "تعداد ثبت‌ها ثابت مانده است؛ استمرار در خودآگاهی ارزشمند است."
+            }
+            analysis.addView(bodyText(trend, 10.5f, muted).apply { setPadding(0, dp(10), 0, dp(2)) })
+            content.addView(analysis, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
 
-            // Personal record area.
-            val add = actionButton("＋  ثبت گناه یا مورد قابل اصلاح")
-            add.setOnClickListener { addEntry() }
-            content.addView(add, LinearLayout.LayoutParams(-1, dp(50)).apply {
-                topMargin = dp(8)
-                bottomMargin = dp(12)
-            })
+            // Premium blue registration panel.
+            val addPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(16), dp(15), dp(16), dp(15))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(7, 48, 111), Color.rgb(17, 103, 190), Color.rgb(54, 145, 215))).apply {
+                    cornerRadius = dp(21).toFloat()
+                    setStroke(dp(1), Color.rgb(150, 198, 239))
+                }
+                elevation = dp(4).toFloat()
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { addEntry() }
+            }
+            addPanel.addView(TextView(this).apply {
+                text = "＋"; textSize = 27f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(42,255,255,255)); setStroke(dp(1), Color.rgb(180,218,249)) }
+            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(12) })
+            val addCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            addCopy.addView(label("ثبت مورد تازه", 15f, Color.WHITE, true).apply { typeface = sgKaraSemiBoldTypeface; includeFontPadding = true; setPadding(0, dp(3), 0, dp(5)) }, match())
+            addCopy.addView(label("یادداشت شخصی را ثبت کن و بعداً روند آن را مرور کن.", 10.5f, Color.rgb(226,241,255)).apply { includeFontPadding = true; setLineSpacing(dp(6).toFloat(), 1.1f) }, match())
+            addPanel.addView(addCopy, LinearLayout.LayoutParams(0, -2, 1f))
+            content.addView(addPanel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(14) })
             content.addView(bodyText(
                 if (data.length() == 0) "هنوز موردی ثبت نکرده‌ای؛ می‌توانی با یک یادداشت کوچک شروع کنی."
                 else "موارد ثبت‌شدهٔ من  •  " + persianDigits(data.length().toString()),
@@ -4511,28 +4574,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     row.addView(bodyText(item.optString("behavior"), 12.5f, navy).apply {
                         typeface = sgKaraSemiBoldTypeface
                     }, LinearLayout.LayoutParams(0, -2, 1f))
-                    val delete = android.widget.Button(this).apply {
-                        text = "×"
-                        textSize = 20f
-                        isAllCaps = false
-                        setTextColor(Color.rgb(196, 48, 57))
-                        background = rounded(Color.rgb(255, 242, 243), 10, Color.rgb(248, 213, 216))
-                        minimumWidth = dp(36)
-                        minimumHeight = dp(36)
-                        setPadding(0, 0, 0, 0)
-                        setOnClickListener {
-                            android.app.AlertDialog.Builder(this@MainActivity)
-                                .setMessage("این مورد از دفترچه حذف شود؟")
-                                .setNegativeButton("انصراف", null)
-                                .setPositiveButton("حذف") { _, _ ->
-                                    val revised = org.json.JSONArray()
-                                    for (j in 0 until data.length()) if (j != index) revised.put(data.get(j))
-                                    saveEntries(revised)
-                                    render()
-                                }.show()
-                        }
-                    }
-                    row.addView(delete, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(8) })
+                    row.addView(decorativeCross(), LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(8) })
                     itemCard.addView(row)
                     val date = java.text.DateFormat.getDateTimeInstance(
                         java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, java.util.Locale("fa", "IR")
@@ -5293,6 +5335,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.87" -> tr(
+            "• ارتقای سربرگ آبی مراقبه اعمال و بهبود فاصله‌گذاری فونت SGKara برای جلوگیری از بریدگی نقطه‌ها و حروف\\n• اصلاح راهنمای صفحه به آموزش گام‌به‌گام استفاده از دفترچه و تبدیل ضربدر قرمز به نشان تزئینی غیرقابل لمس\\n• نمایش مقایسه‌های ۲۴ ساعته، ۷ روزه و ۳۰ روزه در یک ردیف همراه با یک درصد تغییر خودکار و طراحی حرفه‌ای کادر ثبت مورد",
+            "• Refined the blue Muraqabe Amaal header and SGKara spacing to prevent clipped glyphs\\n• Replaced the guide with step-by-step usage instructions and made red crosses decorative only\\n• Combined 24-hour, 7-day and 30-day comparisons with one automatically calculated percentage and upgraded the entry panel",
+            "• تحسين ترويسة مراقبة الأعمال وتباعد خط SGKara لمنع اقتطاع الحروف\\n• تحويل الإرشادات إلى شرح عملي للاستخدام وجعل علامة × للزينة فقط\\n• جمع المقارنات في صف واحد مع نسبة تغير محسوبة تلقائياً وتطوير لوحة التسجيل"
+        )
         "0.2.86" -> tr(
             "• بازطراحی حرفه‌ای دفترچه مراقبه اعمال با عنوان «دفترچه مراقبه اعمال شهید علی بلورچی» و سه بخش بازشونده معرفی، وصیت‌نامه و راهنما\n• افزودن ۱۵ نمونه پرسش مراقبه با امکان حذف، ثبت جداگانه موارد شخصی و حذف هر مورد با ضربدر قرمز\n• افزودن تحلیل مقایسه‌ای ۲۴ ساعته، هفتگی و ماهانه با پیام‌های انگیزشی و امکان پاک‌سازی همه داده‌های دفترچه",
             "• Redesigned the Muraqabe Amaal journal with expandable biography, testament summary and usage guide\n• Added 15 editable reflection prompts, personal entries and one-tap deletion\n• Added 24-hour, weekly and monthly comparisons, supportive feedback and a full data reset option",

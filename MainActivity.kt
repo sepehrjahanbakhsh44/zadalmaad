@@ -4879,6 +4879,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.84" -> tr(
+            "• بازطراحی منوی قرآن با رنگ‌های ملایم، خطوط ظریف و حذف قاب‌های آبی؛ افزودن آموزش روخوانی و روان‌خوانی
+• افزودن زیرمنوی تنظیمات نمایش برای بزرگ‌نمایی و کوچک‌نمایی، ضخیم‌کردن متن و انتخاب قلم قرآن
+• بازطراحی کلاسیک نوار اطلاعات، عنوان سوره با گرادیان ملایم و حذف قاب آبی شماره صفحه",
+            "• Redesigned Quran navigation with soft colors, delicate dividers and no blue outlines; added reading and fluent-reading lessons
+• Added a reader settings submenu for text size, bold text and Quran font selection
+• Refined the classic information bar and gentle surah gradient; removed the blue page-number panel",
+            "• إعادة تصميم قائمة القرآن بألوان هادئة وخطوط رقيقة وإزالة الإطارات الزرقاء، مع إضافة دروس القراءة والقراءة السلسة
+• إضافة قائمة فرعية لإعدادات العرض لتكبير النص وتصغيره وتغليظه واختيار الخط
+• تحسين الشريط العلوي الكلاسيكي وتدرج عنوان السورة وإزالة إطار رقم الصفحة الأزرق"
+        )
         "0.2.82" -> tr(
             "• وسط‌چین شدن بسم‌الله در ابتدای سوره‌ها، به‌جز فاتحه و توبه\n• بازطراحی مرکز اطلاعیه‌ها؛ نمایش متن پیام با لمس عنوان و ثبت خودکار وضعیت خوانده‌شده\n• ارتقای صفحه انتخاب زبان با چینش راست‌چین برای فارسی و عربی و حفظ ساختار چپ‌چین انگلیسی\n• نوسازی ظاهر پنجره تغییرات نسخه و تنظیمات ظاهر اعلان‌ها\n• تبدیل دکمه + کیهان به ابزار خروجی PDF گفتگو با مشخصات کامل برنامه و شماره‌گذاری صفحات",
             "• Centered the basmala at the beginning of each surah except Al-Fatiha and At-Tawbah\n• Refreshed announcements: tap a title to reveal its message and mark it as read\n• Improved language selection with RTL Persian and Arabic rows and an LTR English row\n• Polished release notes and notification appearance settings\n• Replaced Kihaan’s + menu with a PDF chat export tool including app metadata and page numbering",

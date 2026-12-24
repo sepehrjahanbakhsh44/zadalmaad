@@ -6104,7 +6104,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             tickerView.translationX = 0f
             val pixelsPerSecond = dp(34).toFloat().coerceAtLeast(1f)
             val duration = (travelDistance / pixelsPerSecond * 1000f).toLong().coerceAtLeast(1000L)
-            tickerAnimator = ValueAnimator.ofFloat(track.width.toFloat(), -tickerView.width.toFloat()).apply {
+            tickerAnimator = ValueAnimator.ofFloat(-tickerView.width.toFloat(), track.width.toFloat()).apply {
                 this.duration = duration
                 repeatCount = ValueAnimator.INFINITE
                 interpolator = LinearInterpolator()

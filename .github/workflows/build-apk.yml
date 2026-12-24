@@ -201,6 +201,61 @@ jobs:
           PY
           test -s app/src/main/res/drawable-nodpi/islimi_header_texture.png
           mkdir -p app/src/main/res/layout app/src/main/res/drawable
+          # Dedicated vector illustrations for the six settings entries.
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/setting_theme.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+              <path android:fillColor="#FFEAF4FC" android:strokeColor="#FFB8D7EE" android:strokeWidth="2" android:pathData="M32,7 A25,25 0,1 0,32 57 A25,25 0,1 0,32 7"/>
+              <path android:fillColor="#FF1D6FB5" android:pathData="M32,9 A23,23 0,0 0,32 55 Z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFD8A94F" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M32,9 A23,23 0,0 1,32 55"/>
+              <path android:fillColor="#FFD8A94F" android:pathData="M43,18 l1.8,4.2 4.2,1.8 -4.2,1.8 -1.8,4.2 -1.8,-4.2 -4.2,-1.8 4.2,-1.8 Z"/>
+          </vector>
+          EOF
+          cat > app/src/main/res/drawable/setting_language.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+              <path android:fillColor="#FFEDF6FC" android:strokeColor="#FFA9CDE6" android:strokeWidth="2" android:pathData="M12,14 L52,14 Q57,14 57,19 L57,44 Q57,49 52,49 L12,49 Q7,49 7,44 L7,19 Q7,14 12,14 Z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FF267EBB" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M17,23 L35,23 M17,30 L29,30"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFC49336" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M32,41 L39,24 L46,41 M35,35 L43,35"/>
+              <path android:fillColor="#FFD9EAF7" android:strokeColor="#FF2678B5" android:strokeWidth="1.8" android:pathData="M47,34 A9,9 0,1 0,47 52 A9,9 0,1 0,47 34"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FF174E80" android:strokeWidth="1.5" android:strokeLineCap="round" android:pathData="M42,43 L52,43 M47,38 Q42,43 47,48 M47,38 Q52,43 47,48"/>
+          </vector>
+          EOF
+          cat > app/src/main/res/drawable/setting_calendar.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+              <path android:fillColor="#FFEEF6FC" android:strokeColor="#FFA9CDE6" android:strokeWidth="2" android:pathData="M18,13 L46,13 Q54,13 54,21 L54,46 Q54,54 46,54 L18,54 Q10,54 10,46 L10,21 Q10,13 18,13 Z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FF2678B5" android:strokeWidth="3" android:pathData="M10,24 L54,24"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FF174E80" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M21,9 L21,18 M43,9 L43,18"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FF8CB7D8" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M21,32 L27,32 M21,40 L27,40 M32,32 L38,32"/>
+              <path android:fillColor="#FFD8A94F" android:strokeColor="#FFFFF4D8" android:strokeWidth="2" android:pathData="M43,32 A10,10 0,1 0,43 52 A10,10 0,1 0,43 32"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M43,36 L43,42 L47,44"/>
+          </vector>
+          EOF
+          cat > app/src/main/res/drawable/setting_notifications.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+              <path android:fillColor="#FFEAF4FC" android:strokeColor="#FF2678B5" android:strokeWidth="2.3" android:strokeLineJoin="round" android:pathData="M32,8 C23,8 17,15 17,24 L17,32 C17,37 14,40 11,43 L53,43 C50,40 47,37 47,32 L47,24 C47,15 41,8 32,8 Z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFC49336" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M25,49 C26,53 28.5,55 32,55 C35.5,55 38,53 39,49"/>
+              <path android:fillColor="#FFD8A94F" android:pathData="M44,13 l2.2,4.8 4.8,2.2 -4.8,2.2 -2.2,4.8 -2.2,-4.8 -4.8,-2.2 4.8,-2.2 Z"/>
+              <path android:fillColor="#FF8CB7D8" android:pathData="M14,18 l1.5,3.5 3.5,1.5 -3.5,1.5 -1.5,3.5 -1.5,-3.5 -3.5,-1.5 3.5,-1.5 Z"/>
+          </vector>
+          EOF
+          cat > app/src/main/res/drawable/setting_whats_new.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+              <path android:fillColor="#FFEAF4FC" android:strokeColor="#FF2678B5" android:strokeWidth="2" android:pathData="M32,7 L37.8,23.2 L54,29 L37.8,34.8 L32,51 L26.2,34.8 L10,29 L26.2,23.2 Z"/>
+              <path android:fillColor="#FFD8A94F" android:pathData="M32,15 L35.5,25.5 L46,29 L35.5,32.5 L32,43 L28.5,32.5 L18,29 L28.5,25.5 Z"/>
+              <path android:fillColor="#FF8CB7D8" android:pathData="M49,8 L50.7,12.3 L55,14 L50.7,15.7 L49,20 L47.3,15.7 L43,14 L47.3,12.3 Z"/>
+              <path android:fillColor="#FF2678B5" android:pathData="M14,45 A4,4 0,1 0,14 53 A4,4 0,1 0,14 45"/>
+              <path android:fillColor="#FFD8A94F" android:pathData="M51,46 A3,3 0,1 0,51 52 A3,3 0,1 0,51 46"/>
+          </vector>
+          EOF
+          cat > app/src/main/res/drawable/setting_about.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+              <path android:fillColor="#FFEAF4FC" android:strokeColor="#FF2678B5" android:strokeWidth="2" android:pathData="M32,8 C23,8 16,15 16,24 L16,49 Q16,53 20,53 L32,53 Z"/>
+              <path android:fillColor="#FFDDECF8" android:strokeColor="#FF2678B5" android:strokeWidth="2" android:pathData="M32,8 C41,8 48,15 48,24 L48,49 Q48,53 44,53 L32,53 Z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFC49336" android:strokeWidth="2" android:pathData="M32,8 L32,53"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FF174E80" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M21,22 Q26,20 32,22 M21,29 Q26,27 32,29 M32,22 Q38,20 43,22 M32,29 Q38,27 43,29"/>
+              <path android:fillColor="#FFD8A94F" android:pathData="M32,4 L33.7,8.2 L38,10 L33.7,11.8 L32,16 L30.3,11.8 L26,10 L30.3,8.2 Z"/>
+          </vector>
+          EOF
           cat > app/src/main/res/drawable/notification_blue_card.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1167CF" />

@@ -5350,7 +5350,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.2.88" -> tr(\n            "• بازگردانی خودکار نمونه‌های مراقبه در صورت خالی‌شدن فهرست و نمایش دقیق ۱۰ نمونهٔ ثابت با ضربدر قرمزِ صرفاً تزئینی\n• بهبود پایداری نمایش نمونه‌ها و حفظ رفتار غیرقابل لمس و غیرقابل حذفِ نشان قرمز",\n            "• Automatically restore the reflection prompts if the list is empty and show exactly 10 fixed examples with decorative red crosses\n• Improve sample-list reliability while keeping the red marker non-interactive and non-removable",\n            "• استعادة عبارات التأمل تلقائياً عند فراغ القائمة وعرض ١٠ أمثلة ثابتة مع علامة حمراء زخرفية فقط\n• تحسين ثبات عرض الأمثلة مع إبقاء العلامة الحمراء غير تفاعلية وغير قابلة للحذف"\n        )\n        "0.2.87" -> tr(
+        "0.2.88" -> tr(
+            "• بازگردانی خودکار نمونه‌های مراقبه در صورت خالی‌شدن فهرست و نمایش دقیق ۱۰ نمونهٔ ثابت با ضربدر قرمزِ صرفاً تزئینی\\n• بهبود پایداری نمایش نمونه‌ها و حفظ رفتار غیرقابل لمس و غیرقابل حذفِ نشان قرمز",
+            "• Automatically restore the reflection prompts if the list is empty and show exactly 10 fixed examples with decorative red crosses\\n• Improve sample-list reliability while keeping the red marker non-interactive and non-removable",
+            "• استعادة عبارات التأمل تلقائياً عند فراغ القائمة وعرض ١٠ أمثلة ثابتة مع علامة حمراء زخرفية فقط\\n• تحسين ثبات عرض الأمثلة مع إبقاء العلامة الحمراء غير تفاعلية وغير قابلة للحذف"
+        )
+        "0.2.87" -> tr(
             "• ارتقای سربرگ آبی مراقبه اعمال و بهبود فاصله‌گذاری فونت SGKara برای جلوگیری از بریدگی نقطه‌ها و حروف\\n• اصلاح راهنمای صفحه به آموزش گام‌به‌گام استفاده از دفترچه و تبدیل ضربدر قرمز به نشان تزئینی غیرقابل لمس\\n• نمایش مقایسه‌های ۲۴ ساعته، ۷ روزه و ۳۰ روزه در یک ردیف همراه با یک درصد تغییر خودکار و طراحی حرفه‌ای کادر ثبت مورد",
             "• Refined the blue Muraqabe Amaal header and SGKara spacing to prevent clipped glyphs\\n• Replaced the guide with step-by-step usage instructions and made red crosses decorative only\\n• Combined 24-hour, 7-day and 30-day comparisons with one automatically calculated percentage and upgraded the entry panel",
             "• تحسين ترويسة مراقبة الأعمال وتباعد خط SGKara لمنع اقتطاع الحروف\\n• تحويل الإرشادات إلى شرح عملي للاستخدام وجعل علامة × للزينة فقط\\n• جمع المقارنات في صف واحد مع نسبة تغير محسوبة تلقائياً وتطوير لوحة التسجيل"

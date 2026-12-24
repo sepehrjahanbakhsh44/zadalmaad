@@ -1,5 +1,7 @@
 package ir.sepehr.zadalmaad
 
+// Rebuild trigger after fixing notification color spinner naming.
+
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context

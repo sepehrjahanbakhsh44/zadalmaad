@@ -1484,7 +1484,7 @@ class MainActivity : Activity() {
             }
             // Clean blue gradient; the white arabesque is added as a separate image below.
             background = blueGradient
-            elevation = dp(12).toFloat()
+            elevation = dp(5).toFloat()
             clipToOutline = true
         }
 

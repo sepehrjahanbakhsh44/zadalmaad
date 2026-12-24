@@ -6287,10 +6287,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(20), dp(24), dp(20), dp(22))
+            setPadding(dp(18), dp(16), dp(18), dp(15))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(5, 34, 80), Color.rgb(13, 100, 180), Color.rgb(8, 68, 139))).apply {
-                cornerRadius = dp(27).toFloat()
+                cornerRadius = dp(23).toFloat()
                 setStroke(dp(1), gold)
             }
             elevation = dp(4).toFloat()
@@ -6305,12 +6305,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(7), dp(11), dp(7), dp(11))
+                setPadding(dp(6), dp(9), dp(6), dp(9))
                 background = rounded(Color.WHITE, 15, Color.rgb(225, 234, 244))
             }
-            card.addView(label(value, 15f, blue, true), match())
-            card.addView(label(caption, 8.5f, muted), match())
-            highlights.addView(card, LinearLayout.LayoutParams(0, dp(62), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
+            card.addView(label(value, 14f, blue, true), match())
+            card.addView(label(caption, 8f, muted), match())
+            highlights.addView(card, LinearLayout.LayoutParams(0, dp(68), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
         }
         highlight("3", tr("زبان", "Languages", "لغات"))
         highlight(appVersionName(), tr("نسخه فعلی", "Current version", "الإصدار الحالي"))

@@ -1703,6 +1703,14 @@ class MainActivity : Activity() {
         ).apply { gravity = Gravity.RIGHT }, match())
         applySgKaraText(assistantText.getChildAt(1))
         applySgKaraText(assistantText.getChildAt(2))
+        val assistantRobot = ImageView(this).apply {
+            setImageResource(R.drawable.assistant_robot_home)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = tr("تصویر ربات دستیار هوشمند کیهان", "Kihaan AI assistant robot", "صورة روبوت كيهان المساعد الذكي")
+        }
+        assistantContent.addView(assistantRobot, LinearLayout.LayoutParams(dp(68), dp(72)).apply {
+            marginEnd = dp(8)
+        })
         assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
         val assistantAction = TextView(this).apply {
             text = ">"

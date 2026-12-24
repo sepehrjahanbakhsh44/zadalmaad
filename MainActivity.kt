@@ -3348,10 +3348,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(dp(16), dp(10), dp(16), dp(18)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
-        val back = label("‹  " + tr("همه داستان‌ها", "All stories", "كل القصص"), 12f, navy, true).apply {
-            setPadding(dp(9), dp(8), dp(9), dp(8)); isClickable = true; setOnClickListener { showQuranicStoriesPage() }
+        val back = label("‹", 29f, navy, true).apply {
+            gravity = Gravity.CENTER
+            contentDescription = tr("بازگشت به همه داستان‌ها", "Back to all stories", "العودة إلى كل القصص")
+            setPadding(dp(8), 0, dp(8), 0)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showQuranicStoriesPage() }
         }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(back, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(label(tr("روایت قرآنی", "Quranic narrative", "قصة قرآنية"), 17f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
         root.addView(top, match())

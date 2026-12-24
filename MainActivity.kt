@@ -4276,7 +4276,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     gravity = Gravity.CENTER
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     typeface = android.graphics.Typeface.create(
-                        if (family == "amiri") "serif" else "serif",
+                        if (family == "amiri") quranArabicTypeface else android.graphics.Typeface.SERIF,
                         android.graphics.Typeface.NORMAL
                     )
                     setPadding(0, dp(12), 0, dp(5))

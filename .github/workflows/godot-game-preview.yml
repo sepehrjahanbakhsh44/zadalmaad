@@ -1,0 +1,55 @@
+name: Godot game preview
+
+on:
+  push:
+    branches:
+      - game/mohammad-yasin-godot
+    paths:
+      - 'games/mohammad-yasin/**'
+      - '.github/workflows/godot-game-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: godot-game-preview
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import project and validate scripts
+        run: |
+          cd games/mohammad-yasin
+          godot --headless --editor --path . --quit
+
+      - name: Export Web preview
+        run: |
+          cd games/mohammad-yasin
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html
+
+      - name: Upload preview artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: games/mohammad-yasin/build/web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: export
+    steps:
+      - name: Deploy preview
+        id: deployment
+        uses: actions/deploy-pages@v4

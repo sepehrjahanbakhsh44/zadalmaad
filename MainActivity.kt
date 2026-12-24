@@ -1661,7 +1661,8 @@ class MainActivity : Activity() {
             }
         }
         assistantEyebrow.addView(assistantStatusDot, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
-        assistantStatusDot.alpha = 0.9f
+        // Keep the status indicator steady; do not animate or pulse it.
+        assistantStatusDot.alpha = 1f
         assistantEyebrow.addView(label(
             tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
             8.5f, Color.rgb(171, 224, 235), true

@@ -3551,7 +3551,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         selectors.addView(pagePicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
         root.addView(selectors, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(3); bottomMargin = 0 })
-        root.addView(View(this).apply { background = Color.rgb(224, 230, 228) },
+        root.addView(View(this).apply { setBackgroundColor(Color.rgb(224, 230, 228)) },
             LinearLayout.LayoutParams(-1, dp(1)).apply { bottomMargin = dp(5) })
 
         lateinit var arabic: TextView

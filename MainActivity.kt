@@ -1704,7 +1704,7 @@ class MainActivity : Activity() {
         applySgKaraText(assistantText.getChildAt(1))
         applySgKaraText(assistantText.getChildAt(2))
         val assistantRobot = ImageView(this).apply {
-            setImageResource(R.drawable.assistant_robot_home)
+            setImageResource(R.drawable.assistant_robot_home_exact)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = tr("تصویر ربات دستیار هوشمند کیهان", "Kihaan AI assistant robot", "صورة روبوت كيهان المساعد الذكي")
         }

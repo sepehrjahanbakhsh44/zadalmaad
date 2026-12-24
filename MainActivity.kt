@@ -6288,17 +6288,19 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(18), dp(16), dp(18), dp(15))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 34, 80), Color.rgb(13, 100, 180), Color.rgb(8, 68, 139))).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 255, 252), Color.rgb(248, 243, 230), Color.rgb(239, 230, 207))
+            ).apply {
                 cornerRadius = dp(23).toFloat()
-                setStroke(dp(1), gold)
+                setStroke(dp(1), Color.rgb(196, 158, 82))
             }
-            elevation = dp(4).toFloat()
+            elevation = dp(7).toFloat()
         }
-        // Decorative glyph removed for a cleaner hero.
-        hero.addView(label("زادالمعاد", 29f, white, true).apply { typeface = loadLalezar() }, match())
-        hero.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 14f, Color.rgb(230, 242, 255), true), match())
-        hero.addView(label(tr("روایتی از ایمان، اندیشه و همراهی", "A journey of faith, reflection and companionship", "رحلة إيمان وتأمل ورفقة"), 10f, Color.rgb(255, 226, 164)), match())
+        // Pearl-and-gold styling replaces the former blue banner.
+        hero.addView(label("زادالمعاد", 29f, navy, true).apply { typeface = loadLalezar() }, match())
+        hero.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 14f, blue, true), match())
+        hero.addView(label(tr("روایتی از ایمان، اندیشه و همراهی", "A journey of faith, reflection and companionship", "رحلة إيمان وتأمل ورفقة"), 10f, Color.rgb(145, 111, 49)), match())
         content.addView(hero, match())
         val highlights = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL

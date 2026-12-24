@@ -52,111 +52,128 @@ internal object NotificationAppearance {
     fun showSettings(activity: Activity) {
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density + 0.5f).toInt()
-        val navy = Color.rgb(7, 42, 94)
-        val blue = Color.rgb(17, 103, 190)
+        val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val navy = Color.rgb(7, 35, 76)
+        val blue = Color.rgb(20, 112, 204)
         val gold = Color.rgb(211, 171, 91)
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(18), dp(20), dp(12))
-            setBackgroundColor(Color.rgb(246, 249, 253))
+            setPadding(dp(18), dp(16), dp(18), dp(14))
+            setBackgroundColor(Color.rgb(244, 248, 253))
             layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
         }
-        val hero = LinearLayout(activity).apply {
+        val header = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            setPadding(dp(18), dp(20), dp(18), dp(18))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(navy, blue, Color.rgb(20, 128, 164))
-            ).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
-            elevation = dp(4).toFloat()
+            setPadding(dp(4), dp(5), dp(4), dp(14))
         }
-        hero.addView(TextView(activity).apply {
-            text = "تنظیمات حرفه‌ای اعلان‌ها"
-            textSize = 18f
-            setTextColor(Color.WHITE)
-            gravity = android.view.Gravity.CENTER
+        header.addView(TextView(activity).apply {
+            text = "استودیوی اعلان زادالمعاد"
+            textSize = 20f; setTextColor(navy); gravity = android.view.Gravity.CENTER
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         }, LinearLayout.LayoutParams(-1, -2))
-        hero.addView(TextView(activity).apply {
-            text = "نمایش اعلان‌های تقویم و یادآور را مطابق سلیقه خود شخصی‌سازی کنید."
-            textSize = 11f
-            setTextColor(Color.rgb(224, 239, 255))
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, dp(7), 0, 0)
+        header.addView(TextView(activity).apply {
+            text = "پیش‌نمایش زنده و شخصی‌سازی جزئیات نمایش"
+            textSize = 11f; setTextColor(Color.rgb(103, 122, 145)); gravity = android.view.Gravity.CENTER
+            setPadding(0, dp(5), 0, 0)
         }, LinearLayout.LayoutParams(-1, -2))
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
-        fun option(title: String, subtitle: String, icon: String, kind: String): LinearLayout {
+        root.addView(header, LinearLayout.LayoutParams(-1, -2))
+        val preview = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 43, 94), Color.rgb(16, 111, 190), Color.rgb(16, 78, 145))
+            ).apply { cornerRadius = dp(20).toFloat() }
+            elevation = dp(3).toFloat()
+        }
+        val dayBadge = TextView(activity).apply {
+            text = "۲۴"; textSize = 23f; gravity = android.view.Gravity.CENTER
+            setTextColor(Color.WHITE); typeface = android.graphics.Typeface.DEFAULT_BOLD
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.argb(28,255,255,255)); cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), Color.argb(150,255,255,255))
+            }
+        }
+        preview.addView(dayBadge, LinearLayout.LayoutParams(dp(54), dp(54)))
+        val previewText = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0)
+        }
+        val previewTitle = TextView(activity).apply {
+            text = "زادالمعاد • همراه معنوی شما"; textSize = 13f
+            setTextColor(Color.WHITE); typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }
+        val previewBody = TextView(activity).apply {
+            text = "امروز را با یاد خدا و آرامش آغاز کنید."; textSize = 11f
+            setTextColor(Color.rgb(224,239,255)); setPadding(0, dp(4), 0, 0)
+        }
+        previewText.addView(previewTitle, LinearLayout.LayoutParams(-1,-2))
+        previewText.addView(previewBody, LinearLayout.LayoutParams(-1,-2))
+        preview.addView(previewText, LinearLayout.LayoutParams(0,-2,1f))
+        root.addView(preview, LinearLayout.LayoutParams(-1,-2))
+        val description = TextView(activity).apply {
+            text = "هر اعلان را جداگانه تنظیم کنید؛ تغییرات پس از ذخیره روی اعلان‌های بعدی اعمال می‌شود."
+            textSize = 11f; setTextColor(Color.rgb(103,122,145))
+            setPadding(dp(3),dp(12),dp(3),dp(10))
+        }
+        root.addView(description, LinearLayout.LayoutParams(-1,-2))
+        fun channelCard(title: String, subtitle: String, icon: String, kind: String): LinearLayout {
             val card = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(dp(14), dp(14), dp(14), dp(14))
+                setPadding(dp(13), dp(13), dp(13), dp(13))
                 background = android.graphics.drawable.GradientDrawable().apply {
                     setColor(Color.WHITE); cornerRadius = dp(17).toFloat()
-                    setStroke(dp(1), Color.rgb(220, 230, 242))
+                    setStroke(dp(1), Color.rgb(220,230,242))
                 }
                 elevation = dp(2).toFloat()
-                isClickable = true
-                isFocusable = true
+                isClickable = true; isFocusable = true
                 setOnClickListener { showEditor(activity, kind) }
             }
             val iconView = TextView(activity).apply {
-                text = icon; textSize = 23f; gravity = android.view.Gravity.CENTER
+                text = icon; textSize = 22f; gravity = android.view.Gravity.CENTER
                 setTextColor(blue)
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.rgb(232, 242, 255)); cornerRadius = dp(13).toFloat()
+                    setColor(Color.rgb(232,242,255)); cornerRadius = dp(13).toFloat()
                 }
             }
-            card.addView(iconView, LinearLayout.LayoutParams(dp(48), dp(48)))
-            val labels = LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(12), 0, 0, 0)
-            }
+            card.addView(iconView, LinearLayout.LayoutParams(dp(46),dp(46)))
+            val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(11),0,0,0) }
             labels.addView(TextView(activity).apply {
-                text = title; textSize = 14f; setTextColor(navy)
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-            }, LinearLayout.LayoutParams(-1, -2))
+                text=title; textSize=13f; setTextColor(navy); typeface=android.graphics.Typeface.DEFAULT_BOLD
+            },LinearLayout.LayoutParams(-1,-2))
             labels.addView(TextView(activity).apply {
-                text = subtitle; textSize = 10f; setTextColor(Color.rgb(111, 128, 148))
-                setPadding(0, dp(4), 0, 0)
-            }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(TextView(activity).apply {
-                text = "‹"; textSize = 25f; setTextColor(gold); gravity = android.view.Gravity.CENTER
-            }, LinearLayout.LayoutParams(dp(24), dp(40)))
+                text=subtitle; textSize=10f; setTextColor(Color.rgb(111,128,148)); setPadding(0,dp(4),0,0)
+            },LinearLayout.LayoutParams(-1,-2))
+            card.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+            card.addView(TextView(activity).apply { text="‹"; textSize=25f; setTextColor(gold) })
             return card
         }
-        root.addView(option("اعلان تقویم روزانه", "فونت، اندازه و رنگ پیام‌های تقویم", "▦", "calendar"),
-            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-        root.addView(option("اعلان یادآور", "شخصی‌سازی ظاهر اعلان‌های یادآوری", "◷", "reminder"),
-            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        root.addView(channelCard("اعلان تقویم روزانه","فونت، اندازه و رنگ پیام‌های تقویم","▦","calendar"),
+            LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(9) })
+        root.addView(channelCard("اعلان یادآور","ظاهر اعلان‌های یادآوری شخصی","◷","reminder"),
+            LinearLayout.LayoutParams(-1,-2))
         lateinit var dialog: AlertDialog
-        val closeInside = TextView(activity).apply {
-            text = "بستن"; textSize = 13f; gravity = android.view.Gravity.CENTER
-            setTextColor(navy); typeface = android.graphics.Typeface.DEFAULT_BOLD
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.rgb(232,240,249)); cornerRadius = dp(14).toFloat()
-                setStroke(dp(1), Color.rgb(210,224,240))
+        val close = TextView(activity).apply {
+            text="بستن"; textSize=12f; gravity=android.view.Gravity.CENTER
+            setTextColor(navy); typeface=android.graphics.Typeface.DEFAULT_BOLD
+            background=android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(230,237,246)); cornerRadius=dp(14).toFloat()
             }
-            isClickable = true; isFocusable = true; setOnClickListener { dialog.dismiss() }
+            setPadding(dp(12),dp(12),dp(12),dp(12)); isClickable=true
+            setOnClickListener { dialog.dismiss() }
         }
-        root.addView(closeInside, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(12) })
+        root.addView(close,LinearLayout.LayoutParams(-1,dp(46)).apply { topMargin=dp(12) })
         val scroll = ScrollView(activity).apply {
-            isFillViewport = true
-            clipToPadding = false
-            overScrollMode = android.view.View.OVER_SCROLL_NEVER
-            setPadding(0, 0, 0, dp(4))
-            addView(root, android.view.ViewGroup.LayoutParams(-1, -2))
+            isFillViewport=true; overScrollMode=android.view.View.OVER_SCROLL_NEVER
+            addView(root,android.view.ViewGroup.LayoutParams(-1,-2))
         }
-        dialog = AlertDialog.Builder(activity)
-            .setView(scroll)
-            .create()
+        dialog=AlertDialog.Builder(activity).setView(scroll).create()
         dialog.setOnShowListener {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setLayout(
-                (activity.resources.displayMetrics.widthPixels - dp(32)).coerceAtLeast(dp(280)),
-                android.view.WindowManager.LayoutParams.WRAP_CONTENT
-            )
+            dialog.window?.setLayout((activity.resources.displayMetrics.widthPixels-dp(28)).coerceAtLeast(dp(290)),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT)
         }
         dialog.show()
     }

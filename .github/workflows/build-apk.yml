@@ -34,7 +34,7 @@ on:
       - release/v0.2.81-quran-layout-typography
       - release/v0.2.84-pdf-quran-settings-polish
       - release/v0.2.84-quran-reader-redesign
-      - release/v0.2.86-muraqabe-amaal
+      - release/v0.2.86-muraqabe-amaal-premium
       - release/v0.2.76-sgkara-unified-navigation
       - release/v0.2.73-sgkara-about-announcements
       - release/v0.2.76-sgkara-navigation-headers

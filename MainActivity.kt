@@ -6300,17 +6300,34 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         hero.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 14f, Color.rgb(230, 242, 255), true), match())
         hero.addView(label(tr("روایتی از ایمان، اندیشه و همراهی", "A journey of faith, reflection and companionship", "رحلة إيمان وتأمل ورفقة"), 10f, Color.rgb(255, 226, 164)), match())
         content.addView(hero, match())
-        val highlights = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(5)) }
+        val highlights = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER_VERTICAL
+            weightSum = 3f
+            setPadding(0, dp(12), 0, dp(5))
+        }
         fun highlight(value: String, caption: String) {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(6), dp(9), dp(6), dp(9))
+                setPadding(dp(6), dp(7), dp(6), dp(7))
                 background = rounded(Color.WHITE, 15, Color.rgb(225, 234, 244))
             }
-            card.addView(label(value, 14f, blue, true), match())
-            card.addView(label(caption, 8f, muted), match())
-            highlights.addView(card, LinearLayout.LayoutParams(0, dp(68), 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
+            card.addView(label(value, 14f, blue, true).apply {
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                maxLines = 1
+            }, LinearLayout.LayoutParams(-1, dp(24)))
+            card.addView(label(caption, 8f, muted).apply {
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                maxLines = 1
+            }, LinearLayout.LayoutParams(-1, dp(18)))
+            highlights.addView(card, LinearLayout.LayoutParams(0, dp(68), 1f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            })
         }
         highlight("3", tr("زبان", "Languages", "لغات"))
         highlight(appVersionName(), tr("نسخه فعلی", "Current version", "الإصدار الحالي"))

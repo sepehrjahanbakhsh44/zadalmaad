@@ -346,6 +346,9 @@ jobs:
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
           cp ../assistant_robot_home.xml app/src/main/res/drawable/assistant_robot_home.xml
+          mkdir -p app/src/main/res/drawable-nodpi
+          base64 -d ../assistant_robot_home.webp.base64 > app/src/main/res/drawable-nodpi/assistant_robot_home_exact.webp
+          test -s app/src/main/res/drawable-nodpi/assistant_robot_home_exact.webp
           cp ../islimi_header.xml app/src/main/res/drawable/islimi_header.xml
           test -s app/src/main/res/drawable/islimi_header.xml
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml

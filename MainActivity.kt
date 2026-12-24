@@ -4175,8 +4175,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    // v0.2.85: Quick-access entry and locally stored daily self-reflection journal.
-    /** Private on-device self-reflection journal; designed for gradual, compassionate improvement. */
+    // v0.2.86: Premium, expandable biography/will/guide and daily self-accountability journal.
+    /** Private on-device journal with period comparisons and user-controlled deletion. */
     private fun showMuraqabeAmaalPage() {
         currentSubPage = "muraqabe_amaal"
         showingQuickAccessPage = true
@@ -4184,8 +4184,33 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val prefs = getSharedPreferences("muraqabe_amaal_private", MODE_PRIVATE)
-        fun entries(): org.json.JSONArray = try { org.json.JSONArray(prefs.getString("entries", "[]") ?: "[]") } catch (_: Exception) { org.json.JSONArray() }
-        fun save(data: org.json.JSONArray) { prefs.edit().putString("entries", data.toString()).apply() }
+        fun entries(): org.json.JSONArray = try {
+            org.json.JSONArray(prefs.getString("entries", "[]") ?: "[]")
+        } catch (_: Exception) { org.json.JSONArray() }
+        fun saveEntries(data: org.json.JSONArray) { prefs.edit().putString("entries", data.toString()).apply() }
+
+        val defaultExamples = listOf(
+            "امروز نمازهایم را با حضور قلب و آرامش خواندم؟",
+            "در یاد خدا و تلاوت قرآن کوتاهی کردم؟",
+            "آیا سخنی گفتم که غیبت یا رنجش کسی را در پی داشت؟",
+            "آیا در گفتارم صداقت و ادب را نگه داشتم؟",
+            "در برابر خشم، مکث و خویشتن‌داری کردم؟",
+            "آیا نیت کارهایم را از خودنمایی پاک کردم؟",
+            "آیا به داشته‌هایم مغرور یا از نداشته‌هایم دلگیر شدم؟",
+            "امروز وقت خود را بیهوده از دست دادم؟",
+            "مسئولیتی را که بر عهده داشتم به‌موقع انجام دادم؟",
+            "نگاهم را از آنچه شایسته نبود حفظ کردم؟",
+            "با خانواده و اطرافیان مهربان و صبور بودم؟",
+            "به جای عیب‌جویی از دیگران، عیب خود را دیدم؟",
+            "برای یادگیری و افزایش آگاهی قدمی برداشتم؟",
+            "در کار خیر، اخلاص را بر دیده‌شدن ترجیح دادم؟",
+            "پیش از خواب، اعمال امروز را منصفانه مرور کردم؟"
+        )
+        fun examples(): org.json.JSONArray = try {
+            if (prefs.contains("examples")) org.json.JSONArray(prefs.getString("examples", "[]") ?: "[]")
+            else org.json.JSONArray().apply { defaultExamples.forEach { put(it) } }
+        } catch (_: Exception) { org.json.JSONArray().apply { defaultExamples.forEach { put(it) } } }
+        fun saveExamples(data: org.json.JSONArray) { prefs.edit().putString("examples", data.toString()).apply() }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -4194,12 +4219,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
-        top.addView(standardBackButton { showingQuickAccessPage = false; showHome() }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label("مراقبه اعمال", 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        top.addView(standardBackButton { showingQuickAccessPage = false; showHome() },
+            FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label("مراقبه اعمال", 19f, navy, true),
+            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
         applySgKaraText(top)
         root.addView(top, match())
+
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(22)) }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, dp(24))
+        }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -4209,43 +4240,70 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             background = rounded(Color.WHITE, 18, Color.rgb(220, 231, 244))
             elevation = dp(2).toFloat()
         }
-        fun text(value: String, size: Float = 12f, color: Int = ink): TextView =
-            label(value, size, color).apply { gravity = Gravity.RIGHT; textAlignment = View.TEXT_ALIGNMENT_VIEW_START; setLineSpacing(dp(3).toFloat(), 1f) }
+        fun bodyText(value: String, size: Float = 12f, color: Int = ink): TextView =
+            label(value, size, color).apply {
+                gravity = Gravity.RIGHT
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                setLineSpacing(dp(4).toFloat(), 1.04f)
+            }
+        fun actionButton(title: String, backgroundColor: Int = blue, foreground: Int = Color.WHITE): android.widget.Button =
+            android.widget.Button(this).apply {
+                text = title
+                textSize = 12f
+                isAllCaps = false
+                setTextColor(foreground)
+                typeface = sgKaraSemiBoldTypeface
+                background = rounded(backgroundColor, 13, backgroundColor)
+                minimumHeight = dp(44)
+                stateListAnimator = null
+            }
 
         lateinit var render: () -> Unit
+
         fun addEntry() {
-            val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(dp(18), dp(6), dp(18), 0) }
-            fun input(hintText: String): EditText = EditText(this).apply {
-                hint = hintText; textSize = 13f; setTextColor(ink); setHintTextColor(muted)
-                gravity = Gravity.RIGHT or Gravity.TOP; textDirection = View.TEXT_DIRECTION_RTL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-                minLines = 2; maxLines = 3
+            val form = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(18), dp(8), dp(18), 0)
+            }
+            val behavior = EditText(this).apply {
+                hint = "مثلاً تندی در گفتار، غیبت، دروغ یا اتلاف وقت..."
+                textSize = 13f
+                setTextColor(ink)
+                setHintTextColor(muted)
+                gravity = Gravity.RIGHT or Gravity.TOP
+                textDirection = View.TEXT_DIRECTION_RTL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                minLines = 2
+                maxLines = 4
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                background = rounded(Color.rgb(246, 249, 253), 12, Color.rgb(224, 233, 244))
-                setPadding(dp(11), dp(8), dp(11), dp(8))
+                background = rounded(Color.rgb(246, 249, 253), 13, Color.rgb(214, 226, 241))
+                setPadding(dp(12), dp(10), dp(12), dp(10))
             }
-            val behavior = input("مثلاً تندی در گفتار، غیبت، اتلاف وقت یا کم‌توجهی...")
-            val trigger = input("چه موقعیت یا احساسی زمینه‌ساز آن شد؟")
-            val alternative = input("دفعه بعد چه قدم کوچک و مثبتی برمی‌دارم؟")
-            fun field(title: String, edit: EditText) {
-                form.addView(text(title, 11f, navy))
-                form.addView(edit, LinearLayout.LayoutParams(-1, dp(76)).apply { topMargin = dp(4); bottomMargin = dp(8) })
-            }
-            field("موضوعی که می‌خواهم اصلاح کنم", behavior)
-            field("موقعیت یا محرک احتمالی", trigger)
-            field("راه جایگزین و قدم بعدی", alternative)
-            val dialog = android.app.AlertDialog.Builder(this).setTitle("یادداشت تازه")
-                .setView(form).setNegativeButton("انصراف", null).setPositiveButton("ثبت", null).create()
+            form.addView(bodyText("رفتاری را که می‌خواهی صادقانه اصلاح کنی بنویس:", 12f, navy))
+            form.addView(behavior, LinearLayout.LayoutParams(-1, dp(92)).apply { topMargin = dp(8) })
+            val dialog = android.app.AlertDialog.Builder(this)
+                .setTitle("ثبت مورد تازه")
+                .setView(form)
+                .setNegativeButton("انصراف", null)
+                .setPositiveButton("ثبت", null)
+                .create()
             dialog.setOnShowListener {
                 dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                     val value = behavior.text.toString().trim()
-                    if (value.isEmpty()) { behavior.error = "موضوع یادداشت را بنویسید"; return@setOnClickListener }
+                    if (value.isEmpty()) {
+                        behavior.error = "متن مورد را وارد کنید"
+                        return@setOnClickListener
+                    }
                     val data = entries()
                     data.put(org.json.JSONObject().apply {
-                        put("behavior", value); put("trigger", trigger.text.toString().trim())
-                        put("alternative", alternative.text.toString().trim())
-                        put("createdAt", System.currentTimeMillis()); put("positiveSteps", 0)
+                        put("behavior", value)
+                        put("createdAt", System.currentTimeMillis())
+                        put("positiveSteps", 0)
                     })
-                    save(data); dialog.dismiss(); render()
+                    saveEntries(data)
+                    dialog.dismiss()
+                    render()
                 }
             }
             dialog.show()
@@ -4254,78 +4312,269 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         render = {
             content.removeAllViews()
             val data = entries()
-            var stepsTotal = 0
-            for (i in 0 until data.length()) stepsTotal += data.optJSONObject(i)?.optInt("positiveSteps", 0) ?: 0
+            val sampleData = examples()
+
+            // Premium hero panel with a restrained blue gradient and gold accent.
             val hero = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                setPadding(dp(18), dp(19), dp(18), dp(18))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.rgb(7, 48, 111), Color.rgb(17, 103, 207), Color.rgb(64, 139, 213))).apply { cornerRadius = dp(22).toFloat() }
-                elevation = dp(3).toFloat()
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(18), dp(22), dp(18), dp(20))
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(5, 37, 91), Color.rgb(12, 86, 169), Color.rgb(42, 133, 211))
+                ).apply {
+                    cornerRadius = dp(23).toFloat()
+                    setStroke(dp(1), Color.rgb(191, 220, 249))
+                }
+                elevation = dp(5).toFloat()
             }
-            hero.addView(label("هر روز، یک قدم به سوی بهترشدن", 18f, Color.WHITE, true).apply { gravity = Gravity.CENTER }, match())
-            hero.addView(label("رفتارهایمان را با صداقت مرور می‌کنیم؛ نه برای سرزنش خود، بلکه برای شناختن عادت‌ها و انتخاب یک قدم بهتر.", 12f, Color.rgb(235, 244, 255)).apply {
-                gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(10)); setLineSpacing(dp(3).toFloat(), 1f)
+            hero.addView(label("دفترچه مراقبه اعمال شهید علی بلورچی", 17f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setLineSpacing(dp(3).toFloat(), 1f)
             }, match())
-            hero.addView(label("یادداشت‌ها: " + persianDigits(data.length().toString()) + "     قدم‌های مثبت: " + persianDigits(stepsTotal.toString()), 12f, Color.rgb(255, 231, 183), true).apply { gravity = Gravity.CENTER }, match())
-            content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+            hero.addView(label("مرور صادقانه، بدون سرزنش؛ برای شناختن خود و برداشتن قدمی بهتر", 11.5f, Color.rgb(232, 243, 255)).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, dp(10), 0, dp(2))
+                setLineSpacing(dp(3).toFloat(), 1f)
+            }, match())
+            content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 
-            val guide = card()
-            guide.addView(text("چطور از این دفترچه استفاده کنم؟", 14f, navy).apply { typeface = sgKaraSemiBoldTypeface })
-            guide.addView(text("۱) یک رفتار مشخص را بدون اغراق ثبت کن.\n۲) موقعیت یا احساسی را که پیش از آن بود بشناس.\n۳) برای دفعه بعد یک جایگزین کوچک و عملی انتخاب کن.\n۴) هر بار که برای اصلاح آن تلاش کردی، یک قدم مثبت ثبت کن.\n\nموضوع‌های پیشنهادی برای مرور، با الهام از دفترچهٔ روایت‌شده: نماز و حضور قلب، ذکر و قرآن، مراقبت از زبان (غیبت، دروغ و زخم‌زبان)، خشم و تندخویی، نیت و اخلاص، فروتنی، مدیریت وقت و مسئولیت‌پذیری، کنترل نگاه و انتخاب معاشرت.", 11.5f).apply { setPadding(0, dp(7), 0, 0) })
-            content.addView(guide, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
-
-            val add = android.widget.Button(this).apply {
-                text = "＋  ثبت یادداشت تازه"; textSize = 14f; setTextColor(Color.WHITE)
-                typeface = sgKaraSemiBoldTypeface; background = rounded(blue, 14, blue); isAllCaps = false
-                setOnClickListener { addEntry() }
+            // Expandable information panels.
+            fun accordion(title: String, detail: String, accent: Int) {
+                val panel = card()
+                val header = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    isClickable = true
+                    isFocusable = true
+                }
+                val marker = TextView(this).apply {
+                    text = "＋"
+                    textSize = 20f
+                    setTextColor(accent)
+                    gravity = Gravity.CENTER
+                    typeface = sgKaraSemiBoldTypeface
+                }
+                val heading = bodyText(title, 14f, navy).apply {
+                    typeface = sgKaraSemiBoldTypeface
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                header.addView(heading, LinearLayout.LayoutParams(0, dp(40), 1f))
+                header.addView(marker, LinearLayout.LayoutParams(dp(34), dp(40)))
+                val detailView = bodyText(detail, 11.5f, ink).apply {
+                    visibility = View.GONE
+                    setPadding(dp(3), dp(10), dp(3), dp(3))
+                }
+                header.setOnClickListener {
+                    val open = detailView.visibility != View.VISIBLE
+                    detailView.visibility = if (open) View.VISIBLE else View.GONE
+                    marker.text = if (open) "−" else "＋"
+                }
+                panel.addView(header)
+                panel.addView(detailView)
+                content.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
             }
-            content.addView(add, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(15) })
-            content.addView(text(if (data.length() == 0) "دفترچهٔ شخصی شما هنوز خالی است" else "یادداشت‌های من", 15f, navy).apply {
-                typeface = sgKaraSemiBoldTypeface; setPadding(dp(2), dp(2), dp(2), dp(9))
-            }, match())
+
+            accordion(
+                "معرفی شهید",
+                "شهید مهران (علی) بلورچی در ۱۵ اردیبهشت ۱۳۴۵ در تهران و در خانواده‌ای با ریشهٔ کاشانی متولد شد. او در سال ۱۳۶۳ با رتبهٔ پنجم کنکور سراسری در رشتهٔ مهندسی برق دانشگاه صنعتی شریف پذیرفته شد. در کنار تحصیل، به جلسات اخلاق آیت‌الله حق‌شناس می‌رفت و از سال‌های میانی دههٔ ۱۳۶۰ مراقبه و محاسبهٔ نفس را با نوشتن یادداشت‌های روزانه جدی گرفت. در سال‌های پایانی زندگی خواست او را علی صدا کنند. سرانجام در ۱۲ اسفند ۱۳۶۵ در منطقهٔ عملیاتی شلمچه به شهادت رسید. یادداشت‌ها و نامه‌های او بعدها در مجموعه‌هایی مانند «بلورچی» و «تنهای تنها» گردآوری شد. این معرفی، خلاصه‌ای مستند و بازنویسی‌شده از زندگی اوست.",
+                Color.rgb(35, 122, 203)
+            )
+            accordion(
+                "وصیت‌نامه شهید",
+                "چکیدهٔ مضمون وصیت‌نامهٔ منتشرشده: تأکید بر توحید و پیروی از قرآن و اهل‌بیت؛ انجام عمل نیک همراه با اخلاص؛ تقوا و یاد خدا؛ بیرون‌کردن دلبستگی افراطی به دنیا از دل؛ تقویت شناخت و آگاهی با مطالعه؛ اصلاح خویشتن پیش از عیب‌جویی از دیگران؛ خوش‌رفتاری و جذب دل‌ها به جای رنجاندن مردم؛ احترام و خدمت به خانواده‌های شهدا و قدردانی از رزمندگان. در پایان نیز از اطرافیان طلب حلالیت می‌کند. این بخش خلاصه و بازنویسی است، نه متن کامل وصیت‌نامه؛ برای مطالعهٔ متن کامل باید به نسخهٔ منتشرشدهٔ وصیت‌نامه و کتاب‌های گردآوری‌شده مراجعه کرد.",
+                Color.rgb(183, 139, 49)
+            )
+            accordion(
+                "راهنمایی",
+                "۱) هر روز در زمانی آرام، چند دقیقه برای مرور رفتارهایت وقت بگذار.\\n۲) فقط یک رفتار روشن و قابل اصلاح را ثبت کن؛ از برچسب‌زدن به شخصیت خودت بپرهیز.\\n۳) اگر می‌توانی، موقعیت یا احساسی را که پیش از آن رفتار وجود داشت بشناس.\\n۴) برای دفعهٔ بعد یک جایگزین کوچک و عملی انتخاب کن.\\n۵) اگر در روزی لغزیدی، ناامید نشو؛ ثبت صادقانه خودش شروع اصلاح است.\\n۶) روند روزانه، هفتگی و ماهانه را ببین؛ تعداد ثبت‌ها ابزار توجه و خودشناسی است، نه معیار ارزش انسان یا قضاوت قطعی دربارهٔ گناه.",
+                Color.rgb(36, 145, 117)
+            )
+
+            // Fifteen editable reflection prompts; wording is original and inspired by themes in the notebooks,
+            // not presented as verbatim quotations.
+            val samplePanel = card()
+            samplePanel.addView(bodyText("۱۵ نمونه برای مراقبهٔ روزانه", 14f, navy).apply {
+                typeface = sgKaraSemiBoldTypeface
+            })
+            samplePanel.addView(bodyText("این جمله‌ها بازنویسیِ الهام‌گرفته از موضوعات دفترچه‌اند و نقل‌قول لفظ‌به‌لفظ نیستند. با ضربدر قرمز می‌توانی هر مورد را از فهرست خود برداری.", 10.5f, muted).apply {
+                setPadding(0, dp(5), 0, dp(10))
+            })
+            if (sampleData.length() == 0) {
+                samplePanel.addView(bodyText("نمونه‌ای باقی نمانده است؛ دفترچهٔ شخصی خودت را ادامه بده.", 11f, muted))
+            } else {
+                for (i in 0 until sampleData.length()) {
+                    val phrase = sampleData.optString(i)
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        setPadding(0, dp(4), 0, dp(4))
+                    }
+                    val remove = android.widget.Button(this).apply {
+                        text = "×"
+                        textSize = 19f
+                        isAllCaps = false
+                        setTextColor(Color.rgb(196, 48, 57))
+                        background = rounded(Color.rgb(255, 242, 243), 10, Color.rgb(248, 213, 216))
+                        minimumWidth = dp(34)
+                        minimumHeight = dp(34)
+                        setPadding(0, 0, 0, 0)
+                        setOnClickListener {
+                            val revised = org.json.JSONArray()
+                            for (j in 0 until sampleData.length()) if (j != i) revised.put(sampleData.get(j))
+                            saveExamples(revised)
+                            render()
+                        }
+                    }
+                    row.addView(remove, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(8) })
+                    row.addView(bodyText(persianDigits((i + 1).toString()) + ". " + phrase, 11f, ink),
+                        LinearLayout.LayoutParams(0, -2, 1f))
+                    samplePanel.addView(row)
+                    if (i < sampleData.length() - 1) {
+                        samplePanel.addView(View(this).apply { setBackgroundColor(Color.rgb(237, 242, 248)) },
+                            LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(2); bottomMargin = dp(2) })
+                    }
+                }
+            }
+            content.addView(samplePanel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+
+            // Period-over-period analysis based on the timestamps of the user's own records.
+            val now = System.currentTimeMillis()
+            fun countBetween(from: Long, until: Long): Int {
+                var count = 0
+                for (i in 0 until data.length()) {
+                    val stamp = data.optJSONObject(i)?.optLong("createdAt", 0L) ?: 0L
+                    if (stamp >= from && stamp < until) count++
+                }
+                return count
+            }
+            fun comparisonCard(title: String, duration: Long) {
+                val current = countBetween(now - duration, now)
+                val previous = countBetween(now - (duration * 2L), now - duration)
+                val trend = when {
+                    current < previous -> "در این بازه موارد کمتری ثبت کرده‌ای. این می‌تواند نشانهٔ توجه و تلاش تو باشد؛ همین قدم‌های کوچک را با آرامش ادامه بده."
+                    current > previous -> "این بار موارد بیشتری ثبت شده است. شاید دقیق‌تر به رفتارهایت توجه کرده‌ای؛ خودت را سرزنش نکن و روی یک تغییر کوچک تمرکز کن."
+                    else -> "تعداد ثبت‌ها مانند بازهٔ قبل است. استمرار در مرور رفتارها ارزشمند است؛ برای قدم بعدی یک هدف کوچک انتخاب کن."
+                }
+                val panel = card()
+                panel.addView(bodyText(title, 12.5f, navy).apply { typeface = sgKaraSemiBoldTypeface })
+                panel.addView(bodyText(
+                    "بازهٔ اخیر: " + persianDigits(current.toString()) +
+                        "     |     بازهٔ پیشین: " + persianDigits(previous.toString()),
+                    11f, blue
+                ).apply { setPadding(0, dp(7), 0, dp(5)) })
+                panel.addView(bodyText(trend, 10.5f, muted))
+                content.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            }
+            val analysis = card()
+            analysis.addView(bodyText("روند مراقبهٔ تو", 15f, navy).apply { typeface = sgKaraSemiBoldTypeface })
+            analysis.addView(bodyText("مقایسه بر اساس تعداد مواردی است که خودت در دفترچه ثبت کرده‌ای؛ این آمار حکم قطعی دربارهٔ رفتار یا ارزش تو نیست.", 10.5f, muted).apply {
+                setPadding(0, dp(4), 0, dp(9))
+            })
+            content.addView(analysis, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            comparisonCard("مقایسهٔ ۲۴ ساعت اخیر با ۲۴ ساعت پیش از آن", 24L * 60L * 60L * 1000L)
+            comparisonCard("مقایسهٔ ۷ روز اخیر با ۷ روز پیش از آن", 7L * 24L * 60L * 60L * 1000L)
+            comparisonCard("مقایسهٔ ۳۰ روز اخیر با ۳۰ روز پیش از آن", 30L * 24L * 60L * 60L * 1000L)
+
+            // Personal record area.
+            val add = actionButton("＋  ثبت گناه یا مورد قابل اصلاح")
+            add.setOnClickListener { addEntry() }
+            content.addView(add, LinearLayout.LayoutParams(-1, dp(50)).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(12)
+            })
+            content.addView(bodyText(
+                if (data.length() == 0) "هنوز موردی ثبت نکرده‌ای؛ می‌توانی با یک یادداشت کوچک شروع کنی."
+                else "موارد ثبت‌شدهٔ من  •  " + persianDigits(data.length().toString()),
+                14f, navy
+            ).apply {
+                typeface = sgKaraSemiBoldTypeface
+                setPadding(dp(2), dp(3), dp(2), dp(9))
+            })
             if (data.length() == 0) {
                 val empty = card()
-                empty.addView(text("از یک مورد کوچک شروع کن؛ مثلاً شتاب‌زدگی در پاسخ، اتلاف وقت یا کم‌توجهی. لازم نیست همه چیز را یک‌باره تغییر بدهی.", 12f, muted))
+                empty.addView(bodyText("این دفترچه جای سرزنش نیست. فقط آنچه را می‌خواهی بهتر کنی بنویس و برای فردا یک قدم عملی در نظر بگیر.", 11.5f, muted))
                 content.addView(empty, match())
             } else {
                 for (index in data.length() - 1 downTo 0) {
                     val item = data.optJSONObject(index) ?: continue
                     val itemCard = card()
-                    itemCard.addView(text(item.optString("behavior"), 14f, navy).apply { typeface = sgKaraSemiBoldTypeface })
-                    val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, java.util.Locale("fa", "IR"))
-                        .format(java.util.Date(item.optLong("createdAt", System.currentTimeMillis())))
-                    itemCard.addView(text(date, 10f, muted).apply { setPadding(0, dp(3), 0, dp(7)) })
-                    if (item.optString("trigger").isNotBlank()) itemCard.addView(text("زمینه یا محرک: " + item.optString("trigger"), 11f))
-                    if (item.optString("alternative").isNotBlank()) itemCard.addView(text("قدم جایگزین: " + item.optString("alternative"), 11f, Color.rgb(27, 105, 83)).apply { setPadding(0, dp(5), 0, 0) })
-                    val count = item.optInt("positiveSteps", 0)
-                    itemCard.addView(text("تلاش‌های ثبت‌شده: " + persianDigits(count.toString()), 10.5f, blue).apply { setPadding(0, dp(7), 0, dp(7)) })
-                    val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-                    val progress = android.widget.Button(this).apply {
-                        text = "＋ ثبت یک قدم مثبت"; textSize = 11f; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(blue, 11, blue)
-                        setOnClickListener { item.put("positiveSteps", count + 1); data.put(index, item); save(data); render() }
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
                     }
+                    row.addView(bodyText(item.optString("behavior"), 12.5f, navy).apply {
+                        typeface = sgKaraSemiBoldTypeface
+                    }, LinearLayout.LayoutParams(0, -2, 1f))
                     val delete = android.widget.Button(this).apply {
-                        text = "حذف"; textSize = 11f; isAllCaps = false; setTextColor(Color.rgb(155, 55, 55))
-                        background = rounded(Color.rgb(255, 245, 245), 11, Color.rgb(241, 218, 218))
+                        text = "×"
+                        textSize = 20f
+                        isAllCaps = false
+                        setTextColor(Color.rgb(196, 48, 57))
+                        background = rounded(Color.rgb(255, 242, 243), 10, Color.rgb(248, 213, 216))
+                        minimumWidth = dp(36)
+                        minimumHeight = dp(36)
+                        setPadding(0, 0, 0, 0)
                         setOnClickListener {
-                            android.app.AlertDialog.Builder(this@MainActivity).setMessage("این یادداشت از دفترچهٔ خصوصی حذف شود؟")
-                                .setNegativeButton("انصراف", null).setPositiveButton("حذف") { _, _ ->
+                            android.app.AlertDialog.Builder(this@MainActivity)
+                                .setMessage("این مورد از دفترچه حذف شود؟")
+                                .setNegativeButton("انصراف", null)
+                                .setPositiveButton("حذف") { _, _ ->
                                     val revised = org.json.JSONArray()
                                     for (j in 0 until data.length()) if (j != index) revised.put(data.get(j))
-                                    save(revised); render()
+                                    saveEntries(revised)
+                                    render()
                                 }.show()
                         }
                     }
-                    actions.addView(progress, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(5) })
-                    actions.addView(delete, LinearLayout.LayoutParams(dp(72), dp(42)).apply { marginStart = dp(5) })
-                    itemCard.addView(actions)
-                    content.addView(itemCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+                    row.addView(delete, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(8) })
+                    itemCard.addView(row)
+                    val date = java.text.DateFormat.getDateTimeInstance(
+                        java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, java.util.Locale("fa", "IR")
+                    ).format(java.util.Date(item.optLong("createdAt", System.currentTimeMillis())))
+                    itemCard.addView(bodyText(date, 9.5f, muted).apply { setPadding(0, dp(5), 0, 0) })
+                    if (item.optString("trigger").isNotBlank()) {
+                        itemCard.addView(bodyText("زمینه: " + item.optString("trigger"), 10.5f, muted).apply { setPadding(0, dp(5), 0, 0) })
+                    }
+                    if (item.optString("alternative").isNotBlank()) {
+                        itemCard.addView(bodyText("قدم جایگزین: " + item.optString("alternative"), 10.5f, Color.rgb(31, 112, 88)).apply {
+                            setPadding(0, dp(4), 0, 0)
+                        })
+                    }
+                    content.addView(itemCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
                 }
             }
-            content.addView(text("حریم خصوصی: یادداشت‌ها فقط در حافظهٔ خصوصی همین برنامه روی دستگاه نگهداری می‌شوند و به سرور ارسال نمی‌شوند. با پاک‌کردن داده‌های برنامه ممکن است این یادداشت‌ها نیز حذف شوند.", 10.5f, muted).apply {
-                setPadding(dp(4), dp(12), dp(4), 0)
-            }, match())
+
+            val clearAll = android.widget.Button(this).apply {
+                text = "پاک‌کردن همهٔ داده‌های دفترچه"
+                textSize = 11.5f
+                isAllCaps = false
+                setTextColor(Color.rgb(174, 42, 52))
+                background = rounded(Color.rgb(255, 245, 245), 13, Color.rgb(242, 211, 214))
+                setOnClickListener {
+                    android.app.AlertDialog.Builder(this@MainActivity)
+                        .setTitle("حذف همهٔ داده‌ها")
+                        .setMessage("تمام یادداشت‌های شخصی و تغییرات فهرست نمونه‌ها پاک و نمونه‌های اولیه بازیابی می‌شوند. این کار قابل بازگشت نیست. ادامه می‌دهی؟")
+                        .setNegativeButton("انصراف", null)
+                        .setPositiveButton("بله، پاک شود") { _, _ ->
+                            prefs.edit().remove("entries").remove("examples").apply()
+                            render()
+                        }.show()
+                }
+            }
+            content.addView(clearAll, LinearLayout.LayoutParams(-1, dp(46)).apply {
+                topMargin = dp(12)
+                bottomMargin = dp(8)
+            })
+            content.addView(bodyText(
+                "حریم خصوصی: یادداشت‌ها در فضای خصوصی برنامه روی همین دستگاه نگهداری می‌شوند و این صفحه آن‌ها را به سرور ارسال نمی‌کند. برای اطمینان، از دستگاه مشترک محافظت کن.",
+                10f, muted
+            ).apply { setPadding(dp(4), dp(8), dp(4), 0) }, match())
         }
         render()
         setContentView(root)
@@ -5044,6 +5293,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.86" -> tr(
+            "• بازطراحی حرفه‌ای دفترچه مراقبه اعمال با عنوان «دفترچه مراقبه اعمال شهید علی بلورچی» و سه بخش بازشونده معرفی، وصیت‌نامه و راهنما\n• افزودن ۱۵ نمونه پرسش مراقبه با امکان حذف، ثبت جداگانه موارد شخصی و حذف هر مورد با ضربدر قرمز\n• افزودن تحلیل مقایسه‌ای ۲۴ ساعته، هفتگی و ماهانه با پیام‌های انگیزشی و امکان پاک‌سازی همه داده‌های دفترچه",
+            "• Redesigned the Muraqabe Amaal journal with expandable biography, testament summary and usage guide\n• Added 15 editable reflection prompts, personal entries and one-tap deletion\n• Added 24-hour, weekly and monthly comparisons, supportive feedback and a full data reset option",
+            "• إعادة تصميم دفتر مراقبة الأعمال مع أقسام قابلة للفتح للسيرة والوصية والإرشادات\n• إضافة ١٥ عبارة للتأمل قابلة للحذف وسجلات شخصية مع حذف كل سجل\n• إضافة مقارنة يومية وأسبوعية وشهرية ورسائل تشجيعية وإمكانية مسح جميع البيانات"
+        )
         "0.2.85" -> tr(
             "• افزودن کادر «مراقبه اعمال» در دسترسی‌های سریع، کنار داستان‌های قرآنی\n• طراحی دفترچه خصوصی برای ثبت رفتارهای قابل اصلاح، شناخت موقعیت‌های زمینه‌ساز و انتخاب قدم جایگزین\n• امکان ثبت تلاش‌های مثبت، مرور یادداشت‌ها و حذف آن‌ها؛ نگهداری اطلاعات فقط روی دستگاه",
             "• Added Muraqabe Amaal to Quick Access beside Quranic Stories\n• Added a private journal to record behaviors to improve, recognize triggers and choose practical alternatives\n• Track positive steps, review or delete entries; journal data stays on the device",

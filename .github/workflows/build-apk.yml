@@ -38,6 +38,7 @@ on:
       - release/v0.2.88-muraqabe-amaal-polish
       - release/v0.2.88-about-acknowledgements
       - release/v0.2.90-about-settings-refresh
+      - release/v0.2.89-about-settings-refresh
       - release/v0.2.76-sgkara-unified-navigation
       - release/v0.2.73-sgkara-about-announcements
       - release/v0.2.76-sgkara-navigation-headers

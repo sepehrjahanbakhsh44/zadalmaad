@@ -4174,6 +4174,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
+    // v0.2.85: Quick-access entry and locally stored daily self-reflection journal.
     /** Private on-device self-reflection journal; designed for gradual, compassionate improvement. */
     private fun showMuraqabeAmaalPage() {
         currentSubPage = "muraqabe_amaal"

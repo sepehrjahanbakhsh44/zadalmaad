@@ -1654,15 +1654,37 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val assistantStatusDot = View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.rgb(105, 229, 184))
+        val assistantStatusDot = object : View(this) {
+            private var blinkAnimator: ValueAnimator? = null
+
+            init {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.rgb(105, 229, 184))
+                }
+            }
+
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                blinkAnimator?.cancel()
+                blinkAnimator = ValueAnimator.ofFloat(1f, 0.18f).apply {
+                    duration = 850L
+                    repeatCount = ValueAnimator.INFINITE
+                    repeatMode = ValueAnimator.REVERSE
+                    interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    addUpdateListener { alpha = it.animatedValue as Float }
+                    start()
+                }
+            }
+
+            override fun onDetachedFromWindow() {
+                blinkAnimator?.cancel()
+                blinkAnimator = null
+                alpha = 1f
+                super.onDetachedFromWindow()
             }
         }
         assistantEyebrow.addView(assistantStatusDot, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
-        // Keep the status indicator steady; do not animate or pulse it.
-        assistantStatusDot.alpha = 1f
         assistantEyebrow.addView(label(
             tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
             8.5f, Color.rgb(171, 224, 235), true

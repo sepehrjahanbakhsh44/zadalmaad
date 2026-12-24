@@ -5509,6 +5509,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.92" -> tr(
+            "• یکپارچه‌سازی پایهٔ طراحی و هماهنگ‌سازی رنگ‌ها و سطوح صفحات\n• بهبود چیدمان صفحهٔ اصلی و کارت‌های دسترسی سریع\n• بهبود خوانایی قرآن، ادعیه و صفحات تقویم، ذکرشمار، تنظیمات و دربارهٔ برنامه",
+            "• Introduced a shared design-system foundation and more consistent colors and surfaces\n• Refined the home layout and quick-access cards\n• Improved readability and visual consistency across Quran, prayers, calendar, dhikr counter, settings, and about screens",
+            "• إضافة أساس موحّد لنظام التصميم وتحسين اتساق الألوان والأسطح\n• تحسين تخطيط الصفحة الرئيسية وبطاقات الوصول السريع\n• تحسين سهولة القراءة والاتساق البصري في القرآن والأدعية والتقويم وعداد الذكر والإعدادات وصفحة حول التطبيق"
+        )
         "0.2.91" -> tr(
             "• اصلاح نمایش خودکار پنجرهٔ تغییرات پس از نصب نسخهٔ جدید؛ نسخه فقط پس از تأیید کاربر به‌عنوان مشاهده‌شده ثبت می‌شود\\n• ثبت اصلاحات صفحهٔ مراقبه اعمال: حذف توضیح اضافی از کادر آبی مرور صادقانه و کوچک‌سازی عنوان دفترچه برای نمایش در یک سطر\\n• بهبودهای نهایی رابط کاربری و پایداری انتشار",
             "• Fixed automatic release-note display after installing a new version; a version is marked as seen only after user acknowledgement\\n• Documented Muraqabe Amaal refinements: removed extra text from the blue honest-review card and reduced the journal heading to a single line\\n• Final interface and release-stability improvements",

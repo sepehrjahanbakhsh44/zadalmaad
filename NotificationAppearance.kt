@@ -53,13 +53,16 @@ internal object NotificationAppearance {
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density + 0.5f).toInt()
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val navy = Color.rgb(7, 35, 76)
-        val blue = Color.rgb(20, 112, 204)
-        val gold = Color.rgb(211, 171, 91)
+        val dark = activity.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+            .getBoolean("dark_theme", false)
+        val palette = if (dark) ZadAlmaadDesignSystem.dark else ZadAlmaadDesignSystem.light
+        val navy = palette.textPrimary
+        val blue = palette.primary
+        val gold = palette.accent
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(16), dp(18), dp(14))
-            setBackgroundColor(Color.rgb(244, 248, 253))
+            setBackgroundColor(palette.background)
             layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
         }
         val header = LinearLayout(activity).apply {
@@ -74,7 +77,7 @@ internal object NotificationAppearance {
         }, LinearLayout.LayoutParams(-1, -2))
         header.addView(TextView(activity).apply {
             text = "پیش‌نمایش زنده و شخصی‌سازی جزئیات نمایش"
-            textSize = 11f; setTextColor(Color.rgb(103, 122, 145)); gravity = android.view.Gravity.CENTER
+            textSize = 11f; setTextColor(palette.textSecondary); gravity = android.view.Gravity.CENTER
             setPadding(0, dp(5), 0, 0)
         }, LinearLayout.LayoutParams(-1, -2))
         root.addView(header, LinearLayout.LayoutParams(-1, -2))
@@ -114,7 +117,7 @@ internal object NotificationAppearance {
         root.addView(preview, LinearLayout.LayoutParams(-1,-2))
         val description = TextView(activity).apply {
             text = "هر اعلان را جداگانه تنظیم کنید؛ تغییرات پس از ذخیره روی اعلان‌های بعدی اعمال می‌شود."
-            textSize = 11f; setTextColor(Color.rgb(103,122,145))
+            textSize = 11f; setTextColor(palette.textSecondary)
             setPadding(dp(3),dp(12),dp(3),dp(10))
         }
         root.addView(description, LinearLayout.LayoutParams(-1,-2))
@@ -124,8 +127,8 @@ internal object NotificationAppearance {
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding(dp(13), dp(13), dp(13), dp(13))
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.WHITE); cornerRadius = dp(17).toFloat()
-                    setStroke(dp(1), Color.rgb(220,230,242))
+                    setColor(palette.surface); cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), palette.outline)
                 }
                 elevation = dp(2).toFloat()
                 isClickable = true; isFocusable = true
@@ -141,10 +144,10 @@ internal object NotificationAppearance {
             card.addView(iconView, LinearLayout.LayoutParams(dp(46),dp(46)))
             val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(11),0,0,0) }
             labels.addView(TextView(activity).apply {
-                text=title; textSize=13f; setTextColor(navy); typeface=android.graphics.Typeface.DEFAULT_BOLD
+                text=title; textSize=13f; setTextColor(palette.primary); typeface=android.graphics.Typeface.DEFAULT_BOLD
             },LinearLayout.LayoutParams(-1,-2))
             labels.addView(TextView(activity).apply {
-                text=subtitle; textSize=10f; setTextColor(Color.rgb(111,128,148)); setPadding(0,dp(4),0,0)
+                text=subtitle; textSize=10f; setTextColor(palette.textSecondary); setPadding(0,dp(4),0,0)
             },LinearLayout.LayoutParams(-1,-2))
             card.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
             card.addView(TextView(activity).apply { text="‹"; textSize=25f; setTextColor(gold) })
@@ -159,7 +162,7 @@ internal object NotificationAppearance {
             text="بستن"; textSize=12f; gravity=android.view.Gravity.CENTER
             setTextColor(navy); typeface=android.graphics.Typeface.DEFAULT_BOLD
             background=android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.rgb(230,237,246)); cornerRadius=dp(14).toFloat()
+                setColor(palette.primarySoft); cornerRadius=dp(14).toFloat()
             }
             setPadding(dp(12),dp(12),dp(12),dp(12)); isClickable=true
             setOnClickListener { dialog.dismiss() }

@@ -121,11 +121,26 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        val calendarEnabled = getSharedPreferences("app_settings", MODE_PRIVATE)
-            .getBoolean("calendar_notifications_enabled", false)
-        if (hasCalendarNotificationPermission() && calendarEnabled)
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val hasNotificationPermission = hasCalendarNotificationPermission()
+        val hasExplicitCalendarChoice = prefs.contains("calendar_notifications_enabled")
+        val promptCompleted = prefs.getBoolean("calendar_permission_prompt_completed", false)
+        val activationSkipped = prefs.getBoolean("calendar_activation_skipped", false)
+
+        // Preserve the calendar notification for users upgrading from releases
+        // that predate the explicit opt-in preference. Do not interpret a missing
+        // preference as an opt-out and cancel their existing alarm/notification.
+        if (!hasExplicitCalendarChoice && promptCompleted && !activationSkipped && hasNotificationPermission) {
+            prefs.edit().putBoolean("calendar_notifications_enabled", true).apply()
+        }
+
+        val calendarEnabled = prefs.getBoolean("calendar_notifications_enabled", false)
+        if (hasNotificationPermission && calendarEnabled) {
             CalendarDateNotification.schedule(this)
-        else CalendarDateNotification.cancel(this)
+        } else if (hasExplicitCalendarChoice && !calendarEnabled) {
+            // Cancel only after the user has explicitly disabled calendar alerts.
+            CalendarDateNotification.cancel(this)
+        }
         refreshAnnouncementBadge()
         refreshAnnouncementsSilently()
     }

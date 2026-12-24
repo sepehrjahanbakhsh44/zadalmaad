@@ -500,8 +500,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100184' app/build.gradle.kts
-          grep -q 'versionName = "0.2.84"' app/build.gradle.kts
+          grep -q 'versionCode = 100185' app/build.gradle.kts
+          grep -q 'versionName = "0.2.85"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -529,12 +529,12 @@ jobs:
         run: |
           mkdir -p release
           cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.85.apk
-          test -s release/ZadAlmaad-v0.2.84.apk
+          test -s release/ZadAlmaad-v0.2.85.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlmaad-v0.2.85-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.2.84.apk
+          path: zad_al_maad_android/release/ZadAlmaad-v0.2.85.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

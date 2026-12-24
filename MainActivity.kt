@@ -3006,10 +3006,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }, match())
             lineCard.addView(View(this).apply { setBackgroundColor(Color.rgb(226,234,242)) }, LinearLayout.LayoutParams(-1, dp(1)))
             lineCard.addView(TextView(this).apply {
-                text = translationText; textSize = 13f; setTextColor(ink); gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_RTL
-                typeface = bodyTypeface; setLineSpacing(dp(4).toFloat(), 1.05f); setPadding(dp(4), dp(9), dp(4), dp(2))
+                text = translationText; textSize = 15f; setTextColor(designPalette.textPrimary); gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_RTL
+                typeface = bodyTypeface; setLineSpacing(dp(7).toFloat(), 1.12f); setPadding(dp(6), dp(12), dp(6), dp(5))
+                includeFontPadding = true
             }, match())
-            content.addView(lineCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            content.addView(lineCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(13) })
         }
         setContentView(root)
     }
@@ -3697,8 +3698,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.RIGHT
             textDirection = View.TEXT_DIRECTION_RTL
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-            setLineSpacing(dp(4).toFloat(), 1.04f)
-            setPadding(dp(3), dp(5), dp(3), dp(8))
+            setLineSpacing(dp(8).toFloat(), 1.16f)
+            setPadding(dp(5), dp(10), dp(5), dp(12))
             includeFontPadding = false
             if (Build.VERSION.SDK_INT >= 26) {
                 justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
@@ -3711,8 +3712,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = if (language == "en") Gravity.LEFT else Gravity.RIGHT
             textDirection = if (language == "en") View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_RTL
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-            setLineSpacing(dp(3).toFloat(), 1.04f)
-            setPadding(dp(7), dp(8), dp(7), dp(8))
+            setLineSpacing(dp(6).toFloat(), 1.12f)
+            setPadding(dp(9), dp(12), dp(9), dp(12))
             includeFontPadding = false
             if (Build.VERSION.SDK_INT >= 26 && language != "en") {
                 justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
@@ -3727,14 +3728,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             arabic.typeface = Typeface.create(face, if (quranFontBold) Typeface.BOLD else Typeface.NORMAL)
             arabic.textSize = quranFontSize
             translation.typeface = Typeface.create(bodyTypeface, if (quranFontBold) Typeface.BOLD else Typeface.NORMAL)
-            translation.textSize = (quranFontSize * 0.72f).coerceIn(11f, 24f)
+            translation.textSize = (quranFontSize * 0.76f).coerceIn(13f, 25f)
         }
         applyReaderTypography()
         val verseCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(4),dp(6),dp(4),dp(12))
-            background=ColorDrawable(Color.WHITE); elevation=0f
+            setPadding(dp(8),dp(12),dp(8),dp(16))
+            background=rounded(designPalette.surfaceElevated, ZadAlmaadDesignSystem.Radius.large, designPalette.divider)
+            elevation=0f
         }
         verseCard.addView(reference, match())
         verseCard.addView(arabic, match())
@@ -4410,16 +4412,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         fun card(): LinearLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(15), dp(14), dp(15), dp(14))
-            background = rounded(Color.WHITE, 18, Color.rgb(220, 231, 244))
-            elevation = dp(2).toFloat()
+            background = rounded(designPalette.surface, ZadAlmaadDesignSystem.Radius.large, designPalette.outline)
+            elevation = dp(1).toFloat()
         }
         fun bodyText(value: String, size: Float = 12f, color: Int = ink): TextView =
             label(value, size, color).apply {
                 gravity = Gravity.RIGHT
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 includeFontPadding = true
-                setLineSpacing(dp(7).toFloat(), 1.1f)
-                setPadding(paddingLeft, dp(3), paddingRight, dp(5))
+                setLineSpacing(dp(8).toFloat(), 1.16f)
+                setPadding(paddingLeft, dp(5), paddingRight, dp(7))
             }
 
         fun decorativeCross(): FrameLayout = FrameLayout(this).apply {
@@ -4524,8 +4526,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 includeFontPadding = true
-                maxLines = 1
-                setSingleLine(true)
+                maxLines = 2
+                setSingleLine(false)
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(dp(5), dp(7), dp(5), dp(7))
                 typeface = sgKaraSemiBoldTypeface
@@ -4587,7 +4589,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
             // Ten built-in reflection prompts; the red crosses are decorative only.
             val samplePanel = card()
-            samplePanel.addView(bodyText("۱۰ نمونه برای مراقبهٔ روزانه", 14f, navy).apply {
+            samplePanel.addView(bodyText("۱۰ نمونه برای مراقبهٔ روزانه", 15f, navy).apply {
                 typeface = sgKaraSemiBoldTypeface
             })
             samplePanel.addView(bodyText("این ۱۰ جمله، نمونه‌های ثابت برای مرور روزانه‌اند. ضربدر قرمز کنار هر مورد فقط یک نشان تزئینی است؛ دکمه نیست و هیچ نمونه‌ای را حذف نمی‌کند.", 10.5f, muted).apply {

@@ -45,6 +45,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 // v0.2.85: Add a private, local-only Muraqabe Amaal journal for daily reflection and gradual improvement.
+// Build guard aligned with versionCode 100185 / versionName 0.2.85.
 // v0.2.66: Quran reading progress, memorization, search and typography controls.
 class MainActivity : Activity() {
     private var language: String = "fa"

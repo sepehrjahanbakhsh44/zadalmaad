@@ -4129,6 +4129,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         })
         boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
         boldItem.background = rounded(Color.WHITE, 9, Color.rgb(220, 226, 218))
+        boldItem.setOnClickListener {
+            quranFontBold = !quranFontBold
+            quranPrefs.edit().putBoolean("arabic_font_bold", quranFontBold).apply()
+            applyReaderTypography()
+            boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
+        }
         settingsSubmenu.addView(boldItem, LinearLayout.LayoutParams(-1, dp(38)).apply { bottomMargin = dp(6) })
         lateinit var fontItem: TextView
         fontItem = drawerAction(tr("نوع قلم: امیری", "Font: Amiri", "الخط: أميري"), {

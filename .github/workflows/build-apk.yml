@@ -1,4 +1,4 @@
-# v0.2.84: Centered basmala, refined announcements/language/notification UI, and Kihaan PDF export.
+# v0.2.85: Add private Muraqabe Amaal reflection journal.
 # Build retry after PDF StaticLayout API compatibility fix.
 name: Build ZadAlMaad APK
 
@@ -34,6 +34,7 @@ on:
       - release/v0.2.81-quran-layout-typography
       - release/v0.2.84-pdf-quran-settings-polish
       - release/v0.2.84-quran-reader-redesign
+      - release/v0.2.85-muraqabe-amaal
       - release/v0.2.76-sgkara-unified-navigation
       - release/v0.2.73-sgkara-about-announcements
       - release/v0.2.76-sgkara-navigation-headers
@@ -489,8 +490,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100184
-                  versionName = "0.2.84"
+                  versionCode = 100185
+                  versionName = "0.2.85"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -527,12 +528,12 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.84.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.2.85.apk
           test -s release/ZadAlmaad-v0.2.84.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.2.84-Release-APK
+          name: ZadAlmaad-v0.2.85-Release-APK
           path: zad_al_maad_android/release/ZadAlmaad-v0.2.84.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI

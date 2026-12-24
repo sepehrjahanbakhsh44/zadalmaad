@@ -1,3 +1,4 @@
+// v0.2.90 release build marker
 package ir.sepehr.zadalmaad
 
 import android.app.Activity

@@ -358,7 +358,7 @@ class MainActivity : Activity() {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(2), Color.argb(225, 255, 255, 255))
             }
-            elevation = dp(12).toFloat()
+            elevation = dp(5).toFloat()
         }
         val heroGlyph = object : View(this) {
             private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -911,7 +911,7 @@ class MainActivity : Activity() {
                 cornerRadius = dp(24).toFloat()
                 setStroke(dp(1), Color.argb(65,255,255,255))
             }
-            elevation = dp(3).toFloat()
+            elevation = dp(2).toFloat()
         }
         hero.addView(label(
             tr("همیشه در جریان باشید", "Stay in the know", "ابقَ على اطلاع"),
@@ -1467,10 +1467,10 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             // Keep the content clear of status icons while the background reaches the screen edge.
-            setPadding(dp(18), statusBarHeight + dp(14), dp(18), dp(18))
+            setPadding(dp(20), statusBarHeight + dp(12), dp(20), dp(14))
             val blueGradient = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 35, 91), Color.rgb(13, 91, 178), Color.rgb(35, 145, 218), Color.rgb(7, 72, 151))
+                intArrayOf(Color.rgb(7, 39, 88), Color.rgb(13, 76, 139), Color.rgb(19, 103, 166))
             ).apply {
                 // Full-bleed header: square top corners meet both screen edges;
                 // only the lower corners stay softly rounded.
@@ -1480,7 +1480,7 @@ class MainActivity : Activity() {
                     dp(18).toFloat(), dp(18).toFloat(),
                     dp(18).toFloat(), dp(18).toFloat()
                 ))
-                setStroke(dp(1), Color.argb(150, 255, 225, 160))
+                setStroke(dp(1), Color.argb(95, 220, 190, 125))
             }
             // Clean blue gradient; the white arabesque is added as a separate image below.
             background = blueGradient
@@ -1493,7 +1493,7 @@ class MainActivity : Activity() {
                 intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 255, 255), Color.TRANSPARENT)).apply {
                 cornerRadius = dp(3).toFloat()
             }
-            alpha = 0.72f
+            alpha = 0.38f
         }, LinearLayout.LayoutParams(dp(82), dp(3)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(5)
@@ -1508,7 +1508,7 @@ class MainActivity : Activity() {
         brand.addView(label("زادالمعاد", 25f, white, true).apply {
             typeface = Typeface.createFromAsset(assets, "fonts/Lalezar-Regular.ttf")
             gravity = Gravity.CENTER
-            setShadowLayer(dp(4).toFloat(), 0f, dp(3).toFloat(), Color.argb(175, 0, 20, 55))
+            setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(120, 0, 20, 55))
         })
         brand.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 12f, Color.rgb(232, 243, 255)).apply {
             gravity = Gravity.CENTER
@@ -1531,11 +1531,11 @@ class MainActivity : Activity() {
         header.addView(ImageView(this).apply {
             setImageResource(R.drawable.islimi_header)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            alpha = 0.94f
+            alpha = 0.48f
             contentDescription = "تزئین اسلیمی سفید"
-        }, LinearLayout.LayoutParams(-1, dp(42)).apply {
-            topMargin = dp(4)
-            bottomMargin = dp(2)
+        }, LinearLayout.LayoutParams(-1, dp(26)).apply {
+            topMargin = dp(1)
+            bottomMargin = dp(0)
         })
 
         return header
@@ -1545,19 +1545,19 @@ class MainActivity : Activity() {
     private fun createHomeBody(): LinearLayout {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(22))
+            setPadding(dp(18), dp(10), dp(18), dp(24))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setBackgroundColor(canvas)
         }
         // Announcements are shown only on the dedicated page opened from the bell.
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
-            LinearLayout.LayoutParams(1, dp(18)))
+            LinearLayout.LayoutParams(1, dp(10)))
 
         val featured = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 25, 62), Color.rgb(9, 66, 126), Color.rgb(4, 35, 83))).apply {
-                cornerRadius = dp(15).toFloat()
-                setStroke(dp(1), gold)
+                intArrayOf(Color.rgb(12, 47, 91), Color.rgb(17, 82, 139), Color.rgb(10, 54, 105))).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.argb(150, 205, 164, 79))
             }
             clipToOutline = true
             elevation = dp(3).toFloat()
@@ -1565,7 +1565,7 @@ class MainActivity : Activity() {
         val tickerContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), dp(7), dp(13), dp(7))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val tickerHeader = LinearLayout(this).apply {
@@ -1586,18 +1586,17 @@ class MainActivity : Activity() {
             clipToPadding = true
         }
         val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 16f, white, true).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
             textDirection = View.TEXT_DIRECTION_RTL
             typeface = quranArabicTypeface
-            setSingleLine(true)
-            setHorizontallyScrolling(true)
-            maxLines = 1
-            ellipsize = null
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
             includeFontPadding = false
+            setLineSpacing(dp(3).toFloat(), 1.08f)
         }
-        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-2, dp(34), Gravity.CENTER_VERTICAL))
-        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(34)))
+        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(52), Gravity.CENTER))
+        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(52)))
         val verseTranslation = label("", 1f, white)
         val verseReference = label("", 1f, white)
         val verseAttribution = label("", 1f, white)
@@ -1608,27 +1607,10 @@ class MainActivity : Activity() {
         tickerContent.addView(verseReference)
         tickerContent.addView(verseAttribution)
         featured.addView(tickerContent, FrameLayout.LayoutParams(-1, -1))
-        fun runVerseTicker() {
-            if (!verseArabic.isAttachedToWindow || tickerTrack.width == 0 || verseArabic.width == 0) return
-            verseArabic.animate().cancel()
-            val textWidth = verseArabic.width.toFloat()
-            val travel = tickerTrack.width + textWidth
-            verseArabic.translationX = -textWidth
-            verseArabic.animate()
-                .translationX(tickerTrack.width.toFloat())
-                .setDuration((travel / resources.displayMetrics.density * 22f).toLong().coerceAtLeast(1000L))
-                .setInterpolator(LinearInterpolator())
-                .withEndAction { runVerseTicker() }
-                .start()
-        }
-        verseArabic.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            if (tickerTrack.width > 0) tickerTrack.post { runVerseTicker() }
-        }
-        tickerTrack.post { runVerseTicker() }
         page.addView(featured, match().apply {
-            height = dp(82)
+            height = dp(112)
             topMargin = dp(0)
-            bottomMargin = dp(18)
+            bottomMargin = dp(16)
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
@@ -1636,13 +1618,13 @@ class MainActivity : Activity() {
         val reminder = FrameLayout(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 27, 67), Color.rgb(8, 75, 126), Color.rgb(10, 112, 137))
+                intArrayOf(Color.rgb(8, 43, 82), Color.rgb(12, 76, 116), Color.rgb(14, 91, 112))
             ).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.rgb(205, 164, 79))
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.argb(170, 205, 164, 79))
             }
             clipToOutline = true
-            elevation = dp(7).toFloat()
+            elevation = dp(4).toFloat()
             isClickable = true
             isFocusable = true
             contentDescription = tr("گفت‌وگو با دستیار هوشمند زادالمعاد", "Chat with Zad Al-Maad AI Assistant", "تحدث مع مساعد زاد المعاد الذكي")
@@ -1679,13 +1661,7 @@ class MainActivity : Activity() {
             }
         }
         assistantEyebrow.addView(assistantStatusDot, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
-        ValueAnimator.ofFloat(0.18f, 1f).apply {
-            duration = 620L
-            repeatMode = ValueAnimator.REVERSE
-            repeatCount = ValueAnimator.INFINITE
-            addUpdateListener { assistantStatusDot.alpha = it.animatedValue as Float }
-            start()
-        }
+        assistantStatusDot.alpha = 0.9f
         assistantEyebrow.addView(label(
             tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
             8.5f, Color.rgb(171, 224, 235), true
@@ -1717,13 +1693,13 @@ class MainActivity : Activity() {
         })
         reminder.addView(assistantContent, FrameLayout.LayoutParams(-1, -1))
         page.addView(reminder, match().apply {
-            height = dp(104)
-            bottomMargin = dp(18)
+            height = dp(100)
+            bottomMargin = dp(22)
         })
 
         page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
-            setPadding(dp(2), 0, dp(2), dp(12))
+            setPadding(dp(2), 0, dp(2), dp(10))
         }, match())
 
         // Compact three-column quick-access grid. Every tile is wired to an
@@ -1738,8 +1714,8 @@ class MainActivity : Activity() {
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
         val quickAccents = listOf(
-            Color.rgb(24, 111, 196), Color.rgb(24, 137, 148), Color.rgb(47, 112, 190),
-            Color.rgb(117, 83, 164), Color.rgb(178, 119, 49), Color.rgb(37, 132, 119), Color.rgb(83, 108, 165)
+            designPalette.primary, Color.rgb(44, 132, 132), designPalette.primaryStrong,
+            designPalette.accent, Color.rgb(44, 132, 132), designPalette.primary, designPalette.accent
         )
         quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
             val tileRow = LinearLayout(this).apply {
@@ -1749,14 +1725,14 @@ class MainActivity : Activity() {
             rowItems.forEachIndexed { columnIndex, item ->
                 val index = rowIndex * 3 + columnIndex
                 val accent = quickAccents[index]
-                val cardColor = if (isDarkTheme) Color.rgb(35, 45, 62) else Color.WHITE
-                val borderColor = if (isDarkTheme) Color.rgb(65, 81, 105) else Color.rgb(226, 234, 244)
+                val cardColor = designPalette.surface
+                val borderColor = designPalette.outline
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(5), dp(10), dp(5), dp(9))
-                    background = rounded(cardColor, 17, borderColor)
-                    elevation = if (isDarkTheme) dp(1).toFloat() else dp(3).toFloat()
+                    setPadding(dp(5), dp(8), dp(5), dp(8))
+                    background = rounded(cardColor, ZadAlmaadDesignSystem.Radius.large, borderColor)
+                    elevation = if (isDarkTheme) dp(1).toFloat() else dp(2).toFloat()
                     isClickable = true
                     isFocusable = true
                     contentDescription = item.first
@@ -1775,8 +1751,13 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                card.addView(label(item.first, 10.5f,
-                    if (isDarkTheme) Color.rgb(232, 237, 245) else ink, true).apply {
+                card.addView(View(this).apply {
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(2).toFloat()
+                        setColor(accent)
+                    }
+                }, LinearLayout.LayoutParams(dp(26), dp(3)).apply { bottomMargin = dp(10) })
+                card.addView(label(item.first, 11.5f, designPalette.textPrimary, true).apply {
                     gravity = Gravity.CENTER
                     textAlignment = View.TEXT_ALIGNMENT_CENTER
                     maxLines = 2
@@ -1786,7 +1767,7 @@ class MainActivity : Activity() {
                 tileRow.addView(card, LinearLayout.LayoutParams(0, dp(98), 1f).apply {
                     marginStart = dp(4)
                     marginEnd = dp(4)
-                    bottomMargin = dp(9)
+                    bottomMargin = dp(10)
                 })
             }
             page.addView(tileRow, match())
@@ -1794,7 +1775,7 @@ class MainActivity : Activity() {
 
         page.addView(label(tr("زادالمعاد  •  طراحی توسط سپهر جهانبخش", "Zad Al-Maad • Designed by Sepehr Jahanbakhsh", "زاد المعاد • تصميم سپهر جهانبخش") + "  •  " + tr("نسخه ", "Version ", "الإصدار ") + appVersionName(), 11f, muted).apply {
             gravity = Gravity.CENTER
-            setPadding(0, dp(14), 0, dp(8))
+            setPadding(0, dp(18), 0, dp(10))
         }, match())
         return page
     }

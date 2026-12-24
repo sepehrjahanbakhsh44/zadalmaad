@@ -180,15 +180,27 @@ internal object NotificationAppearance {
 
     private fun showEditor(activity: Activity, kind: String) {
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val dark = activity.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+            .getBoolean("dark_theme", false)
+        val palette = if (dark) ZadAlmaadDesignSystem.dark else ZadAlmaadDesignSystem.light
+        val density = activity.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 8, 24, 4)
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(20), dp(12), dp(20), dp(8))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(palette.surface)
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), palette.outline)
+            }
         }
         fun caption(value: String): TextView = TextView(activity).apply {
             text = value
             textSize = 13f
-            setTextColor(Color.rgb(31, 52, 76))
-            setPadding(0, 12, 0, 5)
+            setTextColor(palette.textPrimary)
+            typeface = android.graphics.Typeface.createFromAsset(activity.assets, "fonts/Sahel-Regular.ttf")
+            setPadding(0, dp(14), 0, dp(7))
         }
         fun spinner(values: Array<String>, selected: Int): Spinner {
             val view = Spinner(activity)
@@ -196,35 +208,56 @@ internal object NotificationAppearance {
             view.setSelection(selected)
             return view
         }
-        root.addView(caption("فونت نوشته"))
+        root.addView(caption("نوع قلم"))
         val font = spinner(arrayOf("وزیرمتن معمولی", "وزیرمتن متوسط", "وزیرمتن ضخیم"), prefs.getInt("${kind}_font", 0).coerceIn(0, 2))
         root.addView(font)
         root.addView(caption("اندازه نوشته"))
         val size = SeekBar(activity).apply {
             max = 8
             progress = (prefs.getInt("${kind}_size", 12) - 10).coerceIn(0, 8)
+            progressTintList = android.content.res.ColorStateList.valueOf(palette.primary)
+            thumbTintList = android.content.res.ColorStateList.valueOf(palette.primary)
         }
         root.addView(size)
         root.addView(caption("رنگ نوشته"))
-        val text = spinner(textColorNames, textColors.indexOf(prefs.getInt("${kind}_text", textColors[0]).let { if (it == Color.WHITE) textColors[0] else it }).coerceAtLeast(0))
+        val savedColor = prefs.getInt("${kind}_text", textColors[0])
+        val text = spinner(textColorNames, textColors.indexOf(savedColor).coerceAtLeast(0))
         root.addView(text)
-        AlertDialog.Builder(activity)
-            .setTitle(if (kind == "calendar") "ظاهر اعلان تقویم" else "ظاهر اعلان یادآور")
+        val helper = TextView(activity).apply {
+            text = "تغییرات پس از ذخیره روی اعلان‌های بعدی اعمال می‌شود."
+            textSize = 11f
+            setTextColor(palette.textSecondary)
+            setPadding(0, dp(12), 0, dp(4))
+        }
+        root.addView(helper)
+        val dialog = AlertDialog.Builder(activity)
+            .setTitle(if (kind == "calendar") "شخصی‌سازی اعلان تقویم" else "شخصی‌سازی اعلان یادآور")
             .setView(root)
-            .setPositiveButton("ذخیره") { _, _ ->
+            .setPositiveButton("ذخیره", null)
+            .setNeutralButton("بازنشانی", null)
+            .setNegativeButton("انصراف", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(palette.primary)
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(palette.textSecondary)
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(palette.textSecondary)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
                 prefs.edit()
                     .putInt("${kind}_font", font.selectedItemPosition)
                     .putInt("${kind}_size", size.progress + 10)
                     .putInt("${kind}_text", textColors[text.selectedItemPosition])
                     .apply()
                 CalendarDateNotification.schedule(activity)
+                dialog.dismiss()
             }
-            .setNeutralButton("بازنشانی") { _, _ ->
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
                 prefs.edit().remove("${kind}_font").remove("${kind}_size")
-                     .remove("${kind}_text").remove("${kind}_background").apply()
+                    .remove("${kind}_text").remove("${kind}_background").apply()
                 CalendarDateNotification.schedule(activity)
+                dialog.dismiss()
             }
-            .setNegativeButton("انصراف", null)
-            .show()
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        }
+        dialog.show()
     }
 }

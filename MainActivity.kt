@@ -6060,14 +6060,55 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val tickerText = listOf(arabic, translation, reference).filter { it.isNotBlank() }.joinToString("     ◈     ")
         arabicView.text = persianDigits(tickerText)
         arabicView.setHorizontallyScrolling(true)
+        arabicView.maxLines = 1
+        arabicView.ellipsize = null
+        arabicView.includeFontPadding = false
         arabicView.layoutParams = FrameLayout.LayoutParams(
-            kotlin.math.ceil(arabicView.paint.measureText(tickerText)).toInt() + dp(28),
+            kotlin.math.ceil(arabicView.paint.measureText(arabicView.text.toString())).toInt() + dp(28),
             dp(34), Gravity.CENTER_VERTICAL
         )
         arabicView.requestLayout()
+        startDailyVerseTicker(arabicView)
         translationView.text = translation
         referenceView.text = reference
         translationView.visibility = View.GONE
+    }
+
+    private fun startDailyVerseTicker(tickerView: TextView) {
+        var tickerAnimator: ValueAnimator? = null
+
+        fun startAnimation() {
+            if (!tickerView.isAttachedToWindow) return
+            val track = tickerView.parent as? FrameLayout ?: return
+            val travelDistance = track.width + tickerView.width
+            if (travelDistance <= track.width || tickerView.width <= 0) return
+
+            tickerAnimator?.cancel()
+            tickerView.translationX = 0f
+            val pixelsPerSecond = dp(34).toFloat().coerceAtLeast(1f)
+            val duration = (travelDistance / pixelsPerSecond * 1000f).toLong().coerceAtLeast(1000L)
+            tickerAnimator = ValueAnimator.ofFloat(track.width.toFloat(), -tickerView.width.toFloat()).apply {
+                this.duration = duration
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = LinearInterpolator()
+                addUpdateListener { animation ->
+                    tickerView.translationX = animation.animatedValue as Float
+                }
+                start()
+            }
+        }
+
+        tickerView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                view.post { startAnimation() }
+            }
+
+            override fun onViewDetachedFromWindow(view: View) {
+                tickerAnimator?.cancel()
+                tickerAnimator = null
+            }
+        })
+        tickerView.post { startAnimation() }
     }
 
     private fun applySgKaraText(view: View) {

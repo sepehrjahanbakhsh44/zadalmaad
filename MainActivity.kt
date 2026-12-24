@@ -5523,6 +5523,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.91" -> tr(
+            "• اصلاح نمایش خودکار پنجرهٔ تغییرات پس از نصب نسخهٔ جدید؛ نسخه فقط پس از تأیید کاربر به‌عنوان مشاهده‌شده ثبت می‌شود\\n• ثبت اصلاحات صفحهٔ مراقبه اعمال: حذف توضیح اضافی از کادر آبی مرور صادقانه و کوچک‌سازی عنوان دفترچه برای نمایش در یک سطر\\n• بهبودهای نهایی رابط کاربری و پایداری انتشار",
+            "• Fixed automatic release-note display after installing a new version; a version is marked as seen only after user acknowledgement\\n• Documented Muraqabe Amaal refinements: removed extra text from the blue honest-review card and reduced the journal heading to a single line\\n• Final interface and release-stability improvements",
+            "• إصلاح عرض ملاحظات الإصدار تلقائياً بعد تثبيت إصدار جديد؛ لا يُسجّل الإصدار كمقروء إلا بعد تأكيد المستخدم\\n• توثيق تحسينات مراقبة الأعمال: إزالة النص الإضافي من البطاقة الزرقاء وتصغير عنوان الدفتر ليظهر في سطر واحد\\n• تحسينات نهائية للواجهة واستقرار الإصدار"
+        )
         "0.2.88" -> tr(
             "• بازگردانی خودکار نمونه‌های مراقبه در صورت خالی‌شدن فهرست و نمایش دقیق ۱۰ نمونهٔ ثابت با ضربدر قرمزِ صرفاً تزئینی\\n• بهبود پایداری نمایش نمونه‌ها و حفظ رفتار غیرقابل لمس و غیرقابل حذفِ نشان قرمز",
             "• Automatically restore the reflection prompts if the list is empty and show exactly 10 fixed examples with decorative red crosses\\n• Improve sample-list reliability while keeping the red marker non-interactive and non-removable",

@@ -6357,21 +6357,121 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
 
     private fun showThemeChooser() {
-        val choices = arrayOf(tr("حالت روز", "Day mode", "الوضع النهاري"), tr("حالت شب", "Night mode", "الوضع الليلي"))
-        val selected = if (isDarkTheme) 1 else 0
-        AlertDialog.Builder(this)
-            .setTitle(tr("انتخاب ظاهر برنامه", "Choose app appearance", "اختر مظهر التطبيق"))
-            .setSingleChoiceItems(choices, selected) { dialog, which ->
-                val nextDark = which == 1
-                dialog.dismiss()
-                if (nextDark != isDarkTheme) {
-                    isDarkTheme = nextDark
-                    getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
-                    recreate()
+        val dialogContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(20), dp(18), dp(20), dp(8))
+            background = GradientDrawable().apply {
+                setColor(designPalette.surface)
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), designPalette.outline)
+            }
+        }
+
+        dialogContent.addView(TextView(this).apply {
+            text = tr("انتخاب ظاهر برنامه", "Choose app appearance", "اختر مظهر التطبيق")
+            textSize = 18f
+            typeface = bodyTypeface
+            setTextColor(designPalette.textPrimary)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2))
+
+        dialogContent.addView(TextView(this).apply {
+            text = tr(
+                "نمای زادالمعاد را متناسب با زمان و سلیقه‌تان انتخاب کنید.",
+                "Choose the appearance that feels right for you.",
+                "اختر المظهر المناسب لوقتك وتفضيلاتك."
+            )
+            textSize = 12f
+            typeface = bodyTypeface
+            setTextColor(designPalette.textSecondary)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(7), 0, dp(16))
+        }, LinearLayout.LayoutParams(-1, -2))
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogContent)
+            .setNegativeButton(tr("بستن", "Close", "إغلاق"), null)
+            .create()
+
+        fun addThemeOption(title: String, description: String, symbol: String, dark: Boolean) {
+            val selected = isDarkTheme == dark
+            val option = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(13), dp(12), dp(13), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(if (selected) designPalette.primarySoft else designPalette.surfaceElevated)
+                    cornerRadius = dp(15).toFloat()
+                    setStroke(dp(if (selected) 2 else 1), if (selected) designPalette.primary else designPalette.outline)
+                }
+                isClickable = true
+                isFocusable = true
+            }
+            val icon = TextView(this).apply {
+                text = symbol
+                textSize = 23f
+                gravity = Gravity.CENTER
+                setTextColor(if (dark) Color.rgb(222, 187, 112) else Color.rgb(205, 145, 35))
+                background = GradientDrawable().apply {
+                    setColor(if (dark) Color.rgb(43, 52, 68) else Color.rgb(255, 244, 218))
+                    cornerRadius = dp(12).toFloat()
                 }
             }
-            .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
-            .show()
+            option.addView(icon, LinearLayout.LayoutParams(dp(46), dp(46)))
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), 0, dp(8), 0)
+            }
+            copy.addView(TextView(this).apply {
+                text = title
+                textSize = 14f
+                typeface = bodyTypeface
+                setTextColor(designPalette.textPrimary)
+            })
+            copy.addView(TextView(this).apply {
+                text = description
+                textSize = 11f
+                typeface = bodyTypeface
+                setTextColor(designPalette.textSecondary)
+                setPadding(0, dp(3), 0, 0)
+            })
+            option.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+            option.addView(TextView(this).apply {
+                text = if (selected) "✓" else "○"
+                textSize = 20f
+                gravity = Gravity.CENTER
+                setTextColor(if (selected) designPalette.primary else designPalette.textSecondary)
+            }, LinearLayout.LayoutParams(dp(28), dp(40)))
+            option.setOnClickListener {
+                if (dark != isDarkTheme) {
+                    isDarkTheme = dark
+                    getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                        .putBoolean("dark_theme", isDarkTheme).apply()
+                    dialog.dismiss()
+                    recreate()
+                } else {
+                    dialog.dismiss()
+                }
+            }
+            dialogContent.addView(option, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(10)
+            })
+        }
+
+        addThemeOption(
+            tr("حالت روشن", "Light mode", "الوضع الفاتح"),
+            tr("روشن، شفاف و مناسب استفاده روزانه", "Bright and clear for daytime reading", "مشرق وواضح للقراءة نهاراً"),
+            "☀", false
+        )
+        addThemeOption(
+            tr("حالت تاریک", "Dark mode", "الوضع الداكن"),
+            tr("آرام‌تر برای محیط‌های کم‌نور", "Gentler on the eyes in low light", "أكثر راحة في الإضاءة الخافتة"),
+            "☾", true
+        )
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
 
     private fun showSettingsPage() {

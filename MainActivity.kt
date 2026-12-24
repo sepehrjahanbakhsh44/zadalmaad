@@ -4189,27 +4189,43 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         } catch (_: Exception) { org.json.JSONArray() }
         fun saveEntries(data: org.json.JSONArray) { prefs.edit().putString("entries", data.toString()).apply() }
 
+        // Ten fixed reflection prompts. The red cross is a decorative, non-interactive marker.
         val defaultExamples = listOf(
-            "امروز نمازهایم را با حضور قلب و آرامش خواندم؟",
-            "در یاد خدا و تلاوت قرآن کوتاهی کردم؟",
-            "آیا سخنی گفتم که غیبت یا رنجش کسی را در پی داشت؟",
-            "آیا در گفتارم صداقت و ادب را نگه داشتم؟",
-            "در برابر خشم، مکث و خویشتن‌داری کردم؟",
-            "آیا نیت کارهایم را از خودنمایی پاک کردم؟",
-            "آیا به داشته‌هایم مغرور یا از نداشته‌هایم دلگیر شدم؟",
-            "امروز وقت خود را بیهوده از دست دادم؟",
-            "مسئولیتی را که بر عهده داشتم به‌موقع انجام دادم؟",
-            "نگاهم را از آنچه شایسته نبود حفظ کردم؟",
-            "با خانواده و اطرافیان مهربان و صبور بودم؟",
-            "به جای عیب‌جویی از دیگران، عیب خود را دیدم؟",
-            "برای یادگیری و افزایش آگاهی قدمی برداشتم؟",
-            "در کار خیر، اخلاص را بر دیده‌شدن ترجیح دادم؟",
-            "پیش از خواب، اعمال امروز را منصفانه مرور کردم؟"
+            "امروز نمازهایم را با توجه و آرامش خواندم یا برای بهترشدن آن قدمی برداشتم؟",
+            "در گفتارم از غیبت، دروغ، تمسخر و رنجاندن دیگران دوری کردم؟",
+            "هنگام خشم، پیش از پاسخ‌دادن مکث کردم و خویشتن‌داری نشان دادم؟",
+            "چشم و گوشم را از آنچه برایم سودمند و شایسته نبود حفظ کردم؟",
+            "حق خانواده و اطرافیان را رعایت کردم و با آنان مهربان بودم؟",
+            "امروز وقت و فرصت‌هایم را در کارهای بیهوده هدر ندادم؟",
+            "اگر خطایی کردم، آن را پذیرفتم و برای جبرانش تصمیم گرفتم؟",
+            "در انجام کارهای خوب، نیت خود را از خودنمایی و انتظار تحسین پاک کردم؟",
+            "به جای عیب‌جویی از دیگران، به اصلاح رفتار خودم توجه کردم؟",
+            "پیش از خواب، نعمت‌ها و لغزش‌های امروز را منصفانه مرور کردم؟"
         )
-        fun examples(): org.json.JSONArray = try {
-            if (prefs.contains("examples")) org.json.JSONArray(prefs.getString("examples", "[]") ?: "[]")
-            else org.json.JSONArray().apply { defaultExamples.forEach { put(it) } }
-        } catch (_: Exception) { org.json.JSONArray().apply { defaultExamples.forEach { put(it) } } }
+        fun examples(): org.json.JSONArray {
+            val saved = try {
+                if (prefs.contains("examples")) org.json.JSONArray(prefs.getString("examples", "[]") ?: "[]")
+                else null
+            } catch (_: Exception) { null }
+            // Older builds could persist an empty list after sample deletion. Restore the
+            // ten built-in prompts instead of leaving the sample section blank.
+            if (saved == null || saved.length() == 0) {
+                return org.json.JSONArray().apply {
+                    defaultExamples.forEach { put(it) }
+                    saveExamples(this)
+                }
+            }
+            val normalized = org.json.JSONArray()
+            for (i in 0 until minOf(saved.length(), defaultExamples.size)) {
+                val value = saved.optString(i).trim()
+                if (value.isNotEmpty()) normalized.put(value)
+            }
+            if (normalized.length() == 0) {
+                defaultExamples.forEach { normalized.put(it) }
+            }
+            if (normalized.length() != saved.length()) saveExamples(normalized)
+            return normalized
+        }
         fun saveExamples(data: org.json.JSONArray) { prefs.edit().putString("examples", data.toString()).apply() }
 
         val root = LinearLayout(this).apply {
@@ -4417,13 +4433,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 Color.rgb(36, 145, 117)
             )
 
-            // Fifteen editable reflection prompts; wording is original and inspired by themes in the notebooks,
-            // not presented as verbatim quotations.
+            // Ten built-in reflection prompts; the red crosses are decorative only.
             val samplePanel = card()
-            samplePanel.addView(bodyText("۱۵ نمونه برای مراقبهٔ روزانه", 14f, navy).apply {
+            samplePanel.addView(bodyText("۱۰ نمونه برای مراقبهٔ روزانه", 14f, navy).apply {
                 typeface = sgKaraSemiBoldTypeface
             })
-            samplePanel.addView(bodyText("این جمله‌ها یادآورهایی برای مرور روزانه‌اند. علامت قرمز کنار هر مورد صرفاً جلوهٔ بصری دارد و قابل لمس یا حذف نیست.", 10.5f, muted).apply {
+            samplePanel.addView(bodyText("این ۱۰ جمله، نمونه‌های ثابت برای مرور روزانه‌اند. ضربدر قرمز کنار هر مورد فقط یک نشان تزئینی است؛ دکمه نیست و هیچ نمونه‌ای را حذف نمی‌کند.", 10.5f, muted).apply {
                 setPadding(0, dp(7), 0, dp(12))
             })
             if (sampleData.length() == 0) {
@@ -5335,7 +5350,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.2.87" -> tr(
+        "0.2.88" -> tr(\n            "• بازگردانی خودکار نمونه‌های مراقبه در صورت خالی‌شدن فهرست و نمایش دقیق ۱۰ نمونهٔ ثابت با ضربدر قرمزِ صرفاً تزئینی\n• بهبود پایداری نمایش نمونه‌ها و حفظ رفتار غیرقابل لمس و غیرقابل حذفِ نشان قرمز",\n            "• Automatically restore the reflection prompts if the list is empty and show exactly 10 fixed examples with decorative red crosses\n• Improve sample-list reliability while keeping the red marker non-interactive and non-removable",\n            "• استعادة عبارات التأمل تلقائياً عند فراغ القائمة وعرض ١٠ أمثلة ثابتة مع علامة حمراء زخرفية فقط\n• تحسين ثبات عرض الأمثلة مع إبقاء العلامة الحمراء غير تفاعلية وغير قابلة للحذف"\n        )\n        "0.2.87" -> tr(
             "• ارتقای سربرگ آبی مراقبه اعمال و بهبود فاصله‌گذاری فونت SGKara برای جلوگیری از بریدگی نقطه‌ها و حروف\\n• اصلاح راهنمای صفحه به آموزش گام‌به‌گام استفاده از دفترچه و تبدیل ضربدر قرمز به نشان تزئینی غیرقابل لمس\\n• نمایش مقایسه‌های ۲۴ ساعته، ۷ روزه و ۳۰ روزه در یک ردیف همراه با یک درصد تغییر خودکار و طراحی حرفه‌ای کادر ثبت مورد",
             "• Refined the blue Muraqabe Amaal header and SGKara spacing to prevent clipped glyphs\\n• Replaced the guide with step-by-step usage instructions and made red crosses decorative only\\n• Combined 24-hour, 7-day and 30-day comparisons with one automatically calculated percentage and upgraded the entry panel",
             "• تحسين ترويسة مراقبة الأعمال وتباعد خط SGKara لمنع اقتطاع الحروف\\n• تحويل الإرشادات إلى شرح عملي للاستخدام وجعل علامة × للزينة فقط\\n• جمع المقارنات في صف واحد مع نسبة تغير محسوبة تلقائياً وتطوير لوحة التسجيل"

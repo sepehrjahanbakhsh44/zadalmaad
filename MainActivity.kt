@@ -5521,6 +5521,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.93" -> tr(
+            "• بازگرداندن حرکت پیوسته و منظم آیهٔ روز در صفحهٔ اصلی\n• حذف خط‌های رنگی تزئینی از کارت‌های دسترسی سریع\n• افزودن چشمک‌زدن دوره‌ای به نشانگر همراه هوشمند و جایگزینی مثلث دکمه با علامت >",
+            "• Restored the steady scrolling daily verse on the home screen\n• Removed decorative colored bars from quick-access cards\n• Added periodic blinking to the AI companion indicator and replaced its triangular action glyph with >",
+            "• استعادة الحركة المنتظمة والمستمرة لآية اليوم في الصفحة الرئيسية\n• إزالة الخطوط الملونة الزخرفية من بطاقات الوصول السريع\n• إضافة وميض دوري لمؤشر المرافق الذكي واستبدال رمز المثلث بعلامة >"
+        )
         "0.2.92" -> tr(
             "• یکپارچه‌سازی پایهٔ طراحی و هماهنگ‌سازی رنگ‌ها و سطوح صفحات\n• بهبود چیدمان صفحهٔ اصلی و کارت‌های دسترسی سریع\n• بهبود خوانایی قرآن، ادعیه و صفحات تقویم، ذکرشمار، تنظیمات و دربارهٔ برنامه",
             "• Introduced a shared design-system foundation and more consistent colors and surfaces\n• Refined the home layout and quick-access cards\n• Improved readability and visual consistency across Quran, prayers, calendar, dhikr counter, settings, and about screens",

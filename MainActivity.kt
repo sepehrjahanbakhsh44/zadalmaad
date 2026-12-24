@@ -6360,8 +6360,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(8), dp(8), dp(8), dp(8))
             background = ColorDrawable(Color.TRANSPARENT)
         }
-        footer.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 12f, Color.rgb(226, 239, 255), true), match())
-        footer.addView(label("سپهر جهانبخش", 17f, Color.rgb(255, 226, 164), true).apply {
+        footer.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 12f, navy, true), match())
+        footer.addView(label("سپهر جهانبخش", 17f, blue, true).apply {
             gravity = Gravity.CENTER
             typeface = loadLalezar()
             setPadding(0, dp(6), 0, 0)

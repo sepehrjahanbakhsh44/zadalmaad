@@ -1,0 +1,61 @@
+name: Build Mohammad Yasin Android APK
+
+on:
+  push:
+    branches:
+      - game/mohammad-yasin-godot
+    paths:
+      - 'games/mohammad-yasin/**'
+      - '.github/workflows/godot-game-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mohammad-yasin-android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Godot project
+        run: |
+          cd games/mohammad-yasin
+          godot --headless --editor --path . --quit
+
+      - name: Install Android export template
+        run: |
+          GODOT_VERSION="4.4.1"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -O /tmp/godot-templates.tpz
+          unzip -j -q /tmp/godot-templates.tpz "templates/android_debug.apk" "templates/android_release.apk" -d "$TEMPLATE_DIR"
+          test -s "$TEMPLATE_DIR/android_debug.apk"
+          test -s "$TEMPLATE_DIR/android_release.apk"
+
+      - name: Check Android SDK
+        run: |
+          test -n "$ANDROID_HOME" || test -n "$ANDROID_SDK_ROOT"
+          test -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+
+      - name: Export installable Android APK
+        run: |
+          cd games/mohammad-yasin
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/MohammadYasin.apk
+          test -s build/android/MohammadYasin.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mohammad-Yasin-Android-APK
+          path: games/mohammad-yasin/build/android/MohammadYasin.apk
+          if-no-files-found: error
+          retention-days: 14

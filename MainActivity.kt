@@ -4212,7 +4212,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             if (saved == null || saved.length() == 0) {
                 return org.json.JSONArray().apply {
                     defaultExamples.forEach { put(it) }
-                    saveExamples(this)
+                    prefs.edit().putString("examples", toString()).apply()
                 }
             }
             val normalized = org.json.JSONArray()
@@ -4223,7 +4223,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             if (normalized.length() == 0) {
                 defaultExamples.forEach { normalized.put(it) }
             }
-            if (normalized.length() != saved.length()) saveExamples(normalized)
+            if (normalized.length() != saved.length()) prefs.edit().putString("examples", normalized.toString()).apply()
             return normalized
         }
         fun saveExamples(data: org.json.JSONArray) { prefs.edit().putString("examples", data.toString()).apply() }

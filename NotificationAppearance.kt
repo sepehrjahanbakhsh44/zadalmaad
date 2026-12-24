@@ -224,8 +224,8 @@ internal object NotificationAppearance {
         root.addView(size)
         root.addView(caption("رنگ نوشته"))
         val savedColor = prefs.getInt("${kind}_text", textColors[0])
-        val text = spinner(textColorNames, textColors.indexOf(savedColor).coerceAtLeast(0))
-        root.addView(text)
+        val textColorSpinner = spinner(textColorNames, textColors.indexOf(savedColor).coerceAtLeast(0))
+        root.addView(textColorSpinner)
         val helper = TextView(activity).apply {
             text = "تغییرات پس از ذخیره روی اعلان‌های بعدی اعمال می‌شود."
             textSize = 11f
@@ -248,7 +248,7 @@ internal object NotificationAppearance {
                 prefs.edit()
                     .putInt("${kind}_font", font.selectedItemPosition)
                     .putInt("${kind}_size", size.progress + 10)
-                    .putInt("${kind}_text", textColors[text.selectedItemPosition])
+                    .putInt("${kind}_text", textColors[textColorSpinner.selectedItemPosition])
                     .apply()
                 CalendarDateNotification.schedule(activity)
                 dialog.dismiss()

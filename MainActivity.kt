@@ -3046,7 +3046,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(12))
-            setBackgroundColor(canvas)
+            setBackgroundColor(designPalette.background)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -3068,7 +3068,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             textDirection = View.TEXT_DIRECTION_RTL
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            background = rounded(Color.WHITE, 14, Color.rgb(218, 228, 238))
+            background = rounded(designPalette.surface, 14, designPalette.outline)
         }
         root.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7); bottomMargin = dp(9) })
 
@@ -3105,7 +3105,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.RIGHT
                 setPadding(dp(13), dp(11), dp(13), dp(11))
                 setLineSpacing(dp(3).toFloat(), 1.03f)
-                background = rounded(Color.WHITE, 14, Color.rgb(226,232,238))
+                background = rounded(designPalette.surface, 14, designPalette.outline)
             }
             content.addView(notice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(9) })
         }
@@ -3145,7 +3145,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(dp(14), dp(14), dp(14), dp(14))
-                    background = rounded(Color.WHITE, 15, Color.rgb(220,231,241))
+                    background = rounded(designPalette.surface, 15, Color.rgb(220,231,241))
                     elevation = dp(1).toFloat()
                     isClickable = true
                     isFocusable = true
@@ -3196,7 +3196,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 val topicCard = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(12), dp(11), dp(12), dp(11))
-                    background = rounded(Color.WHITE, 13, Color.rgb(224,233,242))
+                    background = rounded(designPalette.surface, 13, designPalette.outline)
                 }
                 val heading = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -4809,7 +4809,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(22), dp(18), dp(22), dp(24))
-            setBackgroundColor(canvas)
+            setBackgroundColor(designPalette.background)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -4879,7 +4879,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setOnClickListener{
                     val panel = LinearLayout(this@MainActivity).apply {
                         orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(16))
-                        background = rounded(Color.WHITE, 22, Color.rgb(218, 231, 245))
+                        background = rounded(designPalette.surface, 22, Color.rgb(218, 231, 245))
                     }
                     val emblem = FrameLayout(this@MainActivity).apply {
                         background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8, 67, 142), Color.rgb(24, 137, 196))).apply { shape = GradientDrawable.OVAL; setStroke(dp(1), gold) }
@@ -4892,7 +4892,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         hint = tr("متن ذکر را اینجا بنویسید", "Type your remembrance here", "اكتب الذكر هنا")
                         textSize = 15f; gravity = Gravity.RIGHT; typeface = bodyTypeface
                         minLines = 2; maxLines = 4; setPadding(dp(14), dp(12), dp(14), dp(12))
-                        background = rounded(Color.rgb(246, 250, 255), 14, Color.rgb(205, 221, 239))
+                        background = rounded(designPalette.surfaceElevated, 14, Color.rgb(205, 221, 239))
                     }
                     panel.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
                     AlertDialog.Builder(this@MainActivity).setView(panel)
@@ -4921,7 +4921,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 cornerRadius = dp(28).toFloat()
                 setStroke(dp(1), gold)
             }
-            elevation = dp(8).toFloat()
+            elevation = dp(3).toFloat()
         }
         countCard.addView(label(tr("شمار ذکر", "Dhikr count", "عدد الذكر"), 13f, Color.rgb(222, 237, 255), true), match())
         val counter = label("۰", 64f, white, true).apply {
@@ -4959,7 +4959,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             textSize = 14f
             setTextColor(navy)
             gravity = Gravity.CENTER
-            background = rounded(white, 16, Color.rgb(215, 225, 235))
+            background = rounded(white, 16, designPalette.outline)
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -6314,7 +6314,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), 0)
-            setBackgroundColor(canvas)
+            setBackgroundColor(designPalette.background)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = centeredPageHeader(tr("تنظیمات", "Settings", "الإعدادات")) {
@@ -6362,7 +6362,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(dp(12), dp(11), dp(12), dp(11))
-                background = rounded(Color.WHITE, 17, Color.rgb(225, 234, 244))
+                background = rounded(designPalette.surface, 17, designPalette.outline)
                 elevation = dp(2).toFloat()
                 isClickable = true
                 isFocusable = true
@@ -6370,7 +6370,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             row.addView(label(icon, 19f, blue, true).apply {
                 gravity = Gravity.CENTER
-                background = rounded(Color.rgb(235, 244, 253), 13)
+                background = rounded(designPalette.primarySoft, 13)
             }, LinearLayout.LayoutParams(dp(43), dp(43)))
             val textBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
             textBlock.addView(label(title, 12.5f, ink, true), match())
@@ -6381,7 +6381,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             row.addView(textBlock, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(9); marginEnd = dp(8) })
             row.addView(label(value, 9.5f, blue, true).apply {
                 gravity = Gravity.CENTER
-                background = rounded(Color.rgb(239, 246, 253), 10)
+                background = rounded(designPalette.primarySoft, 10)
                 setPadding(dp(8), dp(7), dp(8), dp(7))
             }, LinearLayout.LayoutParams(-2, -2))
             row.addView(label("‹", 22f, muted, true).apply { setPadding(dp(5), 0, 0, 0) })
@@ -6433,7 +6433,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), 0)
-            setBackgroundColor(canvas)
+            setBackgroundColor(designPalette.background)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this)
@@ -6455,7 +6455,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 cornerRadius = dp(23).toFloat()
                 setStroke(dp(1), Color.rgb(196, 158, 82))
             }
-            elevation = dp(7).toFloat()
+            elevation = dp(3).toFloat()
         }
         // Pearl-and-gold styling replaces the former blue banner.
         hero.addView(label("زادالمعاد", 29f, navy, true).apply { typeface = loadLalezar() }, match())
@@ -6474,7 +6474,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(dp(6), dp(7), dp(6), dp(7))
-                background = rounded(Color.WHITE, 15, Color.rgb(225, 234, 244))
+                background = rounded(designPalette.surface, 15, designPalette.outline)
             }
             card.addView(label(value, 14f, blue, true).apply {
                 gravity = Gravity.CENTER
@@ -6518,7 +6518,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(dp(13), dp(13), dp(13), dp(13))
-                background = rounded(Color.WHITE, 17, Color.rgb(227, 235, 244))
+                background = rounded(designPalette.surface, 17, Color.rgb(227, 235, 244))
                 elevation = dp(1).toFloat()
             }
             card.addView(label(persianDigits((index + 1).toString()), 13f, gold, true).apply {
@@ -6555,7 +6555,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val contactSection = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(15), dp(15), dp(15), dp(15))
-            background = rounded(Color.WHITE, 18, Color.rgb(224, 233, 243))
+            background = rounded(designPalette.surface, 18, Color.rgb(224, 233, 243))
         }
         contactSection.addView(label(tr("ارتباط با ما", "Contact us", "تواصل معنا"), 15f, navy, true).apply { gravity = Gravity.RIGHT }, match())
         contactSection.addView(label(tr("بخش ارتباط با کاربران در حال طراحی است و در نسخه‌های آینده تکمیل می‌شود.",
@@ -6580,7 +6580,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), 0); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), 0); setBackgroundColor(designPalette.background); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
         val back = standardBackButton { showingQuickAccessPage = false; showHome() }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))

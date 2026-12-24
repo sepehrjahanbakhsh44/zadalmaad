@@ -6424,7 +6424,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.RIGHT
             setPadding(dp(4), 0, dp(4), dp(9))
         }, match())
-        fun addSettingRow(icon: String, title: String, subtitle: String, value: String, onClick: () -> Unit) {
+        fun addSettingRow(iconRes: Int, title: String, subtitle: String, value: String, onClick: () -> Unit) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -6436,10 +6436,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 isFocusable = true
                 setOnClickListener { onClick() }
             }
-            row.addView(label(icon, 19f, blue, true).apply {
-                gravity = Gravity.CENTER
+            val iconFrame = FrameLayout(this).apply {
                 background = rounded(designPalette.primarySoft, 13)
-            }, LinearLayout.LayoutParams(dp(43), dp(43)))
+                contentDescription = title
+            }
+            iconFrame.addView(ImageView(this).apply {
+                setImageResource(iconRes)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(7), dp(7), dp(7), dp(7))
+                contentDescription = title
+            }, FrameLayout.LayoutParams(-1, -1))
+            row.addView(iconFrame, LinearLayout.LayoutParams(dp(43), dp(43)))
             val textBlock = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
             textBlock.addView(label(title, 12.5f, ink, true), match())
             textBlock.addView(label(subtitle, 9f, muted).apply {
@@ -6455,17 +6462,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             row.addView(label("‹", 22f, muted, true).apply { setPadding(dp(5), 0, 0, 0) })
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
-        addSettingRow("◐", tr("حالت روشن و تاریک", "Light and dark mode", "الوضع الفاتح والداكن"),
+        addSettingRow(R.drawable.setting_theme, tr("حالت روشن و تاریک", "Light and dark mode", "الوضع الفاتح والداكن"),
             tr("پوسته و رنگ‌بندی محیط برنامه", "App theme and color appearance", "سمة التطبيق وألوانه"),
             if (isDarkTheme) tr("تاریک", "Dark", "داكن") else tr("روشن", "Light", "فاتح")) {
             showThemeChooser()
         }
-        addSettingRow("文", tr("زبان برنامه", "App language", "لغة التطبيق"),
+        addSettingRow(R.drawable.setting_language, tr("زبان برنامه", "App language", "لغة التطبيق"),
             tr("فارسی، انگلیسی یا عربی؛ همراه با پیش‌نمایش", "Persian, English or Arabic with preview", "الفارسية أو الإنجليزية أو العربية مع معاينة"),
             when (language) { "en" -> "English"; "ar" -> "العربية"; else -> "فارسی" }) { showLanguagePicker() }
         val calendarNotificationsEnabled = getSharedPreferences("app_settings", MODE_PRIVATE)
             .getBoolean("calendar_notifications_enabled", false)
-        addSettingRow("♧", tr("اعلان تقویم و یادآور", "Calendar and reminder notifications", "إشعارات التقويم والتذكير"),
+        addSettingRow(R.drawable.setting_calendar, tr("اعلان تقویم و یادآور", "Calendar and reminder notifications", "إشعارات التقويم والتذكير"),
             tr("فعال‌سازی یا تغییر مجوزهای اعلان و یادآور", "Enable or review notification and reminder permissions", "تفعيل أو مراجعة أذونات الإشعارات والتذكير"),
             if (calendarNotificationsEnabled) tr("فعال", "On", "مفعّل") else tr("فعال‌سازی", "Enable", "تفعيل")) {
             getSharedPreferences("app_settings", MODE_PRIVATE).edit()
@@ -6473,17 +6480,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 .putBoolean("calendar_activation_skipped", false).apply()
             showNotificationPermissionScreen()
         }
-        addSettingRow("◉", tr("ظاهر اعلان‌ها", "Notification appearance", "مظهر الإشعارات"),
+        addSettingRow(R.drawable.setting_notifications, tr("ظاهر اعلان‌ها", "Notification appearance", "مظهر الإشعارات"),
             tr("فونت، اندازه و رنگ اعلان تقویم و یادآور", "Font, size and colors for calendar and reminder alerts", "الخط والحجم والألوان لإشعارات التقويم والتذكير"),
             tr("تنظیم", "Configure", "ضبط")) { NotificationAppearance.showSettings(this@MainActivity) }
         content.addView(label(tr("اطلاعات برنامه", "About the app", "حول التطبيق"), 13f, navy, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(4), dp(8), dp(4), dp(9))
         }, match())
-        addSettingRow("✧", tr("تغییرات نسخه", "What's new", "ما الجديد"),
+        addSettingRow(R.drawable.setting_whats_new, tr("تغییرات نسخه", "What's new", "ما الجديد"),
             tr("مشاهده امکانات و اصلاحات آخرین نسخه", "Review the latest features and improvements", "استعراض ميزات وتحسينات الإصدار الأخير"),
             appVersionName()) { showReleaseNotes(true) }
-        addSettingRow("ⓘ", tr("درباره زادالمعاد", "About Zad Al-Maad", "عن زاد المعاد"),
+        addSettingRow(R.drawable.setting_about, tr("درباره زادالمعاد", "About Zad Al-Maad", "عن زاد المعاد"),
             tr("داستان برنامه، هدف‌ها و اطلاعات سازنده", "The app story, purpose and creator", "قصة التطبيق وأهدافه ومعلومات المطور"),
             tr("مشاهده", "View", "عرض")) { showAboutPage() }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

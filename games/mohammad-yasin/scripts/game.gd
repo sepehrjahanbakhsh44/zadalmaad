@@ -9,6 +9,7 @@ var current_stage := 0
 var score := 0
 var answered := false
 var selected_correct := false
+var showing_completion := false
 
 var page: VBoxContainer
 var title_label: Label
@@ -152,6 +153,7 @@ func _show_intro() -> void:
 
 
 func _show_question() -> void:
+	showing_completion = false
 	if current_stage >= questions.size():
 		_show_completion()
 		return
@@ -193,7 +195,13 @@ func _on_answer_pressed(index: int) -> void:
 
 
 func _on_continue_pressed() -> void:
-	if current_stage == 0 and answered:
+	if showing_completion:
+		current_stage = 0
+		score = 0
+		showing_completion = false
+		_save_progress()
+		_show_question()
+	elif current_stage == 0 and answered:
 		_show_question()
 	elif current_stage >= questions.size():
 		_show_completion()
@@ -202,6 +210,7 @@ func _on_continue_pressed() -> void:
 
 
 func _show_completion() -> void:
+	showing_completion = true
 	guide_label.text = "قهرمان دانایی، تو همهٔ مرحله‌ها را به پایان رساندی!"
 	progress_label.text = "پایان ماجراجویی"
 	question_label.text = "امتیاز نهایی تو: %d از %d" % [score, questions.size() * POINTS_PER_CORRECT]

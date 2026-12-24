@@ -5521,6 +5521,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.94" -> tr(
+            "• تغییر جهت حرکت پیوستهٔ آیهٔ روز در صفحهٔ اصلی از چپ به راست",
+            "• Changed the continuous daily verse ticker direction to move from left to right on the home screen",
+            "• تغيير اتجاه الحركة المستمرة لآية اليوم في الصفحة الرئيسية من اليسار إلى اليمين"
+        )
         "0.2.93" -> tr(
             "• بازگرداندن حرکت پیوسته و منظم آیهٔ روز در صفحهٔ اصلی\n• حذف خط‌های رنگی تزئینی از کارت‌های دسترسی سریع\n• افزودن چشمک‌زدن دوره‌ای به نشانگر همراه هوشمند و جایگزینی مثلث دکمه با علامت >",
             "• Restored the steady scrolling daily verse on the home screen\n• Removed decorative colored bars from quick-access cards\n• Added periodic blinking to the AI companion indicator and replaced its triangular action glyph with >",

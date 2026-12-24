@@ -2847,7 +2847,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val stories = quranStories()
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(24), dp(20), dp(22))
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(12), dp(16), dp(12))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4,31,76), Color.rgb(12,91,157), Color.rgb(15,126,150))).apply { cornerRadius = dp(26).toFloat(); setStroke(dp(1), gold) }
             elevation = dp(5).toFloat()
         }
@@ -4922,6 +4922,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         showingQuickAccessPage = true
         window.statusBarColor = Color.rgb(5, 24, 58)
         window.navigationBarColor = Color.rgb(5, 24, 58)
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.navigationBarDividerColor = Color.rgb(5, 24, 58)
+        }
         window.decorView.systemUiVisibility = 0
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
 
@@ -5985,16 +5989,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(18), dp(16), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(5, 35, 83), Color.rgb(13, 103, 183), Color.rgb(17, 75, 145))).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), gold)
-            }
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            background = ColorDrawable(Color.TRANSPARENT)
+            elevation = 0f
         }
-        hero.addView(globeIconView(dp(44)), LinearLayout.LayoutParams(dp(44), dp(44)).apply { gravity = Gravity.CENTER })
-        hero.addView(label(tr("تجربه زادالمعاد به زبان شما", "Zad Al-Maad in your language", "زاد المعاد بلغتك"), 17f, white, true), match())
-        hero.addView(label(tr("زبان را انتخاب کنید و پیش‌نمایش را ببینید", "Choose a language and preview it first", "اختر اللغة وشاهد المعاينة أولاً"), 10f, Color.rgb(221, 238, 255)), match())
+        hero.addView(globeIconView(dp(42)), LinearLayout.LayoutParams(dp(42), dp(42)).apply { gravity = Gravity.CENTER })
+        hero.addView(label(tr("تجربه زادالمعاد به زبان شما", "Zad Al-Maad in your language", "زاد المعاد بلغتك"), 17f, navy, true), match())
+        hero.addView(label(tr("زبان را انتخاب کنید و پیش‌نمایش را ببینید", "Choose a language and preview it first", "اختر اللغة وشاهد المعاينة أولاً"), 10f, muted), match())
+        hero.addView(View(this).apply { background = rounded(gold, 2) }, LinearLayout.LayoutParams(dp(46), dp(2)).apply { topMargin = dp(9) })
         panel.addView(hero, match())
         panel.addView(label(tr("زبان رابط کاربری", "Interface language", "لغة الواجهة"), 13f, navy, true).apply {
             gravity = Gravity.RIGHT
@@ -6126,6 +6128,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return prefix + (suggestions[mostUsed] ?: suggestions["quran"]!!)
     }
 
+    private fun showThemeChooser() {
+        val choices = arrayOf(tr("حالت روز", "Day mode", "الوضع النهاري"), tr("حالت شب", "Night mode", "الوضع الليلي"))
+        val selected = if (isDarkTheme) 1 else 0
+        AlertDialog.Builder(this)
+            .setTitle(tr("انتخاب ظاهر برنامه", "Choose app appearance", "اختر مظهر التطبيق"))
+            .setSingleChoiceItems(choices, selected) { dialog, which ->
+                val nextDark = which == 1
+                dialog.dismiss()
+                if (nextDark != isDarkTheme) {
+                    isDarkTheme = nextDark
+                    getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
+                    recreate()
+                }
+            }
+            .setNegativeButton(tr("انصراف", "Cancel", "إلغاء"), null)
+            .show()
+    }
+
     private fun showSettingsPage() {
         showingQuickAccessPage = true
         window.statusBarColor = canvas
@@ -6210,9 +6230,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         addSettingRow("◐", tr("حالت روشن و تاریک", "Light and dark mode", "الوضع الفاتح والداكن"),
             tr("پوسته و رنگ‌بندی محیط برنامه", "App theme and color appearance", "سمة التطبيق وألوانه"),
             if (isDarkTheme) tr("تاریک", "Dark", "داكن") else tr("روشن", "Light", "فاتح")) {
-            isDarkTheme = !isDarkTheme
-            getSharedPreferences("app_settings", MODE_PRIVATE).edit().putBoolean("dark_theme", isDarkTheme).apply()
-            recreate()
+            showThemeChooser()
         }
         addSettingRow("文", tr("زبان برنامه", "App language", "لغة التطبيق"),
             tr("فارسی، انگلیسی یا عربی؛ همراه با پیش‌نمایش", "Persian, English or Arabic with preview", "الفارسية أو الإنجليزية أو العربية مع معاينة"),
@@ -6277,7 +6295,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(4).toFloat()
         }
-        hero.addView(label("✧", 34f, Color.rgb(255, 224, 153), true), match())
+        // Decorative glyph removed for a cleaner hero.
         hero.addView(label("زادالمعاد", 29f, white, true).apply { typeface = loadLalezar() }, match())
         hero.addView(label(tr("همراه معنوی زندگی", "Your spiritual companion", "رفيقك الروحي"), 14f, Color.rgb(230, 242, 255), true), match())
         hero.addView(label(tr("روایتی از ایمان، اندیشه و همراهی", "A journey of faith, reflection and companionship", "رحلة إيمان وتأمل ورفقة"), 10f, Color.rgb(255, 226, 164)), match())
@@ -6339,9 +6357,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(17), dp(18), dp(17))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(7, 48, 112), Color.rgb(18, 112, 190))).apply { cornerRadius = dp(19).toFloat() }
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = ColorDrawable(Color.TRANSPARENT)
         }
         footer.addView(label(tr("با سپاس از همراهی شما", "Thank you for being part of our journey", "شكراً لكونكم جزءاً من رحلتنا"), 12f, Color.rgb(226, 239, 255), true), match())
         footer.addView(label("سپهر جهانبخش", 17f, Color.rgb(255, 226, 164), true).apply {
@@ -6350,6 +6367,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(6), 0, 0)
         }, match())
         content.addView(footer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        val contactSection = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(15), dp(15), dp(15), dp(15))
+            background = rounded(Color.WHITE, 18, Color.rgb(224, 233, 243))
+        }
+        contactSection.addView(label(tr("ارتباط با ما", "Contact us", "تواصل معنا"), 15f, navy, true).apply { gravity = Gravity.RIGHT }, match())
+        contactSection.addView(label(tr("بخش ارتباط با کاربران در حال طراحی است و در نسخه‌های آینده تکمیل می‌شود.",
+            "A dedicated way to connect with the team is being designed for a future release.",
+            "يجري تصميم مساحة مخصصة للتواصل مع المستخدمين وستكتمل في إصدار قادم."), 10.5f, muted).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+            setPadding(0, dp(7), 0, 0)
+        }, match())
+        content.addView(contactSection, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("about"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = -dp(2); marginEnd = -dp(2) })

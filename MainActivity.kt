@@ -1727,6 +1727,7 @@ class MainActivity : Activity() {
         val quickItems = listOf(
             Triple(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran", "quran"),
             Triple(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "stories", "stories"),
+            Triple(tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"), "muraqabe", "muraqabe"),
             Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "duas", "prayers"),
             Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "fiqh", "worship"),
             Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
@@ -1759,6 +1760,7 @@ class MainActivity : Activity() {
                         when (item.third) {
                             "quran" -> { recordUsage("quran"); showQuranPage() }
                             "stories" -> { recordUsage("stories"); showQuranicStoriesPage() }
+                            "muraqabe" -> { recordUsage("muraqabe_amaal"); showMuraqabeAmaalPage() }
                             "prayers" -> { recordUsage("prayers"); showPrayersPage() }
                             "worship" -> { recordUsage("worship"); showWorshipPage() }
                             "calendar" -> { recordUsage("calendar"); showCalendarPage() }
@@ -4169,6 +4171,161 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         refreshMemorizeButton()
         loadMushafPage(currentPage)
+        setContentView(root)
+    }
+
+    /** Private on-device self-reflection journal; designed for gradual, compassionate improvement. */
+    private fun showMuraqabeAmaalPage() {
+        currentSubPage = "muraqabe_amaal"
+        showingQuickAccessPage = true
+        window.statusBarColor = canvas
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val prefs = getSharedPreferences("muraqabe_amaal_private", MODE_PRIVATE)
+        fun entries(): org.json.JSONArray = try { org.json.JSONArray(prefs.getString("entries", "[]") ?: "[]") } catch (_: Exception) { org.json.JSONArray() }
+        fun save(data: org.json.JSONArray) { prefs.edit().putString("entries", data.toString()).apply() }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(12))
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val top = FrameLayout(this)
+        top.addView(standardBackButton { showingQuickAccessPage = false; showHome() }, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        top.addView(label("مراقبه اعمال", 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        applySgKaraText(top)
+        root.addView(top, match())
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(22)) }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        fun card(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(15), dp(14), dp(15), dp(14))
+            background = rounded(Color.WHITE, 18, Color.rgb(220, 231, 244))
+            elevation = dp(2).toFloat()
+        }
+        fun text(value: String, size: Float = 12f, color: Int = ink): TextView =
+            label(value, size, color).apply { gravity = Gravity.RIGHT; textAlignment = View.TEXT_ALIGNMENT_VIEW_START; setLineSpacing(dp(3).toFloat(), 1f) }
+
+        lateinit var render: () -> Unit
+        fun addEntry() {
+            val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(dp(18), dp(6), dp(18), 0) }
+            fun input(hintText: String): EditText = EditText(this).apply {
+                hint = hintText; textSize = 13f; setTextColor(ink); setHintTextColor(muted)
+                gravity = Gravity.RIGHT or Gravity.TOP; textDirection = View.TEXT_DIRECTION_RTL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+                minLines = 2; maxLines = 3
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                background = rounded(Color.rgb(246, 249, 253), 12, Color.rgb(224, 233, 244))
+                setPadding(dp(11), dp(8), dp(11), dp(8))
+            }
+            val behavior = input("مثلاً تندی در گفتار، غیبت، اتلاف وقت یا کم‌توجهی...")
+            val trigger = input("چه موقعیت یا احساسی زمینه‌ساز آن شد؟")
+            val alternative = input("دفعه بعد چه قدم کوچک و مثبتی برمی‌دارم؟")
+            fun field(title: String, edit: EditText) {
+                form.addView(text(title, 11f, navy))
+                form.addView(edit, LinearLayout.LayoutParams(-1, dp(76)).apply { topMargin = dp(4); bottomMargin = dp(8) })
+            }
+            field("موضوعی که می‌خواهم اصلاح کنم", behavior)
+            field("موقعیت یا محرک احتمالی", trigger)
+            field("راه جایگزین و قدم بعدی", alternative)
+            val dialog = android.app.AlertDialog.Builder(this).setTitle("یادداشت تازه")
+                .setView(form).setNegativeButton("انصراف", null).setPositiveButton("ثبت", null).create()
+            dialog.setOnShowListener {
+                dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    val value = behavior.text.toString().trim()
+                    if (value.isEmpty()) { behavior.error = "موضوع یادداشت را بنویسید"; return@setOnClickListener }
+                    val data = entries()
+                    data.put(org.json.JSONObject().apply {
+                        put("behavior", value); put("trigger", trigger.text.toString().trim())
+                        put("alternative", alternative.text.toString().trim())
+                        put("createdAt", System.currentTimeMillis()); put("positiveSteps", 0)
+                    })
+                    save(data); dialog.dismiss(); render()
+                }
+            }
+            dialog.show()
+        }
+
+        render = {
+            content.removeAllViews()
+            val data = entries()
+            var stepsTotal = 0
+            for (i in 0 until data.length()) stepsTotal += data.optJSONObject(i)?.optInt("positiveSteps", 0) ?: 0
+            val hero = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                setPadding(dp(18), dp(19), dp(18), dp(18))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(7, 48, 111), Color.rgb(17, 103, 207), Color.rgb(64, 139, 213))).apply { cornerRadius = dp(22).toFloat() }
+                elevation = dp(3).toFloat()
+            }
+            hero.addView(label("هر روز، یک قدم به سوی بهترشدن", 18f, Color.WHITE, true).apply { gravity = Gravity.CENTER }, match())
+            hero.addView(label("رفتارهایمان را با صداقت مرور می‌کنیم؛ نه برای سرزنش خود، بلکه برای شناختن عادت‌ها و انتخاب یک قدم بهتر.", 12f, Color.rgb(235, 244, 255)).apply {
+                gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(10)); setLineSpacing(dp(3).toFloat(), 1f)
+            }, match())
+            hero.addView(label("یادداشت‌ها: " + persianDigits(data.length().toString()) + "     قدم‌های مثبت: " + persianDigits(stepsTotal.toString()), 12f, Color.rgb(255, 231, 183), true).apply { gravity = Gravity.CENTER }, match())
+            content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+            val guide = card()
+            guide.addView(text("چطور از این دفترچه استفاده کنم؟", 14f, navy).apply { typeface = sgKaraSemiBoldTypeface })
+            guide.addView(text("۱) یک رفتار مشخص را بدون اغراق ثبت کن.\n۲) موقعیت یا احساسی را که پیش از آن بود بشناس.\n۳) برای دفعه بعد یک جایگزین کوچک و عملی انتخاب کن.\n۴) هر بار که برای اصلاح آن تلاش کردی، یک قدم مثبت ثبت کن.", 11.5f).apply { setPadding(0, dp(7), 0, 0) })
+            content.addView(guide, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+            val add = android.widget.Button(this).apply {
+                text = "＋  ثبت یادداشت تازه"; textSize = 14f; setTextColor(Color.WHITE)
+                typeface = sgKaraSemiBoldTypeface; background = rounded(blue, 14, blue); isAllCaps = false
+                setOnClickListener { addEntry() }
+            }
+            content.addView(add, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(15) })
+            content.addView(text(if (data.length() == 0) "دفترچهٔ شخصی شما هنوز خالی است" else "یادداشت‌های من", 15f, navy).apply {
+                typeface = sgKaraSemiBoldTypeface; setPadding(dp(2), dp(2), dp(2), dp(9))
+            }, match())
+            if (data.length() == 0) {
+                val empty = card()
+                empty.addView(text("از یک مورد کوچک شروع کن؛ مثلاً شتاب‌زدگی در پاسخ، اتلاف وقت یا کم‌توجهی. لازم نیست همه چیز را یک‌باره تغییر بدهی.", 12f, muted))
+                content.addView(empty, match())
+            } else {
+                for (index in data.length() - 1 downTo 0) {
+                    val item = data.optJSONObject(index) ?: continue
+                    val itemCard = card()
+                    itemCard.addView(text(item.optString("behavior"), 14f, navy).apply { typeface = sgKaraSemiBoldTypeface })
+                    val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, java.util.Locale("fa", "IR"))
+                        .format(java.util.Date(item.optLong("createdAt", System.currentTimeMillis())))
+                    itemCard.addView(text(date, 10f, muted).apply { setPadding(0, dp(3), 0, dp(7)) })
+                    if (item.optString("trigger").isNotBlank()) itemCard.addView(text("زمینه یا محرک: " + item.optString("trigger"), 11f))
+                    if (item.optString("alternative").isNotBlank()) itemCard.addView(text("قدم جایگزین: " + item.optString("alternative"), 11f, Color.rgb(27, 105, 83)).apply { setPadding(0, dp(5), 0, 0) })
+                    val count = item.optInt("positiveSteps", 0)
+                    itemCard.addView(text("تلاش‌های ثبت‌شده: " + persianDigits(count.toString()), 10.5f, blue).apply { setPadding(0, dp(7), 0, dp(7)) })
+                    val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+                    val progress = android.widget.Button(this).apply {
+                        text = "＋ ثبت یک قدم مثبت"; textSize = 11f; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(blue, 11, blue)
+                        setOnClickListener { item.put("positiveSteps", count + 1); data.put(index, item); save(data); render() }
+                    }
+                    val delete = android.widget.Button(this).apply {
+                        text = "حذف"; textSize = 11f; isAllCaps = false; setTextColor(Color.rgb(155, 55, 55))
+                        background = rounded(Color.rgb(255, 245, 245), 11, Color.rgb(241, 218, 218))
+                        setOnClickListener {
+                            android.app.AlertDialog.Builder(this@MainActivity).setMessage("این یادداشت از دفترچهٔ خصوصی حذف شود؟")
+                                .setNegativeButton("انصراف", null).setPositiveButton("حذف") { _, _ ->
+                                    val revised = org.json.JSONArray()
+                                    for (j in 0 until data.length()) if (j != index) revised.put(data.get(j))
+                                    save(revised); render()
+                                }.show()
+                        }
+                    }
+                    actions.addView(progress, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(5) })
+                    actions.addView(delete, LinearLayout.LayoutParams(dp(72), dp(42)).apply { marginStart = dp(5) })
+                    itemCard.addView(actions)
+                    content.addView(itemCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+                }
+            }
+            content.addView(text("حریم خصوصی: یادداشت‌ها فقط در حافظهٔ خصوصی همین برنامه روی دستگاه نگهداری می‌شوند و به سرور ارسال نمی‌شوند. با پاک‌کردن داده‌های برنامه ممکن است این یادداشت‌ها نیز حذف شوند.", 10.5f, muted).apply {
+                setPadding(dp(4), dp(12), dp(4), 0)
+            }, match())
+        }
+        render()
         setContentView(root)
     }
 

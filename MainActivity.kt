@@ -4209,18 +4209,117 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         settingsSubmenu.addView(boldItem, LinearLayout.LayoutParams(-1, dp(38)).apply { bottomMargin = dp(6) })
         lateinit var fontItem: TextView
-        fontItem = drawerAction(tr("نوع قلم: امیری", "Font: Amiri", "الخط: أميري"), {
-            AlertDialog.Builder(this)
-                .setTitle(tr("انتخاب قلم متن قرآن", "Choose Quran font", "اختر خط القرآن"))
-                .setItems(arrayOf(tr("امیری (نسخ)", "Amiri (Naskh)", "أميري (نسخ)"), tr("سریف ساده", "Classic Serif", "سيريف كلاسيكي"))) { _, which ->
-                    quranFontFamily = if (which == 0) "amiri" else "serif"
+        fontItem = drawerAction("", {})
+        fun updateFontLabel() {
+            fontItem.text = tr("نوع قلم: ", "Font: ", "الخط: ") +
+                if (quranFontFamily == "serif") tr("سریف", "Serif", "سيريف")
+                else tr("امیری", "Amiri", "أميري")
+        }
+        updateFontLabel()
+        fontItem.background = rounded(Color.WHITE, 9, Color.rgb(190, 211, 239))
+        fontItem.setOnClickListener {
+            val blue = Color.rgb(17, 91, 166)
+            val paleBlue = Color.rgb(239, 246, 255)
+            val borderBlue = Color.rgb(190, 211, 239)
+            val previewText = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+            lateinit var fontDialog: AlertDialog
+            val content = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(18), dp(18), dp(18), dp(14))
+                background = rounded(Color.rgb(246, 249, 255), 22, borderBlue)
+            }
+            content.addView(label(
+                tr("قلم دلخواه خود را انتخاب کنید", "Choose your preferred font", "اختر الخط الذي تفضله"),
+                17f, Color.rgb(18, 54, 100), true
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, 0, 0, dp(5))
+            }, match())
+            content.addView(label(
+                tr("پیش‌نمایش متن قرآن با هر قلم", "Quran text preview in each font", "معاينة نص القرآن بكل خط"),
+                11f, muted
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, 0, 0, dp(15))
+            }, match())
+
+            fun addFontChoice(family: String, name: String, description: String) {
+                val selected = quranFontFamily == family
+                val choice = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    background = rounded(
+                        if (selected) Color.rgb(226, 239, 255) else Color.WHITE,
+                        16,
+                        if (selected) blue else borderBlue
+                    )
+                    isClickable = true
+                    isFocusable = true
+                }
+                val header = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                }
+                header.addView(label(name, 14f, if (selected) blue else ink, true), LinearLayout.LayoutParams(0, -2, 1f))
+                header.addView(label(
+                    if (selected) tr("انتخاب‌شده ✓", "Selected ✓", "محدد ✓")
+                    else tr("انتخاب", "Select", "اختيار"),
+                    10f, if (selected) blue else Color.rgb(91, 116, 148), true
+                ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2))
+                choice.addView(header, match())
+                choice.addView(label(previewText, 23f, Color.rgb(22, 48, 83)).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                    typeface = android.graphics.Typeface.create(
+                        if (family == "amiri") "serif" else "serif",
+                        android.graphics.Typeface.NORMAL
+                    )
+                    setPadding(0, dp(12), 0, dp(5))
+                    includeFontPadding = true
+                }, match())
+                choice.addView(label(description, 10f, muted).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                }, match())
+                content.addView(choice, LinearLayout.LayoutParams(-1, -2).apply {
+                    bottomMargin = dp(10)
+                })
+                choice.setOnClickListener {
+                    quranFontFamily = family
                     quranPrefs.edit().putString("arabic_font_family", quranFontFamily).apply()
                     applyReaderTypography()
-                    fontItem.text = tr("نوع قلم: ", "Font: ", "الخط: ") + if (which == 0) tr("امیری", "Amiri", "أميري") else tr("سریف", "Serif", "سيريف")
-                }.show()
-        })
-        fontItem.text = tr("نوع قلم: ", "Font: ", "الخط: ") + if (quranFontFamily == "serif") tr("سریف", "Serif", "سيريف") else tr("امیری", "Amiri", "أميري")
-        fontItem.background = rounded(Color.WHITE, 9, Color.rgb(190, 211, 239))
+                    updateFontLabel()
+                    fontDialog.dismiss()
+                }
+            }
+            addFontChoice(
+                "amiri",
+                tr("امیری (نسخ)", "Amiri (Naskh)", "أميري (نسخ)"),
+                tr("سبک سنتی و مناسب متن قرآن", "Traditional style for Quran text", "أسلوب تقليدي مناسب لنص القرآن")
+            )
+            addFontChoice(
+                "serif",
+                tr("سریف ساده", "Classic Serif", "سيريف كلاسيكي"),
+                tr("ظاهر ساده و خوانا", "Simple and readable appearance", "مظهر بسيط وسهل القراءة")
+            )
+            fontDialog = AlertDialog.Builder(this)
+                .setView(content)
+                .setNegativeButton(tr("بستن", "Close", "إغلاق"), null)
+                .create()
+            fontDialog.show()
+            fontDialog.window?.apply {
+                setBackgroundDrawableResource(android.R.color.transparent)
+                setLayout(
+                    (resources.displayMetrics.widthPixels - dp(36)).coerceAtMost(dp(420)),
+                    -2
+                )
+            }
+        }
         settingsSubmenu.addView(fontItem, LinearLayout.LayoutParams(-1, dp(38)))
         drawer.addView(settingsSubmenu, LinearLayout.LayoutParams(dp(208), -2))
         drawerPopup = PopupWindow(drawer, dp(222), -2, true).apply {

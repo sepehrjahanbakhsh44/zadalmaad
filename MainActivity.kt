@@ -3422,71 +3422,141 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showQuranLearningPage(fluent: Boolean) {
         val title = if (fluent) tr("آموزش روان‌خوانی قرآن", "Fluent Quran reading", "تعليم القراءة السلسة للقرآن")
             else tr("آموزش روخوانی قرآن", "Quran reading basics", "تعليم قراءة القرآن")
+        val subtitle = if (fluent)
+            tr("گام‌هایی برای تلاوت پیوسته، آرام و خوش‌خوان", "Steps toward smooth, calm and fluent recitation", "خطوات لتلاوة متصلة وهادئة وسلسة")
+        else tr("از شناخت نشانه‌ها تا خواندن درست واژه‌ها", "From recognizing marks to reading words correctly", "من معرفة العلامات إلى قراءة الكلمات بشكل صحيح")
         val lessons = if (fluent) listOf(
-            tr("۱. پیوسته‌خوانی: واژه‌ها را با توجه به حرکت پایانی و آغاز واژه بعدی به‌آرامی به هم پیوند دهید.",
-                "1. Connected reading: link words smoothly while observing the ending and beginning vowels.",
-                "١. القراءة المتصلة: صِل الكلمات بسلاسة مع مراعاة حركة آخر الكلمة وبداية التالية."),
-            tr("۲. وقف و ابتدا: در پایان عبارت‌های کامل مکث کنید و پس از مکث، از جایی آغاز کنید که معنا پیوستگی خود را حفظ کند.",
-                "2. Pausing and resuming: pause at complete phrases and resume where the meaning remains connected.",
-                "٢. الوقف والابتداء: قف عند تمام المعنى وابدأ من موضع يحفظ ترابطه."),
-            tr("۳. آهنگ خواندن: با سرعت یکنواخت و بدون شتاب بخوانید؛ کشش‌ها و تشدیدها را کامل ادا کنید.",
-                "3. Rhythm: keep a steady pace without rushing; complete madd and shaddah clearly.",
-                "٣. الإيقاع: اقرأ بسرعة ثابتة دون عجلة، وأدِّ المدود والتشديد بوضوح."),
-            tr("۴. تمرین روزانه: هر روز چند آیه کوتاه را ابتدا آهسته و سپس با پیوستگی بیشتر تکرار کنید.",
-                "4. Daily practice: repeat a few short verses slowly, then with smoother flow.",
-                "٤. التدريب اليومي: كرر آيات قصيرة ببطء ثم بسلاسة أكبر.")
+            tr("پیوسته‌خوانی: واژه‌ها را با توجه به حرکت پایانی و آغاز واژه بعدی به‌آرامی به هم پیوند دهید.",
+                "Connected reading: link words smoothly while observing the ending and beginning vowels.",
+                "القراءة المتصلة: صِل الكلمات بسلاسة مع مراعاة حركة آخر الكلمة وبداية التالية."),
+            tr("وقف و ابتدا: در پایان عبارت‌های کامل مکث کنید و پس از مکث، از جایی آغاز کنید که معنا پیوستگی خود را حفظ کند.",
+                "Pausing and resuming: pause at complete phrases and resume where the meaning remains connected.",
+                "الوقف والابتداء: قف عند تمام المعنى وابدأ من موضع يحفظ ترابطه."),
+            tr("آهنگ خواندن: با سرعت یکنواخت و بدون شتاب بخوانید؛ کشش‌ها و تشدیدها را کامل ادا کنید.",
+                "Rhythm: keep a steady pace without rushing; complete madd and shaddah clearly.",
+                "الإيقاع: اقرأ بسرعة ثابتة دون عجلة، وأدِّ المدود والتشديد بوضوح."),
+            tr("تمرین روزانه: هر روز چند آیه کوتاه را ابتدا آهسته و سپس با پیوستگی بیشتر تکرار کنید.",
+                "Daily practice: repeat a few short verses slowly, then with smoother flow.",
+                "التدريب اليومي: كرر آيات قصيرة ببطء ثم بسلاسة أكبر.")
         ) else listOf(
-            tr("۱. حروف را از مخرج درست ادا کنید و به تفاوت حروف نزدیک مانند س، ص و ث توجه کنید.",
-                "1. Pronounce each letter from its proper articulation point; notice similar letters.",
-                "١. أخرج الحروف من مخارجها الصحيحة وانتبه إلى الحروف المتقاربة."),
-            tr("۲. نشانه‌های فتحه، کسره و ضمه را بشناسید؛ هر حرکت صدای کوتاه ویژه خود را دارد.",
-                "2. Learn fatha, kasra and damma; each vowel mark has its own short sound.",
-                "٢. تعرّف إلى الفتحة والكسرة والضمة، فلكل حركة صوتها القصير."),
-            tr("۳. سکون یعنی حرف بدون حرکت خوانده می‌شود؛ تشدید یعنی حرف با تأکید و دو بخش ادا می‌شود.",
-                "3. Sukoon marks a consonant without a short vowel; shaddah emphasizes a doubled consonant.",
-                "٣. السكون يدل على الحرف غير المتحرك، والشدة تدل على حرف مشدد."),
-            tr("۴. تنوین را تمرین کنید و هنگام خواندن، به نشانه‌های وقف و کشش نیز توجه داشته باشید.",
-                "4. Practice tanween and pay attention to pause and elongation marks.",
-                "٤. تدرب على التنوين وانتبه إلى علامات الوقف والمد.")
+            tr("حروف را از مخرج درست ادا کنید و به تفاوت حروف نزدیک مانند س، ص و ث توجه کنید.",
+                "Pronounce each letter from its proper articulation point; notice similar letters.",
+                "أخرج الحروف من مخارجها الصحيحة وانتبه إلى الحروف المتقاربة."),
+            tr("نشانه‌های فتحه، کسره و ضمه را بشناسید؛ هر حرکت صدای کوتاه ویژه خود را دارد.",
+                "Learn fatha, kasra and damma; each vowel mark has its own short sound.",
+                "تعرّف إلى الفتحة والكسرة والضمة، فلكل حركة صوتها القصير."),
+            tr("سکون یعنی حرف بدون حرکت خوانده می‌شود؛ تشدید یعنی حرف با تأکید و دو بخش ادا می‌شود.",
+                "Sukoon marks a consonant without a short vowel; shaddah emphasizes a doubled consonant.",
+                "السكون يدل على الحرف غير المتحرك، والشدة تدل على حرف مشدد."),
+            tr("تنوین را تمرین کنید و هنگام خواندن، به نشانه‌های وقف و کشش نیز توجه داشته باشید.",
+                "Practice tanween and pay attention to pause and elongation marks.",
+                "تدرب على التنوين وانتبه إلى علامات الوقف والمد.")
         )
-        val panel = LinearLayout(this).apply {
+        val blue = Color.rgb(17, 91, 166)
+        val deepBlue = Color.rgb(5, 43, 102)
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(16))
-            background = rounded(Color.rgb(250, 249, 245), 22, Color.rgb(220, 218, 207))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(16), dp(16), dp(16), dp(12))
+            background = rounded(Color.rgb(242, 247, 255), 24, Color.rgb(203, 220, 244))
         }
-        panel.addView(label(title, 18f, Color.rgb(48, 77, 82), true).apply {
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(20), dp(18), dp(20))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(blue, deepBlue)
+            ).apply { cornerRadius = dp(20).toFloat() }
+        }
+        hero.addView(label(
+            if (fluent) "روان‌خوانی" else "روخوانی",
+            11f, Color.rgb(218, 235, 255), true
+        ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-        }, match())
-        panel.addView(label(
-            if (fluent) tr("گام‌های ساده برای خواندن پیوسته‌تر و خوش‌خوان‌تر", "Simple steps toward smoother recitation", "خطوات بسيطة لقراءة أكثر سلاسة")
-            else tr("از شناخت نشانه‌ها تا خواندن درست واژه‌ها", "From recognizing marks to reading words correctly", "من معرفة العلامات إلى قراءة الكلمات بشكل صحيح"),
-            12f, muted).apply {
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+            background = rounded(Color.argb(38, 255, 255, 255), 30, Color.argb(90, 255, 255, 255))
+        }, LinearLayout.LayoutParams(-2, -2))
+        hero.addView(label(title, 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(7), 0, dp(13))
+            setPadding(0, dp(10), 0, dp(3))
+            includeFontPadding = true
         }, match())
+        hero.addView(label(subtitle, 12f, Color.rgb(222, 237, 255)).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setLineSpacing(dp(2).toFloat(), 1.05f)
+        }, match())
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
+
+        root.addView(label(
+            tr("مسیر یادگیری", "LEARNING PATH", "مسار التعلم"),
+            13f, blue, true
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(2), 0, dp(2), dp(10))
+        }, match())
+
         lessons.forEachIndexed { index, lesson ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                background = rounded(Color.WHITE, 14, Color.rgb(232, 231, 222))
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(13), dp(13), dp(13), dp(13))
+                background = rounded(Color.WHITE, 16, Color.rgb(211, 226, 247))
+                elevation = dp(2).toFloat()
             }
-            card.addView(label(persianDigits((index + 1).toString()), 13f, Color.rgb(75, 111, 116), true).apply {
+            val number = label(persianDigits((index + 1).toString()), 14f, Color.WHITE, true).apply {
                 gravity = Gravity.CENTER
-            }, LinearLayout.LayoutParams(dp(28), dp(28)))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(blue)
+                }
+            }
+            card.addView(number, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                marginStart = dp(11)
+            })
             card.addView(label(lesson, 13f, ink).apply {
-                gravity = Gravity.RIGHT
-                setLineSpacing(dp(3).toFloat(), 1.05f)
-            }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
-            panel.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                setLineSpacing(dp(4).toFloat(), 1.08f)
+                includeFontPadding = true
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            root.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(10)
+            })
         }
-        val scroll = ScrollView(this).apply { addView(panel); isFillViewport = false }
-        AlertDialog.Builder(this).setView(scroll)
+        root.addView(label(
+            tr("برای یادگیری بهتر، هر مرحله را با حوصله تمرین کنید.",
+                "For better learning, practise each step patiently.",
+                "للتعلم الأفضل، تدرب على كل خطوة بتأنٍ."),
+            11f, Color.rgb(83, 111, 145)
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(dp(8), dp(7), dp(8), dp(2))
+        }, match())
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(2))
+            addView(root)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setView(scroll)
             .setPositiveButton(tr("متوجه شدم", "Got it", "حسنًا"), null)
-            .show().window?.setBackgroundDrawableResource(android.R.color.transparent)
+            .create()
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                (resources.displayMetrics.widthPixels - dp(28)).coerceAtMost(dp(520)),
+                -2
+            )
+        }
     }
 
     private fun showQuranPage() {

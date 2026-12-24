@@ -3002,7 +3002,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             lineCard.addView(TextView(this).apply {
                 text = arabicText; textSize = 23f; setTextColor(navy); gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_RTL
-                typeface = arabicFont; setLineSpacing(dp(5).toFloat(), 1.08f); setPadding(dp(4), dp(3), dp(4), dp(8))
+                typeface = arabicFont; setLineSpacing(dp(8).toFloat(), 1.14f); setPadding(dp(6), dp(7), dp(6), dp(12))
+                includeFontPadding = true
             }, match())
             lineCard.addView(View(this).apply { setBackgroundColor(Color.rgb(226,234,242)) }, LinearLayout.LayoutParams(-1, dp(1)))
             lineCard.addView(TextView(this).apply {
@@ -4607,10 +4608,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         setPadding(0, dp(4), 0, dp(4))
                     }
                     row.addView(decorativeCross(), LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(10) })
-                    row.addView(bodyText(persianDigits((i + 1).toString()) + ". " + phrase, 11f, ink).apply {
+                    row.addView(bodyText(persianDigits((i + 1).toString()) + ". " + phrase, 12.5f, ink).apply {
                         typeface = sgKaraRegularTypeface
-                        setLineSpacing(dp(8).toFloat(), 1.12f)
-                        setPadding(0, dp(7), 0, dp(9))
+                        setLineSpacing(dp(9).toFloat(), 1.16f)
+                        setPadding(0, dp(8), 0, dp(10))
                     }, LinearLayout.LayoutParams(0, -2, 1f))
                     samplePanel.addView(row)
                     if (i < sampleData.length() - 1) {

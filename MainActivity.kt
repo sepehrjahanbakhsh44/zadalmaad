@@ -1705,7 +1705,7 @@ class MainActivity : Activity() {
         applySgKaraText(assistantText.getChildAt(2))
         assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
         val assistantAction = TextView(this).apply {
-            text = "◀"
+            text = ">"
             textSize = 18f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(255, 231, 183))

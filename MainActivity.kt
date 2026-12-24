@@ -3869,18 +3869,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val panel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), dp(16), dp(16), dp(13))
-                background = rounded(Color.rgb(244, 249, 255), 22, Color.rgb(222, 225, 218))
+                background = rounded(Color.rgb(245, 249, 255), 22, Color.rgb(190, 211, 239))
             }
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(dp(14), dp(13), dp(14), dp(13))
                 background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(Color.rgb(104, 132, 137), Color.rgb(73, 105, 112))).apply {
+                    intArrayOf(Color.rgb(17, 91, 166), Color.rgb(5, 43, 102))).apply {
                     cornerRadius = dp(14).toFloat()
                 }
             }
-            hero.addView(label("۞", 26f, Color.rgb(255, 224, 153), true), match())
             hero.addView(label(tr("فهرست سوره‌های قرآن", "Quran surah index", "فهرس سور القرآن"), 17f, white, true), match())
             hero.addView(label(tr("سوره مورد نظر را جست‌وجو یا انتخاب کنید", "Search or select a surah", "ابحث عن السورة المطلوبة أو اخترها"), 10f, Color.rgb(225, 239, 255)), match())
             panel.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
@@ -3890,7 +3889,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 isSingleLine = true
                 gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
                 setPadding(dp(14), dp(10), dp(14), dp(10))
-                background = rounded(Color.WHITE, 13, Color.rgb(215, 225, 237))
+                background = rounded(Color.WHITE, 13, Color.rgb(190, 211, 239))
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
             panel.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
@@ -3912,8 +3911,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                             gravity = Gravity.CENTER_VERTICAL
                             layoutDirection = View.LAYOUT_DIRECTION_RTL
                             setPadding(dp(12), dp(8), dp(12), dp(8))
-                            background = rounded(if (number == surah) Color.rgb(238, 243, 238) else Color.WHITE, 12,
-                                if (number == surah) Color.rgb(159, 180, 171) else Color.rgb(235, 237, 232))
+                            background = rounded(if (number == surah) Color.rgb(232, 242, 255) else Color.WHITE, 12,
+                                if (number == surah) Color.rgb(17, 91, 166) else Color.rgb(220, 232, 247))
                             isClickable = true
                             isFocusable = true
                             setOnClickListener { dialog.dismiss(); loadSurah(number) }

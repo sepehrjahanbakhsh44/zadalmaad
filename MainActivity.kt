@@ -1713,10 +1713,6 @@ class MainActivity : Activity() {
             Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
-        val quickAccents = listOf(
-            designPalette.primary, Color.rgb(44, 132, 132), designPalette.primaryStrong,
-            designPalette.accent, Color.rgb(44, 132, 132), designPalette.primary, designPalette.accent
-        )
         quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
             val tileRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -1724,7 +1720,6 @@ class MainActivity : Activity() {
             }
             rowItems.forEachIndexed { columnIndex, item ->
                 val index = rowIndex * 3 + columnIndex
-                val accent = quickAccents[index]
                 val cardColor = designPalette.surface
                 val borderColor = designPalette.outline
                 val card = LinearLayout(this).apply {
@@ -1751,12 +1746,6 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                card.addView(View(this).apply {
-                    background = GradientDrawable().apply {
-                        cornerRadius = dp(2).toFloat()
-                        setColor(accent)
-                    }
-                }, LinearLayout.LayoutParams(dp(26), dp(3)).apply { bottomMargin = dp(10) })
                 card.addView(label(item.first, 11.5f, designPalette.textPrimary, true).apply {
                     gravity = Gravity.CENTER
                     textAlignment = View.TEXT_ALIGNMENT_CENTER

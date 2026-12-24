@@ -44,7 +44,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-// v0.2.84: Classic Quran reader navigation, soft dropdowns, reading lessons, and live typography controls.
+// v0.2.85: Add a private, local-only Muraqabe Amaal journal for daily reflection and gradual improvement.
 // v0.2.66: Quran reading progress, memorization, search and typography controls.
 class MainActivity : Activity() {
     private var language: String = "fa"
@@ -5043,6 +5043,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.2.85" -> tr(
+            "• افزودن کادر «مراقبه اعمال» در دسترسی‌های سریع، کنار داستان‌های قرآنی\n• طراحی دفترچه خصوصی برای ثبت رفتارهای قابل اصلاح، شناخت موقعیت‌های زمینه‌ساز و انتخاب قدم جایگزین\n• امکان ثبت تلاش‌های مثبت، مرور یادداشت‌ها و حذف آن‌ها؛ نگهداری اطلاعات فقط روی دستگاه",
+            "• Added Muraqabe Amaal to Quick Access beside Quranic Stories\n• Added a private journal to record behaviors to improve, recognize triggers and choose practical alternatives\n• Track positive steps, review or delete entries; journal data stays on the device",
+            "• إضافة «مراقبة الأعمال» إلى الوصول السريع بجانب القصص القرآني\n• دفتر خاص لتسجيل السلوكيات المراد تحسينها والتعرف على دوافعها واختيار بدائل عملية\n• متابعة الخطوات الإيجابية ومراجعة الملاحظات أو حذفها؛ تبقى البيانات على الجهاز"
+        )
         "0.2.84" -> tr(
             "• بازطراحی منوی قرآن با رنگ‌های ملایم، خطوط ظریف و حذف قاب‌های آبی؛ افزودن آموزش روخوانی و روان‌خوانی\n• افزودن زیرمنوی تنظیمات نمایش برای بزرگ‌نمایی و کوچک‌نمایی، ضخیم‌کردن متن و انتخاب قلم قرآن\n• بازطراحی کلاسیک نوار اطلاعات، عنوان سوره با گرادیان ملایم و حذف قاب آبی شماره صفحه",
             "• Redesigned Quran navigation with soft colors, delicate dividers and no blue outlines; added reading and fluent-reading lessons\n• Added a reader settings submenu for text size, bold text and Quran font selection\n• Refined the classic information bar and gentle surah gradient; removed the blue page-number panel",

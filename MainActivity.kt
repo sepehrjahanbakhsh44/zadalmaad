@@ -64,19 +64,21 @@ class MainActivity : Activity() {
     private var worshipSelectedChapterIndex: Int? = null
     private val usagePrefs by lazy { getSharedPreferences("usage_stats", MODE_PRIVATE) }
     private fun tr(fa: String, en: String, ar: String): String = when (language) { "en" -> en; "ar" -> ar; else -> fa }
-    private val navy = Color.rgb(9, 48, 112)
-    private val blue = Color.rgb(17, 103, 207)
-    private val blueLight = Color.rgb(231, 246, 255)
-    private val gold = Color.rgb(205, 164, 79)
-    private val ink = Color.rgb(34, 49, 67)
-    private val muted = Color.rgb(116, 132, 148)
-    private val canvas = Color.WHITE
+    // Shared semantic color and typography tokens; screen-specific colors will be migrated incrementally.
+    private val designPalette get() = if (isDarkTheme) ZadAlmaadDesignSystem.dark else ZadAlmaadDesignSystem.light
+    private val navy get() = designPalette.primaryStrong
+    private val blue get() = designPalette.primary
+    private val blueLight get() = designPalette.primarySoft
+    private val gold get() = designPalette.accent
+    private val ink get() = designPalette.textPrimary
+    private val muted get() = designPalette.textSecondary
+    private val canvas get() = designPalette.background
     private val white = Color.WHITE
-    private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Sahel-Regular.ttf") }
-    private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf") }
-    private val sgKaraLightTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Light.ttf") }
-    private val sgKaraRegularTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-Regular.ttf") }
-    private val sgKaraSemiBoldTypeface: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/SGKara-SemiBold.ttf") }
+    private val bodyTypeface: Typeface by lazy { Typeface.createFromAsset(assets, ZadAlmaadDesignSystem.FontAssets.persianBody) }
+    private val quranArabicTypeface: Typeface by lazy { Typeface.createFromAsset(assets, ZadAlmaadDesignSystem.FontAssets.quranArabic) }
+    private val sgKaraLightTypeface: Typeface by lazy { Typeface.createFromAsset(assets, ZadAlmaadDesignSystem.FontAssets.brandLight) }
+    private val sgKaraRegularTypeface: Typeface by lazy { Typeface.createFromAsset(assets, ZadAlmaadDesignSystem.FontAssets.brandRegular) }
+    private val sgKaraSemiBoldTypeface: Typeface by lazy { Typeface.createFromAsset(assets, ZadAlmaadDesignSystem.FontAssets.brandSemiBold) }
     private var launchDailyVerseCoordinates: Pair<Int, Int>? = null
     private var pendingChatPdfBytes: ByteArray? = null
     private val offlineQuranData: JSONObject by lazy {

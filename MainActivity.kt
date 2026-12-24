@@ -1734,8 +1734,8 @@ class MainActivity : Activity() {
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
         val quickAccents = listOf(
-            Color.rgb(24, 111, 196), Color.rgb(24, 137, 148), Color.rgb(117, 83, 164),
-            Color.rgb(178, 119, 49), Color.rgb(37, 132, 119), Color.rgb(83, 108, 165)
+            Color.rgb(24, 111, 196), Color.rgb(24, 137, 148), Color.rgb(47, 112, 190),
+            Color.rgb(117, 83, 164), Color.rgb(178, 119, 49), Color.rgb(37, 132, 119), Color.rgb(83, 108, 165)
         )
         quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
             val tileRow = LinearLayout(this).apply {

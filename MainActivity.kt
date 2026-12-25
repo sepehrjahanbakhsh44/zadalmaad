@@ -184,7 +184,7 @@ class MainActivity : Activity() {
         Thread {
             var connection: HttpURLConnection? = null
             try {
-                val url = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json?t=" + System.currentTimeMillis())
+                val url = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/ui/design-system-foundation/announcements.json?t=" + System.currentTimeMillis())
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10000; readTimeout = 12000; requestMethod = "GET"; useCaches = false
                     setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
@@ -1153,7 +1153,7 @@ class MainActivity : Activity() {
         Thread {
             var connection: HttpURLConnection? = null
             try {
-                val url = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/version-0.2.33-game-construction-countdown/announcements.json?t=" + System.currentTimeMillis())
+                val url = URL("https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/ui/design-system-foundation/announcements.json?t=" + System.currentTimeMillis())
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10000
                     readTimeout = 12000

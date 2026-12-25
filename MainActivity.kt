@@ -296,7 +296,7 @@ class MainActivity : Activity() {
             getSharedPreferences("app_settings", MODE_PRIVATE).edit()
                 .putBoolean("calendar_permission_prompt_completed", true).apply()
             if (hasCalendarNotificationPermission()) CalendarDateNotification.schedule(this)
-            else CalendarDateNotification.cancel(this)
+            // Keep the existing calendar notification; a permission check must never dismiss it.
             showHome()
         }
     }
@@ -539,7 +539,7 @@ class MainActivity : Activity() {
                     .putBoolean("calendar_permission_prompt_completed", true)
                     .putBoolean("calendar_notifications_enabled", false)
                     .putBoolean("calendar_activation_skipped", true).apply()
-                CalendarDateNotification.cancel(this@MainActivity)
+                // Do not dismiss an existing calendar notification from the onboarding flow.
                 showHome()
             }
         }
@@ -577,7 +577,7 @@ class MainActivity : Activity() {
                 prefs.edit().putBoolean("calendar_permission_prompt_completed", true)
                     .putBoolean("calendar_notifications_enabled", false)
                     .putBoolean("calendar_activation_skipped", true).apply()
-                CalendarDateNotification.cancel(this)
+                // Permission denial blocks new posts, but must not explicitly cancel an existing notification.
                 Toast.makeText(this, tr("مجوز اعلان فعال نشد؛ هر زمان خواستید می‌توانید بعداً آن را فعال کنید.", "Notifications were not enabled. You can turn them on later in settings.", "لم يتم تفعيل الإشعارات؛ يمكنك تفعيلها لاحقاً من الإعدادات."), Toast.LENGTH_LONG).show()
                 showHome()
             }
@@ -7141,10 +7141,9 @@ internal object CalendarDateNotification {
     private const val ACTION_DAILY = "ir.sepehr.zadalmaad.ACTION_DAILY_CALENDAR"
 
     fun schedule(context: android.content.Context) {
-        if (!notificationsAllowed(context)) {
-            cancel(context)
-            return
-        }
+        // A temporary permission/channel state must not explicitly remove a previously
+        // posted notification. Android itself suppresses delivery while access is denied.
+        if (!notificationsAllowed(context)) return
         createChannel(context)
         // Each notification channel is independent: disabling the calendar channel
         // must not prevent a personal reminder from being delivered.

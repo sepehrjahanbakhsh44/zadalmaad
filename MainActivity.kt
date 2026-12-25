@@ -7133,6 +7133,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
  * Notification permission is mandatory; exact-alarm access is optional and an
  * inexact idle-safe fallback is used when Android does not grant it.
  */
+// Release build trigger: v0.2.98
 internal object CalendarDateNotification {
     private const val CHANNEL_ID = "zad_almaad_daily_calendar"
     private const val NOTIFICATION_ID = 8301

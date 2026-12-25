@@ -892,6 +892,10 @@ class MainActivity : Activity() {
         showingQuickAccessPage = false
         // Match the system status bar to the top edge of the announcements header.
         window.statusBarColor = Color.rgb(7, 39, 88)
+        if (Build.VERSION.SDK_INT >= 29) {
+            // Prevent Android from adding a contrasting divider/scrim above the header.
+            window.isStatusBarContrastEnforced = false
+        }
         window.decorView.systemUiVisibility =
             window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)

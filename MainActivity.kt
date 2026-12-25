@@ -925,41 +925,6 @@ class MainActivity : Activity() {
         applySgKaraText(header)
         root.addView(header, match())
 
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(22), dp(20), dp(22), dp(18))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(palette.primaryStrong, palette.primary)
-            ).apply {
-                cornerRadius = dp(ZadAlmaadDesignSystem.Radius.extraLarge).toFloat()
-                setStroke(dp(1), Color.argb(55, 255, 255, 255))
-            }
-            elevation = dp(ZadAlmaadDesignSystem.Elevation.cardDp).toFloat()
-        }
-        hero.addView(label(
-            tr("همیشه در جریان باشید", "Stay in the know", "ابقَ على اطلاع"),
-            18f, palette.textOnPrimary, true
-        ), match())
-        hero.addView(label(
-            tr("اطلاعیه‌ها، خبرهای تازه و پیام‌های مهم برنامه را اینجا دنبال کنید.",
-                "Find important messages, news and app updates in one place.",
-                "تابع الإعلانات والأخبار والرسائل المهمة هنا."),
-            11.5f, Color.argb(225, 255, 255, 255)
-        ).apply {
-            setPadding(0, dp(7), 0, 0)
-            setLineSpacing(dp(2).toFloat(), 1.04f)
-        }, match())
-        val summary = label("", 10.5f, palette.accent, true).apply {
-            setPadding(0, dp(13), 0, 0)
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-        }
-        hero.addView(summary, match())
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = dp(14); marginEnd = dp(14); bottomMargin = dp(14)
-        })
-
         val status = label(
             tr("در حال دریافت آخرین اطلاعیه‌ها…", "Refreshing announcements…", "جارٍ تحديث الإعلانات…"),
             10.5f, palette.textSecondary

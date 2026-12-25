@@ -911,10 +911,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(12))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 39, 88), Color.rgb(13, 76, 139), Color.rgb(19, 103, 166))
-            ).apply {
+            // Keep the announcement header uniformly navy from left to right.
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(7, 39, 88))
                 setCornerRadii(floatArrayOf(
                     0f, 0f, 0f, 0f,
                     dp(18).toFloat(), dp(18).toFloat(),

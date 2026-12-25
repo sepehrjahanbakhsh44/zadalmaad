@@ -962,11 +962,7 @@ class MainActivity : Activity() {
             marginStart = dp(14); marginEnd = dp(14); topMargin = dp(10); bottomMargin = dp(8)
         })
 
-        val summary = label("", 11f, palette.textSecondary).apply {
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(6), dp(18), dp(8))
-        }
-        root.addView(summary, match())
+        // The status banner already communicates the refresh state; omit the duplicate summary row.
 
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val list = LinearLayout(this).apply {
@@ -986,11 +982,6 @@ class MainActivity : Activity() {
                     .filter { it.optBoolean("published", true) }
                     .sortedByDescending { it.optString("publishedAt") }
                 val unreadCount = items.count { it.optString("id").isNotBlank() && it.optString("id") !in readIds }
-                summary.text = tr(
-                    "${persianDigits(items.size.toString())} اطلاعیه منتشرشده  •  ${persianDigits(unreadCount.toString())} خوانده‌نشده",
-                    "${items.size} published  •  ${unreadCount} unread",
-                    "${items.size} منشور  •  ${unreadCount} غير مقروء"
-                )
 
                 if (items.isEmpty()) {
                     val empty = LinearLayout(this).apply {

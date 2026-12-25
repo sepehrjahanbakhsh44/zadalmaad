@@ -134,12 +134,16 @@ class MainActivity : Activity() {
             prefs.edit().putBoolean("calendar_notifications_enabled", true).apply()
         }
 
-        val calendarEnabled = prefs.getBoolean("calendar_notifications_enabled", false)
-        if (hasNotificationPermission && calendarEnabled) {
+        // The daily calendar notification is a core app feature: restore it on every
+        // app launch/resume whenever Android grants notification access. This also
+        // repairs installations upgraded from builds that stored an old "skipped"
+        // choice, without requiring the user to revisit the onboarding screen.
+        if (hasNotificationPermission) {
+            prefs.edit()
+                .putBoolean("calendar_notifications_enabled", true)
+                .putBoolean("calendar_activation_skipped", false)
+                .apply()
             CalendarDateNotification.schedule(this)
-        } else if (hasExplicitCalendarChoice && !calendarEnabled) {
-            // Cancel only after the user has explicitly disabled calendar alerts.
-            CalendarDateNotification.cancel(this)
         }
         refreshAnnouncementBadge()
         refreshAnnouncementsSilently()
@@ -257,17 +261,20 @@ class MainActivity : Activity() {
 
     private fun showNotificationPermissionIntroThenHome() {
         val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        val completed = prefs.getBoolean("calendar_permission_prompt_completed", false)
-        val skipped = prefs.getBoolean("calendar_activation_skipped", false)
-        when {
-            skipped -> showHome()
-            completed && hasCalendarNotificationPermission() -> {
-                // Migrate users who enabled notifications in v0.2.79 before the explicit opt-in flag existed.
-                prefs.edit().putBoolean("calendar_notifications_enabled", true).apply()
-                CalendarDateNotification.schedule(this)
-                showHome()
-            }
-            else -> showNotificationPermissionScreen()
+        if (hasCalendarNotificationPermission()) {
+            // Fresh installs and upgrades should immediately restore the persistent
+            // calendar notification; old "not now" preferences must not suppress it.
+            prefs.edit()
+                .putBoolean("calendar_permission_prompt_completed", true)
+                .putBoolean("calendar_notifications_enabled", true)
+                .putBoolean("calendar_activation_skipped", false)
+                .apply()
+            CalendarDateNotification.schedule(this)
+            showHome()
+        } else {
+            // Android 13+ requires the user to grant POST_NOTIFICATIONS at runtime.
+            // No app can publish a notification before this permission is granted.
+            showNotificationPermissionScreen()
         }
     }
 

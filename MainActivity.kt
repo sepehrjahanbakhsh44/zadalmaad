@@ -890,6 +890,10 @@ class MainActivity : Activity() {
     private fun showAnnouncementsFeed() {
         currentSubPage = "announcements"
         showingQuickAccessPage = false
+        // Match the system status bar to the top edge of the announcements header.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.decorView.systemUiVisibility =
+            window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
         val prefs = getSharedPreferences("announcement_cache", MODE_PRIVATE)
         val palette = designPalette
         val root = LinearLayout(this).apply {

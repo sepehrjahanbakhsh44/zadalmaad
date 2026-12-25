@@ -1001,7 +1001,7 @@ class MainActivity : Activity() {
                     empty.addView(label(
                         tr("هنوز اطلاعیه‌ای منتشر نشده است.", "No announcements yet.", "لا توجد إعلانات حالياً."),
                         13f, palette.textSecondary
-                    ).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0) }, match())
+                    ).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }, match())
                     list.addView(empty, match())
                 }
 

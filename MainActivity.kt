@@ -935,6 +935,12 @@ class MainActivity : Activity() {
             marginStart = dp(14); marginEnd = dp(14); bottomMargin = dp(8)
         })
 
+        val summary = label("", 11f, palette.textSecondary).apply {
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(6), dp(18), dp(8))
+        }
+        root.addView(summary, match())
+
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1036,15 +1042,6 @@ class MainActivity : Activity() {
                     card.addView(titleView, match())
 
                     val fullText = item.optString("body")
-                    val previewText = fullText.replace("\\s+".toRegex(), " ").trim().let {
-                        if (it.length > 132) it.take(132).trimEnd() + "…" else it
-                    }
-                    val previewView = label(previewText, 12f, palette.textSecondary).apply {
-                        setPadding(0, dp(7), 0, 0)
-                        setLineSpacing(dp(3).toFloat(), 1.04f)
-                        visibility = View.GONE
-                    }
-                    card.addView(previewView, match())
                     val bodyView = label(fullText, 13f, palette.textPrimary).apply {
                         setPadding(0, dp(9), 0, 0)
                         setLineSpacing(dp(5).toFloat(), 1.08f)
@@ -1056,7 +1053,6 @@ class MainActivity : Activity() {
                     titleView.setOnClickListener {
                         val expand = bodyView.visibility != View.VISIBLE
                         bodyView.visibility = if (expand) View.VISIBLE else View.GONE
-                        previewView.visibility = if (expand) View.GONE else View.VISIBLE
                         if (expand && id.isNotBlank() && id !in readIds) {
                             readIds.add(id)
                             prefs.edit().putStringSet("read_ids", readIds).apply()

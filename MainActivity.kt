@@ -1026,6 +1026,7 @@ class MainActivity : Activity() {
                     val meta = LinearLayout(this).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
                     }
                     val state = label(
                         if (wasRead) tr("خوانده‌شده", "READ", "مقروء") else tr("تازه", "NEW", "جديد"),
@@ -1038,7 +1039,35 @@ class MainActivity : Activity() {
                             ZadAlmaadDesignSystem.Radius.pill
                         )
                     }
+                    val titleView = label(
+                        item.optString("title").ifBlank { tr("اطلاعیه", "Announcement", "إعلان") },
+                        16f, if (wasRead) palette.textPrimary else palette.primary, true
+                    ).apply {
+                        gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        setPadding(0, 0, dp(8), 0)
+                        setLineSpacing(dp(2).toFloat(), 1.04f)
+                        typeface = sgKaraSemiBoldTypeface
+                        isClickable = true
+                        isFocusable = true
+                    }
+                    meta.addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
                     meta.addView(state)
+                    card.addView(meta, match())
+
+                    val fullText = item.optString("body")
+                    val bodyView = label(fullText, 13f, palette.textPrimary).apply {
+                        // Keep a clear visual gap between the announcement heading and its body.
+                        setPadding(0, dp(18), 0, 0)
+                        setLineSpacing(dp(5).toFloat(), 1.08f)
+                        gravity = Gravity.START
+                        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        visibility = View.GONE
+                    }
+                    card.addView(bodyView, match())
+
                     val date = item.optString("publishedAt")
                     if (date.isNotBlank()) {
                         val tehranDate = try {
@@ -1070,36 +1099,13 @@ class MainActivity : Activity() {
                                 ).apply { timeZone = tehranZone }.format(parsed)
                             }
                         } catch (_: Exception) { date }
-                        meta.addView(label(tehranDate, 10f, palette.textSecondary).apply {
-                            gravity = Gravity.CENTER_VERTICAL
-                            setPadding(dp(9), 0, 0, 0)
-                        }, LinearLayout.LayoutParams(0, -2, 1f))
-                    } else {
-                        meta.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                        card.addView(label(tehranDate, 10f, palette.textSecondary).apply {
+                            gravity = Gravity.END
+                            textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+                            layoutDirection = View.LAYOUT_DIRECTION_RTL
+                            setPadding(0, dp(12), 0, 0)
+                        }, match())
                     }
-                    card.addView(meta, match())
-
-                    val titleView = label(
-                        item.optString("title").ifBlank { tr("اطلاعیه", "Announcement", "إعلان") },
-                        16f, if (wasRead) palette.textPrimary else palette.primary, true
-                    ).apply {
-                        setPadding(0, dp(10), 0, 0)
-                        setLineSpacing(dp(2).toFloat(), 1.04f)
-                        typeface = sgKaraSemiBoldTypeface
-                        isClickable = true
-                        isFocusable = true
-                    }
-                    card.addView(titleView, match())
-
-                    val fullText = item.optString("body")
-                    val bodyView = label(fullText, 13f, palette.textPrimary).apply {
-                        // Keep a clear visual gap between the announcement title and its body.
-                        setPadding(0, dp(18), 0, 0)
-                        setLineSpacing(dp(5).toFloat(), 1.08f)
-                        gravity = Gravity.START
-                        visibility = View.GONE
-                    }
-                    card.addView(bodyView, match())
 
                     titleView.setOnClickListener {
                         val expand = bodyView.visibility != View.VISIBLE

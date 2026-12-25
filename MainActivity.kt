@@ -1090,7 +1090,8 @@ class MainActivity : Activity() {
 
                     val fullText = item.optString("body")
                     val bodyView = label(fullText, 13f, palette.textPrimary).apply {
-                        setPadding(0, dp(9), 0, 0)
+                        // Keep a clear visual gap between the announcement title and its body.
+                        setPadding(0, dp(18), 0, 0)
                         setLineSpacing(dp(5).toFloat(), 1.08f)
                         gravity = Gravity.START
                         visibility = View.GONE

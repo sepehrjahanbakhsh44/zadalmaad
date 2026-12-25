@@ -1040,7 +1040,7 @@ class MainActivity : Activity() {
                     }
                     val titleView = label(
                         item.optString("title").ifBlank { tr("اطلاعیه", "Announcement", "إعلان") },
-                        16f, if (wasRead) palette.textPrimary else palette.primary, true
+                        13f, if (wasRead) palette.textPrimary else palette.primary, true
                     ).apply {
                         gravity = Gravity.CENTER_VERTICAL or Gravity.START
                         textAlignment = View.TEXT_ALIGNMENT_VIEW_START

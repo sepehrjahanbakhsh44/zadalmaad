@@ -7173,11 +7173,39 @@ internal object CalendarDateNotification {
                 alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
             else alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, nextMidnight.timeInMillis, pending)
         }
+        // Restore the ongoing calendar notification if Android or a vendor removes it.
+        scheduleWatchdog(context)
+    }
+
+    private fun watchdogPendingIntent(context: android.content.Context): android.app.PendingIntent {
+        val intent = android.content.Intent(context, CalendarDateWatchdogReceiver::class.java)
+            .setAction("ir.sepehr.zadalmaad.ACTION_CALENDAR_WATCHDOG")
+        val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+        return android.app.PendingIntent.getBroadcast(context, 8304, intent, flags)
+    }
+
+    private fun scheduleWatchdog(context: android.content.Context) {
+        val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        val pending = watchdogPendingIntent(context)
+        val nextCheck = System.currentTimeMillis() + 15 * 60 * 1000L
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, nextCheck, pending)
+        } else {
+            alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, nextCheck, pending)
+        }
+    }
+
+    internal fun watchdogTick(context: android.content.Context) {
+        if (!notificationsAllowed(context)) return
+        postToday(context)
+        scheduleWatchdog(context)
     }
 
     fun cancel(context: android.content.Context) {
         val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
         alarmManager.cancel(alarmPendingIntent(context))
+        alarmManager.cancel(watchdogPendingIntent(context))
         val manager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.cancel(NOTIFICATION_ID)
         manager.cancel(8302)
@@ -7382,6 +7410,12 @@ internal object CalendarDateNotification {
 class CalendarDateAlarmReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
         CalendarDateNotification.schedule(context)
+    }
+}
+
+class CalendarDateWatchdogReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
+        CalendarDateNotification.watchdogTick(context)
     }
 }
 

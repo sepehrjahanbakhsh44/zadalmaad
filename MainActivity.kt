@@ -1038,7 +1038,36 @@ class MainActivity : Activity() {
                     meta.addView(state)
                     val date = item.optString("publishedAt")
                     if (date.isNotBlank()) {
-                        meta.addView(label(date.replace("T", " ").take(16), 10f, palette.textSecondary).apply {
+                        val tehranDate = try {
+                            val parsed = listOf(
+                                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                                "yyyy-MM-dd'T'HH:mm:ss'Z'"
+                            ).firstNotNullOfOrNull { pattern ->
+                                try {
+                                    java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply {
+                                        timeZone = java.util.TimeZone.getTimeZone("UTC")
+                                        isLenient = false
+                                    }.parse(date)
+                                } catch (_: Exception) { null }
+                            } ?: throw IllegalArgumentException("Invalid announcement date")
+                            val tehranZone = java.util.TimeZone.getTimeZone("Asia/Tehran")
+                            if (Build.VERSION.SDK_INT >= 24) {
+                                android.icu.text.SimpleDateFormat(
+                                    "yyyy/MM/dd  HH:mm",
+                                    android.icu.util.ULocale("fa_IR@calendar=persian")
+                                ).apply {
+                                    timeZone = android.icu.util.TimeZone.getTimeZone("Asia/Tehran")
+                                }.format(parsed)
+                            } else {
+                                java.text.DateFormat.getDateTimeInstance(
+                                    java.text.DateFormat.SHORT, java.text.DateFormat.SHORT,
+                                    java.util.Locale("fa", "IR")
+                                ).apply { timeZone = tehranZone }.format(parsed)
+                            }
+                        } catch (_: Exception) { date }
+                        meta.addView(label(tehranDate, 10f, palette.textSecondary).apply {
                             gravity = Gravity.CENTER_VERTICAL
                             setPadding(dp(9), 0, 0, 0)
                         }, LinearLayout.LayoutParams(0, -2, 1f))

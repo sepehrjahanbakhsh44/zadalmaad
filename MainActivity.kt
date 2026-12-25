@@ -903,9 +903,25 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(12))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 39, 88), Color.rgb(13, 76, 139), Color.rgb(19, 103, 166))
+            ).apply {
+                setCornerRadii(floatArrayOf(
+                    0f, 0f, 0f, 0f,
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat()
+                ))
+                setStroke(dp(1), Color.argb(95, 220, 190, 125))
+            }
         }
-        header.addView(standardBackButton {
-            currentSubPage = ""; showHome()
+        header.addView(label("‹", 27f, white, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+            minWidth = dp(46); minHeight = dp(44)
+            isClickable = true; isFocusable = true
+            contentDescription = tr("بازگشت", "Back", "رجوع")
+            setOnClickListener { currentSubPage = ""; showHome() }
         }, LinearLayout.LayoutParams(dp(46), dp(46)))
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -913,11 +929,11 @@ class MainActivity : Activity() {
         }
         heading.addView(label(
             tr("مرکز اطلاعیه‌ها", "Announcement Center", "مركز الإعلانات"),
-            19f, palette.textPrimary, true
+            19f, white, true
         ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
         heading.addView(label(
             tr("آخرین خبرها و پیام‌های زادالمعاد", "News and updates from ZadAlmaad", "آخر الأخبار والتحديثات"),
-            10f, palette.textSecondary
+            10f, Color.rgb(232, 243, 255)
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER

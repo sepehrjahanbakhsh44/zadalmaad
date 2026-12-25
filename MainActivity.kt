@@ -959,7 +959,7 @@ class MainActivity : Activity() {
             background = rounded(palette.primarySoft, ZadAlmaadDesignSystem.Radius.medium)
         }
         root.addView(status, LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = dp(14); marginEnd = dp(14); bottomMargin = dp(8)
+            marginStart = dp(14); marginEnd = dp(14); topMargin = dp(10); bottomMargin = dp(8)
         })
 
         val summary = label("", 11f, palette.textSecondary).apply {

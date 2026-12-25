@@ -920,7 +920,6 @@ class MainActivity : Activity() {
                     dp(18).toFloat(), dp(18).toFloat(),
                     dp(18).toFloat(), dp(18).toFloat()
                 ))
-                setStroke(dp(1), Color.argb(95, 220, 190, 125))
             }
         }
         header.addView(label("‹", 27f, white, true).apply {

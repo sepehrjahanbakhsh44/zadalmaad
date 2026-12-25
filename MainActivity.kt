@@ -954,7 +954,8 @@ class MainActivity : Activity() {
             tr("در حال دریافت آخرین اطلاعیه‌ها…", "Refreshing announcements…", "جارٍ تحديث الإعلانات…"),
             10.5f, palette.textSecondary
         ).apply {
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
             setPadding(dp(14), dp(10), dp(14), dp(10))
             background = rounded(palette.primarySoft, ZadAlmaadDesignSystem.Radius.medium)
         }
@@ -982,6 +983,12 @@ class MainActivity : Activity() {
                     .filter { it.optBoolean("published", true) }
                     .sortedByDescending { it.optString("publishedAt") }
                 val unreadCount = items.count { it.optString("id").isNotBlank() && it.optString("id") !in readIds }
+                status.text = tr(
+                    "اطلاعیه‌ها به‌روز شد | ${persianDigits(items.size.toString())} منتشر شده | ${persianDigits(unreadCount.toString())} خوانده نشده",
+                    "Announcements updated | ${items.size} published | ${unreadCount} unread",
+                    "تم تحديث الإعلانات | ${items.size} منشور | ${unreadCount} غير مقروء"
+                )
+                status.setTextColor(palette.success)
 
                 if (items.isEmpty()) {
                     val empty = LinearLayout(this).apply {
@@ -1079,10 +1086,11 @@ class MainActivity : Activity() {
                             state.setTextColor(palette.textSecondary)
                             state.background = rounded(palette.primarySoft, ZadAlmaadDesignSystem.Radius.pill)
                             titleView.setTextColor(palette.textPrimary)
-                            summary.text = tr(
-                                "${persianDigits(items.size.toString())} اطلاعیه منتشرشده  •  ${persianDigits((unreadCount - 1).coerceAtLeast(0).toString())} خوانده‌نشده",
-                                "${items.size} published  •  ${(unreadCount - 1).coerceAtLeast(0)} unread",
-                                "${items.size} منشور  •  ${(unreadCount - 1).coerceAtLeast(0)} غير مقروء"
+                            val remainingUnread = (unreadCount - 1).coerceAtLeast(0)
+                            status.text = tr(
+                                "اطلاعیه‌ها به‌روز شد | ${persianDigits(items.size.toString())} منتشر شده | ${persianDigits(remainingUnread.toString())} خوانده نشده",
+                                "Announcements updated | ${items.size} published | ${remainingUnread} unread",
+                                "تم تحديث الإعلانات | ${items.size} منشور | ${remainingUnread} غير مقروء"
                             )
                             refreshAnnouncementBadge()
                         }
@@ -1104,7 +1112,7 @@ class MainActivity : Activity() {
         val cached = prefs.getString("feed", null)
         if (!cached.isNullOrBlank()) render(cached)
         else {
-            summary.text = tr("در انتظار دریافت اطلاعیه‌ها…", "Waiting for announcements…", "بانتظار الإعلانات…")
+            status.text = tr("در انتظار دریافت اطلاعیه‌ها…", "Waiting for announcements…", "بانتظار الإعلانات…")
             list.addView(label(
                 tr("هنوز نسخه ذخیره‌شده‌ای از اطلاعیه‌ها وجود ندارد.", "No saved announcements are available yet.", "لا توجد إعلانات محفوظة بعد."),
                 12f, palette.textSecondary
@@ -1134,15 +1142,7 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     if (!isFinishing) {
                         render(fresh)
-                        val publishedCount = (0 until freshArray.length()).count { i ->
-                            freshArray.optJSONObject(i)?.optBoolean("published", true) == true
-                        }
-                        status.text = tr(
-                            "اطلاعیه‌ها به‌روز شد؛ ${persianDigits(publishedCount.toString())} مورد منتشرشده",
-                            "Announcements updated; $publishedCount published",
-                            "تم تحديث الإعلانات؛ $publishedCount منشور"
-                        )
-                        status.setTextColor(palette.success)
+
                     }
                 }
             } catch (error: Exception) {

@@ -1076,13 +1076,6 @@ class MainActivity : Activity() {
                     }
                     card.addView(meta, match())
 
-                    val divider = View(this).apply {
-                        background = rounded(palette.accent, 2)
-                    }
-                    card.addView(divider, LinearLayout.LayoutParams(dp(34), dp(2)).apply {
-                        topMargin = dp(12); bottomMargin = dp(2)
-                    })
-
                     val titleView = label(
                         item.optString("title").ifBlank { tr("اطلاعیه", "Announcement", "إعلان") },
                         16f, if (wasRead) palette.textPrimary else palette.primary, true

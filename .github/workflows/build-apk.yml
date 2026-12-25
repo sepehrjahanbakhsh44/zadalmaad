@@ -85,8 +85,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100243
-                  versionName = "0.2.43"
+                  versionCode = 100195
+                  versionName = "0.2.95"
               }
           }
           EOF
@@ -99,4 +99,4 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.2.43 with text-only, centered home quick-access shortcuts.
+# Build version 0.2.95, matching the latest successful release build.

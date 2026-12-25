@@ -196,10 +196,8 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
                         refreshAnnouncementBadge()
-                        if (currentSubPage == "announcements") {
-                            val feedRoot = window.decorView.findViewWithTag<View>("announcement_feed_root")
-                            feedRoot?.post { if (currentSubPage == "announcements" && !isFinishing) showAnnouncementsFeed() }
-                        }
+                        // Update only the badge in the background. Rebuilding the feed here
+                        // would reset the user's current disclosure state while they interact.
                     }
                 }
             } catch (_: Exception) {
@@ -1044,14 +1042,14 @@ class MainActivity : Activity() {
                     val previewView = label(previewText, 12f, palette.textSecondary).apply {
                         setPadding(0, dp(7), 0, 0)
                         setLineSpacing(dp(3).toFloat(), 1.04f)
-                        visibility = if (wasRead) View.GONE else View.VISIBLE
+                        visibility = View.GONE
                     }
                     card.addView(previewView, match())
                     val bodyView = label(fullText, 13f, palette.textPrimary).apply {
                         setPadding(0, dp(9), 0, 0)
                         setLineSpacing(dp(5).toFloat(), 1.08f)
                         gravity = Gravity.START
-                        visibility = if (wasRead) View.VISIBLE else View.GONE
+                        visibility = View.GONE
                     }
                     card.addView(bodyView, match())
 

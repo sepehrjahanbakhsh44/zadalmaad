@@ -3791,7 +3791,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             contentDescription = tr("فهرست و ابزارهای قرآن", "Quran navigation and tools", "فهرس وأدوات القرآن")
         }
         top.addView(menuButton, LinearLayout.LayoutParams(dp(46), dp(46)))
-        applySgKaraText(top)
+        // Keep the Persian body font in this header so dots and Quranic diacritics render correctly.
         // Header is fixed at the top; Quran scrolling is confined to the body below.
         // Header touches both screen edges; its lower rounded corners remain visible.
         root.addView(top, LinearLayout.LayoutParams(-1, -2))

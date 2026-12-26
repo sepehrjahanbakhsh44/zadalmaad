@@ -936,7 +936,7 @@ class MainActivity : Activity() {
         }
         heading.addView(label(
             tr("مرکز اطلاعیه‌ها", "Announcement Center", "مركز الإعلانات"),
-            19f, white, true
+            17f, white, true
         ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
         heading.addView(label(
             tr("آخرین خبرها و پیام‌های زادالمعاد", "News and updates from ZadAlmaad", "آخر الأخبار والتحديثات"),
@@ -2971,7 +2971,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             heading.addView(label(
                 tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"),
-                19f, white, true
+                17f, white, true
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -3774,7 +3774,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         quranHeading.addView(label(
             tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"),
-            19f, Color.WHITE, true
+            17f, Color.WHITE, true
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER

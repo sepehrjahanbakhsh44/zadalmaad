@@ -2972,20 +2972,28 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             heading.addView(label(
                 tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"),
                 19f, white, true
-            ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                // Preserve the full ascender area for Persian/Arabic dots and maddah.
+                includeFontPadding = true
+                setPadding(0, dp(3), 0, dp(1))
+            }, match())
             heading.addView(label(
                 tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(0, dp(3), 0, 0)
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(1))
             }, match())
             addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 marginStart = dp(8); marginEnd = dp(8)
             })
             addView(View(this@MainActivity), LinearLayout.LayoutParams(dp(46), dp(46)))
-            applySgKaraText(this)
+            // Keep the Persian body font selected by label(); the brand display font
+            // omits some Arabic/Persian marks used in Quranic headings.
         }
     }
 
@@ -3771,6 +3779,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
+            // Keep diacritics above the glyphs inside the measured text bounds.
+            includeFontPadding = true
+            setPadding(0, dp(3), 0, dp(1))
         }, match())
         quranHeading.addView(label(
             tr("تلاوت و تدبر در آیات الهی", "Recitation and reflection on the divine verses", "تلاوة وتدبر آيات الله"),
@@ -3778,7 +3789,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(3), 0, 0)
+            includeFontPadding = true
+            setPadding(0, dp(4), 0, dp(1))
         }, match())
         top.addView(quranHeading, LinearLayout.LayoutParams(0, -2, 1f).apply {
             marginStart = dp(8); marginEnd = dp(8)

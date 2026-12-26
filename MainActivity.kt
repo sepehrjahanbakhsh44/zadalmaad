@@ -1254,12 +1254,9 @@ class MainActivity : Activity() {
 
     private fun showQuickAccessPage() {
         showingQuickAccessPage = true
-        // Match the Quran reader header and system status bar to the announcements page.
-        val quranHeaderNavy = Color.rgb(7, 39, 88)
-        window.statusBarColor = quranHeaderNavy
+        window.statusBarColor = canvas
         window.navigationBarColor = Color.WHITE
-        if (Build.VERSION.SDK_INT >= 29) window.isStatusBarContrastEnforced = false
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         setContentView(View(this).apply {
             setBackgroundColor(canvas)
         })
@@ -3658,9 +3655,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         currentSubPage = "quran"
         showingQuickAccessPage = true
         recordUsage("quran")
-        window.statusBarColor = canvas
+        // Match the Quran reader status bar to the announcements header.
+        val quranHeaderNavy = Color.rgb(7, 39, 88)
+        window.statusBarColor = quranHeaderNavy
         window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        if (Build.VERSION.SDK_INT >= 29) window.isStatusBarContrastEnforced = false
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val surahNames = (1..114).map { surahName(it) }.toTypedArray()
         var surah = 1
         var ayah = 0

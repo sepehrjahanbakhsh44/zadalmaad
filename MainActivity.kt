@@ -2947,7 +2947,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(14), dp(18), dp(12))
+            setPadding(dp(18), dp(24), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(7, 39, 88))
                 setCornerRadii(floatArrayOf(
@@ -3741,7 +3741,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(14), dp(18), dp(12))
+            setPadding(dp(18), dp(24), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(quranHeaderNavy)
                 setCornerRadii(floatArrayOf(

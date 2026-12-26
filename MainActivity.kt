@@ -944,7 +944,7 @@ class MainActivity : Activity() {
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(3), 0, 0)
+            setPadding(0, dp(4), 0, 0)
         }, match())
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
             marginStart = dp(8); marginEnd = dp(8)
@@ -2982,7 +2982,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(0, dp(3), 0, 0)
+                setPadding(0, dp(4), 0, 0)
             }, match())
             addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 marginStart = dp(8); marginEnd = dp(8)
@@ -3781,7 +3781,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(3), 0, 0)
+            setPadding(0, dp(4), 0, 0)
         }, match())
         top.addView(quranHeading, LinearLayout.LayoutParams(0, -2, 1f).apply {
             marginStart = dp(8); marginEnd = dp(8)

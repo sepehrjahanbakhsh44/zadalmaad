@@ -3805,13 +3805,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         body.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
-        val body = LinearLayout(this).apply {
+        val quranContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16),dp(8),dp(16),dp(22))
             background=ColorDrawable(Color.WHITE); elevation=0f
         }
-        scroll.addView(body)
+        scroll.addView(quranContent)
         body.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val reference = label("", 12f, gold).apply { setPadding(0, dp(2), 0, dp(6)) }
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
@@ -3863,8 +3863,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         verseCard.addView(View(this).apply { background = rounded(Color.rgb(229, 236, 243), 1) },
             LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(6); bottomMargin = dp(6) })
         verseCard.addView(translation, match())
-        body.addView(verseCard, match())
-        body.addView(label("Source: QuranEnc.com", 10f, muted).apply {
+        quranContent.addView(verseCard, match())
+        quranContent.addView(label("Source: QuranEnc.com", 10f, muted).apply {
             text = when (language) { "en" -> "Translation source: QuranEnc.com"; "ar" -> "المصدر: QuranEnc.com"; else -> "منبع ترجمه: QuranEnc.com" }
             setPadding(0, dp(12), 0, 0)
         }, match())
@@ -3874,7 +3874,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             background = ColorDrawable(Color.TRANSPARENT)
             elevation = 0f
         }
-        body.addView(pageFooter, LinearLayout.LayoutParams(-2, -2).apply {
+        quranContent.addView(pageFooter, LinearLayout.LayoutParams(-2, -2).apply {
             gravity = Gravity.CENTER
             topMargin = dp(8)
         })

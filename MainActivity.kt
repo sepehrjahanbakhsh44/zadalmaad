@@ -3698,7 +3698,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(menuButton, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
         applySgKaraText(top)
+        // Make the Quran header edge-to-edge like the announcements header.
+        // The root keeps its content inset; only this header bleeds through it.
         root.addView(top,LinearLayout.LayoutParams(-1,dp(64)).apply {
+            marginStart = -dp(12)
+            marginEnd = -dp(12)
+            topMargin = -dp(4)
             bottomMargin = dp(7)
         })
         fun selector(caption: String) = label(caption, 12f, Color.rgb(15, 73, 137), true).apply {

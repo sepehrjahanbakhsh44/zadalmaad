@@ -85,8 +85,8 @@ jobs:
                   applicationId = "ir.sepehr.zadalmaad"
                   minSdk = 23
                   targetSdk = 35
-                  versionCode = 100195
-                  versionName = "0.2.95"
+                  versionCode = 100330
+                  versionName = "0.3.30"
               }
           }
           EOF
@@ -99,4 +99,4 @@ jobs:
           name: ZadAlMaad-APK
           path: zad_al_maad_android/app/build/outputs/apk/debug/app-debug.apk
 
-# Build version 0.2.95, matching the latest successful release build.
+# Build version 0.3.30.

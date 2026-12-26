@@ -911,7 +911,7 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(24), dp(18), dp(12))
+            setPadding(dp(18), dp(22), dp(18), dp(12))
             // Keep the announcement header uniformly navy from left to right.
             background = GradientDrawable().apply {
                 setColor(Color.rgb(7, 39, 88))
@@ -2953,7 +2953,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(24), dp(18), dp(12))
+            setPadding(dp(18), dp(22), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(7, 39, 88))
                 setCornerRadii(floatArrayOf(
@@ -3752,7 +3752,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(24), dp(18), dp(12))
+            setPadding(dp(18), dp(22), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(quranHeaderNavy)
                 setCornerRadii(floatArrayOf(

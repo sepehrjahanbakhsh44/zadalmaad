@@ -1885,6 +1885,7 @@ class MainActivity : Activity() {
     private fun createHomeFooter(): View = createBottomNavigation("home")
 
     private fun createBottomNavigation(selected: String): View {
+        val previousSelection = lastNavigationSelection
         lastNavigationSelection = selected
         val frame = FrameLayout(this).apply {
             setPadding(dp(10), dp(2), dp(10), dp(8))
@@ -1999,7 +2000,13 @@ class MainActivity : Activity() {
                 indicator.translationX = targetX
             }
         }
-        row.post { moveIndicator(false) }
+        row.post {
+            val previousSlot = slots[previousSelection] ?: slots["home"]
+            if (previousSlot != null) {
+                indicator.translationX = row.x + previousSlot.left + (previousSlot.width - indicator.width) / 2f
+            }
+            moveIndicator(previousSelection != selected)
+        }
         frame.addView(dock, FrameLayout.LayoutParams(-1, dp(70), Gravity.BOTTOM))
         frame.post { installNavigationAutoHide(frame) }
         return frame

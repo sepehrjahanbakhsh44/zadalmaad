@@ -3778,7 +3778,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            // Keep diacritics above the glyphs inside the measured text bounds.
+            typeface = sgKaraSemiBoldTypeface
             includeFontPadding = true
             setPadding(0, dp(3), 0, dp(1))
         }, match())

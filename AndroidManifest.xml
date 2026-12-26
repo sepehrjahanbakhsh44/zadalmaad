@@ -23,6 +23,10 @@
             android:enabled="true"
             android:exported="false" />
         <receiver
+            android:name=".CalendarDateWatchdogReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
             android:name=".CalendarDateBootReceiver"
             android:enabled="true"
             android:exported="false">

@@ -3749,7 +3749,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(24), dp(18), dp(12))
+            setPadding(dp(18), dp(14), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(quranHeaderNavy)
                 setCornerRadii(floatArrayOf(
@@ -3778,9 +3778,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            typeface = sgKaraSemiBoldTypeface
-            includeFontPadding = true
-            setPadding(0, dp(3), 0, dp(1))
         }, match())
         quranHeading.addView(label(
             tr("«تلاوت و تدبر در آیات الهی»", "«Recitation and reflection on the divine verses»", "«تلاوة وتدبر آيات الله»"),
@@ -3788,9 +3785,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            typeface = sgKaraLightTypeface
-            includeFontPadding = true
-            setPadding(0, dp(3), 0, dp(1))
+            setPadding(0, dp(3), 0, 0)
         }, match())
         top.addView(quranHeading, LinearLayout.LayoutParams(0, -2, 1f).apply {
             marginStart = dp(8); marginEnd = dp(8)
@@ -3804,9 +3799,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             contentDescription = tr("فهرست و ابزارهای قرآن", "Quran navigation and tools", "فهرس وأدوات القرآن")
         }
         top.addView(menuButton, LinearLayout.LayoutParams(dp(46), dp(46)))
-        // Keep the Persian body font in this header so dots and Quranic diacritics render correctly.
         // Header is fixed at the top; Quran scrolling is confined to the body below.
         // Header touches both screen edges; its lower rounded corners remain visible.
+        applySgKaraText(top)
         root.addView(top, LinearLayout.LayoutParams(-1, -2))
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

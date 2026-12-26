@@ -7500,10 +7500,10 @@ internal object CalendarDateNotification {
         }
         val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             style = android.graphics.Paint.Style.FILL
-            typeface = appTypeface
+            typeface = android.graphics.Typeface.create(appTypeface, android.graphics.Typeface.BOLD)
             textAlign = android.graphics.Paint.Align.CENTER
-            // Keep the two-digit size unchanged and enlarge single-digit days to 110px.
-            textSize = if (solarDay.length >= 2) 88f * 1.15f else 110f
+            // Use a bold 130px day number for both single- and double-digit dates.
+            textSize = 130f
             isFakeBoldText = false
             val maxTextExtent = 96f
             val measuredWidth = measureText(solarDay).coerceAtLeast(1f)

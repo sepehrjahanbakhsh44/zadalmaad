@@ -146,6 +146,8 @@ jobs:
           test -s app/src/main/assets/fonts/SGKara-Light.ttf
           test -s app/src/main/assets/fonts/SGKara-Regular.ttf
           test -s app/src/main/assets/fonts/SGKara-SemiBold.ttf
+          cp ../godot_game/assets/fonts/Yekan.ttf app/src/main/assets/fonts/Yekan.ttf
+          test -s app/src/main/assets/fonts/Yekan.ttf
           python3 - <<'PY'
           from pathlib import Path
           for name in ("SGKara-Light.ttf", "SGKara-Regular.ttf", "SGKara-SemiBold.ttf"):

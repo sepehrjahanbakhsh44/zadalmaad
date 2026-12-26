@@ -2948,7 +2948,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(24), dp(18), dp(12))
+            setPadding(dp(18), dp(14), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(7, 39, 88))
                 setCornerRadii(floatArrayOf(
@@ -2975,9 +2975,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                // Preserve the full ascender area for Persian/Arabic dots and maddah.
-                includeFontPadding = true
-                setPadding(0, dp(3), 0, dp(1))
             }, match())
             heading.addView(label(
                 tr("«روایت های شنیدنی از قرآن»", "«Engaging stories from the Quran»", "«قصص شيقة من القرآن»"),
@@ -2985,8 +2982,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                includeFontPadding = true
-                setPadding(0, dp(3), 0, dp(1))
+                setPadding(0, dp(3), 0, 0)
             }, match())
             addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 marginStart = dp(8); marginEnd = dp(8)

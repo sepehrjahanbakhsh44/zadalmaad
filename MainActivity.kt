@@ -3788,7 +3788,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            typeface = bodyTypeface
+            typeface = sgKaraLightTypeface
             includeFontPadding = true
             setPadding(0, dp(4), 0, dp(1))
         }, match())

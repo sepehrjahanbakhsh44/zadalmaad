@@ -667,7 +667,7 @@ class MainActivity : Activity() {
             setOnClickListener { showingQuickAccessPage = false; showHome() }
         }
         top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 19f, navy), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 19f, navy), FrameLayout.LayoutParams(-1, dp(56), Gravity.CENTER))
         root.addView(top, match())
         val surahPicker = label("", 15f, navy).apply {
             gravity = Gravity.CENTER

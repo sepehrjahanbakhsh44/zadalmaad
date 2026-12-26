@@ -1540,7 +1540,6 @@ class MainActivity : Activity() {
     }
 
     /** Header section: brand identity and global appearance/language controls. */
-    // Full-width blue home header; legacy line and floral arabesque decorations are disabled.
     private fun createHomeHeader(): View {
         // Premium blue identity header
         val statusBarHeight = resources.getIdentifier("status_bar_height", "dimen", "android")
@@ -1563,11 +1562,22 @@ class MainActivity : Activity() {
                 ))
                 setStroke(dp(1), Color.argb(95, 220, 190, 125))
             }
-            // Keep the blue gradient clean; use no generated vector or legacy arabesque until the supplied geometric PNG is installed.
+            // Clean blue gradient; the white arabesque is added as a separate image below.
             background = blueGradient
             elevation = dp(5).toFloat()
             clipToOutline = true
         }
+
+        header.addView(View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 255, 255), Color.TRANSPARENT)).apply {
+                cornerRadius = dp(3).toFloat()
+            }
+            alpha = 0.38f
+        }, LinearLayout.LayoutParams(dp(82), dp(3)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(5)
+        })
 
         // Center the brand against the full blue header, independently of the language action.
         val top = FrameLayout(this)
@@ -1597,6 +1607,16 @@ class MainActivity : Activity() {
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
+
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.islimi_header)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            alpha = 0.48f
+            contentDescription = "تزئین اسلیمی سفید"
+        }, LinearLayout.LayoutParams(-1, dp(26)).apply {
+            topMargin = dp(1)
+            bottomMargin = dp(0)
+        })
 
         return header
     }
@@ -2937,7 +2957,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 ))
             }
 
-            addView(label("›", 27f, white, true).apply {
+            addView(label("→", 27f, white, true).apply {
                 gravity = Gravity.CENTER
                 background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
                 minWidth = dp(46); minHeight = dp(46)
@@ -3487,7 +3507,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(dp(16), dp(10), dp(16), dp(18)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
-        val back = label("‹", 29f, navy, true).apply {
+        val back = label("→", 29f, navy, true).apply {
             gravity = Gravity.CENTER
             contentDescription = tr("بازگشت به همه داستان‌ها", "Back to all stories", "العودة إلى كل القصص")
             setPadding(dp(8), 0, dp(8), 0)
@@ -3535,7 +3555,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     card.addView(label(surahName(surahNumber) + " • آیه " + persianDigits(ayahNumber.toString()), 11f, Color.rgb(15,126,150), true).apply {
                         gravity = Gravity.RIGHT
                     }, match())
-                    card.addView(label(verse.optString("text"), 19f, navy, true).apply {
+                    card.addView(label(verse.optString("text"), 17f, navy, true).apply {
                         gravity = Gravity.RIGHT
                         textDirection = View.TEXT_DIRECTION_RTL
                         typeface = quranArabicTypeface

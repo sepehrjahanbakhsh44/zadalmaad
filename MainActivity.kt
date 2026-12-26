@@ -7502,9 +7502,9 @@ internal object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
             typeface = appTypeface
             textAlign = android.graphics.Paint.Align.CENTER
-            // Increase the day glyph by 15% while keeping it inside the same
-            // circular notification emblem.
-            textSize = (if (solarDay.length >= 2) 88f else 92f) * 1.15f
+            // Keep the two-digit size unchanged and enlarge single-digit days to 110px.
+            textSize = if (solarDay.length >= 2) 88f * 1.15f else 110f
+            isFakeBoldText = true
             val maxTextExtent = 96f
             val measuredWidth = measureText(solarDay).coerceAtLeast(1f)
             val measuredHeight = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)

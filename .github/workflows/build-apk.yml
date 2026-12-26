@@ -1,4 +1,4 @@
-# v0.3.5: Match the announcements screen status-bar divider to its header.
+# v0.3.6: Match the announcements screen status-bar divider to its header.
 # Build retry after PDF StaticLayout API compatibility fix.
 name: Build ZadAlMaad APK
 
@@ -555,8 +555,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100305
-                  versionName = "0.3.5"
+                  versionCode = 100306
+                  versionName = "0.3.6"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -565,8 +565,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100305' app/build.gradle.kts
-          grep -q 'versionName = "0.3.5"' app/build.gradle.kts
+          grep -q 'versionCode = 100306' app/build.gradle.kts
+          grep -q 'versionName = "0.3.6"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -588,18 +588,18 @@ jobs:
           actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100305' versionName='0.3.5'"
+          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100306' versionName='0.3.6'"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.5.apk
-          test -s release/ZadAlmaad-v0.3.5.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.6.apk
+          test -s release/ZadAlmaad-v0.3.6.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.5-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.5.apk
+          name: ZadAlmaad-v0.3.6-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.6.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

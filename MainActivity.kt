@@ -2000,7 +2000,37 @@ class MainActivity : Activity() {
         dock.addView(item("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings"),
             LinearLayout.LayoutParams(0, dp(56), 1f))
         frame.addView(dock, FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM))
+        frame.post { installNavigationAutoHide(frame) }
         return frame
+    }
+
+    private fun installNavigationAutoHide(navigation: View) {
+        if (Build.VERSION.SDK_INT < 23) return
+        val root = navigation.rootView
+        fun visit(view: View) {
+            if (view is ScrollView) {
+                var previousY = view.scrollY
+                view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+                    val delta = scrollY - oldScrollY
+                    if (kotlin.math.abs(delta) >= dp(7)) {
+                        val shouldHide = delta > 0 && scrollY > dp(28)
+                        navigation.animate().cancel()
+                        navigation.animate()
+                            .translationY(if (shouldHide) (navigation.height + dp(20)).toFloat() else 0f)
+                            .alpha(if (shouldHide) 0f else 1f)
+                            .setDuration(190L)
+                            .setInterpolator(DecelerateInterpolator())
+                            .start()
+                        navigation.isClickable = !shouldHide
+                        previousY = scrollY
+                    }
+                }
+            }
+            if (view is ViewGroup) {
+                for (i in 0 until view.childCount) visit(view.getChildAt(i))
+            }
+        }
+        visit(root)
     }
 
     private fun navigationIcon(kind: String, tint: Int, filled: Boolean = false): View = object : View(this) {

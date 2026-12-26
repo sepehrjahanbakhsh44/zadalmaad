@@ -24,7 +24,7 @@ internal object NotificationAppearance {
     
     fun build(context: Context, kind: String, title: String, body: String, day: String): Views {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val font = 1 // Vazirmatn Medium for all Persian notification text
+        val font = prefs.getInt("${kind}_font", 0).coerceIn(0, 2) // Yekan by default; keep the two existing Vazirmatn choices.
         val size = prefs.getInt("${kind}_size", 12).coerceIn(10, 18).toFloat()
         val savedTextColor = prefs.getInt("${kind}_text", textColors[0])
         val textColor = textColors.firstOrNull { it == savedTextColor } ?: Color.WHITE
@@ -95,7 +95,7 @@ internal object NotificationAppearance {
         }
         val dayBadge = TextView(activity).apply {
             text = "۲۴"; textSize = 23f; gravity = android.view.Gravity.CENTER
-            setTextColor(Color.WHITE); typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE); typeface = android.graphics.Typeface.createFromAsset(activity.assets, "fonts/Yekan.ttf")
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Color.argb(28,255,255,255)); cornerRadius = dp(13).toFloat()
                 setStroke(dp(1), Color.argb(150,255,255,255))
@@ -107,11 +107,12 @@ internal object NotificationAppearance {
         }
         val previewTitle = TextView(activity).apply {
             text = "زادالمعاد • همراه معنوی شما"; textSize = 13f
-            setTextColor(Color.WHITE); typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE); typeface = android.graphics.Typeface.createFromAsset(activity.assets, "fonts/Yekan.ttf")
         }
         val previewBody = TextView(activity).apply {
             text = "امروز را با یاد خدا و آرامش آغاز کنید."; textSize = 11f
             setTextColor(Color.rgb(224,239,255)); setPadding(0, dp(4), 0, 0)
+            typeface = android.graphics.Typeface.createFromAsset(activity.assets, "fonts/Yekan.ttf")
         }
         previewText.addView(previewTitle, LinearLayout.LayoutParams(-1,-2))
         previewText.addView(previewBody, LinearLayout.LayoutParams(-1,-2))
@@ -214,7 +215,7 @@ internal object NotificationAppearance {
             return view
         }
         root.addView(caption("نوع قلم"))
-        val font = spinner(arrayOf("وزیرمتن معمولی", "وزیرمتن متوسط", "وزیرمتن ضخیم"), prefs.getInt("${kind}_font", 0).coerceIn(0, 2))
+        val font = spinner(arrayOf("یکان", "وزیرمتن متوسط", "وزیرمتن ضخیم"), prefs.getInt("${kind}_font", 0).coerceIn(0, 2))
         root.addView(font)
         root.addView(caption("اندازه نوشته"))
         val size = SeekBar(activity).apply {

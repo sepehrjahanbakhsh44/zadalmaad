@@ -2992,8 +2992,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 marginStart = dp(8); marginEnd = dp(8)
             })
             addView(View(this@MainActivity), LinearLayout.LayoutParams(dp(46), dp(46)))
-            // Keep the Persian body font selected by label(); the brand display font
-            // omits some Arabic/Persian marks used in Quranic headings.
+            applySgKaraText(this)
         }
     }
 

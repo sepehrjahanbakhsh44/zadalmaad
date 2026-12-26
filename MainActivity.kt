@@ -936,10 +936,10 @@ class MainActivity : Activity() {
         }
         heading.addView(label(
             tr("مرکز اطلاعیه‌ها", "Announcement Center", "مركز الإعلانات"),
-            17f, white, true
+            18f, white, true
         ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
         heading.addView(label(
-            tr("《آخرین خبرها و پیام‌های زادالمعاد》", "《News and updates from ZadAlmaad》", "《آخر الأخبار والتحديثات》"),
+            tr("«آخرین خبرها و پیام‌های زادالمعاد»", "«News and updates from ZadAlmaad»", "«آخر الأخبار والتحديثات»"),
             10f, Color.rgb(232, 243, 255)
         ).apply {
             gravity = Gravity.CENTER
@@ -2971,7 +2971,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             heading.addView(label(
                 tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"),
-                17f, white, true
+                18f, white, true
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -2980,7 +2980,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(3), 0, dp(1))
             }, match())
             heading.addView(label(
-                tr("《روایت‌هایی از قرآن برای اندیشیدن و زندگی》", "《Quranic narratives for reflection and life》", "《قصص قرآنية للتأمل والحياة》"),
+                tr("«روایت های شنیدنی از قرآن»", "«Engaging stories from the Quran»", "«قصص شيقة من القرآن»"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER
@@ -3774,7 +3774,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         quranHeading.addView(label(
             tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"),
-            17f, Color.WHITE, true
+            18f, Color.WHITE, true
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -3783,7 +3783,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(3), 0, dp(1))
         }, match())
         quranHeading.addView(label(
-            tr("《تلاوت و تدبر در آیات الهی》", "《Recitation and reflection on the divine verses》", "《تلاوة وتدبر آيات الله》"),
+            tr("«تلاوت و تدبر در آیات الهی»", "«Recitation and reflection on the divine verses»", "«تلاوة وتدبر آيات الله»"),
             10f, Color.rgb(232, 243, 255)
         ).apply {
             gravity = Gravity.CENTER

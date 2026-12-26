@@ -1999,7 +1999,6 @@ class MainActivity : Activity() {
         fun targetView(key: String): View =
             if (key == "home") homeSlot else itemViews[key] ?: homeSlot
 
-        var indicatorAnimator: ValueAnimator? = null
         fun alignIndicator(key: String, animate: Boolean) {
             val target = targetView(key)
             val frameLocation = IntArray(2)
@@ -2008,24 +2007,14 @@ class MainActivity : Activity() {
             target.getLocationOnScreen(targetLocation)
             val targetX = targetLocation[0] + target.width / 2f - frameLocation[0] - movingCircle.left - dp(31)
             val targetY = targetLocation[1] + target.height / 2f - frameLocation[1] - movingCircle.top - dp(31)
-            indicatorAnimator?.cancel()
+            movingCircle.animate().cancel()
             if (animate) {
-                // Lift the floating indicator above the dock while it travels.
-                // A straight path crosses the static navigation icons and briefly
-                // covers the Settings icon, which looks like an unintended flicker.
-                val startX = movingCircle.translationX
-                val startY = movingCircle.translationY
-                indicatorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-                    duration = 420L
-                    interpolator = DecelerateInterpolator(1.2f)
-                    addUpdateListener { animation ->
-                        val progress = animation.animatedValue as Float
-                        val arc = kotlin.math.sin(Math.PI * progress).toFloat() * dp(24)
-                        movingCircle.translationX = startX + (targetX - startX) * progress
-                        movingCircle.translationY = startY + (targetY - startY) * progress - arc
-                    }
-                    start()
-                }
+                movingCircle.animate()
+                    .translationX(targetX)
+                    .translationY(targetY)
+                    .setDuration(360)
+                    .setInterpolator(DecelerateInterpolator(1.6f))
+                    .start()
             } else {
                 movingCircle.translationX = targetX
                 movingCircle.translationY = targetY

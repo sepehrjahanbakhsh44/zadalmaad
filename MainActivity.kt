@@ -1540,7 +1540,7 @@ class MainActivity : Activity() {
     }
 
     /** Header section: brand identity and global appearance/language controls. */
-    // Full-width home header layout, with seamless status-bar integration and gold lower trim.
+    // Full-width blue home header; legacy line and floral arabesque decorations are disabled.
     private fun createHomeHeader(): View {
         // Premium blue identity header
         val statusBarHeight = resources.getIdentifier("status_bar_height", "dimen", "android")
@@ -1563,22 +1563,11 @@ class MainActivity : Activity() {
                 ))
                 setStroke(dp(1), Color.argb(95, 220, 190, 125))
             }
-            // Clean blue gradient; the white arabesque is added as a separate image below.
+            // Keep the blue gradient clean; use no generated vector or legacy arabesque until the supplied geometric PNG is installed.
             background = blueGradient
             elevation = dp(5).toFloat()
             clipToOutline = true
         }
-
-        header.addView(View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.argb(210, 255, 255, 255), Color.TRANSPARENT)).apply {
-                cornerRadius = dp(3).toFloat()
-            }
-            alpha = 0.38f
-        }, LinearLayout.LayoutParams(dp(82), dp(3)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            bottomMargin = dp(5)
-        })
 
         // Center the brand against the full blue header, independently of the language action.
         val top = FrameLayout(this)
@@ -1608,16 +1597,6 @@ class MainActivity : Activity() {
         header.addView(top, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(76)
         ))
-
-        header.addView(ImageView(this).apply {
-            setImageResource(R.drawable.islimi_header)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            alpha = 0.48f
-            contentDescription = "تزئین اسلیمی سفید"
-        }, LinearLayout.LayoutParams(-1, dp(26)).apply {
-            topMargin = dp(1)
-            bottomMargin = dp(0)
-        })
 
         return header
     }

@@ -1975,6 +1975,9 @@ class MainActivity : Activity() {
             elevation = dp(10).toFloat()
             isClickable = true
             isFocusable = true
+            // Prevent the indicator's default top-left position from flashing
+            // over a navigation item before its first layout positioning.
+            alpha = 0f
             contentDescription = when (selected) {
                 "game" -> tr("بازی", "Games", "الألعاب")
                 "calendar" -> tr("تقویم", "Calendar", "التقويم")
@@ -2021,7 +2024,10 @@ class MainActivity : Activity() {
             }
         }
         frame.post {
+            // First place the indicator at the previous selection while hidden.
+            // Reveal it only after its starting coordinates are correct.
             alignIndicator(previousSelection, false)
+            movingCircle.alpha = 1f
             if (previousSelection != selected) {
                 alignIndicator(selected, true)
             } else {

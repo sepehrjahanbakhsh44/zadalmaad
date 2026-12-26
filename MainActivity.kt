@@ -1893,25 +1893,45 @@ class MainActivity : Activity() {
             background = ColorDrawable(Color.TRANSPARENT)
         }
 
-        // A stable glass dock: every destination owns its position. No travelling
-        // overlay is allowed to cross other icons, which removes the old jump/flicker.
-        val dock = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(7), dp(4), dp(7), dp(4))
+        // Reference-inspired white glass dock with one blue travelling selection
+        // indicator. The selected destination itself never changes to blue.
+        val dock = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 if (isDarkTheme)
-                    intArrayOf(Color.argb(238, 27, 39, 57), Color.argb(226, 13, 23, 38))
+                    intArrayOf(Color.rgb(38, 48, 63), Color.rgb(24, 34, 49))
                 else
-                    intArrayOf(Color.argb(242, 255, 255, 255), Color.argb(228, 238, 245, 255))
+                    intArrayOf(Color.rgb(255, 255, 255), Color.rgb(248, 251, 255))
             ).apply {
-                cornerRadius = dp(30).toFloat()
-                setStroke(dp(1), if (isDarkTheme) Color.argb(105, 154, 183, 220) else Color.argb(190, 211, 226, 245))
+                cornerRadius = dp(34).toFloat()
+                setStroke(dp(1), if (isDarkTheme) Color.argb(110, 169, 190, 218) else Color.rgb(224, 232, 241))
             }
             elevation = dp(12).toFloat()
         }
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(7), dp(5), dp(7), dp(5))
+            background = ColorDrawable(Color.TRANSPARENT)
+        }
+
+        val indicator = View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(35, 132, 255), Color.rgb(5, 91, 220), Color.rgb(0, 76, 194))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.WHITE)
+            }
+            elevation = dp(2).toFloat()
+        }
+        dock.addView(indicator, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.START).apply {
+            topMargin = dp(1)
+        })
 
         fun navigate(key: String) {
             when (key) {
@@ -1923,83 +1943,64 @@ class MainActivity : Activity() {
             }
         }
 
-        fun item(key: String, title: String, icon: String): View {
+        val destinations = listOf(
+            Triple("game", tr("بازی", "Games", "الألعاب"), "game"),
+            Triple("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
+            Triple("home", tr("خانه", "Home", "الرئيسية"), "home"),
+            Triple("about", tr("درباره ما", "About", "من نحن"), "about"),
+            Triple("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings")
+        )
+        val slots = mutableMapOf<String, View>()
+
+        destinations.forEach { destination ->
+            val key = destination.first
+            val title = destination.second
+            val icon = destination.third
             val active = selected == key
-            val iconTint = when {
-                isDarkTheme && active -> Color.rgb(116, 178, 255)
-                isDarkTheme -> Color.rgb(202, 215, 233)
-                active -> Color.rgb(13, 101, 220)
-                else -> Color.rgb(91, 106, 127)
-            }
-            val iconView = navigationIcon(icon, iconTint, active)
-            val labelView = label(title, 9.5f,
-                if (active) (if (isDarkTheme) Color.rgb(137, 190, 255) else Color.rgb(13, 101, 220))
-                else (if (isDarkTheme) Color.rgb(183, 196, 214) else Color.rgb(91, 106, 127)), active).apply {
-                gravity = Gravity.CENTER
-                includeFontPadding = false
-                setPadding(0, dp(3), 0, 0)
-                typeface = sgKaraSemiBoldTypeface
-                maxLines = 1
-            }
-            return LinearLayout(this).apply {
+            val slot = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
                 contentDescription = title
-                addView(iconView, LinearLayout.LayoutParams(dp(25), dp(25)))
-                addView(labelView, LinearLayout.LayoutParams(-1, -2))
+                addView(navigationIcon(icon, if (active) Color.WHITE else
+                    if (isDarkTheme) Color.rgb(210, 220, 234) else Color.rgb(55, 66, 82), active),
+                    LinearLayout.LayoutParams(dp(25), dp(25)))
+                addView(label(title, 9.5f,
+                    if (isDarkTheme) Color.rgb(208, 218, 232) else Color.rgb(55, 66, 82), false).apply {
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    setPadding(0, dp(3), 0, 0)
+                    typeface = sgKaraSemiBoldTypeface
+                    maxLines = 1
+                }, LinearLayout.LayoutParams(-1, -2))
                 setOnClickListener {
+                    indicator.animate().cancel()
                     animate().cancel()
-                    animate().scaleX(0.90f).scaleY(0.90f).setDuration(75L).withEndAction {
-                        animate().scaleX(1f).scaleY(1f).setDuration(260L)
-                            .setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start()
+                    animate().scaleX(0.94f).scaleY(0.94f).setDuration(70L).withEndAction {
+                        animate().scaleX(1f).scaleY(1f).setDuration(180L).start()
                     }.start()
                     navigate(key)
                 }
             }
+            slots[key] = slot
+            row.addView(slot, LinearLayout.LayoutParams(0, dp(62), 1f))
         }
 
-        // RTL order is intentional: Games, Calendar, Home, About, Settings.
-        dock.addView(item("game", tr("بازی", "Games", "الألعاب"), "game"),
-            LinearLayout.LayoutParams(0, dp(56), 1f))
-        dock.addView(item("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
-            LinearLayout.LayoutParams(0, dp(56), 1f))
-
-        val homeButton = FrameLayout(this).apply {
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("خانه", "Home", "الرئيسية")
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(48, 145, 255), Color.rgb(8, 91, 218), Color.rgb(4, 67, 174))
-            ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(2), if (isDarkTheme) Color.rgb(39, 53, 73) else Color.WHITE)
-            }
-            elevation = dp(13).toFloat()
-            addView(navigationIcon("home", Color.WHITE, true),
-                FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
-            setOnClickListener {
-                animate().cancel()
-                animate().scaleX(0.88f).scaleY(0.88f).setDuration(80L).withEndAction {
-                    animate().scaleX(1f).scaleY(1f).setDuration(280L)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(2.5f)).start()
-                }.start()
-                showHome()
+        dock.addView(row, FrameLayout.LayoutParams(-1, -1))
+        fun moveIndicator(animated: Boolean) {
+            val slot = slots[selected] ?: slots["home"] ?: return
+            val targetX = row.x + slot.left + (slot.width - indicator.width) / 2f
+            indicator.animate().cancel()
+            if (animated) {
+                indicator.animate().translationX(targetX).setDuration(420L)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.15f)).start()
+            } else {
+                indicator.translationX = targetX
             }
         }
-        dock.addView(FrameLayout(this).apply {
-            clipChildren = false
-            clipToPadding = false
-            addView(homeButton, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER))
-        }, LinearLayout.LayoutParams(dp(68), dp(56)))
-
-        dock.addView(item("about", tr("درباره ما", "About", "من نحن"), "about"),
-            LinearLayout.LayoutParams(0, dp(56), 1f))
-        dock.addView(item("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings"),
-            LinearLayout.LayoutParams(0, dp(56), 1f))
-        frame.addView(dock, FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM))
+        row.doOnLayout { moveIndicator(false) }
+        frame.addView(dock, FrameLayout.LayoutParams(-1, dp(70), Gravity.BOTTOM))
         frame.post { installNavigationAutoHide(frame) }
         return frame
     }

@@ -2941,7 +2941,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    // Compact Quranic Stories header following the Announcement Center proportions.
+    // Match the Announcement Center header typography, dimensions and back control exactly.
     private fun createQuranicStoriesHeader(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -2956,19 +2956,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     dp(18).toFloat(), dp(18).toFloat()
                 ))
             }
-
-            addView(label("→", 27f, white, true).apply {
+            addView(label("‹", 27f, white, true).apply {
                 gravity = Gravity.CENTER
                 background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
-                minWidth = dp(46); minHeight = dp(46)
+                minWidth = dp(46); minHeight = dp(44)
                 isClickable = true; isFocusable = true
                 contentDescription = tr("بازگشت", "Back", "رجوع")
-                setOnClickListener {
-                    showingQuickAccessPage = false
-                    showHome()
-                }
+                setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
             }, LinearLayout.LayoutParams(dp(46), dp(46)))
-
             val heading = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -2976,10 +2971,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             heading.addView(label(
                 tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"),
                 19f, white, true
-            ).apply {
-                gravity = Gravity.CENTER
-                textAlignment = View.TEXT_ALIGNMENT_CENTER
-            }, match())
+            ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
             heading.addView(label(
                 tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"),
                 10f, Color.rgb(232, 243, 255)
@@ -3745,9 +3737,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val top = FrameLayout(this).apply {
-            // Full-width navy header, with controls inset like the announcements screen.
-            setPadding(dp(18), 0, dp(18), 0)
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(18), dp(14), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(quranHeaderNavy)
                 setCornerRadii(floatArrayOf(
@@ -3756,14 +3750,38 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     dp(18).toFloat(), dp(18).toFloat()
                 ))
             }
-            clipToOutline = true
         }
-        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }.apply {
-            setTextColor(Color.WHITE)
+        val back = label("‹", 27f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
             background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+            minWidth = dp(46); minHeight = dp(44)
+            isClickable = true; isFocusable = true
+            contentDescription = tr("بازگشت", "Back", "رجوع")
+            setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
         }
-        top.addView(back, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.WHITE, true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
+        top.addView(back, LinearLayout.LayoutParams(dp(46), dp(46)))
+        val quranHeading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        quranHeading.addView(label(
+            tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"),
+            19f, Color.WHITE, true
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }, match())
+        quranHeading.addView(label(
+            tr("تلاوت و تدبر در آیات الهی", "Recitation and reflection on the divine verses", "تلاوة وتدبر آيات الله"),
+            10f, Color.rgb(232, 243, 255)
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(0, dp(3), 0, 0)
+        }, match())
+        top.addView(quranHeading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            marginStart = dp(8); marginEnd = dp(8)
+        })
         val menuButton = label("☰", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
@@ -3772,11 +3790,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true; isFocusable = true
             contentDescription = tr("فهرست و ابزارهای قرآن", "Quran navigation and tools", "فهرس وأدوات القرآن")
         }
-        top.addView(menuButton, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
+        top.addView(menuButton, LinearLayout.LayoutParams(dp(46), dp(46)))
         applySgKaraText(top)
         // Header is fixed at the top; Quran scrolling is confined to the body below.
         // Header touches both screen edges; its lower rounded corners remain visible.
-        root.addView(top, LinearLayout.LayoutParams(-1, dp(64)))
+        root.addView(top, LinearLayout.LayoutParams(-1, -2))
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(7), dp(12), dp(12))

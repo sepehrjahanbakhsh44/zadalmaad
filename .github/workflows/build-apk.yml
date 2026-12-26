@@ -556,8 +556,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100318
-                  versionName = "0.3.18"
+                  versionCode = 100319
+                  versionName = "0.3.19"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -566,8 +566,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100318' app/build.gradle.kts
-          grep -q 'versionName = "0.3.18"' app/build.gradle.kts
+          grep -q 'versionCode = 100319' app/build.gradle.kts
+          grep -q 'versionName = "0.3.19"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -600,12 +600,12 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.18.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.19.apk
           test -s release/ZadAlmaad-v0.3.17.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.18-Release-APK
+          name: ZadAlmaad-v0.3.19-Release-APK
           path: zad_al_maad_android/release/ZadAlmaad-v0.3.17.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI

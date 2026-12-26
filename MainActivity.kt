@@ -7494,7 +7494,7 @@ internal object CalendarDateNotification {
         // Enlarge the white inner notification emblem by 25% while keeping Android's icon canvas fixed.
         iconCanvas.drawCircle(48f, 48f, 50f, circlePaint)
         val appTypeface = try {
-            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Yekan.ttf")
+            android.graphics.Typeface.createFromAsset(context.assets, "fonts/Shabnam.ttf")
         } catch (_: Exception) {
             android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }

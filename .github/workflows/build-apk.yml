@@ -147,7 +147,10 @@ jobs:
           test -s app/src/main/assets/fonts/SGKara-Regular.ttf
           test -s app/src/main/assets/fonts/SGKara-SemiBold.ttf
           cp ../godot_game/assets/fonts/Yekan.ttf app/src/main/assets/fonts/Yekan.ttf
+          mkdir -p app/src/main/res/font
+          cp ../godot_game/assets/fonts/Yekan.ttf app/src/main/res/font/yekan.ttf
           test -s app/src/main/assets/fonts/Yekan.ttf
+          test -s app/src/main/res/font/yekan.ttf
           python3 - <<'PY'
           from pathlib import Path
           for name in ("SGKara-Light.ttf", "SGKara-Regular.ttf", "SGKara-SemiBold.ttf"):
@@ -280,14 +283,14 @@ jobs:
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="46dp" android:layout_height="46dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
-                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="21.6sp" android:textStyle="bold" />
+                  android:fontFamily="@font/yekan" android:textColor="#FFFFFF" android:textSize="21.6sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="10dp">
-                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/yekan" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
                   <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:visibility="gone" />
                   <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
-                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:maxLines="2" android:textColor="#F2F8FF" android:textSize="12sp" />
+                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/yekan" android:gravity="right" android:maxLines="2" android:textColor="#F2F8FF" android:textSize="12sp" />
                   <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:maxLines="2" android:textColor="#F2F8FF" android:textSize="12sp" android:visibility="gone" />
                   <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:maxLines="2" android:textColor="#F2F8FF" android:textSize="12sp" android:visibility="gone" />
               </LinearLayout>
@@ -301,14 +304,14 @@ jobs:
               android:background="@drawable/notification_blue_card" android:layoutDirection="rtl">
               <TextView android:id="@+id/day_number" android:layout_width="53dp" android:layout_height="53dp"
                   android:gravity="center" android:background="@drawable/notification_day_frame"
-                  android:fontFamily="@font/vazirmatn_bold" android:textColor="#FFFFFF" android:textSize="24.3sp" android:textStyle="bold" />
+                  android:fontFamily="@font/yekan" android:textColor="#FFFFFF" android:textSize="24.3sp" android:textStyle="bold" />
               <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:gravity="right"
                   android:paddingStart="12dp">
-                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
+                  <TextView android:id="@+id/title_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/yekan" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
                   <TextView android:id="@+id/title_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:visibility="gone" />
                   <TextView android:id="@+id/title_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:visibility="gone" />
-                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_regular" android:gravity="right" android:paddingTop="4dp" android:textColor="#F2F8FF" android:textSize="13sp" />
+                  <TextView android:id="@+id/body_sans" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/yekan" android:gravity="right" android:paddingTop="4dp" android:textColor="#F2F8FF" android:textSize="13sp" />
                   <TextView android:id="@+id/body_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_medium" android:gravity="right" android:paddingTop="4dp" android:textColor="#F2F8FF" android:textSize="13sp" android:visibility="gone" />
                   <TextView android:id="@+id/body_serif" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/vazirmatn_bold" android:gravity="right" android:paddingTop="4dp" android:textColor="#F2F8FF" android:textSize="13sp" android:visibility="gone" />
               </LinearLayout>

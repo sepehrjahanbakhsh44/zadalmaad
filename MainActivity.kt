@@ -2960,13 +2960,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val stories = quranStories()
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(12), dp(16), dp(12))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4,31,76), Color.rgb(12,91,157), Color.rgb(15,126,150))).apply { cornerRadius = dp(26).toFloat(); setStroke(dp(1), gold) }
-            elevation = dp(5).toFloat()
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(dp(4), dp(10), dp(4), dp(10))
+            // Keep the introduction, but remove the blue banner/card frame.
+            background = null
+            elevation = 0f
         }
-        hero.addView(label("حکایت‌های نور و هدایت", 21f, white, true), match())
-        hero.addView(label(tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"), 11f, Color.rgb(230,242,255)), match())
-        hero.addView(label(persianDigits(stories.size.toString()) + "  " + tr("روایت منتخب", "selected stories", "قصة مختارة"), 12f, Color.rgb(255,226,164), true), match())
+        hero.addView(label("حکایت‌های نور و هدایت", 21f, navy, true), match())
+        hero.addView(label(tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"), 11f, muted), match())
+        hero.addView(label(persianDigits(stories.size.toString()) + "  " + tr("روایت منتخب", "selected stories", "قصة مختارة"), 12f, Color.rgb(15,126,150), true), match())
         content.addView(hero, match())
         content.addView(label(tr("موضوع داستان را انتخاب کنید", "Choose a story topic", "اختر موضوع القصة"), 15f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(9)) }, match())
         val categories = listOf("همه", "پیامبران و اقوام", "آفرینش", "بانوان و الگوها", "ایمان و پایداری", "حکمت و اخلاق", "نشانه‌های الهی")

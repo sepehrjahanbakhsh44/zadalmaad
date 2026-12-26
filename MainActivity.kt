@@ -3774,6 +3774,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
+            includeFontPadding = true
+            setPadding(0, dp(4), 0, dp(4))
         }, match())
         quranHeading.addView(label(
             tr("«تلاوت و تدبر در آیات الهی»", "«Recitation and reflection on the divine verses»", "«تلاوة وتدبر آيات الله»"),

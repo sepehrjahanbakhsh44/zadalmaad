@@ -3701,7 +3701,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        body.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         fun selector(caption: String) = label(caption, 12f, Color.rgb(15, 73, 137), true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(9), dp(5), dp(9))

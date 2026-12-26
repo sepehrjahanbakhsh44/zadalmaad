@@ -7494,7 +7494,7 @@ internal object CalendarDateNotification {
         // Enlarge the white inner notification emblem by 25% while keeping Android's icon canvas fixed.
         iconCanvas.drawCircle(48f, 48f, 50f, circlePaint)
         val appTypeface = try {
-            android.graphics.Typeface.createFromAsset(context.assets, ZadAlmaadDesignSystem.FontAssets.brandSemiBold)
+            android.graphics.Typeface.createFromAsset(context.assets, ZadAlmaadDesignSystem.FontAssets.brandRegular)
         } catch (_: Exception) {
             android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
@@ -7504,7 +7504,7 @@ internal object CalendarDateNotification {
             textAlign = android.graphics.Paint.Align.CENTER
             // Keep the two-digit size unchanged and enlarge single-digit days to 110px.
             textSize = if (solarDay.length >= 2) 88f * 1.15f else 110f
-            isFakeBoldText = true
+            isFakeBoldText = false
             val maxTextExtent = 96f
             val measuredWidth = measureText(solarDay).coerceAtLeast(1f)
             val measuredHeight = (fontMetrics.descent - fontMetrics.ascent).coerceAtLeast(1f)

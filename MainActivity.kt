@@ -2942,6 +2942,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
+    // Dedicated, reusable header for the Quranic Stories screen.
+    private fun createQuranicStoriesHeader(): FrameLayout {
+        return FrameLayout(this).apply {
+            val back = standardBackButton {
+                showingQuickAccessPage = false
+                showHome()
+            }
+            addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
+            addView(
+                label(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), 19f, navy, true),
+                FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER)
+            )
+            applySgKaraText(this)
+        }
+    }
+
     private fun showQuranicStoriesPage() {
         currentSubPage = "stories"
         showingQuickAccessPage = true
@@ -2949,12 +2965,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(dp(16), dp(10), dp(16), dp(16)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val top = FrameLayout(this)
-        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(42), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        root.addView(createQuranicStoriesHeader(), match())
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(24)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

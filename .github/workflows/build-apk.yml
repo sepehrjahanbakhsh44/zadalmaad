@@ -91,12 +91,13 @@ on:
       - release-v0.2.51-vazirmatn-notification-fonts
  
 concurrency:
-  group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: zad-al-maad-apk-signing-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     # Canonical key location is documented in SIGNING_KEY.md and signing/README.md.
     # Keep this path identical in every future version workflow.
     env:
@@ -573,7 +574,8 @@ jobs:
           grep -q 'textSize="24.3sp"' app/src/main/res/layout/notification_expanded.xml
       - name: Build signed release APK
         working-directory: zad_al_maad_android
-        run: gradle assembleRelease
+        timeout-minutes: 20
+        run: gradle --no-daemon --console=plain --stacktrace assembleRelease
       - name: Verify release APK signature and package metadata
         working-directory: zad_al_maad_android
         run: |

@@ -939,7 +939,7 @@ class MainActivity : Activity() {
             17f, white, true
         ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
         heading.addView(label(
-            tr("آخرین خبرها و پیام‌های زادالمعاد", "News and updates from ZadAlmaad", "آخر الأخبار والتحديثات"),
+            tr("《آخرین خبرها و پیام‌های زادالمعاد》", "《News and updates from ZadAlmaad》", "《آخر الأخبار والتحديثات》"),
             10f, Color.rgb(232, 243, 255)
         ).apply {
             gravity = Gravity.CENTER
@@ -2980,13 +2980,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(3), 0, dp(1))
             }, match())
             heading.addView(label(
-                tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"),
+                tr("《روایت‌هایی از قرآن برای اندیشیدن و زندگی》", "《Quranic narratives for reflection and life》", "《قصص قرآنية للتأمل والحياة》"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 includeFontPadding = true
-                setPadding(0, dp(4), 0, dp(1))
+                setPadding(0, dp(3), 0, dp(1))
             }, match())
             addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 marginStart = dp(8); marginEnd = dp(8)
@@ -3783,14 +3783,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(3), 0, dp(1))
         }, match())
         quranHeading.addView(label(
-            tr("تلاوت و تدبر در آیات الهی", "Recitation and reflection on the divine verses", "تلاوة وتدبر آيات الله"),
+            tr("《تلاوت و تدبر در آیات الهی》", "《Recitation and reflection on the divine verses》", "《تلاوة وتدبر آيات الله》"),
             10f, Color.rgb(232, 243, 255)
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             typeface = sgKaraLightTypeface
             includeFontPadding = true
-            setPadding(0, dp(4), 0, dp(1))
+            setPadding(0, dp(3), 0, dp(1))
         }, match())
         top.addView(quranHeading, LinearLayout.LayoutParams(0, -2, 1f).apply {
             marginStart = dp(8); marginEnd = dp(8)

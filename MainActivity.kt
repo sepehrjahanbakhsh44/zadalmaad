@@ -2921,33 +2921,33 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    // Dedicated Quranic Stories header, matching the Announcement Center style.
+    // Compact Quranic Stories header following the Announcement Center proportions.
     private fun createQuranicStoriesHeader(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setPadding(dp(18), dp(14), dp(18), dp(12))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(7, 39, 88))
                 setCornerRadii(floatArrayOf(
                     0f, 0f, 0f, 0f,
-                    dp(28).toFloat(), dp(28).toFloat(),
-                    dp(28).toFloat(), dp(28).toFloat()
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat()
                 ))
             }
 
-            addView(label("›", 31f, white, true).apply {
+            addView(label("›", 27f, white, true).apply {
                 gravity = Gravity.CENTER
-                background = rounded(Color.argb(35, 255, 255, 255), 20, Color.argb(90, 255, 255, 255))
-                minWidth = dp(58); minHeight = dp(58)
+                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+                minWidth = dp(46); minHeight = dp(46)
                 isClickable = true; isFocusable = true
                 contentDescription = tr("بازگشت", "Back", "رجوع")
                 setOnClickListener {
                     showingQuickAccessPage = false
                     showHome()
                 }
-            }, LinearLayout.LayoutParams(dp(58), dp(58)))
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
 
             val heading = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -2955,23 +2955,23 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             heading.addView(label(
                 tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"),
-                23f, white, true
+                19f, white, true
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
             }, match())
             heading.addView(label(
                 tr("روایت‌هایی از قرآن برای اندیشیدن و زندگی", "Quranic narratives for reflection and life", "قصص قرآنية للتأمل والحياة"),
-                13f, Color.rgb(232, 243, 255)
+                10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(0, dp(5), 0, 0)
+                setPadding(0, dp(3), 0, 0)
             }, match())
             addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
-                marginStart = dp(10); marginEnd = dp(10)
+                marginStart = dp(8); marginEnd = dp(8)
             })
-            addView(View(this@MainActivity), LinearLayout.LayoutParams(dp(58), dp(58)))
+            addView(View(this@MainActivity), LinearLayout.LayoutParams(dp(46), dp(46)))
             applySgKaraText(this)
         }
     }
@@ -2983,21 +2983,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(canvas); setPadding(0, 0, 0, dp(16)); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        root.addView(createQuranicStoriesHeader(), LinearLayout.LayoutParams(-1, dp(142)))
+        root.addView(createQuranicStoriesHeader(), LinearLayout.LayoutParams(-1, -2))
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(24)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val stories = quranStories()
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(dp(4), dp(10), dp(4), dp(10))
-            // Keep the introduction, but remove the blue banner/card frame.
-            background = null
-            elevation = 0f
-        }
-        hero.addView(label(persianDigits(stories.size.toString()) + "  " + tr("روایت منتخب", "selected stories", "قصة مختارة"), 12f, Color.rgb(15,126,150), true), match())
-        content.addView(hero, match())
-        content.addView(label(tr("موضوع داستان را انتخاب کنید", "Choose a story topic", "اختر موضوع القصة"), 15f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(9)) }, match())
+        // Keep the topic prompt as the first content element; omit the redundant story-count row.
+        content.addView(label(tr("موضوع داستان را انتخاب کنید", "Choose a story topic", "اختر موضوع القصة"), 15f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(5), 0, dp(9))
+        }, match())
         val categories = listOf("همه", "پیامبران و اقوام", "آفرینش", "بانوان و الگوها", "ایمان و پایداری", "حکمت و اخلاق", "نشانه‌های الهی")
         val categoryScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }

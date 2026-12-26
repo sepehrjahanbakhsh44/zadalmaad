@@ -3686,6 +3686,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             clipToOutline = true
         }
         val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }.apply {
+            setTextColor(Color.WHITE)
             background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
         }
         top.addView(back, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))

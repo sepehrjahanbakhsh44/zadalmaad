@@ -1999,7 +1999,7 @@ class MainActivity : Activity() {
                 indicator.translationX = targetX
             }
         }
-        row.doOnLayout { moveIndicator(false) }
+        row.post { moveIndicator(false) }
         frame.addView(dock, FrameLayout.LayoutParams(-1, dp(70), Gravity.BOTTOM))
         frame.post { installNavigationAutoHide(frame) }
         return frame

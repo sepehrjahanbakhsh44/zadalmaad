@@ -584,22 +584,27 @@ jobs:
           AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$APKSIGNER" || { echo "::error::Android apksigner was not found in SDK build-tools."; exit 1; }
           test -x "$AAPT" || { echo "::error::Android aapt was not found in SDK build-tools."; exit 1; }
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
-          actual=$("$APKSIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:' | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          set -euo pipefail
+          echo "Verifying APK signature (120-second limit)..."
+          timeout 120s "$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1 | tee /tmp/apksigner-verify.log
+          actual=$(grep 'certificate SHA-256 digest:' /tmp/apksigner-verify.log | head -n 1 | awk '{print $NF}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
           expected="9DFFC54EC79B50F8A7CD5739D0EF27024FD76ACE311FCA8F519C3A5FD53D6944"
+          test -n "$actual" || { echo "::error::Could not read the APK signing certificate fingerprint."; exit 1; }
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
-          "$AAPT" dump badging "$APK" | grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100308' versionName='0.3.8'"
+          echo "Verifying package metadata (60-second limit)..."
+          timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100308' versionName='0.3.8'" /tmp/apk-badging.txt
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
           cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.8.apk
-          test -s release/ZadAlmaad-v0.3.7.apk
+          test -s release/ZadAlmaad-v0.3.8.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
           name: ZadAlmaad-v0.3.8-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.7.apk
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.8.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

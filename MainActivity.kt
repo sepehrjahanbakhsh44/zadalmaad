@@ -1694,7 +1694,7 @@ class MainActivity : Activity() {
         tickerContent.addView(verseAttribution)
         featured.addView(tickerContent, FrameLayout.LayoutParams(-1, -1))
         page.addView(featured, match().apply {
-            height = dp(112)
+            height = dp(95)
             topMargin = dp(0)
             bottomMargin = dp(16)
         })

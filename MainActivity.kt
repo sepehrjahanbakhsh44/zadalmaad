@@ -1,3 +1,4 @@
+// v0.3.18: Restore complete Persian glyph coverage in Quran page headers.
 // v0.2.90 release build marker
 package ir.sepehr.zadalmaad
 

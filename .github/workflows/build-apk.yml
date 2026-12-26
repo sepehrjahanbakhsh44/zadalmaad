@@ -556,8 +556,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100319
-                  versionName = "0.3.19"
+                  versionCode = 100320
+                  versionName = "0.3.20"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -566,8 +566,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100319' app/build.gradle.kts
-          grep -q 'versionName = "0.3.19"' app/build.gradle.kts
+          grep -q 'versionCode = 100320' app/build.gradle.kts
+          grep -q 'versionName = "0.3.20"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -595,18 +595,18 @@ jobs:
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
           echo "Verifying package metadata (60-second limit)..."
           timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
-          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100319' versionName='0.3.19'" /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100320' versionName='0.3.20'" /tmp/apk-badging.txt
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.19.apk
-          test -s release/ZadAlmaad-v0.3.19.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.20.apk
+          test -s release/ZadAlmaad-v0.3.20.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.19-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.19.apk
+          name: ZadAlmaad-v0.3.20-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.20.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

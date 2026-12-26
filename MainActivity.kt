@@ -1891,123 +1891,154 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(2), dp(10), dp(8))
             clipChildren = false
             clipToPadding = false
-            background = ColorDrawable(Color.TRANSPARENT)
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
-
-        // Reference-inspired white glass dock with one blue travelling selection
-        // indicator. The selected destination itself never changes to blue.
-        val dock = FrameLayout(this).apply {
-            clipChildren = false
-            clipToPadding = false
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                if (isDarkTheme)
-                    intArrayOf(Color.rgb(38, 48, 63), Color.rgb(24, 34, 49))
-                else
-                    intArrayOf(Color.rgb(255, 255, 255), Color.rgb(248, 251, 255))
-            ).apply {
-                cornerRadius = dp(34).toFloat()
-                setStroke(dp(1), if (isDarkTheme) Color.argb(110, 169, 190, 218) else Color.rgb(224, 232, 241))
-            }
-            elevation = dp(12).toFloat()
-        }
-
-        val row = LinearLayout(this).apply {
+        val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(7), dp(5), dp(7), dp(5))
-            background = ColorDrawable(Color.TRANSPARENT)
-        }
-
-        val indicator = View(this).apply {
+            setPadding(dp(5), dp(4), dp(5), dp(4))
             background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(35, 132, 255), Color.rgb(5, 91, 220), Color.rgb(0, 76, 194))
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.WHITE, Color.rgb(250, 252, 255))
             ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(2), Color.WHITE)
+                cornerRadius = dp(32).toFloat()
+                setStroke(dp(1), Color.rgb(225, 233, 243))
             }
-            elevation = dp(2).toFloat()
+            elevation = dp(7).toFloat()
         }
-        dock.addView(indicator, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.START).apply {
-            topMargin = dp(1)
-        })
-
-        fun navigate(key: String) {
-            when (key) {
-                "calendar" -> showCalendarPage()
-                "game" -> showGamePage()
-                "about" -> showAboutPage()
-                "settings" -> showSettingsPage()
-                else -> showHome()
-            }
-        }
-
-        val destinations = listOf(
-            Triple("game", tr("بازی", "Games", "الألعاب"), "game"),
-            Triple("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
-            Triple("home", tr("خانه", "Home", "الرئيسية"), "home"),
-            Triple("about", tr("درباره ما", "About", "من نحن"), "about"),
-            Triple("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings")
-        )
-        val slots = mutableMapOf<String, View>()
-
-        destinations.forEach { destination ->
-            val key = destination.first
-            val title = destination.second
-            val icon = destination.third
+        val itemViews = mutableMapOf<String, View>()
+        fun item(key: String, title: String, icon: String): View {
             val active = selected == key
-            val slot = LinearLayout(this).apply {
+            val view = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
                 contentDescription = title
-                addView(navigationIcon(icon, if (active) Color.WHITE else
-                    if (isDarkTheme) Color.rgb(210, 220, 234) else Color.rgb(55, 66, 82), active),
+                setOnClickListener {
+                    when (key) {
+                        "calendar" -> showCalendarPage()
+                        "game" -> showGamePage()
+                        "about" -> showAboutPage()
+                        "settings" -> showSettingsPage()
+                    }
+                }
+                val iconTint = if (isDarkTheme) Color.WHITE
+                    else if (active) blue else Color.rgb(58, 72, 91)
+                addView(navigationIcon(icon, iconTint),
                     LinearLayout.LayoutParams(dp(25), dp(25)))
-                addView(label(title, 9.5f,
-                    if (isDarkTheme) Color.rgb(208, 218, 232) else Color.rgb(55, 66, 82), false).apply {
+                addView(label(title, 9.5f, if (active) blue else Color.rgb(75, 88, 106), active).apply {
                     gravity = Gravity.CENTER
                     includeFontPadding = false
                     setPadding(0, dp(3), 0, 0)
                     typeface = sgKaraSemiBoldTypeface
-                    maxLines = 1
-                }, LinearLayout.LayoutParams(-1, -2))
-                setOnClickListener {
-                    indicator.animate().cancel()
-                    animate().cancel()
-                    animate().scaleX(0.94f).scaleY(0.94f).setDuration(70L).withEndAction {
-                        animate().scaleX(1f).scaleY(1f).setDuration(180L).start()
-                    }.start()
-                    navigate(key)
+                })
+            }
+            itemViews[key] = view
+            return view
+        }
+        dock.addView(item("game", tr("بازی", "Games", "الألعاب"), "game"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        dock.addView(item("calendar", tr("تقویم", "Calendar", "التقويم"), "calendar"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        val homeSlot = FrameLayout(this).apply {
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("خانه", "Home", "الرئيسية")
+            setOnClickListener { showHome() }
+            addView(navigationIcon("home", if (isDarkTheme) Color.WHITE else blue),
+                FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        }
+        dock.addView(homeSlot, LinearLayout.LayoutParams(dp(62), dp(58)))
+        dock.addView(item("about", tr("درباره ما", "About", "من نحن"), "about"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        dock.addView(item("settings", tr("تنظیمات", "Settings", "الإعدادات"), "settings"),
+            LinearLayout.LayoutParams(0, dp(58), 1f))
+        frame.addView(dock, FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM))
+
+        val activeIcon = when (selected) {
+            "game" -> "game"
+            "calendar" -> "calendar"
+            "about" -> "about"
+            "settings" -> "settings"
+            else -> "home"
+        }
+        val movingCircle = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(28, 123, 255), Color.rgb(0, 91, 220))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.WHITE)
+            }
+            elevation = dp(10).toFloat()
+            isClickable = true
+            isFocusable = true
+            contentDescription = when (selected) {
+                "game" -> tr("بازی", "Games", "الألعاب")
+                "calendar" -> tr("تقویم", "Calendar", "التقويم")
+                "about" -> tr("درباره ما", "About", "من نحن")
+                "settings" -> tr("تنظیمات", "Settings", "الإعدادات")
+                else -> tr("خانه", "Home", "الرئيسية")
+            }
+            setOnClickListener {
+                when (selected) {
+                    "game" -> showGamePage()
+                    "calendar" -> showCalendarPage()
+                    "about" -> showAboutPage()
+                    "settings" -> showSettingsPage()
+                    else -> showHome()
                 }
             }
-            slots[key] = slot
-            row.addView(slot, LinearLayout.LayoutParams(0, dp(62), 1f))
         }
+        movingCircle.addView(navigationIcon(activeIcon, Color.WHITE, selected == "home"),
+            FrameLayout.LayoutParams(dp(29), dp(29), Gravity.CENTER))
+        frame.addView(movingCircle, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.TOP or Gravity.LEFT))
 
-        dock.addView(row, FrameLayout.LayoutParams(-1, -1))
-        fun moveIndicator(animated: Boolean) {
-            val slot = slots[selected] ?: slots["home"] ?: return
-            val targetX = row.x + slot.left + (slot.width - indicator.width) / 2f
-            indicator.animate().cancel()
-            if (animated) {
-                indicator.animate().translationX(targetX).setDuration(420L)
-                    .setInterpolator(android.view.animation.OvershootInterpolator(1.15f)).start()
+        fun targetView(key: String): View =
+            if (key == "home") homeSlot else itemViews[key] ?: homeSlot
+
+        var indicatorAnimator: ValueAnimator? = null
+        fun alignIndicator(key: String, animate: Boolean) {
+            val target = targetView(key)
+            val frameLocation = IntArray(2)
+            val targetLocation = IntArray(2)
+            frame.getLocationOnScreen(frameLocation)
+            target.getLocationOnScreen(targetLocation)
+            val targetX = targetLocation[0] + target.width / 2f - frameLocation[0] - movingCircle.left - dp(31)
+            val targetY = targetLocation[1] + target.height / 2f - frameLocation[1] - movingCircle.top - dp(31)
+            indicatorAnimator?.cancel()
+            if (animate) {
+                // Lift the floating indicator above the dock while it travels.
+                // A straight path crosses the static navigation icons and briefly
+                // covers the Settings icon, which looks like an unintended flicker.
+                val startX = movingCircle.translationX
+                val startY = movingCircle.translationY
+                indicatorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 420L
+                    interpolator = DecelerateInterpolator(1.2f)
+                    addUpdateListener { animation ->
+                        val progress = animation.animatedValue as Float
+                        val arc = kotlin.math.sin(Math.PI * progress).toFloat() * dp(24)
+                        movingCircle.translationX = startX + (targetX - startX) * progress
+                        movingCircle.translationY = startY + (targetY - startY) * progress - arc
+                    }
+                    start()
+                }
             } else {
-                indicator.translationX = targetX
+                movingCircle.translationX = targetX
+                movingCircle.translationY = targetY
             }
         }
-        row.post {
-            val previousSlot = slots[previousSelection] ?: slots["home"]
-            if (previousSlot != null) {
-                indicator.translationX = row.x + previousSlot.left + (previousSlot.width - indicator.width) / 2f
+        frame.post {
+            alignIndicator(previousSelection, false)
+            if (previousSelection != selected) {
+                alignIndicator(selected, true)
+            } else {
+                alignIndicator(selected, false)
             }
-            moveIndicator(previousSelection != selected)
         }
-        frame.addView(dock, FrameLayout.LayoutParams(-1, dp(70), Gravity.BOTTOM))
         frame.post { installNavigationAutoHide(frame) }
         return frame
     }

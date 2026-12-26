@@ -2755,7 +2755,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 "     " + tr("ستاره: ", "Stars: ", "النجوم: ") + persianDigits(prefs.getInt("stars", 0).toString()),
             13f, gold, true
         ).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }, match())
-        ensureBottomNavigation(root, "game")
+        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = dp(16); marginEnd = dp(16) })
         setContentView(root)
     }
 
@@ -2904,7 +2904,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             body.addView(check, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
             refreshPuzzle()
         }
-        ensureBottomNavigation(root, "game")
+        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)).apply { marginStart = dp(16); marginEnd = dp(16) })
         setContentView(root)
     }
 

@@ -1254,9 +1254,12 @@ class MainActivity : Activity() {
 
     private fun showQuickAccessPage() {
         showingQuickAccessPage = true
-        window.statusBarColor = canvas
+        // Match the Quran reader header and system status bar to the announcements page.
+        val quranHeaderNavy = Color.rgb(7, 39, 88)
+        window.statusBarColor = quranHeaderNavy
         window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        if (Build.VERSION.SDK_INT >= 29) window.isStatusBarContrastEnforced = false
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         setContentView(View(this).apply {
             setBackgroundColor(canvas)
         })
@@ -3669,21 +3672,35 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val top = FrameLayout(this)
-        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.rgb(5,43,102), true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
-        val menuButton = label("☰", 22f, Color.rgb(17, 91, 166), true).apply {
+        val top = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                setColor(quranHeaderNavy)
+                setCornerRadii(floatArrayOf(
+                    0f, 0f, 0f, 0f,
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat()
+                ))
+            }
+            clipToOutline = true
+        }
+        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }.apply {
+            background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+        }
+        top.addView(back, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+        top.addView(label(tr("قرآن کریم", "The Holy Quran", "القرآن الكريم"), 21f, Color.WHITE, true), FrameLayout.LayoutParams(-1, dp(48), Gravity.CENTER))
+        val menuButton = label("☰", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(232, 242, 255), 15, Color.rgb(190, 211, 239))
-            elevation = dp(1).toFloat()
-            setTextColor(Color.rgb(17, 91, 166))
+            background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+            elevation = 0f
+            setTextColor(Color.WHITE)
             isClickable = true; isFocusable = true
             contentDescription = tr("فهرست و ابزارهای قرآن", "Quran navigation and tools", "فهرس وأدوات القرآن")
         }
         top.addView(menuButton, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
         applySgKaraText(top)
-        root.addView(top,LinearLayout.LayoutParams(-1,dp(50)).apply { bottomMargin=dp(5) })
+        root.addView(top,LinearLayout.LayoutParams(-1,dp(64)).apply {
+            bottomMargin = dp(7)
+        })
         fun selector(caption: String) = label(caption, 12f, Color.rgb(15, 73, 137), true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(9), dp(5), dp(9))

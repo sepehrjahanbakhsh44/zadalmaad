@@ -3674,8 +3674,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this).apply {
-            // Flat navy surface matches the announcements header edge-to-edge.
-            setBackgroundColor(quranHeaderNavy)
+            // Match the announcements header shape while keeping visible side insets.
+            background = GradientDrawable().apply {
+                setColor(quranHeaderNavy)
+                setCornerRadii(floatArrayOf(
+                    0f, 0f, 0f, 0f,
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat()
+                ))
+            }
             clipToOutline = true
         }
         val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }.apply {
@@ -3694,7 +3701,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         top.addView(menuButton, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
         applySgKaraText(top)
         // Header is fixed at the top; Quran scrolling is confined to the body below.
-        root.addView(top, LinearLayout.LayoutParams(-1, dp(64))) 
+        root.addView(top, LinearLayout.LayoutParams(-1, dp(64)).apply {
+            marginStart = dp(14)
+            marginEnd = dp(14)
+        })
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(7), dp(12), dp(12))

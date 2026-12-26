@@ -3666,21 +3666,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         var ayah = 0
         var ayat = org.json.JSONArray()
         val cache = getSharedPreferences("quran_surah_cache", MODE_PRIVATE)
+        // Page shell: a fixed full-width header above an independently padded body.
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(4), dp(12), dp(12))
+            setPadding(0, 0, 0, 0)
             setBackgroundColor(Color.WHITE)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val top = FrameLayout(this).apply {
-            background = GradientDrawable().apply {
-                setColor(quranHeaderNavy)
-                setCornerRadii(floatArrayOf(
-                    0f, 0f, 0f, 0f,
-                    dp(18).toFloat(), dp(18).toFloat(),
-                    dp(18).toFloat(), dp(18).toFloat()
-                ))
-            }
+            // Flat navy surface matches the announcements header edge-to-edge.
+            setBackgroundColor(quranHeaderNavy)
             clipToOutline = true
         }
         val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }.apply {
@@ -3698,14 +3693,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         top.addView(menuButton, FrameLayout.LayoutParams(dp(46), dp(44), Gravity.LEFT or Gravity.CENTER_VERTICAL))
         applySgKaraText(top)
-        // Make the Quran header edge-to-edge like the announcements header.
-        // The root keeps its content inset; only this header bleeds through it.
-        root.addView(top,LinearLayout.LayoutParams(-1,dp(64)).apply {
-            marginStart = -dp(12)
-            marginEnd = -dp(12)
-            topMargin = -dp(4)
-            bottomMargin = dp(7)
-        })
+        // Header is fixed at the top; Quran scrolling is confined to the body below.
+        root.addView(top, LinearLayout.LayoutParams(-1, dp(64))) 
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(7), dp(12), dp(12))
+            setBackgroundColor(Color.WHITE)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        body.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         fun selector(caption: String) = label(caption, 12f, Color.rgb(15, 73, 137), true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(9), dp(5), dp(9))
@@ -3737,8 +3733,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         selectors.addView(surahPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = dp(4) })
         selectors.addView(pagePicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(2); marginEnd = dp(2) })
         selectors.addView(juzPicker, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(4) })
-        root.addView(selectors, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(3); bottomMargin = 0 })
-        root.addView(View(this).apply { setBackgroundColor(Color.rgb(174, 202, 235)) },
+        body.addView(selectors, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(3); bottomMargin = 0 })
+        body.addView(View(this).apply { setBackgroundColor(Color.rgb(174, 202, 235)) },
             LinearLayout.LayoutParams(-1, dp(1)).apply { bottomMargin = dp(5) })
 
         lateinit var arabic: TextView
@@ -3807,7 +3803,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             elevation = dp(1).toFloat()
         }
-        root.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
+        body.addView(surahBanner, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3816,7 +3812,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             background=ColorDrawable(Color.WHITE); elevation=0f
         }
         scroll.addView(body)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        body.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val reference = label("", 12f, gold).apply { setPadding(0, dp(2), 0, dp(6)) }
         arabic = label(tr("در حال دریافت آیات سوره...", "Loading surah verses...", "جارٍ تحميل آيات السورة..."), 25f, navy).apply {
             gravity = Gravity.RIGHT
@@ -3902,7 +3898,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val next = navButton(tr("صفحهٔ بعد", "Next page", "الصفحة التالية") + "  ›")
         navigation.addView(previous, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(5) })
         navigation.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(5) })
-        root.addView(navigation, match())
+        body.addView(navigation, match())
         lateinit var render: () -> Unit
         var pageAyahs = org.json.JSONArray()
         var pageRequestId = 0

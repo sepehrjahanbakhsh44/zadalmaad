@@ -937,7 +937,12 @@ class MainActivity : Activity() {
         heading.addView(label(
             tr("مرکز اطلاعیه‌ها", "Announcement Center", "مركز الإعلانات"),
             18f, white, true
-        ).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, match())
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            includeFontPadding = true
+            setPadding(0, dp(4), 0, dp(4))
+        }, match())
         heading.addView(label(
             tr("«آخرین خبرها و پیام‌های زادالمعاد»", "«News and updates from ZadAlmaad»", "«آخر الأخبار والتحديثات»"),
             10f, Color.rgb(232, 243, 255)
@@ -2975,6 +2980,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
                 tr("«روایت های شنیدنی از قرآن»", "«Engaging stories from the Quran»", "«قصص شيقة من القرآن»"),

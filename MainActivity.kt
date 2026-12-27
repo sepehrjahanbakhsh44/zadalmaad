@@ -7502,8 +7502,8 @@ internal object CalendarDateNotification {
             style = android.graphics.Paint.Style.FILL
             typeface = android.graphics.Typeface.create(appTypeface, android.graphics.Typeface.BOLD)
             textAlign = android.graphics.Paint.Align.CENTER
-            // Use fixed 200px for single-digit days and 180px for two-digit days; do not auto-scale to the circle.
-            textSize = if (solarDay.length >= 2) 65f else 100f
+            // Use fixed sizes for the day number inside the calendar circle.
+            textSize = if (solarDay.length >= 2) 55f else 90f
             isFakeBoldText = false
             color = android.graphics.Color.WHITE
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)

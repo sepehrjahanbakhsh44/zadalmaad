@@ -3088,7 +3088,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val title = item.optString("title")
                 .replace(Regex("[←→➜➝➞➟›»❯❮⟵⟶➤➔]+"), "")
                 .trim()
-            PrayerItem(title, item.optString("category", if (title.startsWith("زیارت")) "زیارت" else if (title.startsWith("مناجات")) "مناجات" else "دعا"), lines, item.optString("source"), item.optString("source_url"))
+            val rawCategory = item.optString("category").trim()
+            val category = when {
+                title.startsWith("زیارت") || rawCategory.contains("زیارت") -> "زیارت"
+                title.startsWith("مناجات") || rawCategory.contains("مناجات") -> "مناجات"
+                else -> "دعا"
+            }
+            PrayerItem(title, category, lines, item.optString("source"), item.optString("source_url"))
         }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
@@ -3100,22 +3106,110 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        content.addView(label("برای مطالعه، دعا یا زیارت مورد نظر را انتخاب کنید", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
-        items.forEachIndexed { index, item ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(14), dp(13), dp(14))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.WHITE, Color.rgb(242,248,253))).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), Color.rgb(220,231,241)) }
-                elevation = dp(2).toFloat(); isClickable = true; isFocusable = true
-                setOnClickListener { showPrayerDetail(item.title, item.category, item.lines, item.source, item.sourceUrl) }
-            }
-            val num = FrameLayout(this).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8,56,120), Color.rgb(23,126,174))).apply { cornerRadius = dp(13).toFloat() }
-                addView(label(persianDigits((index + 1).toString()), 14f, white, true), FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
-            }
-            card.addView(num, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(11) })
-            card.addView(label(item.title, 14f, navy, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
-            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        content.addView(label("مجموعه را بر اساس نوع متن انتخاب کنید", 14f, navy, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(14), 0, dp(12))
+        }, match())
+
+        val categoryOptions = listOf("همه", "دعا", "زیارت", "مناجات")
+        var selectedCategory = "همه"
+        val categoryBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(4))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
+        content.addView(categoryBar, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(14)
+        })
+        val cards = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(cards, match())
+
+        fun renderPrayerCategories() {
+            categoryBar.removeAllViews()
+            categoryOptions.forEach { option ->
+                val count = if (option == "همه") items.size else items.count { it.category == option }
+                val selected = selectedCategory == option
+                val chip = TextView(this).apply {
+                    text = "$option  ${persianDigits(count.toString())}"
+                    textSize = 11f
+                    typeface = bodyTypeface
+                    gravity = Gravity.CENTER
+                    setTextColor(if (selected) Color.WHITE else navy)
+                    setPadding(dp(11), dp(10), dp(11), dp(10))
+                    background = GradientDrawable().apply {
+                        setColor(if (selected) navy else Color.WHITE)
+                        cornerRadius = dp(12).toFloat()
+                        setStroke(dp(1), if (selected) navy else Color.rgb(218, 228, 238))
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = "$option، $count مورد"
+                    setOnClickListener {
+                        selectedCategory = option
+                        renderPrayerCategories()
+                        renderPrayerCards()
+                    }
+                }
+                categoryBar.addView(chip, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    marginStart = if (option == categoryOptions.first()) 0 else dp(5)
+                })
+            }
+        }
+
+        fun renderPrayerCards() {
+            cards.removeAllViews()
+            val filteredItems = if (selectedCategory == "همه") items else items.filter { it.category == selectedCategory }
+            filteredItems.forEachIndexed { index, item ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(13), dp(13), dp(13), dp(13))
+                    background = GradientDrawable().apply {
+                        setColor(Color.WHITE)
+                        cornerRadius = dp(15).toFloat()
+                        setStroke(dp(1), Color.rgb(225, 233, 241))
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { showPrayerDetail(item.title, item.category, item.lines, item.source, item.sourceUrl) }
+                }
+                val num = TextView(this).apply {
+                    text = ${persianDigits((index + 1).toString())}
+                    textSize = 13f
+                    typeface = bodyTypeface
+                    gravity = Gravity.CENTER
+                    setTextColor(navy)
+                    background = GradientDrawable().apply {
+                        setColor(Color.rgb(235, 242, 249))
+                        cornerRadius = dp(11).toFloat()
+                    }
+                }
+                card.addView(num, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+                    marginStart = dp(11)
+                })
+                card.addView(TextView(this).apply {
+                    text = item.title
+                    textSize = 13f
+                    typeface = bodyTypeface
+                    setTextColor(navy)
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+                cards.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                    bottomMargin = dp(8)
+                })
+            }
+            if (filteredItems.isEmpty()) {
+                cards.addView(label("در این دسته هنوز موردی ثبت نشده است.", 12f, muted).apply {
+                    gravity = Gravity.CENTER
+                    setPadding(0, dp(24), 0, dp(24))
+                }, match())
+            }
+        }
+
+        renderPrayerCategories()
+        renderPrayerCards()
         setContentView(root)
     }
 

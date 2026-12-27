@@ -102,7 +102,7 @@ internal object ZadAlmaadDesignSystem {
 
     object FontAssets {
         const val persianBody = "fonts/Sahel-Regular.ttf"
-        const val quranArabic = "fonts/Uthman-Taha-Naskh.ttf"
+        const val quranArabic = "fonts/AmiriQuran.ttf"
         const val brandLight = "fonts/SGKara-Light.ttf"
         const val brandRegular = "fonts/SGKara-Regular.ttf"
         const val brandSemiBold = "fonts/SGKara-SemiBold.ttf"

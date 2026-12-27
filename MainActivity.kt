@@ -3086,6 +3086,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 line.optString("ar") to line.optString("fa")
             }
             val title = item.optString("title")
+                .replace(Regex("[←→➜➝➞➟›»❯❮⟵⟶➤➔]+"), "")
+                .trim()
             PrayerItem(title, item.optString("category", if (title.startsWith("زیارت")) "زیارت" else if (title.startsWith("مناجات")) "مناجات" else "دعا"), lines, item.optString("source"), item.optString("source_url"))
         }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
@@ -3133,18 +3135,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(24)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        if (source.isNotBlank()) {
-            val sourceCard = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(13), dp(12), dp(13), dp(12))
-                background = rounded(Color.rgb(239,247,252), 14, Color.rgb(211,228,240))
-            }
-            sourceCard.addView(label("مأخذ متن: " + source, 11f, ink).apply {
-                gravity = Gravity.RIGHT
-                setLineSpacing(dp(3).toFloat(), 1.05f)
-            }, match())
-            content.addView(sourceCard, match())
-        }
         content.addView(label("متن عربی و ترجمه فارسی، سطر به سطر", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
         val arabicFont = Typeface.createFromAsset(assets, "fonts/Amiri-Regular.ttf")
         (listOf("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" to "به نام خداوند بخشنده مهربان.") + lines).forEach { (arabicText, translationText) ->

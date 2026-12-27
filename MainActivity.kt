@@ -958,7 +958,7 @@ class MainActivity : Activity() {
         })
         header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
         applySgKaraText(header)
-        root.addView(header, LinearLayout.LayoutParams(-1, dp(80)))
+        root.addView(header, LinearLayout.LayoutParams(-1, -2))
 
         val status = label(
             tr("در حال دریافت آخرین اطلاعیه‌ها…", "Refreshing announcements…", "جارٍ تحديث الإعلانات…"),
@@ -4650,7 +4650,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             header.addView(label("‹", 27f, white, true).apply {
                 gravity = Gravity.CENTER
                 background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
-                minWidth = dp(46); minHeight = dp(46)
+                minWidth = dp(46); minHeight = dp(44)
                 isClickable = true; isFocusable = true
                 contentDescription = tr("بازگشت", "Back", "رجوع")
                 setOnClickListener { showingQuickAccessPage = false; showHome() }
@@ -4689,7 +4689,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        root.addView(createMuraqabeHeader(), LinearLayout.LayoutParams(-1, dp(80)))
+        root.addView(createMuraqabeHeader(), LinearLayout.LayoutParams(-1, -2))
 
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply {

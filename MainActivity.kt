@@ -4631,64 +4631,70 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         fun saveExamples(data: org.json.JSONArray) { prefs.edit().putString("examples", data.toString()).apply() }
 
+        // The page is deliberately split into two independent regions:
+        // a full-width header and an inset, independently scrolling body.
+        fun createMuraqabeHeader(): View {
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18), dp(22), dp(18), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(7, 39, 88))
+                    setCornerRadii(floatArrayOf(
+                        0f, 0f, 0f, 0f,
+                        dp(18).toFloat(), dp(18).toFloat(),
+                        dp(18).toFloat(), dp(18).toFloat()
+                    ))
+                }
+            }
+            header.addView(label("‹", 27f, white, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+                minWidth = dp(46); minHeight = dp(46)
+                isClickable = true; isFocusable = true
+                contentDescription = tr("بازگشت", "Back", "رجوع")
+                setOnClickListener { showingQuickAccessPage = false; showHome() }
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+            heading.addView(label(
+                tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"),
+                18f, white, true
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(4))
+            }, match())
+            heading.addView(label(
+                tr("«دفترچه‌ای برای خودسازی و محاسبهٔ نفس»", "«A journal for reflection and self-improvement»", "«دفتر للتأمل وتهذيب النفس»"),
+                10f, Color.rgb(232, 243, 255)
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, dp(4), 0, 0)
+            }, match())
+            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+            applySgKaraText(header)
+            return header
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(22), dp(18), dp(12))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(7, 39, 88))
-                setCornerRadii(floatArrayOf(
-                    0f, 0f, 0f, 0f,
-                    dp(18).toFloat(), dp(18).toFloat(),
-                    dp(18).toFloat(), dp(18).toFloat()
-                ))
-            }
-        }
-        header.addView(label("‹", 27f, white, true).apply {
-            gravity = Gravity.CENTER
-            background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
-            minWidth = dp(46); minHeight = dp(46)
-            isClickable = true; isFocusable = true
-            contentDescription = tr("بازگشت", "Back", "رجوع")
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }, LinearLayout.LayoutParams(dp(46), dp(46)))
-        val heading = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        heading.addView(label(
-            tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"),
-            18f, white, true
-        ).apply {
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            includeFontPadding = true
-            setPadding(0, dp(4), 0, dp(4))
-        }, match())
-        heading.addView(label(
-            tr("«دفترچه‌ای برای خودسازی و محاسبهٔ نفس»", "«A journal for reflection and self-improvement»", "«دفتر للتأمل وتهذيب النفس»"),
-            10f, Color.rgb(232, 243, 255)
-        ).apply {
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(4), 0, 0)
-        }, match())
-        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
-            marginStart = dp(8); marginEnd = dp(8)
-        })
-        header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
-        applySgKaraText(header)
-        root.addView(header, match())
+        root.addView(createMuraqabeHeader(), match())
 
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(8), 0, dp(24))
+            setPadding(dp(16), dp(8), dp(16), dp(24))
         }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

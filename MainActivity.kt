@@ -3125,38 +3125,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val cards = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(cards, match())
 
-        fun renderPrayerCategories() {
-            categoryBar.removeAllViews()
-            categoryOptions.forEach { option ->
-                val count = if (option == "همه") items.size else items.count { it.category == option }
-                val selected = selectedCategory == option
-                val chip = TextView(this).apply {
-                    text = "$option  ${persianDigits(count.toString())}"
-                    textSize = 11f
-                    typeface = bodyTypeface
-                    gravity = Gravity.CENTER
-                    setTextColor(if (selected) Color.WHITE else navy)
-                    setPadding(dp(11), dp(10), dp(11), dp(10))
-                    background = GradientDrawable().apply {
-                        setColor(if (selected) navy else Color.WHITE)
-                        cornerRadius = dp(12).toFloat()
-                        setStroke(dp(1), if (selected) navy else Color.rgb(218, 228, 238))
-                    }
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = "$option، $count مورد"
-                    setOnClickListener {
-                        selectedCategory = option
-                        renderPrayerCategories()
-                        renderPrayerCards()
-                    }
-                }
-                categoryBar.addView(chip, LinearLayout.LayoutParams(0, -2, 1f).apply {
-                    marginStart = if (option == categoryOptions.first()) 0 else dp(5)
-                })
-            }
-        }
-
         fun renderPrayerCards() {
             cards.removeAllViews()
             val filteredItems = if (selectedCategory == "همه") items else items.filter { it.category == selectedCategory }
@@ -3175,7 +3143,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     setOnClickListener { showPrayerDetail(item.title, item.category, item.lines, item.source, item.sourceUrl) }
                 }
                 val num = TextView(this).apply {
-                    text = ${persianDigits((index + 1).toString())}
+                    text = persianDigits((index + 1).toString())
                     textSize = 13f
                     typeface = bodyTypeface
                     gravity = Gravity.CENTER
@@ -3205,6 +3173,38 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     gravity = Gravity.CENTER
                     setPadding(0, dp(24), 0, dp(24))
                 }, match())
+            }
+        }
+
+        fun renderPrayerCategories() {
+            categoryBar.removeAllViews()
+            categoryOptions.forEach { option ->
+                val count = if (option == "همه") items.size else items.count { it.category == option }
+                val selected = selectedCategory == option
+                val chip = TextView(this).apply {
+                    text = "$option  ${persianDigits(count.toString())}"
+                    textSize = 11f
+                    typeface = bodyTypeface
+                    gravity = Gravity.CENTER
+                    setTextColor(if (selected) Color.WHITE else navy)
+                    setPadding(dp(11), dp(10), dp(11), dp(10))
+                    background = GradientDrawable().apply {
+                        setColor(if (selected) navy else Color.WHITE)
+                        cornerRadius = dp(12).toFloat()
+                        setStroke(dp(1), if (selected) navy else Color.rgb(218, 228, 238))
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = "$option، $count مورد"
+                    setOnClickListener {
+                        selectedCategory = option
+                        renderPrayerCategories()
+                        renderPrayerCards()
+                    }
+                }
+                categoryBar.addView(chip, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    marginStart = if (option == categoryOptions.first()) 0 else dp(5)
+                })
             }
         }
 

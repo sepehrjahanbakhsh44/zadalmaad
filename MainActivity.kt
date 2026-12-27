@@ -7456,12 +7456,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
     }
 
-    // Compact phones and landscape layouts receive proportionally tighter spacing;
-    // larger phones retain the original comfortable 360dp baseline.
+    // Scale the complete dp-based layout against the usable screen dimensions.
+    // Keep the original 360x640dp design at 1.0x, but allow much smaller legacy
+    // phones to shrink further instead of clipping fixed-size controls.
     private fun responsiveScale(): Float {
         val widthDp = resources.configuration.screenWidthDp.takeIf { it > 0 } ?: 360
         val heightDp = resources.configuration.screenHeightDp.takeIf { it > 0 } ?: 640
-        return minOf(1f, maxOf(0.86f, minOf(widthDp / 360f, heightDp / 640f)))
+        val widthScale = widthDp / 360f
+        val heightScale = heightDp / 640f
+        return minOf(1f, maxOf(0.68f, minOf(widthScale, heightScale)))
     }
 
     private fun dp(value: Int): Int =

@@ -4622,17 +4622,57 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(12))
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val top = FrameLayout(this)
-        top.addView(standardBackButton { showingQuickAccessPage = false; showHome() },
-            FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label("مراقبه اعمال", 19f, navy, true),
-            FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(22), dp(18), dp(12))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(7, 39, 88))
+                setCornerRadii(floatArrayOf(
+                    0f, 0f, 0f, 0f,
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat()
+                ))
+            }
+        }
+        header.addView(label("‹", 27f, white, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+            minWidth = dp(46); minHeight = dp(46)
+            isClickable = true; isFocusable = true
+            contentDescription = tr("بازگشت", "Back", "رجوع")
+            setOnClickListener { showingQuickAccessPage = false; showHome() }
+        }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        heading.addView(label(
+            tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"),
+            18f, white, true
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            includeFontPadding = true
+            setPadding(0, dp(4), 0, dp(4))
+        }, match())
+        heading.addView(label(
+            tr("«دفترچه‌ای برای خودسازی و محاسبهٔ نفس»", "«A journal for reflection and self-improvement»", "«دفتر للتأمل وتهذيب النفس»"),
+            10f, Color.rgb(232, 243, 255)
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(0, dp(4), 0, 0)
+        }, match())
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            marginStart = dp(8); marginEnd = dp(8)
+        })
+        header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+        applySgKaraText(header)
+        root.addView(header, match())
 
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply {
@@ -4738,34 +4778,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val data = entries()
             val sampleData = examples()
 
-            // Premium hero panel with a restrained blue gradient and gold accent.
-            val hero = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(18), dp(22), dp(18), dp(20))
-                background = GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.rgb(5, 37, 91), Color.rgb(12, 86, 169), Color.rgb(42, 133, 211))
-                ).apply {
-                    cornerRadius = dp(23).toFloat()
-                    setStroke(dp(1), Color.rgb(191, 220, 249))
-                }
-                elevation = dp(5).toFloat()
-            }
-            hero.addView(View(this).apply {
-                background = rounded(Color.rgb(220, 183, 104), 4, Color.rgb(220, 183, 104))
-            }, LinearLayout.LayoutParams(dp(54), dp(3)).apply { bottomMargin = dp(13) })
-            hero.addView(label("دفترچه مراقبه اعمال شهید علی بلورچی", 14f, Color.WHITE, true).apply {
+            content.addView(bodyText("دفترچه مراقبه اعمال شهید علی بلورچی", 14f, navy).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                includeFontPadding = true
-                maxLines = 2
-                setSingleLine(false)
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(dp(5), dp(7), dp(5), dp(7))
                 typeface = sgKaraSemiBoldTypeface
-            }, match())
-            content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+                setPadding(dp(4), dp(10), dp(4), dp(14))
+            }, LinearLayout.LayoutParams(-1, -2))
 
             // Expandable information panels.
             fun accordion(title: String, detail: String, accent: Int) {
@@ -4927,29 +4945,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             analysis.addView(bodyText(trend, 10.5f, muted).apply { setPadding(0, dp(10), 0, dp(2)) })
             content.addView(analysis, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
 
-            // Premium blue registration panel.
             val addPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(16), dp(15), dp(16), dp(15))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.rgb(7, 48, 111), Color.rgb(17, 103, 190), Color.rgb(54, 145, 215))).apply {
-                    cornerRadius = dp(21).toFloat()
-                    setStroke(dp(1), Color.rgb(150, 198, 239))
-                }
-                elevation = dp(4).toFloat()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = rounded(designPalette.surface, 16, designPalette.outline)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { addEntry() }
             }
             addPanel.addView(TextView(this).apply {
-                text = "＋"; textSize = 27f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(42,255,255,255)); setStroke(dp(1), Color.rgb(180,218,249)) }
-            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(12) })
+                text = "＋"; textSize = 24f; gravity = Gravity.CENTER; setTextColor(navy)
+            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(10) })
             val addCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            addCopy.addView(label("ثبت مورد تازه", 15f, Color.WHITE, true).apply { typeface = sgKaraSemiBoldTypeface; includeFontPadding = true; setPadding(0, dp(3), 0, dp(5)) }, match())
-            addCopy.addView(label("یادداشت شخصی را ثبت کن و بعداً روند آن را مرور کن.", 10.5f, Color.rgb(226,241,255)).apply { includeFontPadding = true; setLineSpacing(dp(6).toFloat(), 1.1f) }, match())
+            addCopy.addView(label("ثبت مورد تازه", 14f, navy, true).apply { typeface = sgKaraSemiBoldTypeface; includeFontPadding = true }, match())
+            addCopy.addView(label("یادداشت شخصی را ثبت کن و بعداً روند آن را مرور کن.", 10.5f, muted).apply { includeFontPadding = true; setPadding(0, dp(4), 0, 0) }, match())
             addPanel.addView(addCopy, LinearLayout.LayoutParams(0, -2, 1f))
             content.addView(addPanel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(14) })
             content.addView(bodyText(

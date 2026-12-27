@@ -4849,16 +4849,37 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 Color.rgb(36, 145, 117)
             )
 
-            // Ten built-in reflection prompts; the red crosses are decorative only.
+            // Ten built-in reflection prompts, presented as the same expandable
+            // plus/minus accordion used by the three information panels above.
             val samplePanel = card()
-            samplePanel.addView(bodyText("۱۰ نمونه برای مراقبهٔ روزانه", 15f, navy).apply {
+            val sampleHeader = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                isClickable = true
+                isFocusable = true
+            }
+            val sampleMarker = TextView(this).apply {
+                text = "＋"
+                textSize = 20f
+                setTextColor(Color.rgb(36, 145, 117))
+                gravity = Gravity.CENTER
                 typeface = sgKaraSemiBoldTypeface
-            })
-            samplePanel.addView(bodyText("این ۱۰ جمله، نمونه‌های ثابت برای مرور روزانه‌اند. ضربدر قرمز کنار هر مورد فقط یک نشان تزئینی است؛ دکمه نیست و هیچ نمونه‌ای را حذف نمی‌کند.", 10.5f, muted).apply {
-                setPadding(0, dp(7), 0, dp(12))
+            }
+            sampleHeader.addView(bodyText("۱۰ نمونه برای مراقبهٔ روزانه", 15f, navy).apply {
+                typeface = sgKaraSemiBoldTypeface
+                gravity = Gravity.CENTER_VERTICAL
+            }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            sampleHeader.addView(sampleMarker, LinearLayout.LayoutParams(dp(34), dp(40)))
+            val sampleDetails = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                visibility = View.GONE
+            }
+            sampleDetails.addView(bodyText("این ۱۰ جمله، نمونه‌های ثابت برای مرور روزانه‌اند. ضربدر قرمز کنار هر مورد فقط یک نشان تزئینی است؛ دکمه نیست و هیچ نمونه‌ای را حذف نمی‌کند.", 10.5f, muted).apply {
+                setPadding(dp(3), dp(10), dp(3), dp(8))
             })
             if (sampleData.length() == 0) {
-                samplePanel.addView(bodyText("نمونه‌ای باقی نمانده است؛ دفترچهٔ شخصی خودت را ادامه بده.", 11f, muted))
+                sampleDetails.addView(bodyText("نمونه‌ای باقی نمانده است؛ دفترچهٔ شخصی خودت را ادامه بده.", 11f, muted))
             } else {
                 for (i in 0 until sampleData.length()) {
                     val phrase = sampleData.optString(i)
@@ -4874,13 +4895,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         setLineSpacing(dp(9).toFloat(), 1.16f)
                         setPadding(0, dp(8), 0, dp(10))
                     }, LinearLayout.LayoutParams(0, -2, 1f))
-                    samplePanel.addView(row)
+                    sampleDetails.addView(row)
                     if (i < sampleData.length() - 1) {
-                        samplePanel.addView(View(this).apply { setBackgroundColor(Color.rgb(237, 242, 248)) },
+                        sampleDetails.addView(View(this).apply { setBackgroundColor(Color.rgb(237, 242, 248)) },
                             LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(2); bottomMargin = dp(2) })
                     }
                 }
             }
+            sampleHeader.setOnClickListener {
+                val open = sampleDetails.visibility != View.VISIBLE
+                sampleDetails.visibility = if (open) View.VISIBLE else View.GONE
+                sampleMarker.text = if (open) "−" else "＋"
+            }
+            samplePanel.addView(sampleHeader)
+            samplePanel.addView(sampleDetails)
             content.addView(samplePanel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 
             // Period-over-period analysis based on the timestamps of the user's own records.

@@ -161,6 +161,8 @@ jobs:
                   raise SystemExit(f"Invalid TTF/OTF font file: {name}")
               print(f"Verified {name}: {len(data)} bytes")
           PY
+          cp ../muraqabe_portrait.jpg app/src/main/assets/muraqabe_portrait.jpg
+          test -s app/src/main/assets/muraqabe_portrait.jpg
           cp ../MainActivity.kt app/src/main/java/ir/sepehr/zadalmaad/MainActivity.kt
           cp ../ZadAlmaadDesignSystem.kt app/src/main/java/ir/sepehr/zadalmaad/ZadAlmaadDesignSystem.kt
           cp ../NotificationAppearance.kt app/src/main/java/ir/sepehr/zadalmaad/NotificationAppearance.kt

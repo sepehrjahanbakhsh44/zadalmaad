@@ -4795,6 +4795,19 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val data = entries()
             val sampleData = examples()
 
+            val martyrPortrait = ImageView(this).apply {
+                assets.open("muraqabe_portrait.jpg").use { stream ->
+                    setImageBitmap(android.graphics.BitmapFactory.decodeStream(stream))
+                }
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "تصویر شهید علی بلورچی"
+                adjustViewBounds = true
+            }
+            content.addView(martyrPortrait, LinearLayout.LayoutParams(dp(210), dp(307)).apply {
+                gravity = Gravity.CENTER
+                bottomMargin = dp(2)
+            })
+
             content.addView(bodyText("دفترچه مراقبه اعمال شهید علی بلورچی", 14f, navy).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER

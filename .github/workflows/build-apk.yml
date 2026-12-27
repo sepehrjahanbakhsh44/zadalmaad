@@ -140,16 +140,20 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/assets/fonts
-          curl -fL --retry 3 "https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf" -o app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf
-          test -s app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf
-          echo "F4A2B776261E390089EE108029D9A5F1EE862435EA52F571AF2C5E0817C361BA  app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf" | sha256sum -c -
+          curl -fL --retry 3 "https://raw.githubusercontent.com/aliftype/amiri/d3d0c5cb6fe7196cb4a58608fc5c8ecd2e6e80fa/fonts/AmiriQuran.ttf" -o app/src/main/assets/fonts/AmiriQuran.ttf
+          test -s app/src/main/assets/fonts/AmiriQuran.ttf
+          actual_font_blob=$(git hash-object app/src/main/assets/fonts/AmiriQuran.ttf)
+          expected_font_blob="983f26f58d3ad36d8982f484bb0b0cf3823f6a16"
+          test "$actual_font_blob" = "$expected_font_blob" || { echo "::error::Amiri Quran font checksum mismatch."; exit 1; }
           python3 - <<'PY'
           from pathlib import Path
-          data = Path("app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf").read_bytes()
+          data = Path("app/src/main/assets/fonts/AmiriQuran.ttf").read_bytes()
           if data[:4] != bytes((0, 1, 0, 0)):
-              raise SystemExit("Invalid Uthman Taha TTF font file")
-          print(f"Verified Uthman Taha Naskh: {len(data)} bytes")
+              raise SystemExit("Invalid Amiri Quran TTF font file")
+          print(f"Verified Amiri Quran: {len(data)} bytes")
           PY
+          curl -fL --retry 3 "https://raw.githubusercontent.com/aliftype/amiri/d3d0c5cb6fe7196cb4a58608fc5c8ecd2e6e80fa/OFL.txt" -o app/src/main/assets/fonts/AMIRI-OFL.txt
+          test -s app/src/main/assets/fonts/AMIRI-OFL.txt
           curl -fL --retry 3 "https://fontfarsi.com/api/fonts/2063/download" -o app/src/main/assets/fonts/SGKara-Light.ttf
           curl -fL --retry 3 "https://fontfarsi.com/api/fonts/1075/download" -o app/src/main/assets/fonts/SGKara-Regular.ttf
           curl -fL --retry 3 "https://fontfarsi.com/api/fonts/1224/download" -o app/src/main/assets/fonts/SGKara-SemiBold.ttf

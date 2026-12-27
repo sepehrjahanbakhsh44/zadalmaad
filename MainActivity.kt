@@ -3141,13 +3141,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, dp(24)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(22), dp(20), dp(20))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166), Color.rgb(17,130,148))).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), gold) }
-        }
-        hero.addView(label(title, 21f, white, true), match())
-        hero.addView(label(category, 12f, Color.rgb(230,242,255)), match())
-        content.addView(hero, match())
         if (source.isNotBlank()) {
             val sourceCard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -3158,17 +3151,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.RIGHT
                 setLineSpacing(dp(3).toFloat(), 1.05f)
             }, match())
-            if (sourceUrl.isNotBlank()) {
-                sourceCard.addView(label("مشاهده مشخصات منبع", 11f, blue, true).apply {
-                    gravity = Gravity.RIGHT
-                    setPadding(0, dp(8), 0, 0)
-                    isClickable = true
-                    setOnClickListener {
-                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(sourceUrl))) }
-                        catch (_: Exception) { Toast.makeText(this@MainActivity, "امکان باز کردن منبع وجود ندارد.", Toast.LENGTH_SHORT).show() }
-                    }
-                }, match())
-            }
             content.addView(sourceCard, match())
         }
         content.addView(label("متن عربی و ترجمه فارسی، سطر به سطر", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())

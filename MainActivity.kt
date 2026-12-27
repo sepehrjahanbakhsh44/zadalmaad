@@ -4742,52 +4742,190 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         lateinit var render: () -> Unit
 
         fun addEntry() {
-            val form = LinearLayout(this).apply {
+            val deepNavy = Color.rgb(5, 28, 67)
+            val royalBlue = Color.rgb(12, 72, 139)
+            val accentGold = Color.rgb(222, 181, 104)
+            val dialog = android.app.Dialog(this)
+            val outer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(18), dp(8), dp(18), 0)
+                background = GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(19, 30, 45) else Color.WHITE)
+                    cornerRadius = dp(26).toFloat()
+                    setStroke(dp(1), if (isDarkTheme) Color.rgb(58, 76, 99) else Color.rgb(225, 233, 243))
+                }
+                clipToOutline = true
+                elevation = dp(18).toFloat()
+            }
+
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(22), dp(20), dp(22), dp(20))
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.RIGHT_LEFT,
+                    intArrayOf(deepNavy, royalBlue)
+                ).apply {
+                    cornerRadii = floatArrayOf(dp(26).toFloat(), dp(26).toFloat(), dp(26).toFloat(), dp(26).toFloat(),
+                        0f, 0f, 0f, 0f)
+                }
+            }
+            val emblem = TextView(this).apply {
+                text = "✦"
+                textSize = 23f
+                gravity = Gravity.CENTER
+                setTextColor(accentGold)
+                typeface = Typeface.DEFAULT_BOLD
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.argb(35, 255, 255, 255))
+                    setStroke(dp(1), Color.argb(90, 255, 255, 255))
+                }
+            }
+            header.addView(emblem, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(14) })
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            heading.addView(TextView(this).apply {
+                text = "ثبت مورد تازه"
+                textSize = 19f
+                setTextColor(Color.WHITE)
+                typeface = sgKaraSemiBoldTypeface
+                gravity = Gravity.RIGHT
+                includeFontPadding = false
+            })
+            heading.addView(TextView(this).apply {
+                text = "یک قدم کوچک برای رشد و آرامش درونی"
+                textSize = 10.5f
+                setTextColor(Color.rgb(218, 231, 247))
+                typeface = sgKaraLightTypeface
+                gravity = Gravity.RIGHT
+                includeFontPadding = false
+                setPadding(0, dp(7), 0, 0)
+            })
+            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+            outer.addView(header, LinearLayout.LayoutParams(-1, -2))
+
+            val body = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(22), dp(22), dp(22), dp(10))
+            }
+            body.addView(TextView(this).apply {
+                text = "رفتاری را که می‌خواهی صادقانه اصلاح کنی بنویس:"
+                textSize = 13f
+                setTextColor(if (isDarkTheme) Color.rgb(221, 232, 245) else navy)
+                typeface = sgKaraSemiBoldTypeface
+                gravity = Gravity.RIGHT
+                includeFontPadding = false
+            })
+            body.addView(TextView(this).apply {
+                text = "بدون قضاوت؛ فقط برای شناخت بهتر خودت."
+                textSize = 10.5f
+                setTextColor(muted)
+                typeface = sgKaraLightTypeface
+                gravity = Gravity.RIGHT
+                includeFontPadding = false
+                setPadding(0, dp(7), 0, dp(13))
+            })
+            val inputShell = FrameLayout(this).apply {
+                background = GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(27, 42, 60) else Color.rgb(246, 249, 253))
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), if (isDarkTheme) Color.rgb(70, 96, 126) else Color.rgb(211, 224, 240))
+                }
+                setPadding(dp(14), dp(10), dp(14), dp(10))
             }
             val behavior = EditText(this).apply {
                 hint = "مثلاً تندی در گفتار، غیبت، دروغ یا اتلاف وقت..."
                 textSize = 13f
-                setTextColor(ink)
+                setTextColor(if (isDarkTheme) Color.WHITE else ink)
                 setHintTextColor(muted)
                 gravity = Gravity.RIGHT or Gravity.TOP
                 textDirection = View.TEXT_DIRECTION_RTL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                minLines = 2
-                maxLines = 4
-                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                background = rounded(Color.rgb(246, 249, 253), 13, Color.rgb(214, 226, 241))
-                setPadding(dp(12), dp(10), dp(12), dp(10))
+                minLines = 3
+                maxLines = 5
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                background = ColorDrawable(Color.TRANSPARENT)
+                setPadding(0, dp(3), 0, dp(3))
+                includeFontPadding = false
             }
-            form.addView(bodyText("رفتاری را که می‌خواهی صادقانه اصلاح کنی بنویس:", 12f, navy))
-            form.addView(behavior, LinearLayout.LayoutParams(-1, dp(92)).apply { topMargin = dp(8) })
-            val dialog = android.app.AlertDialog.Builder(this)
-                .setTitle("ثبت مورد تازه")
-                .setView(form)
-                .setNegativeButton("انصراف", null)
-                .setPositiveButton("ثبت", null)
-                .create()
-            dialog.setOnShowListener {
-                dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                    val value = behavior.text.toString().trim()
-                    if (value.isEmpty()) {
-                        behavior.error = "متن مورد را وارد کنید"
-                        return@setOnClickListener
-                    }
-                    val data = entries()
-                    data.put(org.json.JSONObject().apply {
-                        put("behavior", value)
-                        put("createdAt", System.currentTimeMillis())
-                        put("positiveSteps", 0)
-                    })
-                    saveEntries(data)
-                    dialog.dismiss()
-                    render()
+            inputShell.addView(behavior, FrameLayout.LayoutParams(-1, dp(112)))
+            body.addView(inputShell, LinearLayout.LayoutParams(-1, -2))
+            outer.addView(body, LinearLayout.LayoutParams(-1, -2))
+
+            val footer = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                setPadding(dp(22), dp(10), dp(22), dp(20))
+            }
+            val cancel = TextView(this).apply {
+                text = "انصراف"
+                textSize = 13f
+                setTextColor(if (isDarkTheme) Color.rgb(190, 207, 226) else Color.rgb(91, 108, 128))
+                typeface = sgKaraSemiBoldTypeface
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(34, 48, 65) else Color.rgb(247, 249, 252))
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), if (isDarkTheme) Color.rgb(66, 83, 104) else Color.rgb(224, 231, 239))
                 }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { dialog.dismiss() }
+            }
+            val save = TextView(this).apply {
+                text = "ثبت یادداشت"
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                typeface = sgKaraSemiBoldTypeface
+                gravity = Gravity.CENTER
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.RIGHT_LEFT,
+                    intArrayOf(royalBlue, Color.rgb(25, 112, 190))
+                ).apply { cornerRadius = dp(14).toFloat() }
+                isClickable = true
+                isFocusable = true
+                elevation = dp(2).toFloat()
+            }
+            footer.addView(cancel, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) })
+            footer.addView(save, LinearLayout.LayoutParams(0, dp(48), 1.35f).apply { marginStart = dp(8) })
+            outer.addView(footer, LinearLayout.LayoutParams(-1, -2))
+
+            save.setOnClickListener {
+                val value = behavior.text.toString().trim()
+                if (value.isEmpty()) {
+                    behavior.error = "متن مورد را وارد کنید"
+                    behavior.requestFocus()
+                    return@setOnClickListener
+                }
+                val data = entries()
+                data.put(org.json.JSONObject().apply {
+                    put("behavior", value)
+                    put("createdAt", System.currentTimeMillis())
+                    put("positiveSteps", 0)
+                })
+                saveEntries(data)
+                dialog.dismiss()
+                render()
+            }
+
+            dialog.setContentView(outer)
+            dialog.setCanceledOnTouchOutside(true)
+            dialog.window?.let { window ->
+                window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                window.setDimAmount(0.64f)
+                window.setLayout(resources.displayMetrics.widthPixels - dp(42), -2)
+                window.setGravity(Gravity.CENTER)
+                window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             }
             dialog.show()
+            dialog.window?.setLayout(resources.displayMetrics.widthPixels - dp(42), -2)
         }
 
         render = {

@@ -3815,8 +3815,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                               var n=$lessonNumber;
                               function digits(s){return (s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});}
                               var a=Array.from(document.querySelectorAll('a')).find(function(x){
-                                var t=digits(x.innerText||x.textContent||'').replace(/\\s+/g,' ');
-                                return t.indexOf('جلسه')>=0 && new RegExp('(^|\\\\D)'+n+'(\\\\D|$)').test(t);
+                                var t=digits(x.innerText||x.textContent||'').replace(/\s+/g,' ');
+                                return t.indexOf('جلسه')>=0 && new RegExp('(^|\\D)'+n+'(\\D|$)').test(t);
                               });
                               if(a){window.location.href=a.href;return 'navigating';}
                               return 'lesson-link-not-found';
@@ -4476,6 +4476,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(14), dp(18), dp(14), dp(14))
+            minimumHeight = resources.displayMetrics.heightPixels
             background = rounded(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE, 0,
                 if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         }

@@ -602,7 +602,7 @@ jobs:
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
           echo "Verifying package metadata (60-second limit)..."
           timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
-          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100337' versionName='0.3.36'" /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100337' versionName='0.3.37'" /tmp/apk-badging.txt
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |

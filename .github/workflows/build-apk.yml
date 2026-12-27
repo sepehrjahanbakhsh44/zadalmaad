@@ -141,9 +141,9 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/assets/fonts
-          curl -fL --retry 3 "https://fontfarsi.com/api/fonts/2063/download" -o app/src/main/assets/fonts/SGKara-Light.ttf
-          curl -fL --retry 3 "https://fontfarsi.com/api/fonts/1075/download" -o app/src/main/assets/fonts/SGKara-Regular.ttf
-          curl -fL --retry 3 "https://fontfarsi.com/api/fonts/1224/download" -o app/src/main/assets/fonts/SGKara-SemiBold.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://fontfarsi.com/api/fonts/2063/download" -o app/src/main/assets/fonts/SGKara-Light.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://fontfarsi.com/api/fonts/1075/download" -o app/src/main/assets/fonts/SGKara-Regular.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://fontfarsi.com/api/fonts/1224/download" -o app/src/main/assets/fonts/SGKara-SemiBold.ttf
           test -s app/src/main/assets/fonts/SGKara-Light.ttf
           test -s app/src/main/assets/fonts/SGKara-Regular.ttf
           test -s app/src/main/assets/fonts/SGKara-SemiBold.ttf
@@ -325,7 +325,7 @@ jobs:
           cp ../calendar_events.json app/src/main/assets/calendar_events.json
           test -s app/src/main/assets/calendar_events.json
           mkdir -p app/src/main/res/drawable-nodpi
-          curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000ec1c81f588da814eba2ff988.png" -o app/src/main/res/drawable-nodpi/dastiarhushmand_icon.png
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000ec1c81f588da814eba2ff988.png" -o app/src/main/res/drawable-nodpi/dastiarhushmand_icon.png
           test -s app/src/main/res/drawable-nodpi/dastiarhushmand_icon.png
           # Decode the six extracted home-tile illustrations into Android drawable resources.
           for icon in quran stories duas fiqh calendar dhikr; do
@@ -333,9 +333,9 @@ jobs:
             test -s "app/src/main/res/drawable-nodpi/home_${icon}.jpg"
           done
           mkdir -p app/src/main/assets/fonts app/src/main/res/font
-          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Regular.ttf" -o app/src/main/res/font/vazirmatn_regular.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Medium.ttf" -o app/src/main/res/font/vazirmatn_medium.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Bold.ttf" -o app/src/main/res/font/vazirmatn_bold.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Regular.ttf" -o app/src/main/res/font/vazirmatn_regular.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Medium.ttf" -o app/src/main/res/font/vazirmatn_medium.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Bold.ttf" -o app/src/main/res/font/vazirmatn_bold.ttf
           test -s app/src/main/res/font/vazirmatn_regular.ttf
           test -s app/src/main/res/font/vazirmatn_medium.ttf
           test -s app/src/main/res/font/vazirmatn_bold.ttf
@@ -343,15 +343,15 @@ jobs:
           test -s app/src/main/assets/fonts/Vazirmatn-Bold.ttf
           base64 -d ../BYekanPlus-Bold.ttf.base64 > app/src/main/assets/fonts/BYekanPlus-Bold.ttf
           test -s app/src/main/assets/fonts/BYekanPlus-Bold.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf" -o app/src/main/assets/fonts/Lalezar-Regular.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel-Black.ttf" -o app/src/main/assets/fonts/Sahel-Black.ttf
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/rastikerdar/sahel-font/master/dist/Sahel.ttf" -o app/src/main/assets/fonts/Sahel-Regular.ttf
           base64 -d ../Amiri-Regular.ttf.base64 > app/src/main/assets/fonts/Amiri-Regular.ttf
           test -s app/src/main/assets/fonts/Lalezar-Regular.ttf
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
-          curl -fL --retry 3 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000299c81f59b2259e386d70ad6.png" -o app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000299c81f59b2259e386d70ad6.png" -o app/src/main/res/drawable-nodpi/zadalmaad_art.png
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
@@ -495,7 +495,7 @@ jobs:
           test -s app/src/main/assets/quran_offline.json
           python3 -m py_compile ../scripts/build_offline_prayers.py
           python3 ../scripts/build_offline_prayers.py
-          curl -fL --retry 3 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE" -o app/src/main/assets/MAFATIH_LICENSE.txt
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
           test -s app/src/main/assets/prayers_offline.json
           test -s app/src/main/assets/MAFATIH_LICENSE.txt
@@ -506,9 +506,9 @@ jobs:
           EPUB_PATH="/fa/book/2/epub/download/%D8%A7%D8%AC%D9%88%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%AA%D8%A7%D8%A6%D8%A7%D8%AA"
           EPUB_FILE="/tmp/ajwibat-al-istiftaat.epub"
           # Prefer the canonical host, then fall back to www; retry transient DNS/network failures.
-          if ! curl -fL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 180 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
+          if ! curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 180 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
             echo "Canonical Leader.ir host failed; trying www.leader.ir"
-            if ! curl -fL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 180 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://www.leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
+            if ! curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 180 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://www.leader.ir${EPUB_PATH}" -o "${EPUB_FILE}"; then
               echo "Leader.ir hosts unavailable; using the catalogued EPUB mirror from Ghaemiyeh Digital Library"
               curl -fL --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 300 -A "Mozilla/5.0 ZadAlMaad/0.2.15" "https://download.ghbook.ir/downloads.php?file=765-fa-ajvabatol-esteftaat-emam-khamenei.epub&id=765&packagename=ir.ghbook.reader&platform=site" -o "${EPUB_FILE}"
             fi

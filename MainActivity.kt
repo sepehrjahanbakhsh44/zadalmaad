@@ -1683,8 +1683,8 @@ class MainActivity : Activity() {
             includeFontPadding = false
             setLineSpacing(dp(3).toFloat(), 1.08f)
         }
-        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(52), Gravity.CENTER))
-        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(52)))
+        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(45), Gravity.CENTER))
+        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(45)))
         val verseTranslation = label("", 1f, white)
         val verseReference = label("", 1f, white)
         val verseAttribution = label("", 1f, white)

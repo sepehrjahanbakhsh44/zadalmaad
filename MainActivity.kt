@@ -3182,9 +3182,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 val count = if (option == "همه") items.size else items.count { it.category == option }
                 val selected = selectedCategory == option
                 val chip = TextView(this).apply {
-                    text = "$option  ${persianDigits(count.toString())}"
+                    text = option
                     textSize = 11f
-                    typeface = bodyTypeface
+                    typeface = sgKaraSemiBoldTypeface
                     gravity = Gravity.CENTER
                     setTextColor(if (selected) Color.WHITE else navy)
                     setPadding(dp(11), dp(10), dp(11), dp(10))
@@ -3772,51 +3772,77 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
     private fun showQuranLessonSource(lesson: String, lessonNumber: Int, pageUrl: String) {
         val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.WHITE
-        val content = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(12), dp(12), dp(12), dp(8))
             setBackgroundColor(pageBackground)
         }
-        content.addView(label(
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        header.addView(standardBackButton { showQuranLearningPage() },
+            LinearLayout.LayoutParams(dp(46), dp(44)))
+        header.addView(label(
             "جلسهٔ " + persianDigits(lessonNumber.toString()) + ": " + lesson,
-            15f, if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true
+            14f, if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true
         ).apply {
-            gravity = Gravity.RIGHT
-            setLineSpacing(dp(3).toFloat(), 1.05f)
-            setPadding(dp(3), dp(3), dp(3), dp(10))
-        }, match())
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            maxLines = 2
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            marginStart = dp(8); marginEnd = dp(8)
+        })
+        header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(44)))
+        root.addView(header, LinearLayout.LayoutParams(-1, -2))
+
         val webView = WebView(this).apply {
-            setBackgroundColor(pageBackground)
+            setBackgroundColor(Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
             settings.loadsImagesAutomatically = true
-            isVerticalScrollBarEnabled = true
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            webChromeClient = android.webkit.WebChromeClient()
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
-                    val sessionHeading = "جلسه " + persianDigits(lessonNumber.toString())
-                    view.evaluateJavascript(
-                        "(function(){var t='" + sessionHeading + "';var e=Array.from(document.querySelectorAll('h1,h2,h3,h4')).find(function(n){return n.innerText&&n.innerText.indexOf(t)>=0;});if(e)e.scrollIntoView({behavior:'smooth',block:'start'});})()",
-                        null
-                    )
+                    if (url.contains("mhqk.ir") && !url.contains("/جلسه-") && !url.contains("/%D8%AC%D9%84%D8%B3%D9%87-")) {
+                        val findLesson = """
+                            (function(){
+                              var n=$lessonNumber;
+                              function digits(s){return (s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});}
+                              var a=Array.from(document.querySelectorAll('a')).find(function(x){
+                                var t=digits(x.innerText||x.textContent||'').replace(/\\s+/g,' ');
+                                return t.indexOf('جلسه')>=0 && new RegExp('(^|\\\\D)'+n+'(\\\\D|$)').test(t);
+                              });
+                              if(a){window.location.href=a.href;return 'navigating';}
+                              return 'lesson-link-not-found';
+                            })();
+                        """.trimIndent()
+                        view.evaluateJavascript(findLesson, null)
+                    } else if (url.contains("mhqk.ir/")) {
+                        val extractPlayer = """
+                            (function(){
+                              var f=document.querySelector('iframe[src*="aparat.com"]');
+                              var a=Array.from(document.querySelectorAll('a[href*="aparat.com"]')).find(function(x){return (x.href||'').indexOf('/video/')>=0;});
+                              var src=f?(f.src||f.getAttribute('src')):(a?a.href:'');
+                              if(!src){document.body.innerHTML='<div style="color:white;font:16px sans-serif;text-align:center;padding:32px">ویدئوی این جلسه در حال حاضر در منبع پیدا نشد.</div>';document.body.style.background='#000';return;}
+                              document.open();
+                              document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0}</style></head><body><iframe src="'+src.replace(/"/g,'&quot;')+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></body></html>');
+                              document.close();
+                            })();
+                        """.trimIndent()
+                        view.evaluateJavascript(extractPlayer, null)
+                    }
                 }
             }
             loadUrl(pageUrl)
         }
-        content.addView(webView, LinearLayout.LayoutParams(-1, dp(430)))
-        val dialog = AlertDialog.Builder(this)
-            .setView(content)
-            .setPositiveButton(tr("بستن", "Close", "إغلاق"), null)
-            .create()
-        dialog.setOnDismissListener { webView.destroy() }
-        dialog.show()
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                (resources.displayMetrics.widthPixels - dp(28)).coerceAtMost(dp(560)),
-                -2
-            )
-        }
+        root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
     }
 
     private fun showQuranPage() {
@@ -4449,8 +4475,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val drawer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(7), dp(7), dp(7), dp(7))
-            background = rounded(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE, 16,
+            setPadding(dp(14), dp(18), dp(14), dp(14))
+            background = rounded(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE, 0,
                 if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         }
         val drawerHeader = label(tr("راهنما و تنظیمات قرآن", "Quran guide & settings", "دليل وإعدادات القرآن"), 13f,
@@ -4460,7 +4486,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.rgb(242, 246, 250), 11,
                 if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         }
-        drawer.addView(drawerHeader, LinearLayout.LayoutParams(dp(208), dp(46)).apply { bottomMargin = dp(5) })
+        drawer.addView(drawerHeader, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(10) })
         lateinit var drawerPopup: PopupWindow
         fun drawerAction(caption: String, onClick: () -> Unit): TextView =
             label(caption, 12f, if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
@@ -4473,7 +4499,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         drawer.addView(drawerAction("▤  " + tr("آموزش روخوانی و روان‌خوانی", "Quran reading course", "دورة قراءة القرآن")) {
             showQuranLearningPage()
-        }, LinearLayout.LayoutParams(dp(208), dp(44)).apply { bottomMargin = dp(5) })
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         val settingsItem = label("⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") + "   ⌄", 12f,
             if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
             gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
@@ -4482,7 +4508,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
             isClickable = true; isFocusable = true
         }
-        drawer.addView(settingsItem, LinearLayout.LayoutParams(dp(208), dp(44)).apply { bottomMargin = dp(4) })
+        drawer.addView(settingsItem, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         val settingsSubmenu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(9), dp(9), dp(9), dp(9))
@@ -4644,8 +4670,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
         settingsSubmenu.addView(fontItem, LinearLayout.LayoutParams(-1, dp(38)))
-        drawer.addView(settingsSubmenu, LinearLayout.LayoutParams(dp(208), -2))
-        drawerPopup = PopupWindow(drawer, dp(222), -2, true).apply {
+        drawer.addView(settingsSubmenu, LinearLayout.LayoutParams(-1, -2))
+        drawerPopup = PopupWindow(drawer, (resources.displayMetrics.widthPixels * 0.56f).toInt(), -1, true).apply {
             setBackgroundDrawable(ColorDrawable(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE))
             isOutsideTouchable = true
             elevation = dp(10).toFloat()
@@ -4655,10 +4681,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             settingsSubmenu.visibility = if (settingsSubmenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             settingsItem.text = "⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") +
                 if (settingsSubmenu.visibility == View.VISIBLE) "   ⌃" else "   ⌄"
-            if (drawerPopup.isShowing) drawerPopup.update(dp(222), -2)
+            if (drawerPopup.isShowing) drawerPopup.update((resources.displayMetrics.widthPixels * 0.56f).toInt(), -1)
         }
         menuButton.setOnClickListener {
-            if (!drawerPopup.isShowing) drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.RIGHT, dp(7), dp(8))
+            if (!drawerPopup.isShowing) drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.LEFT, 0, 0)
             else drawerPopup.dismiss()
         }
         refreshMemorizeButton()

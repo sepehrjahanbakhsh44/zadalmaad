@@ -108,9 +108,11 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         language = getSharedPreferences("app_settings", MODE_PRIVATE).getString("language", "fa") ?: "fa"
         selectDailyVerseForLaunch()
-        window.statusBarColor = navy
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Keep Android's system bars white with dark system icons in the light theme.
+        window.statusBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
         showSplash()

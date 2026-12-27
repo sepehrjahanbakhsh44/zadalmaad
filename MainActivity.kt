@@ -4669,7 +4669,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
-                tr("«دفترچه‌ای برای خودسازی و محاسبهٔ نفس»", "«A journal for reflection and self-improvement»", "«دفتر للتأمل وتهذيب النفس»"),
+                tr("«خلوت با خویشتن»", "«A Moment with Yourself»", "«خلوة مع الذات»"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER

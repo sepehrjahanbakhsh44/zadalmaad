@@ -3794,9 +3794,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isVerticalScrollBarEnabled = true
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
-                    val escapedLesson = lesson.replace("\\", "\\\\").replace("'", "\\'")
+                    val sessionHeading = "جلسه " + persianDigits(lessonNumber.toString())
                     view.evaluateJavascript(
-                        "(function(){var t='" + escapedLesson + "';var e=Array.from(document.querySelectorAll('h1,h2,h3,h4')).find(function(n){return n.innerText&&n.innerText.indexOf(t)>=0;});if(e)e.scrollIntoView({behavior:'smooth',block:'start'});})()",
+                        "(function(){var t='" + sessionHeading + "';var e=Array.from(document.querySelectorAll('h1,h2,h3,h4')).find(function(n){return n.innerText&&n.innerText.indexOf(t)>=0;});if(e)e.scrollIntoView({behavior:'smooth',block:'start'});})()",
                         null
                     )
                 }
@@ -4474,27 +4474,31 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         drawer.addView(drawerAction("▤  " + tr("آموزش روخوانی و روان‌خوانی", "Quran reading course", "دورة قراءة القرآن")) {
             showQuranLearningPage()
         }, LinearLayout.LayoutParams(dp(208), dp(44)).apply { bottomMargin = dp(5) })
-        val settingsItem = label("⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") + "   ⌄", 12f, Color.rgb(15, 73, 137), true).apply {
+        val settingsItem = label("⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") + "   ⌄", 12f,
+            if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
             gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
             setPadding(dp(13), dp(10), dp(13), dp(10))
-            background = rounded(Color.rgb(232, 242, 255), 11, Color.rgb(190, 211, 239))
+            background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.rgb(242, 246, 250), 11,
+                if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
             isClickable = true; isFocusable = true
         }
         drawer.addView(settingsItem, LinearLayout.LayoutParams(dp(208), dp(44)).apply { bottomMargin = dp(4) })
         val settingsSubmenu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(9), dp(9), dp(9), dp(9))
-            background = rounded(Color.rgb(240, 247, 255), 12, Color.rgb(190, 211, 239))
+            background = rounded(if (isDarkTheme) Color.rgb(28, 38, 53) else Color.rgb(246, 248, 251), 12,
+                if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
             visibility = View.GONE
         }
-        val sizeCaption = label("", 11f, Color.rgb(34, 86, 145), true).apply { gravity = Gravity.CENTER }
+        val sizeCaption = label("", 11f, if (isDarkTheme) Color.rgb(210, 221, 235) else navy, true).apply { gravity = Gravity.CENTER }
         fun refreshSizeCaption() { sizeCaption.text = tr("اندازه متن قرآن: ", "Quran text size: ", "حجم نص القرآن: ") + persianDigits(String.format(java.util.Locale.US, "%.1f", quranFontSize)) }
         refreshSizeCaption()
         settingsSubmenu.addView(sizeCaption, LinearLayout.LayoutParams(-1, dp(30)))
         val sizeControls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        fun sizeButton(symbol: String, change: () -> Unit) = label(symbol, 19f, Color.rgb(17, 91, 166), true).apply {
+        fun sizeButton(symbol: String, change: () -> Unit) = label(symbol, 19f, if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.WHITE, 9, Color.rgb(190, 211, 239))
+            background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.WHITE, 9,
+                if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
             isClickable = true; isFocusable = true
             setOnClickListener { change() }
         }
@@ -4517,7 +4521,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
         })
         boldItem.text = tr("متن ضخیم", "Bold text", "نص عريض") + if (quranFontBold) "   ✓" else "   ○"
-        boldItem.background = rounded(Color.WHITE, 9, Color.rgb(190, 211, 239))
+        boldItem.background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.WHITE, 9,
+            if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         boldItem.setOnClickListener {
             quranFontBold = !quranFontBold
             quranPrefs.edit().putBoolean("arabic_font_bold", quranFontBold).apply()
@@ -4533,7 +4538,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 else tr("امیری", "Amiri", "أميري")
         }
         updateFontLabel()
-        fontItem.background = rounded(Color.WHITE, 9, Color.rgb(190, 211, 239))
+        fontItem.background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.WHITE, 9,
+            if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         fontItem.setOnClickListener {
             val blue = Color.rgb(17, 91, 166)
             val paleBlue = Color.rgb(239, 246, 255)

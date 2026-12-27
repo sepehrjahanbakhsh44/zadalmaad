@@ -3648,141 +3648,172 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    private fun showQuranLearningPage(fluent: Boolean) {
-        val title = if (fluent) tr("آموزش روان‌خوانی قرآن", "Fluent Quran reading", "تعليم القراءة السلسة للقرآن")
-            else tr("آموزش روخوانی قرآن", "Quran reading basics", "تعليم قراءة القرآن")
-        val subtitle = if (fluent)
-            tr("گام‌هایی برای تلاوت پیوسته، آرام و خوش‌خوان", "Steps toward smooth, calm and fluent recitation", "خطوات لتلاوة متصلة وهادئة وسلسة")
-        else tr("از شناخت نشانه‌ها تا خواندن درست واژه‌ها", "From recognizing marks to reading words correctly", "من معرفة العلامات إلى قراءة الكلمات بشكل صحيح")
-        val lessons = if (fluent) listOf(
-            tr("پیوسته‌خوانی: واژه‌ها را با توجه به حرکت پایانی و آغاز واژه بعدی به‌آرامی به هم پیوند دهید.",
-                "Connected reading: link words smoothly while observing the ending and beginning vowels.",
-                "القراءة المتصلة: صِل الكلمات بسلاسة مع مراعاة حركة آخر الكلمة وبداية التالية."),
-            tr("وقف و ابتدا: در پایان عبارت‌های کامل مکث کنید و پس از مکث، از جایی آغاز کنید که معنا پیوستگی خود را حفظ کند.",
-                "Pausing and resuming: pause at complete phrases and resume where the meaning remains connected.",
-                "الوقف والابتداء: قف عند تمام المعنى وابدأ من موضع يحفظ ترابطه."),
-            tr("آهنگ خواندن: با سرعت یکنواخت و بدون شتاب بخوانید؛ کشش‌ها و تشدیدها را کامل ادا کنید.",
-                "Rhythm: keep a steady pace without rushing; complete madd and shaddah clearly.",
-                "الإيقاع: اقرأ بسرعة ثابتة دون عجلة، وأدِّ المدود والتشديد بوضوح."),
-            tr("تمرین روزانه: هر روز چند آیه کوتاه را ابتدا آهسته و سپس با پیوستگی بیشتر تکرار کنید.",
-                "Daily practice: repeat a few short verses slowly, then with smoother flow.",
-                "التدريب اليومي: كرر آيات قصيرة ببطء ثم بسلاسة أكبر.")
-        ) else listOf(
-            tr("حروف را از مخرج درست ادا کنید و به تفاوت حروف نزدیک مانند س، ص و ث توجه کنید.",
-                "Pronounce each letter from its proper articulation point; notice similar letters.",
-                "أخرج الحروف من مخارجها الصحيحة وانتبه إلى الحروف المتقاربة."),
-            tr("نشانه‌های فتحه، کسره و ضمه را بشناسید؛ هر حرکت صدای کوتاه ویژه خود را دارد.",
-                "Learn fatha, kasra and damma; each vowel mark has its own short sound.",
-                "تعرّف إلى الفتحة والكسرة والضمة، فلكل حركة صوتها القصير."),
-            tr("سکون یعنی حرف بدون حرکت خوانده می‌شود؛ تشدید یعنی حرف با تأکید و دو بخش ادا می‌شود.",
-                "Sukoon marks a consonant without a short vowel; shaddah emphasizes a doubled consonant.",
-                "السكون يدل على الحرف غير المتحرك، والشدة تدل على حرف مشدد."),
-            tr("تنوین را تمرین کنید و هنگام خواندن، به نشانه‌های وقف و کشش نیز توجه داشته باشید.",
-                "Practice tanween and pay attention to pause and elongation marks.",
-                "تدرب على التنوين وانتبه إلى علامات الوقف والمد.")
+    private fun showQuranLearningPage() {
+        val pageUrl = "https://mhqk.ir/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B1%D9%88%D8%AE%D9%88%D8%A7%D9%86%DB%8C-%D9%88-%D8%B1%D9%88%D8%A7%D9%86%D8%AE%D9%88%D8%A7%D9%86%DB%8C/"
+        val lessons = listOf(
+            "آشنایی با حروف",
+            "آشنایی با صداها؛ فتحه و الف مدی",
+            "آشنایی با صداها؛ کسره و یاء مدی",
+            "آشنایی با صداها؛ ضمه و واو مدی",
+            "علامت سکون",
+            "علامت تشدید",
+            "علامت مد",
+            "علامت تنوین",
+            "حروف ناخوانا؛ بخش اول",
+            "حروف ناخوانا؛ بخش دوم",
+            "حروف ناخوانا؛ بخش سوم",
+            "حروف ناخوانا؛ بخش چهارم",
+            "حروف ناخوانا؛ بخش پنجم",
+            "حروف ناخوانا؛ بخش ششم",
+            "اشباع",
+            "نحوه خواندن تنوین در کنار همزه وصل",
+            "نحوه خواندن از ابتدای همزه وصل",
+            "نحوه وقف بر کلمات",
+            "علائم وقف؛ جلسه پایانی"
         )
-        val blue = Color.rgb(17, 91, 166)
-        val deepBlue = Color.rgb(5, 43, 102)
+        val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.WHITE
+        val cardBackground = if (isDarkTheme) Color.rgb(31, 41, 56) else Color.rgb(248, 250, 252)
+        val primaryText = if (isDarkTheme) Color.rgb(235, 240, 248) else navy
+        val secondaryText = if (isDarkTheme) Color.rgb(174, 188, 207) else muted
+        val borderColor = if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(16), dp(16), dp(12))
-            background = rounded(Color.rgb(242, 247, 255), 24, Color.rgb(203, 220, 244))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setBackgroundColor(pageBackground)
         }
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(20), dp(18), dp(20))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(blue, deepBlue)
-            ).apply { cornerRadius = dp(20).toFloat() }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        hero.addView(label(
-            if (fluent) "روان‌خوانی" else "روخوانی",
-            11f, Color.rgb(218, 235, 255), true
-        ).apply {
+        val back = standardBackButton { showQuranPage() }
+        header.addView(back, LinearLayout.LayoutParams(dp(46), dp(44)))
+        header.addView(label("آموزش روخوانی و روان‌خوانی قرآن", 17f, primaryText, true).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(dp(12), dp(5), dp(12), dp(5))
-            background = rounded(Color.argb(38, 255, 255, 255), 30, Color.argb(90, 255, 255, 255))
-        }, LinearLayout.LayoutParams(-2, -2))
-        hero.addView(label(title, 19f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(0, dp(10), 0, dp(3))
-            includeFontPadding = true
-        }, match())
-        hero.addView(label(subtitle, 12f, Color.rgb(222, 237, 255)).apply {
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setLineSpacing(dp(2).toFloat(), 1.05f)
-        }, match())
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
-
+        }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(44)))
+        root.addView(header, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         root.addView(label(
-            tr("مسیر یادگیری", "LEARNING PATH", "مسار التعلم"),
-            13f, blue, true
+            "دورهٔ یکپارچهٔ ۱۹ جلسه‌ای؛ از شناخت حروف و حرکات تا خواندن پیوسته و نشانه‌های وقف.",
+            12f, secondaryText
         ).apply {
             gravity = Gravity.RIGHT
-            setPadding(dp(2), 0, dp(2), dp(10))
+            setLineSpacing(dp(3).toFloat(), 1.08f)
+            setPadding(dp(3), dp(5), dp(3), dp(12))
         }, match())
+
+        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         lessons.forEachIndexed { index, lesson ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(13), dp(13), dp(13), dp(13))
-                background = rounded(Color.WHITE, 16, Color.rgb(211, 226, 247))
-                elevation = dp(2).toFloat()
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(cardBackground)
+                    cornerRadius = dp(13).toFloat()
+                    setStroke(dp(1), borderColor)
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { showQuranLessonSource(lesson, index + 1, pageUrl) }
             }
-            val number = label(persianDigits((index + 1).toString()), 14f, Color.WHITE, true).apply {
+            val number = TextView(this).apply {
+                text = persianDigits((index + 1).toString())
+                textSize = 13f
+                typeface = bodyTypeface
                 gravity = Gravity.CENTER
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(blue)
+                setTextColor(primaryText)
+                background = GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(48, 62, 82) else Color.rgb(235, 241, 247))
+                    cornerRadius = dp(10).toFloat()
                 }
             }
-            card.addView(number, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+            card.addView(number, LinearLayout.LayoutParams(dp(36), dp(36)).apply {
                 marginStart = dp(11)
             })
-            card.addView(label(lesson, 13f, ink).apply {
-                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-                setLineSpacing(dp(4).toFloat(), 1.08f)
-                includeFontPadding = true
+            card.addView(TextView(this).apply {
+                text = lesson
+                textSize = 13f
+                typeface = bodyTypeface
+                setTextColor(primaryText)
+                gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+                textDirection = View.TEXT_DIRECTION_RTL
             }, LinearLayout.LayoutParams(0, -2, 1f))
-            root.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-                bottomMargin = dp(10)
+            card.addView(TextView(this).apply {
+                text = "›"
+                textSize = 20f
+                setTextColor(secondaryText)
+                gravity = Gravity.CENTER
+            }, LinearLayout.LayoutParams(dp(22), dp(34)))
+            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(7)
             })
         }
         root.addView(label(
-            tr("برای یادگیری بهتر، هر مرحله را با حوصله تمرین کنید.",
-                "For better learning, practise each step patiently.",
-                "للتعلم الأفضل، تدرب على كل خطوة بتأنٍ."),
-            11f, Color.rgb(83, 111, 145)
+            "محتوای آموزشی و تصاویر هر جلسه از مرکز آموزش غیرحضوری حفظ قرآن کریم و نهج‌البلاغه دریافت می‌شود.",
+            10f, secondaryText
         ).apply {
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(dp(8), dp(7), dp(8), dp(2))
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+            setPadding(dp(4), dp(10), dp(4), dp(5))
         }, match())
+        setContentView(root)
+    }
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-            setPadding(0, 0, 0, dp(2))
-            addView(root)
+    private fun showQuranLessonSource(lesson: String, lessonNumber: Int, pageUrl: String) {
+        val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.WHITE
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(12), dp(12), dp(12), dp(8))
+            setBackgroundColor(pageBackground)
         }
+        content.addView(label(
+            "جلسهٔ " + persianDigits(lessonNumber.toString()) + ": " + lesson,
+            15f, if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true
+        ).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+            setPadding(dp(3), dp(3), dp(3), dp(10))
+        }, match())
+        val webView = WebView(this).apply {
+            setBackgroundColor(pageBackground)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadsImagesAutomatically = true
+            isVerticalScrollBarEnabled = true
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) {
+                    val escapedLesson = lesson.replace("\\", "\\\\").replace("'", "\\'")
+                    view.evaluateJavascript(
+                        "(function(){var t='" + escapedLesson + "';var e=Array.from(document.querySelectorAll('h1,h2,h3,h4')).find(function(n){return n.innerText&&n.innerText.indexOf(t)>=0;});if(e)e.scrollIntoView({behavior:'smooth',block:'start'});})()",
+                        null
+                    )
+                }
+            }
+            loadUrl(pageUrl)
+        }
+        content.addView(webView, LinearLayout.LayoutParams(-1, dp(430)))
         val dialog = AlertDialog.Builder(this)
-            .setView(scroll)
-            .setPositiveButton(tr("متوجه شدم", "Got it", "حسنًا"), null)
+            .setView(content)
+            .setPositiveButton(tr("بستن", "Close", "إغلاق"), null)
             .create()
+        dialog.setOnDismissListener { webView.destroy() }
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
             setLayout(
-                (resources.displayMetrics.widthPixels - dp(28)).coerceAtMost(dp(520)),
+                (resources.displayMetrics.widthPixels - dp(28)).coerceAtMost(dp(560)),
                 -2
             )
         }
@@ -4419,29 +4450,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(7), dp(7), dp(7), dp(7))
-            background = rounded(Color.rgb(244, 249, 255), 18, Color.rgb(190, 211, 239))
+            background = rounded(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE, 16,
+                if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         }
-        val drawerHeader = label(tr("راهنما و تنظیمات قرآن", "Quran guide & settings", "دليل وإعدادات القرآن"), 13f, Color.rgb(5, 64, 130), true).apply {
+        val drawerHeader = label(tr("راهنما و تنظیمات قرآن", "Quran guide & settings", "دليل وإعدادات القرآن"), 13f,
+            if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(8), dp(9), dp(8), dp(9))
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(226, 239, 255), Color.rgb(210, 229, 250))).apply { cornerRadius = dp(12).toFloat() }
+            background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.rgb(242, 246, 250), 11,
+                if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
         }
         drawer.addView(drawerHeader, LinearLayout.LayoutParams(dp(208), dp(46)).apply { bottomMargin = dp(5) })
         lateinit var drawerPopup: PopupWindow
         fun drawerAction(caption: String, onClick: () -> Unit): TextView =
-            label(caption, 12f, Color.rgb(15, 73, 137), true).apply {
+            label(caption, 12f, if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
                 setPadding(dp(13), dp(10), dp(13), dp(10))
-                background = rounded(Color.WHITE, 11, Color.rgb(220, 234, 251))
+                background = rounded(if (isDarkTheme) Color.rgb(31, 42, 58) else Color.rgb(248, 250, 252), 11,
+                    if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
                 isClickable = true; isFocusable = true
                 setOnClickListener { drawerPopup.dismiss(); onClick() }
             }
-        drawer.addView(drawerAction("▤  " + tr("آموزش روخوانی", "Reading basics", "أساسيات القراءة")) {
-            showQuranLearningPage(false)
-        }, LinearLayout.LayoutParams(dp(208), dp(44)).apply { bottomMargin = dp(5) })
-        drawer.addView(drawerAction("۞  " + tr("آموزش روان‌خوانی", "Fluent reading", "القراءة السلسة")) {
-            showQuranLearningPage(true)
+        drawer.addView(drawerAction("▤  " + tr("آموزش روخوانی و روان‌خوانی", "Quran reading course", "دورة قراءة القرآن")) {
+            showQuranLearningPage()
         }, LinearLayout.LayoutParams(dp(208), dp(44)).apply { bottomMargin = dp(5) })
         val settingsItem = label("⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") + "   ⌄", 12f, Color.rgb(15, 73, 137), true).apply {
             gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
@@ -4609,7 +4640,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         settingsSubmenu.addView(fontItem, LinearLayout.LayoutParams(-1, dp(38)))
         drawer.addView(settingsSubmenu, LinearLayout.LayoutParams(dp(208), -2))
         drawerPopup = PopupWindow(drawer, dp(222), -2, true).apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setBackgroundDrawable(ColorDrawable(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE))
             isOutsideTouchable = true
             elevation = dp(10).toFloat()
             animationStyle = android.R.style.Animation_Dialog
@@ -4621,7 +4652,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             if (drawerPopup.isShowing) drawerPopup.update(dp(222), -2)
         }
         menuButton.setOnClickListener {
-            if (!drawerPopup.isShowing) drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.LEFT, dp(7), dp(8))
+            if (!drawerPopup.isShowing) drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.RIGHT, dp(7), dp(8))
             else drawerPopup.dismiss()
         }
         refreshMemorizeButton()

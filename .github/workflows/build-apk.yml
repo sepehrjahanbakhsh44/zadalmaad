@@ -140,6 +140,16 @@ jobs:
           mkdir -p app/src/main/java/ir/sepehr/zadalmaad
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/assets/fonts
+          curl -fL --retry 3 "https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf" -o app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf
+          test -s app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf
+          echo "F4A2B776261E390089EE108029D9A5F1EE862435EA52F571AF2C5E0817C361BA  app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf" | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          data = Path("app/src/main/assets/fonts/Uthman-Taha-Naskh.ttf").read_bytes()
+          if data[:4] != bytes((0, 1, 0, 0)):
+              raise SystemExit("Invalid Uthman Taha TTF font file")
+          print(f"Verified Uthman Taha Naskh: {len(data)} bytes")
+          PY
           curl -fL --retry 3 "https://fontfarsi.com/api/fonts/2063/download" -o app/src/main/assets/fonts/SGKara-Light.ttf
           curl -fL --retry 3 "https://fontfarsi.com/api/fonts/1075/download" -o app/src/main/assets/fonts/SGKara-Regular.ttf
           curl -fL --retry 3 "https://fontfarsi.com/api/fonts/1224/download" -o app/src/main/assets/fonts/SGKara-SemiBold.ttf

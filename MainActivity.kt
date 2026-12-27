@@ -3098,13 +3098,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
         scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(20), dp(23), dp(20), dp(22))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(5,39,91), Color.rgb(13,101,166), Color.rgb(17,130,148))).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), gold) }
-        }
-        hero.addView(label("گنجینه دعا و نیایش", 21f, white, true), match())
-        hero.addView(label("متن کامل دعاها و زیارت‌ها همراه با ترجمه فارسی", 12f, Color.rgb(230,242,255)), match())
-        content.addView(hero, match())
         content.addView(label("برای مطالعه، دعا یا زیارت مورد نظر را انتخاب کنید", 14f, navy, true).apply { gravity = Gravity.RIGHT; setPadding(0, dp(18), 0, dp(10)) }, match())
         items.forEachIndexed { index, item ->
             val card = LinearLayout(this).apply {
@@ -3119,7 +3112,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             card.addView(num, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(11) })
             card.addView(label(item.title, 14f, navy, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(label("←", 22f, gold, true), LinearLayout.LayoutParams(dp(28), dp(36)))
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
         setContentView(root)

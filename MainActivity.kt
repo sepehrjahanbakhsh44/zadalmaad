@@ -4676,7 +4676,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundDrawable(ColorDrawable(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE))
             isOutsideTouchable = true
             elevation = dp(10).toFloat()
-            animationStyle = android.R.style.Animation_Dialog
         }
         settingsItem.setOnClickListener {
             settingsSubmenu.visibility = if (settingsSubmenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -4685,8 +4684,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             if (drawerPopup.isShowing) drawerPopup.update((resources.displayMetrics.widthPixels * 0.56f).toInt(), -1)
         }
         menuButton.setOnClickListener {
-            if (!drawerPopup.isShowing) drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.LEFT, 0, 0)
-            else drawerPopup.dismiss()
+            if (!drawerPopup.isShowing) {
+                val drawerWidth = (resources.displayMetrics.widthPixels * 0.56f).toInt()
+                drawer.translationX = -drawerWidth.toFloat()
+                drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.LEFT, 0, 0)
+                drawer.post {
+                    drawer.animate()
+                        .translationX(0f)
+                        .setDuration(260)
+                        .setInterpolator(DecelerateInterpolator())
+                        .start()
+                }
+            } else {
+                drawerPopup.dismiss()
+            }
         }
         refreshMemorizeButton()
         loadMushafPage(currentPage)

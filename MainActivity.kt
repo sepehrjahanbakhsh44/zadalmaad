@@ -4576,16 +4576,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showMuraqabeAmaalPage() {
         currentSubPage = "muraqabe_amaal"
         showingQuickAccessPage = true
-        // Keep Android's system status/navigation bars white on the reflection page,
-        // matching the reference screenshot while retaining dark-theme contrast.
-        window.statusBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        // Match the Android status bar to the reflection page's deep-navy header.
+        // Keep the bottom navigation bar white in light mode.
+        window.statusBarColor = Color.rgb(7, 39, 88)
         window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
         if (Build.VERSION.SDK_INT >= 29) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
         window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
-            (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val prefs = getSharedPreferences("muraqabe_amaal_private", MODE_PRIVATE)
         fun entries(): org.json.JSONArray = try {
             org.json.JSONArray(prefs.getString("entries", "[]") ?: "[]")

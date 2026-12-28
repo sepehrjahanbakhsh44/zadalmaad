@@ -4672,7 +4672,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         settingsSubmenu.addView(fontItem, LinearLayout.LayoutParams(-1, dp(38)))
         drawer.addView(settingsSubmenu, LinearLayout.LayoutParams(-1, -2))
-        drawerPopup = PopupWindow(drawer, (resources.displayMetrics.widthPixels * 0.56f).toInt(), -1, true).apply {
+        drawerPopup = PopupWindow(drawer, (resources.displayMetrics.widthPixels * 0.79f).toInt(), -1, true).apply {
             setBackgroundDrawable(ColorDrawable(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE))
             isOutsideTouchable = true
             elevation = dp(10).toFloat()
@@ -4681,11 +4681,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             settingsSubmenu.visibility = if (settingsSubmenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             settingsItem.text = "⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") +
                 if (settingsSubmenu.visibility == View.VISIBLE) "   ⌃" else "   ⌄"
-            if (drawerPopup.isShowing) drawerPopup.update((resources.displayMetrics.widthPixels * 0.56f).toInt(), -1)
+            if (drawerPopup.isShowing) drawerPopup.update((resources.displayMetrics.widthPixels * 0.79f).toInt(), -1)
         }
         menuButton.setOnClickListener {
             if (!drawerPopup.isShowing) {
-                val drawerWidth = (resources.displayMetrics.widthPixels * 0.56f).toInt()
+                val drawerWidth = (resources.displayMetrics.widthPixels * 0.79f).toInt()
                 drawer.translationX = -drawerWidth.toFloat()
                 drawerPopup.showAtLocation(root, Gravity.TOP or Gravity.LEFT, 0, 0)
                 drawer.post {

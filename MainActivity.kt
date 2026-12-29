@@ -5754,7 +5754,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(13), dp(8), dp(13), dp(10))
+            setPadding(0, 0, 0, 0)
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(deep, Color.rgb(8, 39, 82), Color.rgb(11, 66, 116)))
         }
@@ -5829,7 +5829,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            marginStart = dp(7)
+            marginEnd = dp(7)
+        })
 
         fun persistHistory() {
             val array = org.json.JSONArray()
@@ -6047,11 +6050,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isFocusable = true
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)))
-        root.addView(composer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        root.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(7)
+            marginStart = dp(7)
+            marginEnd = dp(7)
+        })
         root.addView(label(tr("کیهان فقط در حوزهٔ دین، قرآن و معارف اسلامی پاسخ می‌دهد.", "Kihaan is focused exclusively on religion, the Quran and Islamic knowledge.", "يجيب كيهان حصراً في الدين والقرآن والمعارف الإسلامية."), 8.5f, softText).apply {
             gravity = Gravity.CENTER
-            setPadding(0, dp(7), 0, 0)
-        }, match())
+            setPadding(dp(8), dp(7), dp(8), dp(5))
+        }, LinearLayout.LayoutParams(-1, -2))
 
         // Android 11+ reports IME insets explicitly (including edge-to-edge Android 15);
         // older releases use ADJUST_RESIZE. Reserve that space so the composer stays above the keyboard.
@@ -6060,7 +6067,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 insets.isVisible(android.view.WindowInsets.Type.ime())) {
                 insets.getInsets(android.view.WindowInsets.Type.ime()).bottom
             } else 0
-            view.setPadding(dp(13), dp(8), dp(13), dp(10) + imeBottom)
+            view.setPadding(0, 0, 0, imeBottom)
             insets
         }
         input.setOnFocusChangeListener { field, hasFocus ->

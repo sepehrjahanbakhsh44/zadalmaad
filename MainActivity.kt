@@ -6269,6 +6269,35 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.53" -> tr(
+            """• نمایش پیام اطلاع‌رسانی پیش از ورود به آموزش روخوانی و روان‌خوانی؛ یادآوری ضرورت اتصال گوشی به اینترنت برای مشاهده و پخش درس‌ها
+• تغییر عنوان بخش «دسترسی سریع» در صفحهٔ اصلی به «گنجینه زادالمعاد»
+• بهبود تجربهٔ دورهٔ آموزشی ۱۹ جلسه‌ای: نمایش درس در قاب اختصاصی، دسترسی به جلسهٔ قبل و بعد، و امکان مرور فهرست جلسات
+• ذخیرهٔ آخرین جلسهٔ مشاهده‌شده، وضعیت تکمیل هر جلسه و یادداشت اختصاصی جلسات برای مراجعات بعدی
+• بهبود نمایش صفحهٔ آموزش با انیمیشن ورود و ظاهر منظم‌تر کارت‌های جلسات
+• اصلاح مسیر بازگشت اندروید در بخش آموزش؛ بازگشت از درس به فهرست جلسات و سپس به صفحهٔ قرآن
+• بهبود پنل قرآن: عرض ۷۰ درصدی، گوشه‌های راست گرد و امکان بستن پنل با حرکت انگشت از راست به چپ
+• ارتقای ظاهر فلش تنظیمات نمایش قرآن و انیمیشن باز و بسته شدن زیرمنو
+• بهبود کارت ورود دستیار هوشمند و گسترش فضای صفحهٔ گفت‌وگو برای نمایش تمام‌صفحه""",
+            """• Added an internet-connection notice before entering Quran reading and fluency lessons
+• Renamed “Quick Access” on the home screen to “ZadAlmaad Treasury”
+• Improved the 19-lesson course with a dedicated lesson display, previous/next navigation and an interactive lesson list
+• Saved the last viewed lesson, each lesson's completion status and its personal notes
+• Refined the learning page with an entrance animation and cleaner lesson cards
+• Improved Android back navigation: lesson to lesson list, then to the Quran page
+• Refined the Quran drawer with 70% screen width, rounded right corners and right-to-left swipe-to-close
+• Polished the Quran display-settings chevron and submenu animation
+• Improved the Smart Assistant entry card and expanded the chat screen to a full-screen layout""",
+            """• إضافة تنبيه بضرورة الاتصال بالإنترنت قبل الدخول إلى دروس القراءة الصحيحة والطلاقة
+• تغيير اسم «الوصول السريع» في الصفحة الرئيسية إلى «كنز زاد المعاد»
+• تحسين الدورة التعليمية المكوّنة من ١٩ درساً، مع عرض مخصص للدرس والتنقل بين الدروس السابقة واللاحقة وقائمة تفاعلية
+• حفظ آخر درس تمت مشاهدته وحالة إكمال كل درس وملاحظاته الخاصة
+• تحسين صفحة التعليم بحركة دخول وبطاقات دروس أكثر ترتيباً
+• تحسين زر الرجوع في أندرويد للانتقال من الدرس إلى قائمة الدروس ثم إلى صفحة القرآن
+• تحسين لوحة القرآن بعرض ٧٠٪ وزوايا يمنى مستديرة وإمكانية إغلاقها بالسحب من اليمين إلى اليسار
+• تحسين سهم إعدادات عرض القرآن وحركة القائمة الفرعية
+• تطوير بطاقة المساعد الذكي وتوسيع شاشة المحادثة لتظهر بملء الشاشة"""
+        )
         "0.2.94" -> tr(
             "• تغییر جهت حرکت پیوستهٔ آیهٔ روز در صفحهٔ اصلی از چپ به راست",
             "• Changed the continuous daily verse ticker direction to move from left to right on the home screen",

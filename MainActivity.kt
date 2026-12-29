@@ -8156,3 +8156,5 @@ class CalendarDateBootReceiver : android.content.BroadcastReceiver() {
 // Release 0.3.51 build trigger: rounded Quran drawer corners and removed inner frame.
 
 // Release 0.3.52 build trigger: lesson list spacing, larger titles, and no chevron markers.
+
+// Release 0.3.53 build trigger: Quran course internet notice and home collection heading.

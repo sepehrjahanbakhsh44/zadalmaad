@@ -5830,7 +5830,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             addMessage(welcome, false)
         }
 
-remove-new-chat-dialog        val prompts = listOf(
+        val prompts = listOf(
             tr("تفسیر آیه", "Explain a verse", "تفسير آية"),
             tr("داستان پیامبران", "Prophets' stories", "قصص الأنبياء"),
             tr("احکام نماز", "Prayer rulings", "أحكام الصلاة"),
@@ -5962,7 +5962,7 @@ remove-new-chat-dialog        val prompts = listOf(
                     messages.removeView(typing)
                     if (answer.isNotBlank() && showingQuickAccessPage && !isFinishing) {
                         val answerBlock = addMessage("", false, false)
-                        val answerBubble = answerBlock.getChildAt(1) as? TextView
+                        val answerBubble = (answerBlock as? LinearLayout)?.getChildAt(1) as? TextView
                         if (answerBubble == null) {
                             history.add(answer to false)
                             persistHistory()

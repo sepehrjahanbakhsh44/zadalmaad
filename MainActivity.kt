@@ -5773,18 +5773,86 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             prefs.edit().putString("messages", array.toString()).apply()
         }
 
+        fun kihaanAvatar(sizeDp: Int): ImageView {
+            return ImageView(this).apply {
+                setImageResource(R.drawable.assistant_robot)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.WHITE)
+                    setStroke(dp(1), Color.rgb(190, 218, 245))
+                }
+                clipToOutline = true
+                elevation = dp(2).toFloat()
+                contentDescription = "Kihaan"
+                layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+            }
+        }
+
+        val profileBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(248,252,255), Color.rgb(228,240,254))).apply {
+                setStroke(dp(1), Color.rgb(205,222,242))
+            }
+        }
+        profileBar.addView(kihaanAvatar(54), LinearLayout.LayoutParams(dp(54), dp(54)))
+        val profileDetails = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, 0, 0)
+        }
+        profileDetails.addView(label("کیهان", 16f, navyBlue, true))
+        val onlineRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        onlineRow.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(39, 183, 104))
+            }
+        }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
+        onlineRow.addView(label(tr("آنلاین", "Online", "متصل"), 10f, Color.rgb(55,139,94)))
+        profileDetails.addView(onlineRow)
+        profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
+        transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
+
+        fun persistHistory() {
+            val array = org.json.JSONArray()
+            history.takeLast(60).forEach { (text, user) ->
+                array.put(JSONObject().put("text", text).put("user", user))
+            }
+            prefs.edit().putString("messages", array.toString()).apply()
+        }
+
         fun addMessage(message: String, fromUser: Boolean, save: Boolean = true): View {
             val block = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = if (fromUser) Gravity.START else Gravity.END
+                orientation = LinearLayout.HORIZONTAL
+                gravity = if (fromUser) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.START or Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(0, dp(5), 0, dp(5))
             }
-            val sender = label(if (fromUser) tr("شما", "You", "أنت") else "✦  کیهان", 9f,
-                if (fromUser) Color.rgb(79,111,148) else Color.rgb(20,91,157), true).apply {
-                setPadding(dp(5), 0, dp(5), dp(4))
+            if (!fromUser) {
+                block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                    marginEnd = dp(7)
+                    gravity = Gravity.TOP
+                })
             }
-            block.addView(sender)
+            val content = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = if (fromUser) Gravity.END else Gravity.START
+            }
+            if (fromUser) {
+                val sender = label(tr("شما", "You", "أنت"), 9f, Color.rgb(79,111,148), true).apply {
+                    setPadding(dp(5), 0, dp(5), dp(4))
+                }
+                content.addView(sender)
+            }
             val bubble = TextView(this).apply {
                 text = message
                 textSize = 13f
@@ -5811,23 +5879,49 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     true
                 }
             }
-            block.addView(bubble, LinearLayout.LayoutParams(-2, -2).apply { width = (resources.displayMetrics.widthPixels * 0.79f).toInt() })
-            messages.addView(block, match())
+            content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
+                width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
+            })
+            block.addView(content, LinearLayout.LayoutParams(-2, -2))
+            messages.addView(block, LinearLayout.LayoutParams(-1, -2))
             if (save) {
                 history.add(message to fromUser)
                 persistHistory()
             }
             scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-            return block
+            return bubble
+        }
+
+        fun typeText(target: TextView, text: String, onDone: (() -> Unit)? = null) {
+            val points = text.codePoints().toArray()
+            var index = 0
+            val handler = Handler(Looper.getMainLooper())
+            val ticker = object : Runnable {
+                override fun run() {
+                    if (!showingQuickAccessPage || isFinishing) return
+                    val next = minOf(index + 2, points.size)
+                    if (next > index) {
+                        target.append(String(points, index, next - index))
+                        index = next
+                        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                    }
+                    if (index < points.size) handler.postDelayed(this, 24L) else onDone?.invoke()
+                }
+            }
+            handler.post(ticker)
         }
 
         fun showWelcome() {
             val welcome = tr(
-                "سلام، من کیهانم! 🌱\nهمراه هوشمند شما برای درک بهتر قرآن کریم و شناخت معارف اسلامی.",
+                "سلام، من کیهانم! 🌱\\nهمراه هوشمند شما برای درک بهتر قرآن کریم و شناخت معارف اسلامی.",
                 "Peace be upon you! I am Kihaan, your companion for the Quran and Islamic knowledge. Ask about verses, translation, tafsir, prophets, Islamic history, supplications and religious rulings. I aim to distinguish established sources from uncertainty.",
                 "السلام عليكم! أنا كيهان، رفيقك لفهم القرآن والمعارف الإسلامية. اسأل عن الآيات والترجمة والتفسير والأنبياء والتاريخ الإسلامي والأدعية والأحكام الشرعية."
             )
-            addMessage(welcome, false)
+            val bubble = addMessage("", false, false) as TextView
+            typeText(bubble, welcome) {
+                history.add(welcome to false)
+                persistHistory()
+            }
         }
 
         val prompts = listOf(
@@ -5962,7 +6056,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     messages.removeView(typing)
                     if (answer.isNotBlank() && showingQuickAccessPage && !isFinishing) {
                         val answerBlock = addMessage("", false, false)
-                        val answerBubble = (answerBlock as? LinearLayout)?.getChildAt(1) as? TextView
+                        val answerBubble = answerBlock as? TextView
                         if (answerBubble == null) {
                             history.add(answer to false)
                             persistHistory()
@@ -6009,8 +6103,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
 
 
-        showWelcome()
         setContentView(root)
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (showingQuickAccessPage && !isFinishing && history.isEmpty()) showWelcome()
+        }, 1000L)
     }
 
     private fun sanitizePersianAssistantAnswer(raw: String): String {

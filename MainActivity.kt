@@ -8105,3 +8105,5 @@ class CalendarDateBootReceiver : android.content.BroadcastReceiver() {
 // Release 0.3.47 retry trigger after correcting APK filename validation.
 
 // Release 0.3.47 artifact upload retry after correcting workflow path.
+
+// Release 0.3.51 build trigger: rounded Quran drawer corners and removed inner frame.

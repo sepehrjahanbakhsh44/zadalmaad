@@ -5832,12 +5832,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
                 setPadding(0, dp(5), 0, dp(5))
             }
-            if (!fromUser) {
-                block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-                    marginEnd = dp(7)
-                    gravity = Gravity.TOP
-                })
-            }
             val content = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
@@ -5879,6 +5873,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
             })
             block.addView(content, LinearLayout.LayoutParams(-2, -2))
+            if (!fromUser) {
+                block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                    marginStart = dp(7)
+                    gravity = Gravity.TOP
+                })
+            }
             messages.addView(block, LinearLayout.LayoutParams(-1, -2))
             if (save) {
                 history.add(message to fromUser)

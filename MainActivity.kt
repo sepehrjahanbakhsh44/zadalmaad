@@ -2575,26 +2575,49 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(pageBg)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-
-        // Keep the game page header and bottom navigation; leave the central area empty.
         val gameHeader = centeredPageHeader(tr("بازی‌های زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد")) {
             currentSubPage = ""
             showingQuickAccessPage = false
             showHome()
         }
         root.addView(gameHeader, LinearLayout.LayoutParams(-1, dp(54)).apply {
-            leftMargin = dp(18)
-            rightMargin = dp(18)
-            topMargin = dp(8)
+            leftMargin = dp(18); rightMargin = dp(18); topMargin = dp(8)
         })
         applySgKaraText(gameHeader)
 
-        root.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)).apply {
-            marginStart = dp(16)
-            marginEnd = dp(16)
+        val center = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(12), dp(24), dp(18))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val yasinImage = ImageView(this).apply {
+            assets.open("mohammad_yasin_reference.png").use { stream ->
+                setImageBitmap(android.graphics.BitmapFactory.decodeStream(stream))
+            }
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            contentDescription = "محمد یاسین، دستیار صفحه بازی‌های زادالمعاد"
+        }
+        center.addView(yasinImage, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            bottomMargin = dp(14)
         })
-
+        val message = label(
+            "محمد یاسین، دستیار صفحه بازی‌های زادالمعاد، به‌زودی صندوقچهٔ بازی‌ها رو باز می‌کنه و کلی براتون بازی داره. این صفحه مخصوص کودکای ناز قرآن‌آموز طراحی شده.",
+            16f,
+            if (isDarkTheme) Color.rgb(240, 235, 222) else Color.rgb(35, 55, 78),
+            true
+        ).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setLineSpacing(dp(4).toFloat(), 1.05f)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+        }
+        center.addView(message, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(createBottomNavigation("game"), LinearLayout.LayoutParams(-1, dp(76)).apply {
+            marginStart = dp(16); marginEnd = dp(16)
+        })
         setContentView(root)
         refreshAnnouncementBadge()
     }

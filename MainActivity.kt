@@ -5833,9 +5833,21 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
         onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
-        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 10f, Color.rgb(190,65,65)).apply {
+        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 12f, Color.rgb(190,65,65)).apply {
             typeface = sgKaraRegularTypeface
+            gravity = Gravity.CENTER
+            includeFontPadding = true
+            isSingleLine = true
+            minWidth = dp(58)
+            minHeight = dp(25)
+            setPadding(dp(4), dp(2), dp(4), dp(3))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         }
+        onlineRow.clipChildren = false
+        onlineRow.clipToPadding = false
         onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow)
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))

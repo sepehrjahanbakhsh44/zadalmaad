@@ -5821,7 +5821,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             setPadding(dp(11), 0, 0, 0)
         }
-        profileDetails.addView(label("کیهان | دستیار هوشمند زادالمعاد", 16f, navyBlue, true).apply {
+        profileDetails.addView(label("کیهان | دستیار هوشمند زادالمعاد  ☑", 16f, navyBlue, true).apply {
             typeface = sgKaraSemiBoldTypeface
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
         }, LinearLayout.LayoutParams(-1, -2))

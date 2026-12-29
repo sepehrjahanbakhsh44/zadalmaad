@@ -5765,20 +5765,47 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 intArrayOf(deep, Color.rgb(8, 39, 82), Color.rgb(11, 66, 116)))
         }
 
-        // Minimal full-bleed chat surface: no in-page toolbar or title header.
+        // Reference-matched, edge-to-edge chat canvas with a dedicated profile toolbar.
         val transcriptCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.WHITE)
             setPadding(0, 0, 0, 0)
         }
 
+        val wallpaper = object : android.graphics.drawable.Drawable() {
+            private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            override fun draw(canvas: android.graphics.Canvas) {
+                val w = bounds.width().toFloat()
+                val h = bounds.height().toFloat()
+                paint.shader = android.graphics.LinearGradient(0f, 0f, w, h,
+                    intArrayOf(Color.rgb(247,251,255), Color.rgb(232,243,255), Color.rgb(246,250,255)),
+                    null, android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawRect(bounds, paint)
+                paint.shader = null
+                paint.color = Color.argb(42, 171, 207, 248)
+                val path = android.graphics.Path().apply {
+                    moveTo(w * .72f, 0f); lineTo(w, 0f); lineTo(w, h * .22f)
+                    lineTo(w * .18f, h); lineTo(0f, h); close()
+                }
+                canvas.drawPath(path, paint)
+                paint.color = Color.argb(25, 135, 187, 242)
+                val second = android.graphics.Path().apply {
+                    moveTo(w, h * .58f); lineTo(w, h); lineTo(w * .42f, h); close()
+                }
+                canvas.drawPath(second, paint)
+            }
+            override fun setAlpha(alpha: Int) { }
+            override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { }
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+        }
+
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_NEVER
             clipToPadding = false
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(248,251,255), Color.rgb(232,242,255), Color.rgb(246,250,255)))
+            setPadding(dp(8), dp(7), dp(8), dp(8))
+            background = wallpaper
         }
         val messages = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

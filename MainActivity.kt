@@ -5746,7 +5746,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         // Minimal full-bleed chat surface: no in-page toolbar or title header.
         val transcriptCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(pale)
+            setBackgroundColor(Color.WHITE)
             setPadding(0, 0, 0, 0)
         }
 
@@ -5755,7 +5755,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             overScrollMode = View.OVER_SCROLL_NEVER
             clipToPadding = false
             setPadding(dp(2), dp(2), dp(2), dp(5))
-            background = rounded(Color.rgb(232,241,251), 15, Color.rgb(219,231,245))
+            setBackgroundColor(Color.WHITE)
         }
         val messages = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -5809,7 +5809,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setColor(Color.rgb(39, 183, 104))
             }
         }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
-        onlineRow.addView(label(tr("آنلاین", "Online", "متصل"), 10f, Color.rgb(55,139,94)))
+        val profileStatus = label(tr("آنلاین", "Online", "متصل"), 10f, Color.rgb(55,139,94))
+        onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow)
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
@@ -5823,11 +5824,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             prefs.edit().putString("messages", array.toString()).apply()
         }
 
-        fun addMessage(message: String, fromUser: Boolean, save: Boolean = true): View {
+        fun addMessage(message: String, fromUser: Boolean, save: Boolean = true): TextView {
             val block = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = if (fromUser) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.START or Gravity.CENTER_VERTICAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                gravity = (if (fromUser) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL
+                // Physical left/right positioning is stable regardless of Persian RTL text direction.
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
                 setPadding(0, dp(5), 0, dp(5))
             }
             if (!fromUser) {
@@ -5838,7 +5840,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             val content = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = if (fromUser) Gravity.END else Gravity.START
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
             }
             if (fromUser) {
                 val sender = label(tr("شما", "You", "أنت"), 9f, Color.rgb(79,111,148), true).apply {
@@ -5906,7 +5909,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         fun showWelcome() {
             val welcome = tr(
-                "سلام، من کیهانم! 🌱\\nهمراه هوشمند شما برای درک بهتر قرآن کریم و شناخت معارف اسلامی.",
+                "سلام، من کیهانم! 🌱\nهمراه هوشمند شما برای درک بهتر قرآن کریم و شناخت معارف اسلامی.",
                 "Peace be upon you! I am Kihaan, your companion for the Quran and Islamic knowledge. Ask about verses, translation, tafsir, prophets, Islamic history, supplications and religious rulings. I aim to distinguish established sources from uncertainty.",
                 "السلام عليكم! أنا كيهان، رفيقك لفهم القرآن والمعارف الإسلامية. اسأل عن الآيات والترجمة والتفسير والأنبياء والتاريخ الإسلامي والأدعية والأحكام الشرعية."
             )
@@ -6001,7 +6004,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             waiting = true
             send.isEnabled = false
             send.alpha = 0.55f
-            val typing = addMessage(tr("کیهان در حال بررسی پرسش شماست…", "Kihaan is thinking…", "كيهان يراجع سؤالك…"), false, false)
+            profileStatus.text = tr("در حال تایپ…", "Typing…", "يكتب الآن…")
+            profileStatus.setTextColor(Color.rgb(207, 143, 45))
 
             Thread {
                 var answer = ""
@@ -6040,13 +6044,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     answer = if (e.message == "KIHAAN_BACKEND_NOT_CONFIGURED")
                         tr("اتصال امن هوش مصنوعی هنوز راه‌اندازی نشده است. پس از استقرار سرور کیهان، این بخش فعال می‌شود.", "Secure AI connection is not configured yet. It will be available after the Kihaan server is deployed.", "لم يتم إعداد اتصال الذكاء الاصطناعي الآمن بعد.")
                     else {
-                        val detail = e.javaClass.simpleName + (e.message?.takeIf { it.isNotBlank() }?.let { ": " + it.take(120) } ?: "")
-                        tr("خطای ارتباط با کیهان: " + detail, "Kihaan connection error: " + detail, "خطأ الاتصال بكيهان: " + detail)
+                        tr("ارتباط با کیهان موقتاً برقرار نشد. لطفاً کمی بعد دوباره تلاش کنید.", "Kihaan could not connect right now. Please try again shortly.", "تعذر الاتصال بكيهان حالياً. حاول مرة أخرى بعد قليل.")
                     }
                 }
                 answer = sanitizePersianAssistantAnswer(answer)
                 runOnUiThread {
-                    messages.removeView(typing)
                     if (answer.isNotBlank() && showingQuickAccessPage && !isFinishing) {
                         val answerBlock = addMessage("", false, false)
                         val answerBubble = answerBlock as? TextView
@@ -6056,6 +6058,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                             waiting = false
                             send.isEnabled = true
                             send.alpha = 1f
+                            profileStatus.text = tr("آنلاین", "Online", "متصل")
+                            profileStatus.setTextColor(Color.rgb(55,139,94))
                         } else {
                             val codePoints = answer.codePoints().toArray()
                             var cursor = 0
@@ -6077,6 +6081,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                                         waiting = false
                                         send.isEnabled = true
                                         send.alpha = 1f
+                                        profileStatus.text = tr("آنلاین", "Online", "متصل")
+                                        profileStatus.setTextColor(Color.rgb(55,139,94))
                                     }
                                 }
                             }
@@ -6086,6 +6092,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         waiting = false
                         send.isEnabled = true
                         send.alpha = 1f
+                        profileStatus.text = tr("آنلاین", "Online", "متصل")
+                        profileStatus.setTextColor(Color.rgb(55,139,94))
                     }
                 }
             }.start()

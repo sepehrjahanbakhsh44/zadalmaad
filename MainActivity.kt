@@ -4477,8 +4477,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(14), dp(18), dp(14), dp(14))
             minimumHeight = resources.displayMetrics.heightPixels
-            background = rounded(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE, 18,
-                if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE)
+                setStroke(dp(1), if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
+                val corner = dp(18).toFloat()
+                cornerRadii = floatArrayOf(0f, 0f, corner, corner, corner, corner, 0f, 0f)
+            }
         }
         val drawerHeader = label(tr("راهنما و تنظیمات قرآن", "Quran guide & settings", "دليل وإعدادات القرآن"), 13f,
             if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true).apply {

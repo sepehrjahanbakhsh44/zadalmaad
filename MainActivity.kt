@@ -1238,8 +1238,7 @@ class MainActivity : Activity() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
             "prayer_detail" -> showPrayersPage()
-            "quran_lesson" -> showQuranLearningPage()
-            "quran_learning" -> showQuranPage()
+            "quran_lesson" -> showQuranPage()
             "worship" -> {
                 if (worshipSelectedChapterIndex != null) {
                     worshipSelectedChapterIndex = null
@@ -3657,153 +3656,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    private fun showQuranLearningPage() {
-        currentSubPage = "quran_learning"
-        showingQuickAccessPage = true
-        val pageUrl = "https://mhqk.ir/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B1%D9%88%D8%AE%D9%88%D8%A7%D9%86%DB%8C-%D9%88-%D8%B1%D9%88%D8%A7%D9%86%D8%AE%D9%88%D8%A7%D9%86%DB%8C/"
-        val lessons = listOf(
-            "آشنایی با حروف",
-            "آشنایی با صداها؛ فتحه و الف مدی",
-            "آشنایی با صداها؛ کسره و یاء مدی",
-            "آشنایی با صداها؛ ضمه و واو مدی",
-            "علامت سکون",
-            "علامت تشدید",
-            "علامت مد",
-            "علامت تنوین",
-            "حروف ناخوانا؛ بخش اول",
-            "حروف ناخوانا؛ بخش دوم",
-            "حروف ناخوانا؛ بخش سوم",
-            "حروف ناخوانا؛ بخش چهارم",
-            "حروف ناخوانا؛ بخش پنجم",
-            "حروف ناخوانا؛ بخش ششم",
-            "اشباع",
-            "نحوه خواندن تنوین در کنار همزه وصل",
-            "نحوه خواندن از ابتدای همزه وصل",
-            "نحوه وقف بر کلمات",
-            "علائم وقف؛ جلسه پایانی"
-        )
-        val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.WHITE
-        val cardBackground = if (isDarkTheme) Color.rgb(31, 41, 56) else Color.rgb(248, 250, 252)
-        val primaryText = if (isDarkTheme) Color.rgb(235, 240, 248) else navy
-        val secondaryText = if (isDarkTheme) Color.rgb(174, 188, 207) else muted
-        val borderColor = if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240)
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            setBackgroundColor(pageBackground)
-            alpha = 0f
-            translationY = dp(12).toFloat()
-        }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val back = standardBackButton { showQuranPage() }
-        header.addView(back, LinearLayout.LayoutParams(dp(46), dp(44)))
-        header.addView(label("آموزش روخوانی و روان‌خوانی قرآن", 17f, primaryText, true).apply {
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-        }, LinearLayout.LayoutParams(0, dp(44), 1f))
-        header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(44)))
-        root.addView(header, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        root.addView(label(
-            "دورهٔ یکپارچهٔ ۱۹ جلسه‌ای؛ از شناخت حروف و حرکات تا خواندن پیوسته و نشانه‌های وقف.",
-            12f, secondaryText
-        ).apply {
-            gravity = Gravity.RIGHT
-            setLineSpacing(dp(3).toFloat(), 1.08f)
-            setPadding(dp(3), dp(5), dp(3), dp(12))
-        }, match())
-
-        val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        lessons.forEachIndexed { index, lesson ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                alpha = 0f
-                translationY = dp(14).toFloat()
-                background = GradientDrawable().apply {
-                    setColor(cardBackground)
-                    cornerRadius = dp(13).toFloat()
-                    setStroke(dp(1), borderColor)
-                }
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { showQuranLessonSource(lesson, index + 1, pageUrl) }
-            }
-            val number = TextView(this).apply {
-                text = persianDigits((index + 1).toString())
-                textSize = 13f
-                typeface = bodyTypeface
-                gravity = Gravity.CENTER
-                setTextColor(primaryText)
-                background = GradientDrawable().apply {
-                    setColor(if (isDarkTheme) Color.rgb(48, 62, 82) else Color.rgb(235, 241, 247))
-                    cornerRadius = dp(10).toFloat()
-                }
-            }
-            card.addView(number, LinearLayout.LayoutParams(dp(36), dp(36)).apply {
-                marginStart = dp(11)
-            })
-            card.addView(TextView(this).apply {
-                text = lesson
-                textSize = 13f
-                typeface = bodyTypeface
-                setTextColor(primaryText)
-                gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
-                textDirection = View.TEXT_DIRECTION_RTL
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(TextView(this).apply {
-                text = "›"
-                textSize = 20f
-                setTextColor(secondaryText)
-                gravity = Gravity.CENTER
-            }, LinearLayout.LayoutParams(dp(22), dp(34)))
-            content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-                bottomMargin = dp(7)
-            })
-        }
-        root.addView(label(
-            "محتوای آموزشی و تصاویر هر جلسه از مرکز آموزش غیرحضوری حفظ قرآن کریم و نهج‌البلاغه دریافت می‌شود.",
-            10f, secondaryText
-        ).apply {
-            gravity = Gravity.RIGHT
-            setLineSpacing(dp(3).toFloat(), 1.05f)
-            setPadding(dp(4), dp(10), dp(4), dp(5))
-        }, match())
-        setContentView(root)
-        root.post {
-            root.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(320)
-                .setInterpolator(android.view.animation.DecelerateInterpolator())
-                .start()
-            for (index in 0 until content.childCount) {
-                val lessonCard = content.getChildAt(index)
-                lessonCard.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay((index.coerceAtMost(10) * 28L))
-                    .setDuration(280)
-                    .setInterpolator(android.view.animation.DecelerateInterpolator())
-                    .start()
-            }
-        }
-    }
-
-    private fun showQuranLessonSource(lesson: String, lessonNumber: Int, pageUrl: String) {
+    private fun showQuranLessonSource(lesson: String, lessonNumber: Int) {
         currentSubPage = "quran_lesson"
         showingQuickAccessPage = true
         val lessons = listOf(
@@ -3836,7 +3689,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(12), dp(8), dp(12), dp(8))
             setBackgroundColor(cardBackground)
         }
-        header.addView(standardBackButton { showQuranLearningPage() }, LinearLayout.LayoutParams(dp(46), dp(44)))
+        header.addView(standardBackButton { showQuranPage() }, LinearLayout.LayoutParams(dp(46), dp(44)))
         header.addView(label("آموزش روخوانی و روان‌خوانی", 16f, primaryText, true).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -3889,39 +3742,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
             webChromeClient = android.webkit.WebChromeClient()
-            webViewClient = object : android.webkit.WebViewClient() {
-                override fun onPageFinished(view: WebView, url: String) {
-                    if (url.contains("mhqk.ir") && !url.contains("/جلسه-") && !url.contains("/%D8%AC%D9%84%D8%B3%D9%87-")) {
-                        val findLesson = """
-                            (function(){
-                              var n=$lessonNumber;
-                              function digits(s){return (s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});}
-                              var a=Array.from(document.querySelectorAll('a')).find(function(x){
-                                var t=digits(x.innerText||x.textContent||'').replace(/\s+/g,' ');
-                                return t.indexOf('جلسه')>=0 && new RegExp('(^|\\D)'+n+'(\\D|$)').test(t);
-                              });
-                              if(a){window.location.href=a.href;return 'navigating';}
-                              return 'lesson-link-not-found';
-                            })();
-                        """.trimIndent()
-                        view.evaluateJavascript(findLesson, null)
-                    } else if (url.contains("mhqk.ir/")) {
-                        val extractPlayer = """
-                            (function(){
-                              var f=document.querySelector('iframe[src*="aparat.com"]');
-                              var a=Array.from(document.querySelectorAll('a[href*="aparat.com"]')).find(function(x){return (x.href||'').indexOf('/video/')>=0;});
-                              var src=f?(f.src||f.getAttribute('src')):(a?a.href:'');
-                              if(!src){document.body.innerHTML='<div style="color:white;font:16px sans-serif;text-align:center;padding:32px">ویدئوی این جلسه در حال حاضر در منبع پیدا نشد.</div>';document.body.style.background='#000';return;}
-                              document.open();
-                              document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0}</style></head><body><iframe src="'+src.replace(/"/g,'&quot;')+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></body></html>');
-                              document.close();
-                            })();
-                        """.trimIndent()
-                        view.evaluateJavascript(extractPlayer, null)
-                    }
-                }
-            }
-            loadUrl(pageUrl)
+        }
+        val aparatVideoUrls = listOf(
+            "https://www.aparat.com/video/video/embed/videohash/bJnw5/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/j8Xay/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/OGWd0/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/hMd5m/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/nG7bk/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/nT4Zv/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/wTIox/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/P9t0I/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/1csHL/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/AqbN6/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/FP6gn/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/DuXWR/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/slZu4/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/do23i/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/il6w2/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/WK8z7/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/UdRQG/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/FEheW/vt/frame",
+            "https://www.aparat.com/video/video/embed/videohash/ie4GD/vt/frame"
+        )
+        webView.loadUrl(aparatVideoUrls[lessonNumber.coerceIn(1, aparatVideoUrls.size) - 1])
         }
         playerCard.addView(webView, LinearLayout.LayoutParams(-1, dp(218)))
         content.addView(playerCard, match().apply { bottomMargin = dp(12) })
@@ -3945,10 +3788,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setOnClickListener { if (enabled) action() }
             }
         nav.addView(navButton("→ جلسهٔ قبل", lessonNumber > 1) {
-            showQuranLessonSource(lessons[lessonNumber - 2], lessonNumber - 1, pageUrl)
+            showQuranLessonSource(lessons[lessonNumber - 2], lessonNumber - 1)
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
         nav.addView(navButton("جلسهٔ بعد ←", lessonNumber < lessons.size) {
-            showQuranLessonSource(lessons[lessonNumber], lessonNumber + 1, pageUrl)
+            showQuranLessonSource(lessons[lessonNumber], lessonNumber + 1)
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4) })
         content.addView(nav, match().apply { bottomMargin = dp(12) })
 
@@ -4015,7 +3858,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 } else ColorDrawable(Color.TRANSPARENT)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener { showQuranLessonSource(title, number, pageUrl) }
+                setOnClickListener { showQuranLessonSource(title, number) }
             }
             item.addView(label(persianDigits(number.toString()), 11f, if (selected) accent else secondaryText, true).apply {
                 gravity = Gravity.CENTER
@@ -4731,7 +4574,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setOnClickListener { drawerPopup.dismiss(); onClick() }
             }
         drawer.addView(drawerAction("▤  " + tr("آموزش روخوانی و روان‌خوانی", "Quran reading course", "دورة قراءة القرآن")) {
-            showQuranLearningPage()
+            val lessons = listOf(
+                "آشنایی با حروف", "آشنایی با صداها؛ فتحه و الف مدی",
+                "آشنایی با صداها؛ کسره و یاء مدی", "آشنایی با صداها؛ ضمه و واو مدی",
+                "علامت سکون", "علامت تشدید", "علامت مد", "علامت تنوین",
+                "حروف ناخوانا؛ بخش اول", "حروف ناخوانا؛ بخش دوم",
+                "حروف ناخوانا؛ بخش سوم", "حروف ناخوانا؛ بخش چهارم",
+                "حروف ناخوانا؛ بخش پنجم", "حروف ناخوانا؛ بخش ششم",
+                "اشباع", "نحوه خواندن تنوین در کنار همزه وصل",
+                "نحوه خواندن از ابتدای همزه وصل", "نحوه وقف بر کلمات",
+                "علائم وقف؛ جلسه پایانی"
+            )
+            val lastLesson = getSharedPreferences("quran_reading_course", MODE_PRIVATE)
+                .getInt("last_lesson", 1).coerceIn(1, lessons.size)
+            showQuranLessonSource(lessons[lastLesson - 1], lastLesson)
         }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         val settingsItem = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL

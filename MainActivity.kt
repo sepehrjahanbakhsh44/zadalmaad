@@ -4676,10 +4676,30 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         settingsSubmenu.addView(fontItem, LinearLayout.LayoutParams(-1, dp(38)))
         drawer.addView(settingsSubmenu, LinearLayout.LayoutParams(-1, -2))
+        var drawerSwipeStartX = 0f
+        var drawerSwipeStartY = 0f
         drawerPopup = PopupWindow(drawer, (resources.displayMetrics.widthPixels * 0.70f).toInt(), -1, true).apply {
             setBackgroundDrawable(ColorDrawable(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE))
             isOutsideTouchable = true
             elevation = dp(10).toFloat()
+            setTouchInterceptor { _, event ->
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        drawerSwipeStartX = event.rawX
+                        drawerSwipeStartY = event.rawY
+                        false
+                    }
+                    android.view.MotionEvent.ACTION_UP -> {
+                        val deltaX = event.rawX - drawerSwipeStartX
+                        val deltaY = event.rawY - drawerSwipeStartY
+                        if (deltaX < -dp(72) && kotlin.math.abs(deltaX) > kotlin.math.abs(deltaY) * 1.2f) {
+                            dismiss()
+                            true
+                        } else false
+                    }
+                    else -> false
+                }
+            }
         }
         settingsItem.setOnClickListener {
             settingsSubmenu.visibility = if (settingsSubmenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE

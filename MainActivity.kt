@@ -3765,7 +3765,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "https://www.aparat.com/video/video/embed/videohash/ie4GD/vt/frame"
         )
         webView.loadUrl(aparatVideoUrls[lessonNumber.coerceIn(1, aparatVideoUrls.size) - 1])
-        }
         playerCard.addView(webView, LinearLayout.LayoutParams(-1, dp(218)))
         content.addView(playerCard, match().apply { bottomMargin = dp(12) })
 

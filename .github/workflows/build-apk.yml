@@ -520,6 +520,7 @@ jobs:
                   time.sleep(delay)
           else:
               raise RuntimeError("Could not retrieve Mafatih license after 5 attempts") from last
+          PY
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
           test -s app/src/main/assets/prayers_offline.json
           test -s app/src/main/assets/MAFATIH_LICENSE.txt

@@ -3539,6 +3539,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
+    private fun hasValidatedInternetConnection(): Boolean {
+        val connectivityManager = getSystemService(CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return false
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
     private fun showQuranLessonSource(lesson: String, lessonNumber: Int, showInternetNotice: Boolean = true) {
         currentSubPage = "quran_lesson"
         showingQuickAccessPage = true
@@ -3740,7 +3749,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 } else ColorDrawable(Color.TRANSPARENT)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener { showQuranLessonSource(title, number) }
+                setOnClickListener { showQuranLessonSource(title, number, false) }
             }
             item.addView(label(persianDigits(number.toString()), 11f, if (selected) accent else secondaryText, true).apply {
                 gravity = Gravity.CENTER
@@ -3797,7 +3806,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         content.addView(saveNotes, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         setContentView(root)
 
-        if (showInternetNotice) {
+        if (showInternetNotice && !hasValidatedInternetConnection()) {
             val noticeContent = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL

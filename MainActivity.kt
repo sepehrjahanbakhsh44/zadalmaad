@@ -5797,7 +5797,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(11), 0, 0, 0)
         }
-        profileDetails.addView(label("کیهان", 16f, navyBlue, true))
+        profileDetails.addView(label("کیهان", 16f, navyBlue, true).apply {
+            typeface = sgKaraSemiBoldTypeface
+        })
         val onlineRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -5809,7 +5811,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setColor(Color.rgb(39, 183, 104))
             }
         }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
-        val profileStatus = label(tr("آنلاین", "Online", "متصل"), 10f, Color.rgb(55,139,94))
+        val profileStatus = label(tr("آنلاین", "Online", "متصل"), 10f, Color.rgb(55,139,94)).apply {
+            typeface = sgKaraRegularTypeface
+        }
         onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow)
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))

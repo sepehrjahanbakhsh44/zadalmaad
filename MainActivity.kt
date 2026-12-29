@@ -5814,7 +5814,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
         val dateBadge = label(
-            java.text.SimpleDateFormat("EEEE، d MMMM", if (language == "en") java.util.Locale.ENGLISH else java.util.Locale("fa")).format(java.util.Date()),
+            tr("امروز، ", "Today, ", "اليوم، ") + tehranJalaliTimestamp().substringBefore("  "),
             10.5f, navyBlue, true
         ).apply {
             gravity = Gravity.CENTER
@@ -6128,7 +6128,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
             setPadding(dp(8), dp(6), dp(7), dp(6))
             background = rounded(Color.WHITE, 24, Color.rgb(190,211,237))
             elevation = dp(7).toFloat()
@@ -6147,13 +6147,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(9), dp(8), dp(9), dp(8))
             background = null
         }
-        val topicButton = label("＋", 22f, Color.rgb(12,91,174), true).apply {
+        val topicButton = label("📎", 20f, Color.rgb(12,91,174), true).apply {
             gravity = Gravity.CENTER
             background = rounded(Color.rgb(232,242,253), 15, Color.rgb(179,205,232))
             isClickable = true
             isFocusable = true
+            contentDescription = tr("پیوست فایل", "Attach file", "إرفاق ملف")
         }
-        topicButton.setOnClickListener { showKihaanExportOptions(history) }
+        topicButton.setOnClickListener {
+            Toast.makeText(this, tr("ارسال فایل پیوست هنوز در گفت‌وگوی کیهان فعال نیست.", "File attachments are not available in Kihaan chat yet.", "إرفاق الملفات غير متاح في محادثة كيهان حالياً."), Toast.LENGTH_SHORT).show()
+        }
         val attachButton = label("⌁", 25f, navyBlue, true).apply {
             gravity = Gravity.CENTER
             background = rounded(Color.rgb(239,246,255), 15, Color.rgb(211,226,245))
@@ -6235,7 +6238,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             elevation = dp(3).toFloat()
             isClickable = true
             contentDescription = tr("موضوعات بیشتر", "More topics", "موضوعات أخرى")
-            setOnClickListener { showKihaanExportOptions(history) }
+            setOnClickListener { view ->
+                android.widget.PopupMenu(this@MainActivity, view).apply {
+                    val options = listOf(
+                        tr("تفسیر آیات", "Verse commentary", "تفسير الآيات"),
+                        tr("داستان پیامبران", "Prophets' stories", "قصص الأنبياء"),
+                        tr("احکام نماز", "Prayer rulings", "أحكام الصلاة"),
+                        tr("معارف اسلامی", "Islamic knowledge", "المعارف الإسلامية")
+                    )
+                    options.forEach { menu.add(it) }
+                    setOnMenuItemClickListener { item ->
+                        input.setText(item.title.toString() + tr(" را برایم توضیح بده.", " — please explain.", "، اشرح لي ذلك."))
+                        input.setSelection(input.text.length)
+                        input.requestFocus()
+                        true
+                    }
+                    show()
+                }
+            }
         }
         quickActionRow.addView(moreTopics, LinearLayout.LayoutParams(-2, -2).apply {
             marginStart = dp(4); marginEnd = dp(4)

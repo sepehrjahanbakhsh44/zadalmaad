@@ -1831,7 +1831,7 @@ class MainActivity : Activity() {
             bottomMargin = dp(22)
         })
 
-        page.addView(label(tr("دسترسی سریع", "Quick access", "الوصول السريع"), 17f, ink, true).apply {
+        page.addView(label(tr("گنجینه زادالمعاد", "ZadAlmaad Collection", "كنوز زاد المعاد"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(2), 0, dp(2), dp(10))
         }, match())
@@ -3663,7 +3663,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    private fun showQuranLessonSource(lesson: String, lessonNumber: Int) {
+    private fun showQuranLessonSource(lesson: String, lessonNumber: Int, showInternetNotice: Boolean = true) {
         currentSubPage = "quran_lesson"
         showingQuickAccessPage = true
         val lessons = listOf(
@@ -3794,10 +3794,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setOnClickListener { if (enabled) action() }
             }
         nav.addView(navButton("→ جلسهٔ قبل", lessonNumber > 1) {
-            showQuranLessonSource(lessons[lessonNumber - 2], lessonNumber - 1)
+            showQuranLessonSource(lessons[lessonNumber - 2], lessonNumber - 1, false)
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
         nav.addView(navButton("جلسهٔ بعد ←", lessonNumber < lessons.size) {
-            showQuranLessonSource(lessons[lessonNumber], lessonNumber + 1)
+            showQuranLessonSource(lessons[lessonNumber], lessonNumber + 1, false)
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4) })
         content.addView(nav, match().apply { bottomMargin = dp(12) })
 
@@ -3920,6 +3920,53 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         content.addView(saveNotes, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         setContentView(root)
+
+        if (showInternetNotice) {
+            val noticeContent = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(22), dp(22), dp(22), dp(8))
+                background = rounded(cardBackground, 22, if (isDarkTheme) Color.rgb(67, 83, 105) else Color.rgb(221, 231, 241))
+            }
+            val noticeIcon = TextView(this).apply {
+                text = "i"
+                textSize = 23f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(if (isDarkTheme) Color.rgb(48, 111, 165) else Color.rgb(18, 91, 157))
+                }
+            }
+            noticeContent.addView(noticeIcon, LinearLayout.LayoutParams(dp(48), dp(48)).apply { bottomMargin = dp(12) })
+            noticeContent.addView(label("نکتهٔ مهم دربارهٔ اتصال اینترنت", 16f, primaryText, true).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, 0, 0, dp(10))
+            }, match())
+            noticeContent.addView(label(
+                "برای مشاهده و پخش درس‌های آموزش روخوانی و روان‌خوانی، اتصال گوشی به اینترنت ضروری است. لطفاً پیش از ادامه، از فعال بودن اینترنت و دسترسی مناسب آن مطمئن شوید.",
+                14f, secondaryText
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setLineSpacing(dp(5).toFloat(), 1.08f)
+            }, match())
+            val noticeDialog = android.app.AlertDialog.Builder(this)
+                .setView(noticeContent)
+                .setPositiveButton("متوجه شدم") { dialog, _ -> dialog.dismiss() }
+                .create()
+            noticeDialog.setOnShowListener {
+                noticeDialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+                noticeDialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.apply {
+                    setTextColor(if (isDarkTheme) Color.rgb(235, 198, 126) else Color.rgb(17, 83, 139))
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                }
+            }
+            noticeDialog.show()
+        }
     }
 
     private fun showQuranPage() {

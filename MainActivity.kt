@@ -5808,13 +5808,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(14), dp(10), dp(14), dp(10))
+            // Full-width profile strip: remove the rounded card frame and outer elevation.
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(Color.rgb(248,252,255), Color.rgb(228,240,254))).apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), Color.rgb(205,222,242))
             }
-            elevation = dp(2).toFloat()
+            elevation = 0f
         }
         profileBar.addView(kihaanAvatar(54), LinearLayout.LayoutParams(dp(54), dp(54)))
         val profileDetails = LinearLayout(this).apply {
@@ -5855,9 +5854,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow)
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
-        transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(dp(10), dp(9), dp(10), dp(7))
-        })
+        transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun persistHistory() {

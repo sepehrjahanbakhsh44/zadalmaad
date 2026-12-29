@@ -1678,8 +1678,10 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(8) })
         tickerContent.addView(tickerHeader, match())
         val tickerTrack = FrameLayout(this).apply {
-            clipChildren = true
-            clipToPadding = true
+            // Arabic diacritics can extend beyond the glyph's nominal bounds.
+            // Keep the ticker from clipping marks above or below the letters.
+            clipChildren = false
+            clipToPadding = false
         }
         val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 16f, white, true).apply {
             gravity = Gravity.CENTER
@@ -1688,11 +1690,11 @@ class MainActivity : Activity() {
             typeface = quranArabicTypeface
             maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
-            includeFontPadding = false
-            setLineSpacing(dp(3).toFloat(), 1.08f)
+            includeFontPadding = true
+            setLineSpacing(dp(5).toFloat(), 1.08f)
         }
-        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(45), Gravity.CENTER))
-        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(45)))
+        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(60), Gravity.CENTER))
+        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(60)))
         val verseTranslation = label("", 1f, white)
         val verseReference = label("", 1f, white)
         val verseAttribution = label("", 1f, white)
@@ -1704,7 +1706,7 @@ class MainActivity : Activity() {
         tickerContent.addView(verseAttribution)
         featured.addView(tickerContent, FrameLayout.LayoutParams(-1, -1))
         page.addView(featured, match().apply {
-            height = dp(95)
+            height = dp(110)
             topMargin = dp(0)
             bottomMargin = dp(16)
         })
@@ -1815,12 +1817,11 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             includeFontPadding = false
             setTextColor(Color.rgb(255, 231, 183))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(38, 255, 255, 255))
-                setStroke(dp(1), Color.argb(115, 255, 231, 183))
-            }
-            elevation = dp(2).toFloat()
+            // The previous circular outline is removed; rotate the bare chevron
+            // 180 degrees counter-clockwise so it points left.
+            background = ColorDrawable(Color.TRANSPARENT)
+            rotation = 180f
+            elevation = 0f
         }
         assistantContent.addView(assistantAction, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
             marginStart = dp(8)
@@ -6269,7 +6270,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.3.53" -> tr(
+                "0.3.54" -> tr(
+            """• اصلاح نمایش آیات قرآن در کارت «آیه امروز» برای جلوگیری از بریده‌شدن حرکات و نشانه‌های بالای حروف
+• حذف قاب دایره‌ای اطراف فلش کارت دستیار هوشمند و چرخاندن فلش به سمت چپ""",
+            """• Fixed clipped Arabic diacritics in the home-screen Verse of the Day card
+• Removed the circular outline around the Smart Assistant card chevron and rotated the chevron to point left""",
+            """• إصلاح عرض الحركات والتشكيل العربي في بطاقة آية اليوم ومنع اقتطاعها
+• إزالة الإطار الدائري حول سهم بطاقة المساعد الذكي وتدويره ليشير إلى اليسار"""
+        )
+"0.3.53" -> tr(
             """• نمایش پیام اطلاع‌رسانی پیش از ورود به آموزش روخوانی و روان‌خوانی؛ یادآوری ضرورت اتصال گوشی به اینترنت برای مشاهده و پخش درس‌ها
 • تغییر عنوان بخش «دسترسی سریع» در صفحهٔ اصلی به «گنجینه زادالمعاد»
 • بهبود تجربهٔ دورهٔ آموزشی ۱۹ جلسه‌ای: نمایش درس در قاب اختصاصی، دسترسی به جلسهٔ قبل و بعد، و امکان مرور فهرست جلسات

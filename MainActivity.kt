@@ -6271,6 +6271,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.64" -> tr(
+            """• نمایش ساعت ارسال پیام‌های کاربر در صفحهٔ چت کیهان همراه با دو تیک سبز در زیر پیام
+• تبدیل دکمهٔ گزینهٔ سند در نوار تایپ کیهان به شکل دایره‌ای
+• بهبود چینش و راست‌چین‌سازی عنوان و وضعیت کیهان در نوار پروفایل و نمایش تاریخ روز در کادر مستقل زیر پروفایل""",
+            """• Added the sent-message time and two green check marks below user messages in Kihaan chat
+• Changed Kihaan’s document-options button in the composer to a circular shape
+• Refined the Kihaan profile header alignment and added a separate date display below the profile""",
+            """• إضافة وقت إرسال رسائل المستخدم وعلامتي صح خضراوين أسفل الرسائل في محادثة كيهان
+• تحويل زر خيارات المستند في شريط الكتابة إلى شكل دائري
+• تحسين محاذاة ترويسة ملف كيهان وإضافة عرض مستقل للتاريخ أسفل الملف الشخصي"""
+        )
         "0.3.58" -> tr(
             """• بهبود نمایش کامل و خوانای وضعیت آنلاین و آفلاین کیهان در نوار پروفایل""",
             """• Improved the full, readable display of Kihaan’s online and offline status in the profile bar""",

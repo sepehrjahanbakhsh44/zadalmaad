@@ -5762,16 +5762,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(5), dp(7), dp(5), dp(9))
         }
         scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
-        transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        fun persistHistory() {
-            val array = org.json.JSONArray()
-            history.takeLast(60).forEach { (text, user) ->
-                array.put(JSONObject().put("text", text).put("user", user))
-            }
-            prefs.edit().putString("messages", array.toString()).apply()
-        }
 
         fun kihaanAvatar(sizeDp: Int): ImageView {
             return ImageView(this).apply {
@@ -5821,6 +5812,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         profileDetails.addView(onlineRow)
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
+        transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun persistHistory() {
             val array = org.json.JSONArray()

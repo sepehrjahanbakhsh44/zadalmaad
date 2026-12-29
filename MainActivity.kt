@@ -59,6 +59,7 @@ class MainActivity : Activity() {
     private var homeHeaderForInsets: View? = null
     private var homeHeaderBasePaddingTop: Int = 0
     private var showingQuickAccessPage: Boolean = false
+    private var kihaanConnectivityCallback: android.net.ConnectivityManager.NetworkCallback? = null
     private var releaseNotesPromptedThisSession: Boolean = false
     @Volatile private var announcementRefreshInFlight: Boolean = false
     private var currentSubPage: String = ""
@@ -122,6 +123,17 @@ class MainActivity : Activity() {
     private fun hasCalendarNotificationPermission(): Boolean =
         Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    override fun onDestroy() {
+        kihaanConnectivityCallback?.let { callback ->
+            try {
+                (getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager)
+                    .unregisterNetworkCallback(callback)
+            } catch (_: Exception) { }
+        }
+        kihaanConnectivityCallback = null
+        super.onDestroy()
+    }
 
     override fun onResume() {
         super.onResume()
@@ -5814,13 +5826,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        onlineRow.addView(View(this).apply {
+        val statusDot = View(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.rgb(39, 183, 104))
+                setColor(Color.rgb(190, 65, 65))
             }
-        }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
-        val profileStatus = label(tr("آنلاین", "Online", "متصل"), 10f, Color.rgb(55,139,94)).apply {
+        }
+        onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
+        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 10f, Color.rgb(190,65,65)).apply {
             typeface = sgKaraRegularTypeface
         }
         onlineRow.addView(profileStatus)
@@ -5933,6 +5946,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
 
+        var welcomeStarted = false
+        fun refreshConnectionStatus() {
+            val online = hasValidatedInternetConnection()
+            profileStatus.text = if (online) tr("آنلاین", "Online", "متصل") else tr("آفلاین", "Offline", "غير متصل")
+            profileStatus.setTextColor(if (online) Color.rgb(55,139,94) else Color.rgb(190,65,65))
+            (statusDot.background as? GradientDrawable)?.setColor(
+                if (online) Color.rgb(39,183,104) else Color.rgb(190,65,65)
+            )
+            if (online && !welcomeStarted && history.isEmpty() && showingQuickAccessPage && !isFinishing) {
+                welcomeStarted = true
+                showWelcome()
+            }
+        }
+
         val prompts = listOf(
             tr("تفسیر آیه", "Explain a verse", "تفسير آية"),
             tr("داستان پیامبران", "Prophets' stories", "قصص الأنبياء"),
@@ -6017,6 +6044,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             waiting = true
             send.isEnabled = false
             send.alpha = 0.55f
+            if (!hasValidatedInternetConnection()) {
+                refreshConnectionStatus()
+                Toast.makeText(this, tr("اتصال اینترنت برقرار نیست. پس از اتصال دوباره تلاش کنید.", "No internet connection. Please reconnect and try again.", "لا يوجد اتصال بالإنترنت. أعد الاتصال وحاول مجدداً."), Toast.LENGTH_SHORT).show()
+                waiting = false
+                send.isEnabled = true
+                send.alpha = 1f
+                return
+            }
             profileStatus.text = tr("در حال تایپ…", "Typing…", "يكتب الآن…")
             profileStatus.setTextColor(Color.rgb(207, 143, 45))
 
@@ -6071,8 +6106,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                             waiting = false
                             send.isEnabled = true
                             send.alpha = 1f
-                            profileStatus.text = tr("آنلاین", "Online", "متصل")
-                            profileStatus.setTextColor(Color.rgb(55,139,94))
+                            refreshConnectionStatus()
                         } else {
                             val codePoints = answer.codePoints().toArray()
                             var cursor = 0
@@ -6094,8 +6128,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                                         waiting = false
                                         send.isEnabled = true
                                         send.alpha = 1f
-                                        profileStatus.text = tr("آنلاین", "Online", "متصل")
-                                        profileStatus.setTextColor(Color.rgb(55,139,94))
+                                        refreshConnectionStatus()
                                     }
                                 }
                             }
@@ -6105,8 +6138,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         waiting = false
                         send.isEnabled = true
                         send.alpha = 1f
-                        profileStatus.text = tr("آنلاین", "Online", "متصل")
-                        profileStatus.setTextColor(Color.rgb(55,139,94))
+                        refreshConnectionStatus()
                     }
                 }
             }.start()
@@ -6118,8 +6150,32 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
 
         setContentView(root)
+
+        val connectivityManager = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        kihaanConnectivityCallback?.let { oldCallback ->
+            try { connectivityManager.unregisterNetworkCallback(oldCallback) } catch (_: Exception) { }
+        }
+        val networkCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                runOnUiThread { if (showingQuickAccessPage && !isFinishing) refreshConnectionStatus() }
+            }
+            override fun onLost(network: android.net.Network) {
+                runOnUiThread { if (showingQuickAccessPage && !isFinishing) refreshConnectionStatus() }
+            }
+            override fun onCapabilitiesChanged(network: android.net.Network, networkCapabilities: android.net.NetworkCapabilities) {
+                runOnUiThread { if (showingQuickAccessPage && !isFinishing) refreshConnectionStatus() }
+            }
+        }
+        kihaanConnectivityCallback = networkCallback
+        try {
+            if (Build.VERSION.SDK_INT >= 24) connectivityManager.registerDefaultNetworkCallback(networkCallback)
+        } catch (_: Exception) { }
+        refreshConnectionStatus()
         Handler(Looper.getMainLooper()).postDelayed({
-            if (showingQuickAccessPage && !isFinishing && history.isEmpty()) showWelcome()
+            if (showingQuickAccessPage && !isFinishing && history.isEmpty() && hasValidatedInternetConnection() && !welcomeStarted) {
+                welcomeStarted = true
+                showWelcome()
+            }
         }, 1000L)
     }
 
@@ -6135,6 +6191,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.57" -> tr(
+            """• نمایش وضعیت آنلاین یا آفلاین کیهان بر اساس اتصال واقعی اینترنت، از طریق وای‌فای یا دادهٔ همراه
+• نمایش پیام خوشامدگویی فقط پس از برقرار شدن اتصال اینترنت
+• جلوگیری از ارسال پرسش هنگام قطع بودن اینترنت و به‌روزرسانی خودکار وضعیت با تغییر اتصال""",
+            """• Kihaan’s online/offline status now reflects validated internet connectivity over Wi-Fi or mobile data
+• The welcome message appears only after an internet connection is established
+• Sending is blocked while offline, and the status updates automatically when connectivity changes""",
+            """• أصبح عرض حالة كيهان متصلاً أو غير متصل يعتمد على اتصال الإنترنت الفعلي عبر الواي فاي أو بيانات الهاتف
+• لا تظهر رسالة الترحيب إلا بعد توفر اتصال بالإنترنت
+• منع إرسال الأسئلة عند انقطاع الإنترنت وتحديث الحالة تلقائياً عند تغير الاتصال"""
+        )
         "0.3.56" -> tr(
             """• اصلاح جایگاه پیام‌ها: پیام‌های کیهان در سمت چپ و پیام‌های شما در سمت راست
 • نمایش وضعیت «در حال تایپ…» در پروفایل کیهان به‌جای پیام جداگانه

@@ -1803,13 +1803,20 @@ class MainActivity : Activity() {
         })
         assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
         val assistantAction = TextView(this).apply {
-            text = ">"
-            textSize = 18f
+            text = "‹"
+            textSize = 27f
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             gravity = Gravity.CENTER
+            includeFontPadding = false
             setTextColor(Color.rgb(255, 231, 183))
-            background = rounded(Color.argb(32, 255, 255, 255), 13, Color.argb(75, 255, 255, 255))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(38, 255, 255, 255))
+                setStroke(dp(1), Color.argb(115, 255, 231, 183))
+            }
+            elevation = dp(2).toFloat()
         }
-        assistantContent.addView(assistantAction, LinearLayout.LayoutParams(dp(34), dp(38)).apply {
+        assistantContent.addView(assistantAction, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
             marginStart = dp(8)
         })
         reminder.addView(assistantContent, FrameLayout.LayoutParams(-1, -1))

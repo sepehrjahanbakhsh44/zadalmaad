@@ -5990,20 +5990,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.76f else 0.72f).toInt()
             })
+            val timeLabel = label(
+                java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()),
+                9f, Color.rgb(100,122,151)
+            ).apply {
+                gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
+                setPadding(dp(7), dp(3), dp(7), dp(1))
+                textDirection = View.TEXT_DIRECTION_LTR
+            }
+            content.addView(timeLabel, LinearLayout.LayoutParams(-1, -2))
             if (fromUser) {
                 block.addView(content, LinearLayout.LayoutParams(-2, -2))
-                val userAvatar = TextView(this).apply {
-                    text = "●"
-                    textSize = 22f
-                    gravity = Gravity.CENTER
-                    setTextColor(Color.WHITE)
+                val userAvatar = ImageView(this).apply {
+                    setImageResource(android.R.drawable.ic_menu_myplaces)
+                    imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+                    scaleType = ImageView.ScaleType.CENTER
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(Color.rgb(18, 111, 196))
                     }
                     elevation = dp(2).toFloat()
+                    contentDescription = tr("تصویر مخاطب", "User avatar", "صورة المستخدم")
                 }
-                block.addView(userAvatar, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                block.addView(userAvatar, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
                     marginStart = dp(7); gravity = Gravity.TOP
                 })
             } else {

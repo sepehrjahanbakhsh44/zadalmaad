@@ -6017,8 +6017,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isFocusable = true
         }
         topicButton.setOnClickListener { showKihaanExportOptions(history) }
-        composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(44)).apply { marginEnd = dp(5) })
-        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
         val send = label("➤", 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -6027,7 +6025,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)))
+        // Swap the + and send button positions while keeping the message field centered.
+        composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)).apply { marginEnd = dp(5) })
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(44)))
         // Keep the composer inside the chat surface, anchored below the transcript.
         transcriptCard.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(dp(8), dp(8), dp(8), dp(8))

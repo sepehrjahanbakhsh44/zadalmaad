@@ -5818,15 +5818,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         profileBar.addView(kihaanAvatar(54), LinearLayout.LayoutParams(dp(54), dp(54)))
         val profileDetails = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             setPadding(dp(11), 0, 0, 0)
         }
         profileDetails.addView(label("کیهان", 16f, navyBlue, true).apply {
             typeface = sgKaraSemiBoldTypeface
-        })
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+        }, LinearLayout.LayoutParams(-1, -2))
         val onlineRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val statusDot = View(this).apply {
@@ -5838,7 +5839,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
         val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 12f, Color.rgb(190,65,65)).apply {
             typeface = sgKaraRegularTypeface
-            gravity = Gravity.CENTER
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             includeFontPadding = true
             isSingleLine = true
             minWidth = dp(58)
@@ -5852,7 +5853,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         onlineRow.clipChildren = false
         onlineRow.clipToPadding = false
         onlineRow.addView(profileStatus)
-        profileDetails.addView(onlineRow)
+        profileDetails.addView(onlineRow, LinearLayout.LayoutParams(-1, -2))
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

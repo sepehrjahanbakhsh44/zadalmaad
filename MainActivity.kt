@@ -1238,6 +1238,8 @@ class MainActivity : Activity() {
         when (currentSubPage) {
             "story_detail" -> showQuranicStoriesPage()
             "prayer_detail" -> showPrayersPage()
+            "quran_lesson" -> showQuranLearningPage()
+            "quran_learning" -> showQuranPage()
             "worship" -> {
                 if (worshipSelectedChapterIndex != null) {
                     worshipSelectedChapterIndex = null
@@ -3649,6 +3651,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
 
     private fun showQuranLearningPage() {
+        currentSubPage = "quran_learning"
+        showingQuickAccessPage = true
         val pageUrl = "https://mhqk.ir/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B1%D9%88%D8%AE%D9%88%D8%A7%D9%86%DB%8C-%D9%88-%D8%B1%D9%88%D8%A7%D9%86%D8%AE%D9%88%D8%A7%D9%86%DB%8C/"
         val lessons = listOf(
             "آشنایی با حروف",
@@ -3793,6 +3797,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     }
 
     private fun showQuranLessonSource(lesson: String, lessonNumber: Int, pageUrl: String) {
+        currentSubPage = "quran_lesson"
+        showingQuickAccessPage = true
         val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.WHITE
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

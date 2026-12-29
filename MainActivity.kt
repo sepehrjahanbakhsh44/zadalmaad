@@ -5722,18 +5722,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
 
         val prefs = getSharedPreferences("kihaan_chat", MODE_PRIVATE)
+        // Each visit starts a fresh conversation; no previous transcript is restored.
+        prefs.edit().remove("messages").apply()
         val history = mutableListOf<Pair<String, Boolean>>()
-        val saved = prefs.getString("messages", null)
-        if (!saved.isNullOrBlank()) {
-            try {
-                val array = org.json.JSONArray(saved)
-                for (i in 0 until array.length()) {
-                    val item = array.optJSONObject(i) ?: continue
-                    val text = item.optString("text")
-                    if (text.isNotBlank()) history.add(text to item.optBoolean("user"))
-                }
-            } catch (_: Exception) { history.clear() }
-        }
 
         val deep = Color.rgb(5, 24, 58)
         val navyBlue = Color.rgb(7, 45, 99)
@@ -5751,61 +5742,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 intArrayOf(deep, Color.rgb(8, 39, 82), Color.rgb(11, 66, 116)))
         }
 
-        val toolbar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(5), dp(5), dp(5), dp(10))
-        }
-        val back = label("‹", 30f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            background = rounded(Color.argb(35,255,255,255), 15, Color.argb(55,255,255,255))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showingQuickAccessPage = false; showHome() }
-        }
-        toolbar.addView(back, LinearLayout.LayoutParams(dp(42), dp(42)))
-        val identity = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(8), 0, dp(8), 0)
-        }
-        identity.addView(ImageView(this).apply {
-            setImageResource(R.drawable.assistant_robot)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(43), dp(43)))
-        val identityText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        identityText.addView(label("کیهان", 18f, Color.WHITE, true))
-        identityText.addView(label(tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI assistant", "مساعد زاد المعاد الذكي"), 9f, Color.rgb(190,215,241)))
-        identity.addView(identityText)
-        toolbar.addView(identity, LinearLayout.LayoutParams(0, -2, 1f))
-        val newChat = label(tr("گفت‌وگوی تازه  ＋", "New chat  ＋", "محادثة جديدة  ＋"), 10f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            background = rounded(Color.argb(32,255,255,255), 14, Color.argb(70,255,255,255))
-            isClickable = true
-            isFocusable = true
-        }
-        toolbar.addView(newChat, LinearLayout.LayoutParams(-2, dp(40)))
-        root.addView(toolbar, match())
-
+        // Minimal full-bleed chat surface: no in-page toolbar or title header.
         val transcriptCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(pale, 22, Color.rgb(191,215,240))
-            setPadding(dp(10), dp(9), dp(10), dp(9))
-            elevation = dp(4).toFloat()
+            setBackgroundColor(pale)
+            setPadding(0, 0, 0, 0)
         }
-        val transcriptHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(4), 0, dp(4), dp(6))
-        }
-        transcriptHeader.addView(label(tr("گفت‌وگوی شما با کیهان", "Your conversation with Kihaan", "محادثتك مع كيهان"), 10f, navyBlue, true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        transcriptHeader.addView(label(tr("پاسخ‌های هوشمند", "AI responses", "إجابات ذكية"), 9f, Color.rgb(102,128,157)))
-        transcriptCard.addView(transcriptHeader, match())
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -5821,10 +5763,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f).apply {
-            marginStart = dp(7)
-            marginEnd = dp(7)
-        })
+        root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun persistHistory() {
             val array = org.json.JSONArray()
@@ -5891,105 +5830,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             addMessage(welcome, false)
         }
 
-        fun rebuildTranscript() {
-            messages.removeAllViews()
-            if (history.isEmpty()) showWelcome()
-            else history.forEach { (text, user) -> addMessage(text, user, false) }
-            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-        }
-
-        newChat.setOnClickListener {
-            if (history.isNotEmpty()) {
-                val dialogPanel = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    layoutDirection = View.LAYOUT_DIRECTION_RTL
-                    setPadding(dp(22), dp(22), dp(22), dp(18))
-                    background = rounded(Color.WHITE, 24, Color.rgb(226, 233, 243))
-                }
-
-                val iconWrap = TextView(this).apply {
-                    text = "⌫"
-                    textSize = 27f
-                    gravity = Gravity.CENTER
-                    setTextColor(Color.rgb(190, 72, 79))
-                    background = rounded(Color.rgb(255, 239, 239), 22)
-                }
-                dialogPanel.addView(iconWrap, LinearLayout.LayoutParams(dp(58), dp(58)).apply {
-                    gravity = Gravity.CENTER
-                    bottomMargin = dp(13)
-                })
-
-                val dialogTitle = label(
-                    tr("گفت‌وگوی فعلی پاک شود؟", "Clear this conversation?", "هل تريد مسح المحادثة الحالية؟"),
-                    18f, Color.rgb(25, 43, 70), true
-                ).apply {
-                    gravity = Gravity.CENTER
-                    textAlignment = View.TEXT_ALIGNMENT_CENTER
-                }
-                dialogPanel.addView(dialogTitle, LinearLayout.LayoutParams(-1, -2))
-
-                val dialogDescription = label(
-                    tr(
-                        "پیام‌های این گفت‌وگو حذف می‌شوند و می‌توانید گفت‌وگویی تازه را آغاز کنید.",
-                        "Messages in this conversation will be cleared so you can start a new one.",
-                        "ستُحذف رسائل هذه المحادثة لتتمكن من بدء محادثة جديدة."
-                    ),
-                    12.5f, Color.rgb(111, 125, 145)
-                ).apply {
-                    gravity = Gravity.CENTER
-                    textAlignment = View.TEXT_ALIGNMENT_CENTER
-                    setPadding(dp(4), dp(9), dp(4), dp(18))
-                }
-                dialogPanel.addView(dialogDescription, LinearLayout.LayoutParams(-1, -2))
-
-                val dialog = AlertDialog.Builder(this).setView(dialogPanel).create()
-                val actions = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER
-                    layoutDirection = View.LAYOUT_DIRECTION_RTL
-                }
-                val cancelButton = label(
-                    tr("ادامهٔ گفت‌وگو", "Keep chatting", "متابعة المحادثة"),
-                    13f, Color.rgb(54, 91, 133), true
-                ).apply {
-                    gravity = Gravity.CENTER
-                    background = rounded(Color.rgb(239, 244, 250), 14)
-                    setPadding(dp(13), dp(13), dp(13), dp(13))
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener { dialog.dismiss() }
-                }
-                val clearButton = label(
-                    tr("گفت‌وگوی تازه", "New chat", "محادثة جديدة"),
-                    13f, Color.WHITE, true
-                ).apply {
-                    gravity = Gravity.CENTER
-                    background = rounded(Color.rgb(190, 72, 79), 14)
-                    setPadding(dp(17), dp(13), dp(17), dp(13))
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener {
-                        history.clear()
-                        persistHistory()
-                        rebuildTranscript()
-                        dialog.dismiss()
-                    }
-                }
-                actions.addView(cancelButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    marginEnd = dp(8)
-                })
-                actions.addView(clearButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    marginStart = dp(8)
-                })
-                dialogPanel.addView(actions, LinearLayout.LayoutParams(-1, -2))
-                dialog.show()
-                dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-                dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), -2)
-            }
-        }
-
-        val prompts = listOf(
+remove-new-chat-dialog        val prompts = listOf(
             tr("تفسیر آیه", "Explain a verse", "تفسير آية"),
             tr("داستان پیامبران", "Prophets' stories", "قصص الأنبياء"),
             tr("احکام نماز", "Prayer rulings", "أحكام الصلاة"),
@@ -6042,15 +5883,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isFocusable = true
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)))
-        root.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(7)
-            marginStart = dp(7)
-            marginEnd = dp(7)
+        // Keep the composer inside the chat surface, anchored below the transcript.
+        transcriptCard.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(dp(8), dp(8), dp(8), dp(8))
         })
-        root.addView(label(tr("کیهان فقط در حوزهٔ دین، قرآن و معارف اسلامی پاسخ می‌دهد.", "Kihaan is focused exclusively on religion, the Quran and Islamic knowledge.", "يجيب كيهان حصراً في الدين والقرآن والمعارف الإسلامية."), 8.5f, softText).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(7), dp(8), dp(5))
-        }, LinearLayout.LayoutParams(-1, -2))
 
         // Android 11+ reports IME insets explicitly (including edge-to-edge Android 15);
         // older releases use ADJUST_RESIZE. Reserve that space so the composer stays above the keyboard.
@@ -6124,10 +5960,46 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 answer = sanitizePersianAssistantAnswer(answer)
                 runOnUiThread {
                     messages.removeView(typing)
-                    if (answer.isNotBlank()) addMessage(answer, false)
-                    waiting = false
-                    send.isEnabled = true
-                    send.alpha = 1f
+                    if (answer.isNotBlank() && showingQuickAccessPage && !isFinishing) {
+                        val answerBlock = addMessage("", false, false)
+                        val answerBubble = answerBlock.getChildAt(1) as? TextView
+                        if (answerBubble == null) {
+                            history.add(answer to false)
+                            persistHistory()
+                            waiting = false
+                            send.isEnabled = true
+                            send.alpha = 1f
+                        } else {
+                            val codePoints = answer.codePoints().toArray()
+                            var cursor = 0
+                            val typewriterHandler = Handler(Looper.getMainLooper())
+                            val typewriter = object : Runnable {
+                                override fun run() {
+                                    if (!showingQuickAccessPage || isFinishing) return
+                                    val end = minOf(cursor + 2, codePoints.size)
+                                    if (end > cursor) {
+                                        answerBubble.append(String(codePoints, cursor, end - cursor))
+                                        cursor = end
+                                        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                                    }
+                                    if (cursor < codePoints.size) {
+                                        typewriterHandler.postDelayed(this, 22L)
+                                    } else {
+                                        history.add(answer to false)
+                                        persistHistory()
+                                        waiting = false
+                                        send.isEnabled = true
+                                        send.alpha = 1f
+                                    }
+                                }
+                            }
+                            typewriterHandler.post(typewriter)
+                        }
+                    } else {
+                        waiting = false
+                        send.isEnabled = true
+                        send.alpha = 1f
+                    }
                 }
             }.start()
         }
@@ -6137,7 +6009,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
 
 
-        if (history.isEmpty()) showWelcome() else rebuildTranscript()
+        showWelcome()
         setContentView(root)
     }
 

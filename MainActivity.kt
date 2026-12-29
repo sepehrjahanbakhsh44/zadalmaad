@@ -5947,10 +5947,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
 
         var welcomeStarted = false
+        var waiting = false
         fun refreshConnectionStatus() {
             val online = hasValidatedInternetConnection()
-            profileStatus.text = if (online) tr("آنلاین", "Online", "متصل") else tr("آفلاین", "Offline", "غير متصل")
-            profileStatus.setTextColor(if (online) Color.rgb(55,139,94) else Color.rgb(190,65,65))
+            if (!waiting || !online) {
+                profileStatus.text = if (online) tr("آنلاین", "Online", "متصل") else tr("آفلاین", "Offline", "غير متصل")
+                profileStatus.setTextColor(if (online) Color.rgb(55,139,94) else Color.rgb(190,65,65))
+            }
             (statusDot.background as? GradientDrawable)?.setColor(
                 if (online) Color.rgb(39,183,104) else Color.rgb(190,65,65)
             )
@@ -6035,23 +6038,19 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }, 120L)
         }
 
-        var waiting = false
         fun sendMessage() {
             val question = input.text.toString().trim()
             if (question.isBlank() || waiting) return
+            if (!hasValidatedInternetConnection()) {
+                refreshConnectionStatus()
+                Toast.makeText(this, tr("اتصال اینترنت برقرار نیست. پس از اتصال دوباره تلاش کنید.", "No internet connection. Please reconnect and try again.", "لا يوجد اتصال بالإنترنت. أعد الاتصال وحاول مجدداً."), Toast.LENGTH_SHORT).show()
+                return
+            }
             input.setText("")
             addMessage(question, true)
             waiting = true
             send.isEnabled = false
             send.alpha = 0.55f
-            if (!hasValidatedInternetConnection()) {
-                refreshConnectionStatus()
-                Toast.makeText(this, tr("اتصال اینترنت برقرار نیست. پس از اتصال دوباره تلاش کنید.", "No internet connection. Please reconnect and try again.", "لا يوجد اتصال بالإنترنت. أعد الاتصال وحاول مجدداً."), Toast.LENGTH_SHORT).show()
-                waiting = false
-                send.isEnabled = true
-                send.alpha = 1f
-                return
-            }
             profileStatus.text = tr("در حال تایپ…", "Typing…", "يكتب الآن…")
             profileStatus.setTextColor(Color.rgb(207, 143, 45))
 

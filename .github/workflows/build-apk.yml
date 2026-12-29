@@ -682,3 +682,5 @@ jobs:
 # Rebuild after Kihaan full-screen chat compiler fixes (2026-12-29).
 
 # Rebuild APK with Kihaan profile bar, avatar messages and delayed typewriter greeting.
+
+# Rebuild after Kihaan profile bar layout compile fix.

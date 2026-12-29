@@ -502,7 +502,7 @@ class MainActivity : Activity() {
             row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(14) })
             row.addView(label(benefit.second, 11f, cardInk).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(11), 0, 0, 0)
+                setPadding(dp(14), 0, 0, 0)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(row, match())
         }
@@ -979,7 +979,8 @@ class MainActivity : Activity() {
         ).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            elevation = dp(3).toFloat()
             background = rounded(palette.primarySoft, ZadAlmaadDesignSystem.Radius.medium)
         }
         root.addView(status, LinearLayout.LayoutParams(-1, -2).apply {
@@ -4662,7 +4663,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 val choice = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
-                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    setPadding(dp(17), dp(15), dp(17), dp(15))
                     background = rounded(
                         if (selected) Color.rgb(226, 239, 255) else Color.WHITE,
                         16,
@@ -5775,13 +5776,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_NEVER
             clipToPadding = false
-            setPadding(dp(2), dp(2), dp(2), dp(5))
-            setBackgroundColor(Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(248,251,255), Color.rgb(232,242,255), Color.rgb(246,250,255)))
         }
         val messages = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(5), dp(7), dp(5), dp(9))
+            setPadding(dp(8), dp(9), dp(8), dp(12))
         }
         scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
         root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -5812,13 +5814,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setStroke(dp(1), Color.rgb(205,222,242))
             }
         }
-        profileBar.addView(kihaanAvatar(54), LinearLayout.LayoutParams(dp(54), dp(54)))
+        profileBar.addView(kihaanAvatar(58), LinearLayout.LayoutParams(dp(58), dp(58)))
         val profileDetails = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(11), 0, 0, 0)
         }
-        profileDetails.addView(label("کیهان", 16f, navyBlue, true).apply {
+        profileDetails.addView(label("کیهان", 18f, navyBlue, true).apply {
             typeface = sgKaraSemiBoldTypeface
         })
         val onlineRow = LinearLayout(this).apply {
@@ -5866,9 +5868,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val block = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = (if (fromUser) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL
-                // Physical left/right positioning is stable regardless of Persian RTL text direction.
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
-                setPadding(0, dp(5), 0, dp(5))
+                setPadding(0, dp(7), 0, dp(7))
             }
             val content = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -5883,7 +5884,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             val bubble = TextView(this).apply {
                 text = message
-                textSize = 13f
+                textSize = 14f
                 setTextColor(if (fromUser) Color.WHITE else textInk)
                 typeface = bodyTypeface
                 gravity = if (language == "en") Gravity.LEFT else Gravity.RIGHT
@@ -5908,14 +5909,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
             }
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
-                width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
+                width = (resources.displayMetrics.widthPixels * if (fromUser) 0.76f else 0.72f).toInt()
             })
-            block.addView(content, LinearLayout.LayoutParams(-2, -2))
-            if (!fromUser) {
-                block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-                    marginStart = dp(7)
-                    gravity = Gravity.TOP
+            if (fromUser) {
+                block.addView(content, LinearLayout.LayoutParams(-2, -2))
+                val userAvatar = TextView(this).apply {
+                    text = "●"
+                    textSize = 22f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.rgb(18, 111, 196))
+                    }
+                    elevation = dp(2).toFloat()
+                }
+                block.addView(userAvatar, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                    marginStart = dp(7); gravity = Gravity.TOP
                 })
+            } else {
+                block.addView(kihaanAvatar(38), LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+                    marginEnd = dp(7); gravity = Gravity.TOP
+                })
+                block.addView(content, LinearLayout.LayoutParams(-2, -2))
             }
             messages.addView(block, LinearLayout.LayoutParams(-1, -2))
             if (save) {
@@ -5993,12 +6009,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(8), dp(6), dp(7), dp(6))
-            background = rounded(Color.WHITE, 20, Color.rgb(179,205,232))
-            elevation = dp(6).toFloat()
+            background = rounded(Color.WHITE, 24, Color.rgb(190,211,237))
+            elevation = dp(7).toFloat()
         }
         val input = EditText(this).apply {
             hint = tr("سؤال دینی یا قرآنی خود را بنویسید…", "Ask a Quranic or Islamic question…", "اكتب سؤالك القرآني أو الإسلامي…")
-            textSize = 12.5f
+            textSize = 13.5f
             setTextColor(textInk)
             setHintTextColor(Color.rgb(133,151,174))
             typeface = bodyTypeface
@@ -6017,8 +6033,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isFocusable = true
         }
         topicButton.setOnClickListener { showKihaanExportOptions(history) }
+        val attachButton = label("⌁", 25f, navyBlue, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(239,246,255), 15, Color.rgb(211,226,245))
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("پیوست", "Attachment", "مرفق")
+        }
+        attachButton.setOnClickListener { showKihaanExportOptions(history) }
         composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(44)).apply { marginEnd = dp(5) })
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        val emojiButton = label("☺", 23f, Color.rgb(48,83,130), true).apply {
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(5), 0, dp(5), 0)
+            setOnClickListener { input.append("🙂") }
+        }
+        composer.addView(emojiButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         val send = label("➤", 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -6028,9 +6060,50 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isFocusable = true
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)))
+        // Compact, horizontally scrollable topic shortcuts above the message composer.
+        val quickActions = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            setPadding(dp(10), dp(4), dp(10), dp(7))
+        }
+        val quickActionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        listOf(
+            tr("آیات قرآن", "Quran verses", "آيات القرآن"),
+            tr("احکام شرعی", "Islamic rulings", "الأحكام الشرعية"),
+            tr("دعا و نیایش", "Dua", "الدعاء")
+        ).forEachIndexed { index, title ->
+            val chip = label(title, 11f, navyBlue, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(13), dp(8), dp(13), dp(8))
+                background = rounded(Color.WHITE, 22, Color.rgb(211,226,245))
+                elevation = dp(2).toFloat()
+                isClickable = true
+                isFocusable = true
+            }
+            chip.setOnClickListener {
+                val question = when (index) {
+                    0 -> tr("یک آیه از قرآن را با ترجمه و توضیح کوتاه بیان کن.", "Explain a Quran verse with a short translation.", "اشرح آية من القرآن مع ترجمة موجزة.")
+                    1 -> tr("یک حکم شرعی را برایم توضیح بده.", "Explain an Islamic ruling.", "اشرح لي حكماً شرعياً.")
+                    else -> tr("یک دعای کوتاه قرآنی همراه با معنی آن معرفی کن.", "Share a short Quranic supplication and its meaning.", "اذكر دعاءً قرآنياً قصيراً ومعناه.")
+                }
+                input.setText(question)
+                input.setSelection(input.text.length)
+                input.requestFocus()
+            }
+            quickActionRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply {
+                marginStart = dp(5); marginEnd = dp(5)
+            })
+        }
+        quickActions.addView(quickActionRow)
+        transcriptCard.addView(quickActions, LinearLayout.LayoutParams(-1, -2))
+
         // Keep the composer inside the chat surface, anchored below the transcript.
         transcriptCard.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(dp(8), dp(8), dp(8), dp(8))
+            setMargins(dp(10), dp(5), dp(10), dp(10))
         })
 
         // Android 11+ reports IME insets explicitly (including edge-to-edge Android 15);

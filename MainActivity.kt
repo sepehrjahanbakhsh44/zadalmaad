@@ -4329,7 +4329,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             panel.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
             val search = EditText(this).apply {
                 hint = tr("جست‌وجوی نام یا شماره سوره", "Search by surah name or number", "ابحث باسم السورة أو رقمها")
-                textSize = 14.5f
+                textSize = 14f
                 isSingleLine = true
                 gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
                 setPadding(dp(14), dp(10), dp(14), dp(10))
@@ -5849,30 +5849,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(9), dp(15), dp(11))
-            clipChildren = false
-            clipToPadding = false
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(252,254,255), Color.rgb(232,243,255))).apply {
-                cornerRadii = floatArrayOf(
-                    0f,0f, 0f,0f,
-                    dp(30).toFloat(),dp(30).toFloat(),
-                    dp(30).toFloat(),dp(30).toFloat()
-                )
-                setStroke(dp(1), Color.rgb(216,230,248))
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(248,252,255), Color.rgb(228,240,254))).apply {
+                setStroke(dp(1), Color.rgb(205,222,242))
             }
-            elevation = dp(8).toFloat()
         }
-        profileBar.addView(kihaanAvatar(70), LinearLayout.LayoutParams(dp(70), dp(70)))
+        profileBar.addView(kihaanAvatar(58), LinearLayout.LayoutParams(dp(58), dp(58)))
         val profileDetails = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), 0, 0, 0)
+            setPadding(dp(11), 0, 0, 0)
         }
-        profileDetails.addView(label("کیهان", 19f, navyBlue, true).apply {
+        profileDetails.addView(label("کیهان", 18f, navyBlue, true).apply {
             typeface = sgKaraSemiBoldTypeface
-            includeFontPadding = true
-            setPadding(0, 0, 0, dp(1))
         })
         val onlineRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -5911,7 +5901,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
-        val historyAction = label("◴", 27f, navyBlue, true).apply {
+        val historyAction = label("◷", 25f, navyBlue, true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(8), dp(4), dp(8), dp(4))
             contentDescription = tr("ابزارهای گفتگو", "Chat history", "سجل المحادثة")
@@ -5939,8 +5929,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
             }
         }
-        headerActions.addView(menuAction)
         headerActions.addView(historyAction)
+        headerActions.addView(menuAction)
         profileBar.addView(headerActions, LinearLayout.LayoutParams(-2, -1))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -5965,6 +5955,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
                 gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
             }
+            if (fromUser) {
+                val sender = label(tr("شما", "You", "أنت"), 9f, Color.rgb(79,111,148), true).apply {
+                    setPadding(dp(5), 0, dp(5), dp(4))
+                }
+                content.addView(sender)
+            }
             val bubble = TextView(this).apply {
                 text = message
                 textSize = 14f
@@ -5973,7 +5969,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = if (language == "en") Gravity.LEFT else Gravity.RIGHT
                 textDirection = if (language == "en") View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_RTL
                 setLineSpacing(dp(5).toFloat(), 1.08f)
-                setPadding(dp(17), dp(13), dp(17), dp(13))
+                setPadding(dp(14), dp(12), dp(14), dp(12))
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     if (fromUser) intArrayOf(Color.rgb(11,83,159), Color.rgb(22,126,198))
                     else intArrayOf(Color.WHITE, Color.rgb(247,251,255))).apply {
@@ -5983,7 +5979,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         floatArrayOf(dp(5).toFloat(),dp(5).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat())
                     setStroke(dp(1), if (fromUser) Color.rgb(55,139,204) else Color.rgb(220,231,243))
                 }
-                elevation = dp(4).toFloat()
+                elevation = dp(2).toFloat()
                 setOnLongClickListener {
                     val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", message))
@@ -5995,7 +5991,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.76f else 0.72f).toInt()
             })
             val timeLabel = label(
-                java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()) + if (fromUser) "  ✓✓" else "",
+                java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()),
                 9f, Color.rgb(100,122,151)
             ).apply {
                 gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
@@ -6016,12 +6012,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     elevation = dp(2).toFloat()
                     contentDescription = tr("تصویر مخاطب", "User avatar", "صورة المستخدم")
                 }
-                block.addView(userAvatar, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-                    marginStart = dp(8); gravity = Gravity.TOP
+                block.addView(userAvatar, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+                    marginStart = dp(7); gravity = Gravity.TOP
                 })
             } else {
-                block.addView(kihaanAvatar(42), LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-                    marginEnd = dp(8); gravity = Gravity.TOP
+                block.addView(kihaanAvatar(38), LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+                    marginEnd = dp(7); gravity = Gravity.TOP
                 })
                 block.addView(content, LinearLayout.LayoutParams(-2, -2))
             }

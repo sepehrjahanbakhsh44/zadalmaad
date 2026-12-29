@@ -6275,6 +6275,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.59" -> tr(
+            """• بازطراحی صفحه گفت‌وگوی کیهان با پس‌زمینه روشن و حباب‌های پیام خواناتر
+• نمایش آواتار کیهان کنار پیام‌های او و نشانگر مخاطب کنار پیام‌های کاربر
+• افزودن میان‌برهای موضوعی آیات قرآن، احکام شرعی و دعاها
+• بهبود فاصله‌گذاری، اندازه متن و کادر نوشتن پیام""",
+            """• Redesigned Kihaan chat with a light background and clearer message bubbles
+• Added avatars beside assistant and user messages
+• Added quick shortcuts for Quran verses, Islamic rulings and supplications
+• Improved spacing, text sizing and message composer""",
+            """• إعادة تصميم محادثة كيهان بخلفية فاتحة وفقاعات رسائل أوضح
+• إضافة صور رمزية بجانب رسائل المساعد والمستخدم
+• إضافة اختصارات للآيات القرآنية والأحكام الشرعية والأدعية
+• تحسين المسافات وحجم النص وحقل كتابة الرسائل"""
+        )
         "0.3.58" -> tr(
             """• بهبود نمایش کامل و خوانای وضعیت آنلاین و آفلاین کیهان در نوار پروفایل""",
             """• Improved the full, readable display of Kihaan’s online and offline status in the profile bar""",

@@ -680,3 +680,5 @@ jobs:
 # v0.2.67: Premium Quran reader visual refresh, progress tracks, right-side drawer, and simplified controls.
 
 # Rebuild after Kihaan full-screen chat compiler fixes (2026-12-29).
+
+# Rebuild APK with Kihaan profile bar, avatar messages and delayed typewriter greeting.

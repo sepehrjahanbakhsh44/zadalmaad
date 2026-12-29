@@ -5861,6 +5861,37 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(10), 0, dp(4), 0)
         }, LinearLayout.LayoutParams(dp(36), dp(54)))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
+
+        val chatDate = if (Build.VERSION.SDK_INT >= 24) {
+            android.icu.text.SimpleDateFormat(
+                "dd/MM/yyyy",
+                android.icu.util.ULocale("fa_IR@calendar=persian")
+            ).format(java.util.Date())
+        } else {
+            java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(java.util.Date())
+        }
+        val dateFrame = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(13), dp(7), dp(13), dp(7))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
+                setColor(Color.rgb(248, 251, 255))
+                setStroke(dp(1), Color.rgb(205, 222, 241))
+            }
+        }
+        dateFrame.addView(label(chatDate, 13f, navyBlue, true).apply {
+            gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_LTR
+            typeface = sgKaraSemiBoldTypeface
+        }, LinearLayout.LayoutParams(-2, -2))
+        transcriptCard.addView(dateFrame, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER
+            topMargin = dp(8)
+            bottomMargin = dp(6)
+        })
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun persistHistory() {

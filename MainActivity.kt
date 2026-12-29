@@ -6147,7 +6147,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)))
+        val composerDock = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+        }
+        composerDock.addView(composer, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            marginEnd = dp(7)
+        })
+        composerDock.addView(send, LinearLayout.LayoutParams(dp(54), dp(54)))
         // Compact, horizontally scrollable topic shortcuts above the message composer.
         val quickActions = android.widget.HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -6160,15 +6169,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
         }
         listOf(
-            tr("آیات قرآن", "Quran verses", "آيات القرآن"),
-            tr("احکام شرعی", "Islamic rulings", "الأحكام الشرعية"),
-            tr("دعا و نیایش", "Dua", "الدعاء")
+            tr("📖  آیات قرآن", "📖  Quran verses", "📖  آيات القرآن"),
+            tr("⚖  احکام شرعی", "⚖  Islamic rulings", "⚖  الأحكام الشرعية"),
+            tr("🙏  دعا و نیایش", "🙏  Supplications", "🙏  الدعاء")
         ).forEachIndexed { index, title ->
             val chip = label(title, 11f, navyBlue, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(dp(13), dp(8), dp(13), dp(8))
-                background = rounded(Color.WHITE, 22, Color.rgb(211,226,245))
-                elevation = dp(2).toFloat()
+                setPadding(dp(12), dp(9), dp(12), dp(9))
+                background = rounded(Color.WHITE, 24, Color.rgb(215,228,246))
+                elevation = dp(3).toFloat()
                 isClickable = true
                 isFocusable = true
             }
@@ -6183,15 +6192,27 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 input.requestFocus()
             }
             quickActionRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply {
-                marginStart = dp(5); marginEnd = dp(5)
+                marginStart = dp(4); marginEnd = dp(4)
             })
         }
+        val moreTopics = label("•••", 15f, navyBlue, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            background = rounded(Color.WHITE, 24, Color.rgb(215,228,246))
+            elevation = dp(3).toFloat()
+            isClickable = true
+            contentDescription = tr("موضوعات بیشتر", "More topics", "موضوعات أخرى")
+            setOnClickListener { showKihaanExportOptions(history) }
+        }
+        quickActionRow.addView(moreTopics, LinearLayout.LayoutParams(-2, -2).apply {
+            marginStart = dp(4); marginEnd = dp(4)
+        })
         quickActions.addView(quickActionRow)
         transcriptCard.addView(quickActions, LinearLayout.LayoutParams(-1, -2))
 
         // Keep the composer inside the chat surface, anchored below the transcript.
-        transcriptCard.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(dp(10), dp(5), dp(10), dp(10))
+        transcriptCard.addView(composerDock, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(dp(7), dp(5), dp(7), dp(10))
         })
 
         // Android 11+ reports IME insets explicitly (including edge-to-edge Android 15);

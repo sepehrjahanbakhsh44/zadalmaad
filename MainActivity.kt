@@ -3681,6 +3681,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(16), dp(12), dp(16), dp(12))
             setBackgroundColor(pageBackground)
+            alpha = 0f
+            translationY = dp(12).toFloat()
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -3718,6 +3720,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(dp(12), dp(12), dp(12), dp(12))
+                alpha = 0f
+                translationY = dp(14).toFloat()
                 background = GradientDrawable().apply {
                     setColor(cardBackground)
                     cornerRadius = dp(13).toFloat()
@@ -3768,6 +3772,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(4), dp(10), dp(4), dp(5))
         }, match())
         setContentView(root)
+        root.post {
+            root.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(320)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+            for (index in 0 until content.childCount) {
+                val lessonCard = content.getChildAt(index)
+                lessonCard.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay((index.coerceAtMost(10) * 28L))
+                    .setDuration(280)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
+            }
+        }
     }
 
     private fun showQuranLessonSource(lesson: String, lessonNumber: Int, pageUrl: String) {

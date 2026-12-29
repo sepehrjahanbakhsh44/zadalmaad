@@ -5813,6 +5813,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(8), dp(9), dp(8), dp(12))
         }
         scroll.addView(messages, android.view.ViewGroup.LayoutParams(-1, -2))
+        val dateBadge = label(
+            java.text.SimpleDateFormat("EEEE، d MMMM", if (language == "en") java.util.Locale.ENGLISH else java.util.Locale("fa")).format(java.util.Date()),
+            10.5f, navyBlue, true
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            background = rounded(Color.rgb(224,237,255), 24, Color.rgb(215,230,250))
+            elevation = dp(1).toFloat()
+        }
+        messages.addView(dateBadge, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER
+            topMargin = dp(5)
+            bottomMargin = dp(8)
+        })
         root.addView(transcriptCard, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun kihaanAvatar(sizeDp: Int): ImageView {
@@ -5880,6 +5894,44 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow)
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
+
+        // Header controls: conversation history and overflow menu, as in the supplied reference.
+        val headerActions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
+        val historyAction = label("◷", 25f, navyBlue, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            contentDescription = tr("ابزارهای گفتگو", "Chat history", "سجل المحادثة")
+            isClickable = true
+            setOnClickListener { showKihaanExportOptions(history) }
+        }
+        val menuAction = label("⋮", 27f, navyBlue, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            contentDescription = tr("بیشتر", "More", "المزيد")
+            isClickable = true
+            setOnClickListener { view ->
+                android.widget.PopupMenu(this@MainActivity, view).apply {
+                    menu.add(tr("خروجی PDF گفتگو", "Export chat PDF", "تصدير المحادثة PDF"))
+                    menu.add(tr("بستن گفتگو", "Close chat", "إغلاق المحادثة"))
+                    setOnMenuItemClickListener { item ->
+                        if (item.title.toString().contains("PDF") || item.title.toString().contains("خروجی")) {
+                            showKihaanExportOptions(history)
+                        } else {
+                            onBackPressedDispatcher.onBackPressed()
+                        }
+                        true
+                    }
+                    show()
+                }
+            }
+        }
+        headerActions.addView(historyAction)
+        headerActions.addView(menuAction)
+        profileBar.addView(headerActions, LinearLayout.LayoutParams(-2, -1))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 

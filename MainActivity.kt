@@ -5855,6 +5855,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow, LinearLayout.LayoutParams(-1, -2))
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
+        profileBar.addView(label("⋮", 28f, navyBlue, true).apply {
+            gravity = Gravity.CENTER
+            contentDescription = "گزینه‌های بیشتر"
+            setPadding(dp(10), 0, dp(4), 0)
+        }, LinearLayout.LayoutParams(dp(36), dp(54)))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 

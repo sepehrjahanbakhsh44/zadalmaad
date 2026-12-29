@@ -6122,6 +6122,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.56" -> tr(
+            """• اصلاح جایگاه پیام‌ها: پیام‌های کیهان در سمت چپ و پیام‌های شما در سمت راست
+• نمایش وضعیت «در حال تایپ…» در پروفایل کیهان به‌جای پیام جداگانه
+• سفید شدن پس‌زمینهٔ گفت‌وگو و نوار نوشتن
+• اصلاح نمایش متن خوش‌آمدگویی و بهبود نگارش پاسخ‌ها""",
+            """• Corrected chat alignment: Kihaan on the left and user messages on the right
+• Moved the typing indicator into Kihaan’s profile
+• Set the chat and composer backgrounds to white
+• Fixed the welcome message line break and improved answer wording""",
+            """• تصحيح مواضع الرسائل: كيهان على اليسار ورسائل المستخدم على اليمين
+• نقل مؤشر الكتابة إلى ملف كيهان الشخصي
+• جعل خلفية المحادثة وشريط الكتابة باللون الأبيض
+• إصلاح فاصل سطر الترحيب وتحسين صياغة الإجابات"""
+        )
                 "0.3.54" -> tr(
             """• اصلاح نمایش آیات قرآن در کارت «آیه امروز» برای جلوگیری از بریده‌شدن حرکات و نشانه‌های بالای حروف
 • حذف قاب دایره‌ای اطراف فلش کارت دستیار هوشمند و چرخاندن فلش به سمت چپ""",

@@ -4556,10 +4556,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             minimumHeight = resources.displayMetrics.heightPixels
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE)
-                setStroke(dp(1), if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
-                val corner = dp(18).toFloat()
+                // The drawer opens from the left; round only its two exposed right corners.
+                val corner = dp(28).toFloat()
                 cornerRadii = floatArrayOf(0f, 0f, corner, corner, corner, corner, 0f, 0f)
             }
+            // Clip the drawer surface to its rounded outline and avoid a second inner frame.
+            clipToOutline = true
         }
         val drawerHeader = label(tr("راهنما و تنظیمات قرآن", "Quran guide & settings", "دليل وإعدادات القرآن"), 13f,
             if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true).apply {
@@ -4781,7 +4783,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         var drawerSwipeStartX = 0f
         var drawerSwipeStartY = 0f
         drawerPopup = PopupWindow(drawer, (resources.displayMetrics.widthPixels * 0.70f).toInt(), -1, true).apply {
-            setBackgroundDrawable(ColorDrawable(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE))
+            setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
+                setColor(if (isDarkTheme) Color.rgb(24, 33, 47) else Color.WHITE)
+                val corner = dp(28).toFloat()
+                cornerRadii = floatArrayOf(0f, 0f, corner, corner, corner, corner, 0f, 0f)
+            })
             isOutsideTouchable = true
             elevation = dp(10).toFloat()
             setTouchInterceptor { _, event ->

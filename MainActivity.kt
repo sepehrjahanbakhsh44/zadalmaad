@@ -1725,7 +1725,7 @@ class MainActivity : Activity() {
             elevation = dp(4).toFloat()
             isClickable = true
             isFocusable = true
-            contentDescription = tr("گفت‌وگو با دستیار هوشمند زادالمعاد", "Chat with Zad Al-Maad AI Assistant", "تحدث مع مساعد زاد المعاد الذكي")
+            contentDescription = tr("گفت‌وگو با دستیار هوشمند کیهان", "Chat with Kihaan AI Assistant", "تحدث مع مساعد كيهان الذكي")
             setOnClickListener { showSmartAssistantChat() }
         }
         // Subtle decorative glow, kept behind the readable content.
@@ -1789,7 +1789,7 @@ class MainActivity : Activity() {
         ).apply { gravity = Gravity.CENTER_VERTICAL })
         assistantText.addView(assistantEyebrow, match())
         assistantText.addView(label(
-            tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad AI Assistant", "مساعد زاد المعاد الذكي"),
+            tr("دستیار هوشمند کیهان", "Kihaan AI Assistant", "مساعد كيهان الذكي"),
             14f, Color.WHITE, true
         ).apply {
             gravity = Gravity.RIGHT

@@ -1,3 +1,4 @@
+// Release 0.3.64: Kihaan chat status, message receipts and circular document action.
 // Release 0.3.63: Kihaan composer controls reordered and profile header placed in rounded card.
 // Release 0.3.55: Kihaan full-width profile, avatar messages and delayed typewriter greeting.
 // v0.3.18: Restore complete Persian glyph coverage in Quran page headers.

@@ -3806,7 +3806,24 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showQuranLessonSource(lesson: String, lessonNumber: Int, pageUrl: String) {
         currentSubPage = "quran_lesson"
         showingQuickAccessPage = true
-        val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.WHITE
+        val lessons = listOf(
+            "آشنایی با حروف", "آشنایی با صداها؛ فتحه و الف مدی",
+            "آشنایی با صداها؛ کسره و یاء مدی", "آشنایی با صداها؛ ضمه و واو مدی",
+            "علامت سکون", "علامت تشدید", "علامت مد", "علامت تنوین",
+            "حروف ناخوانا؛ بخش اول", "حروف ناخوانا؛ بخش دوم",
+            "حروف ناخوانا؛ بخش سوم", "حروف ناخوانا؛ بخش چهارم",
+            "حروف ناخوانا؛ بخش پنجم", "حروف ناخوانا؛ بخش ششم",
+            "اشباع", "نحوه خواندن تنوین در کنار همزه وصل",
+            "نحوه خواندن از ابتدای همزه وصل", "نحوه وقف بر کلمات",
+            "علائم وقف؛ جلسه پایانی"
+        )
+        val prefs = getSharedPreferences("quran_reading_course", MODE_PRIVATE)
+        prefs.edit().putInt("last_lesson", lessonNumber).apply()
+        val pageBackground = if (isDarkTheme) Color.rgb(20, 27, 38) else Color.rgb(246, 248, 251)
+        val cardBackground = if (isDarkTheme) Color.rgb(31, 41, 56) else Color.WHITE
+        val primaryText = if (isDarkTheme) Color.rgb(235, 240, 248) else navy
+        val secondaryText = if (isDarkTheme) Color.rgb(174, 188, 207) else muted
+        val accent = if (isDarkTheme) Color.rgb(222, 183, 105) else Color.rgb(176, 128, 45)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -3817,22 +3834,52 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(12), dp(8), dp(12), dp(8))
+            setBackgroundColor(cardBackground)
         }
-        header.addView(standardBackButton { showQuranLearningPage() },
-            LinearLayout.LayoutParams(dp(46), dp(44)))
-        header.addView(label(
-            "جلسهٔ " + persianDigits(lessonNumber.toString()) + ": " + lesson,
-            14f, if (isDarkTheme) Color.rgb(235, 240, 248) else navy, true
-        ).apply {
+        header.addView(standardBackButton { showQuranLearningPage() }, LinearLayout.LayoutParams(dp(46), dp(44)))
+        header.addView(label("آموزش روخوانی و روان‌خوانی", 16f, primaryText, true).apply {
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
-            maxLines = 2
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply {
-            marginStart = dp(8); marginEnd = dp(8)
-        })
+        }, LinearLayout.LayoutParams(0, dp(44), 1f))
         header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(44)))
         root.addView(header, LinearLayout.LayoutParams(-1, -2))
 
+        val scroll = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(14), dp(12), dp(14), dp(20))
+        }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val lessonTitle = label("جلسهٔ " + persianDigits(lessonNumber.toString()) + "  |  " + lesson,
+            15f, primaryText, true).apply {
+            gravity = Gravity.RIGHT
+            setLineSpacing(dp(3).toFloat(), 1.05f)
+        }
+        content.addView(lessonTitle, match().apply { bottomMargin = dp(10) })
+
+        val playerCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(Color.BLACK)
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), if (isDarkTheme) Color.rgb(68, 80, 98) else Color.rgb(210, 218, 228))
+            }
+            clipToOutline = true
+            elevation = dp(3).toFloat()
+        }
+        val playerLabel = label("پخش اختصاصی درس", 11f, Color.WHITE, true).apply {
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(16, 38, 69))
+            }
+        }
+        playerCard.addView(playerLabel, match())
         val webView = WebView(this).apply {
             setBackgroundColor(Color.BLACK)
             settings.javaScriptEnabled = true
@@ -3876,7 +3923,153 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             loadUrl(pageUrl)
         }
-        root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
+        playerCard.addView(webView, LinearLayout.LayoutParams(-1, dp(218)))
+        content.addView(playerCard, match().apply { bottomMargin = dp(12) })
+
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        fun navButton(caption: String, enabled: Boolean, action: () -> Unit): TextView =
+            label(caption, 12f, if (enabled) primaryText else secondaryText, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(12), dp(8), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(39, 51, 68) else Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(221, 229, 238))
+                }
+                isEnabled = enabled
+                alpha = if (enabled) 1f else 0.45f
+                setOnClickListener { if (enabled) action() }
+            }
+        nav.addView(navButton("→ جلسهٔ قبل", lessonNumber > 1) {
+            showQuranLessonSource(lessons[lessonNumber - 2], lessonNumber - 1, pageUrl)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
+        nav.addView(navButton("جلسهٔ بعد ←", lessonNumber < lessons.size) {
+            showQuranLessonSource(lessons[lessonNumber], lessonNumber + 1, pageUrl)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4) })
+        content.addView(nav, match().apply { bottomMargin = dp(12) })
+
+        val progressRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable().apply {
+                setColor(cardBackground); cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
+            }
+        }
+        val doneKey = "done_$lessonNumber"
+        val done = prefs.getBoolean(doneKey, false)
+        val progressText = label(if (done) "✓ این جلسه را کامل کرده‌ام" else "این جلسه هنوز تکمیل نشده است",
+            12f, if (done) Color.rgb(35, 145, 105) else primaryText, true).apply {
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+        }
+        val markButton = label(if (done) "تکمیل شد" else "علامت‌گذاری", 11f, accent, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(9), dp(10), dp(9))
+            background = GradientDrawable().apply {
+                setColor(if (isDarkTheme) Color.rgb(56, 49, 35) else Color.rgb(255, 248, 232))
+                cornerRadius = dp(10).toFloat()
+                setStroke(dp(1), accent)
+            }
+            setOnClickListener {
+                val next = !prefs.getBoolean(doneKey, false)
+                prefs.edit().putBoolean(doneKey, next).apply()
+                progressText.text = if (next) "✓ این جلسه را کامل کرده‌ام" else "این جلسه هنوز تکمیل نشده است"
+                progressText.setTextColor(if (next) Color.rgb(35, 145, 105) else primaryText)
+                text = if (next) "تکمیل شد" else "علامت‌گذاری"
+            }
+        }
+        progressRow.addView(progressText, LinearLayout.LayoutParams(0, -2, 1f))
+        progressRow.addView(markButton, LinearLayout.LayoutParams(-2, -2))
+        content.addView(progressRow, match().apply { bottomMargin = dp(12) })
+
+        val sectionTitle = label("فهرست جلسات دوره", 14f, primaryText, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(2), dp(4), dp(2), dp(8))
+        }
+        content.addView(sectionTitle, match())
+        val lessonList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(cardBackground); cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
+            }
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+        }
+        lessons.forEachIndexed { index, title ->
+            val number = index + 1
+            val selected = number == lessonNumber
+            val completed = prefs.getBoolean("done_$number", false)
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(dp(9), dp(9), dp(9), dp(9))
+                background = if (selected) GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(45, 59, 78) else Color.rgb(235, 243, 252))
+                    cornerRadius = dp(10).toFloat()
+                } else ColorDrawable(Color.TRANSPARENT)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { showQuranLessonSource(title, number, pageUrl) }
+            }
+            item.addView(label(persianDigits(number.toString()), 11f, if (selected) accent else secondaryText, true).apply {
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(if (selected) Color.argb(28, 190, 143, 57) else if (isDarkTheme) Color.rgb(43, 55, 72) else Color.rgb(241, 244, 248))
+                }
+            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(9) })
+            item.addView(label(title, 11f, primaryText, selected).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            item.addView(label(if (completed) "✓" else if (selected) "●" else "›", 14f,
+                if (completed) Color.rgb(35, 145, 105) else accent, true).apply { gravity = Gravity.CENTER },
+                LinearLayout.LayoutParams(dp(24), dp(30)))
+            lessonList.addView(item, LinearLayout.LayoutParams(-1, -2).apply {
+                if (index < lessons.lastIndex) bottomMargin = dp(2)
+            })
+        }
+        content.addView(lessonList, match().apply { bottomMargin = dp(12) })
+
+        val notesTitle = label("یادداشت‌های این جلسه", 14f, primaryText, true).apply {
+            gravity = Gravity.RIGHT
+            setPadding(dp(2), dp(3), dp(2), dp(8))
+        }
+        content.addView(notesTitle, match())
+        val notes = EditText(this).apply {
+            setText(prefs.getString("notes_$lessonNumber", "") ?: "")
+            hint = "نکته‌ها و تمرین‌های این جلسه را اینجا بنویسید…"
+            textSize = 12f
+            typeface = bodyTypeface
+            setTextColor(primaryText)
+            setHintTextColor(secondaryText)
+            gravity = Gravity.TOP or Gravity.RIGHT
+            minLines = 3
+            maxLines = 7
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            background = GradientDrawable().apply {
+                setColor(cardBackground); cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
+            }
+        }
+        content.addView(notes, match().apply { bottomMargin = dp(8) })
+        val saveNotes = label("ذخیرهٔ یادداشت", 12f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            background = GradientDrawable().apply {
+                setColor(if (isDarkTheme) Color.rgb(28, 87, 139) else Color.rgb(12, 72, 137))
+                cornerRadius = dp(11).toFloat()
+            }
+            setOnClickListener {
+                prefs.edit().putString("notes_$lessonNumber", notes.text.toString()).apply()
+                Toast.makeText(this@MainActivity, "یادداشت جلسه ذخیره شد.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        content.addView(saveNotes, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         setContentView(root)
     }
 

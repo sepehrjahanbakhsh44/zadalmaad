@@ -4505,14 +4505,26 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         drawer.addView(drawerAction("▤  " + tr("آموزش روخوانی و روان‌خوانی", "Quran reading course", "دورة قراءة القرآن")) {
             showQuranLearningPage()
         }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
-        val settingsItem = label("⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") + "   ⌄", 12f,
-            if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
-            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
-            setPadding(dp(13), dp(10), dp(13), dp(10))
+        val settingsItem = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(13), dp(8), dp(13), dp(8))
             background = rounded(if (isDarkTheme) Color.rgb(38, 51, 69) else Color.rgb(242, 246, 250), 11,
                 if (isDarkTheme) Color.rgb(62, 76, 96) else Color.rgb(224, 232, 240))
             isClickable = true; isFocusable = true
         }
+        val settingsTitle = label("⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن"), 12f,
+            if (isDarkTheme) Color.rgb(226, 234, 245) else navy, true).apply {
+            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+        }
+        val settingsChevron = label("⌄", 21f,
+            if (isDarkTheme) Color.rgb(155, 190, 232) else Color.rgb(55, 105, 165), true).apply {
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+        }
+        settingsItem.addView(settingsTitle, LinearLayout.LayoutParams(0, -1, 1f))
+        settingsItem.addView(settingsChevron, LinearLayout.LayoutParams(dp(28), -1))
         drawer.addView(settingsItem, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         val settingsSubmenu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -4703,8 +4715,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         settingsItem.setOnClickListener {
             settingsSubmenu.visibility = if (settingsSubmenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            settingsItem.text = "⚙  " + tr("تنظیمات نمایش قرآن", "Quran display settings", "إعدادات عرض القرآن") +
-                if (settingsSubmenu.visibility == View.VISIBLE) "   ⌃" else "   ⌄"
+            settingsChevron.animate()
+                .rotation(if (settingsSubmenu.visibility == View.VISIBLE) 180f else 0f)
+                .setDuration(180)
+                .start()
             if (drawerPopup.isShowing) drawerPopup.update((resources.displayMetrics.widthPixels * 0.70f).toInt(), -1)
         }
         menuButton.setOnClickListener {

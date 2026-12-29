@@ -499,29 +499,27 @@ jobs:
           python3 -m py_compile ../scripts/build_offline_prayers.py
           python3 ../scripts/build_offline_prayers.py
           python3 - <<'PY'
-          import base64, json, time, urllib.request
-          url = "https://api.github.com/repos/aminpaydar/Mafatih/contents/LICENSE?ref=master"
+          import time, urllib.request
+          url = "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/LICENSE"
           last = None
-          for attempt in range(8):
+          for attempt in range(5):
               try:
-                  req = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","User-Agent":"ZadAlMaad-License/1.0"})
+                  req = urllib.request.Request(url, headers={"User-Agent":"ZadAlMaad-License/1.0"})
                   with urllib.request.urlopen(req, timeout=60) as response:
-                      payload = json.loads(response.read().decode("utf-8"))
-                  license_text = base64.b64decode(payload["content"]).decode("utf-8")
+                      license_text = response.read().decode("utf-8")
                   if "Apache License" not in license_text or "Version 2.0" not in license_text:
                       raise RuntimeError("Unexpected Mafatih license content")
                   with open("app/src/main/assets/MAFATIH_LICENSE.txt", "w", encoding="utf-8") as out:
                       out.write(license_text)
-                  print("Fetched and verified Mafatih Apache-2.0 license through GitHub Contents API.")
+                  print("Fetched and verified Mafatih Apache-2.0 license from raw GitHub content.")
                   break
               except Exception as exc:
                   last = exc
-                  delay = min(45, 5 * (attempt + 1))
-                  print(f"License API error (attempt {attempt + 1}/5): {exc}; retrying in {delay}s", flush=True)
+                  delay = min(30, 5 * (attempt + 1))
+                  print(f"License download failed (attempt {attempt + 1}/5): {exc}; retrying in {delay}s", flush=True)
                   time.sleep(delay)
           else:
-              raise RuntimeError("Could not retrieve Mafatih license after 8 attempts") from last
-          PY
+              raise RuntimeError("Could not retrieve Mafatih license after 5 attempts") from last
           echo "Prayer and ziyarat texts with Persian translations: aminpaydar/Mafatih, chapters.json (Apache-2.0)." >> app/src/main/assets/QURAN_DATA_SOURCES.txt
           test -s app/src/main/assets/prayers_offline.json
           test -s app/src/main/assets/MAFATIH_LICENSE.txt

@@ -6076,7 +6076,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         val topicButton = label("＋", 22f, Color.rgb(12,91,174), true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(232,242,253), 15, Color.rgb(179,205,232))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(232,242,253))
+                setStroke(dp(1), Color.rgb(179,205,232))
+            }
             isClickable = true
             isFocusable = true
         }
@@ -6092,7 +6096,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         // Swap the + and send button positions while keeping the message field centered.
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(44)).apply { marginEnd = dp(5) })
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
-        composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(44)))
+        composer.addView(topicButton, LinearLayout.LayoutParams(dp(42), dp(42)))
         // Keep the composer inside the chat surface, anchored below the transcript.
         transcriptCard.addView(composer, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(dp(8), dp(8), dp(8), dp(8))

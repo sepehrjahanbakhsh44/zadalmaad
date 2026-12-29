@@ -8041,3 +8041,4 @@ class CalendarDateBootReceiver : android.content.BroadcastReceiver() {
 }
 
 // Release 0.3.47 build trigger: use the hardened offline Quran data bundling workflow.
+// Release 0.3.47 retry trigger after correcting APK filename validation.

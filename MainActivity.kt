@@ -6064,6 +6064,39 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         var welcomeStarted = false
         var waiting = false
+        var typingIndicator: LinearLayout? = null
+
+        fun showTypingIndicator() {
+            if (typingIndicator != null) return
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                setPadding(0, dp(7), 0, dp(7))
+            }
+            row.addView(kihaanAvatar(38), LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+                marginEnd = dp(8)
+            })
+            val typingPill = label(
+                "●  ●  ●    " + tr("کیهان در حال تایپ…", "Kihaan is typing…", "كيهان يكتب الآن…"),
+                10.5f, navyBlue, true
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(13), dp(10), dp(13), dp(10))
+                background = rounded(Color.rgb(245,249,255), 24, Color.rgb(215,228,246))
+                elevation = dp(2).toFloat()
+            }
+            row.addView(typingPill, LinearLayout.LayoutParams(-2, -2))
+            messages.addView(row, LinearLayout.LayoutParams(-1, -2))
+            typingIndicator = row
+            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        }
+
+        fun hideTypingIndicator() {
+            typingIndicator?.let { messages.removeView(it) }
+            typingIndicator = null
+        }
+
         fun refreshConnectionStatus() {
             val online = hasValidatedInternetConnection()
             if (!waiting || !online) {
@@ -6243,10 +6276,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             input.setText("")
             addMessage(question, true)
             waiting = true
+            showTypingIndicator()
             send.isEnabled = false
             send.alpha = 0.55f
-            profileStatus.text = tr("در حال تایپ…", "Typing…", "يكتب الآن…")
-            profileStatus.setTextColor(Color.rgb(207, 143, 45))
+            refreshConnectionStatus()
 
             Thread {
                 var answer = ""
@@ -6290,6 +6323,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
                 answer = sanitizePersianAssistantAnswer(answer)
                 runOnUiThread {
+                    hideTypingIndicator()
                     if (answer.isNotBlank() && showingQuickAccessPage && !isFinishing) {
                         val answerBlock = addMessage("", false, false)
                         val answerBubble = answerBlock as? TextView

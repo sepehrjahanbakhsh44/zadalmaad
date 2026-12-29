@@ -444,9 +444,9 @@ jobs:
                   except Exception as exc:
                       last = exc
                       delay = min(15, 2 * (2 ** attempt))
-                      print(f"Temporary Quran API error (attempt {attempt + 1}/8): {exc}; retrying in {delay}s", flush=True)
+                      print(f"Temporary Quran API error (attempt {attempt + 1}/5): {exc}; retrying in {delay}s", flush=True)
                       time.sleep(delay)
-              raise RuntimeError(f"Quran API request failed after 8 attempts: {url}") from last
+              raise RuntimeError(f"Quran API request failed after 5 attempts: {url}") from last
           q = get_json("https://api.alquran.cloud/v1/quran/quran-uthmani")
           ayahs = q.get("data", {}).get("surahs", [])
           flat = []
@@ -515,7 +515,7 @@ jobs:
               except Exception as exc:
                   last = exc
                   delay = min(45, 5 * (attempt + 1))
-                  print(f"License API error (attempt {attempt + 1}/8): {exc}; retrying in {delay}s", flush=True)
+                  print(f"License API error (attempt {attempt + 1}/5): {exc}; retrying in {delay}s", flush=True)
                   time.sleep(delay)
           else:
               raise RuntimeError("Could not retrieve Mafatih license after 8 attempts") from last
@@ -590,8 +590,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100347
-                  versionName = "0.3.47"
+                  versionCode = 100348
+                  versionName = "0.3.48"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -600,8 +600,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100347' app/build.gradle.kts
-          grep -q 'versionName = "0.3.47"' app/build.gradle.kts
+          grep -q 'versionCode = 100348' app/build.gradle.kts
+          grep -q 'versionName = "0.3.48"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -629,18 +629,18 @@ jobs:
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
           echo "Verifying package metadata (60-second limit)..."
           timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
-          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100347' versionName='0.3.47'" /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100348' versionName='0.3.48'" /tmp/apk-badging.txt
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.47.apk
-          test -s release/ZadAlmaad-v0.3.47.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.48.apk
+          test -s release/ZadAlmaad-v0.3.48.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.47-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.47.apk
+          name: ZadAlmaad-v0.3.48-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.48.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

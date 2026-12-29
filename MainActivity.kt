@@ -3955,16 +3955,25 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 setLineSpacing(dp(5).toFloat(), 1.08f)
             }, match())
+            val noticeConfirm = label("متوجه شدم", 14f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                minHeight = dp(46)
+                setPadding(dp(18), dp(10), dp(18), dp(10))
+                background = GradientDrawable().apply {
+                    setColor(if (isDarkTheme) Color.rgb(35, 91, 143) else Color.rgb(18, 91, 157))
+                    cornerRadius = dp(14).toFloat()
+                }
+            }
+            noticeContent.addView(noticeConfirm, LinearLayout.LayoutParams(-1, dp(46)).apply {
+                topMargin = dp(16)
+            })
+            noticeContent.setPadding(dp(22), dp(22), dp(22), dp(22))
             val noticeDialog = android.app.AlertDialog.Builder(this)
                 .setView(noticeContent)
-                .setPositiveButton("متوجه شدم") { dialog, _ -> dialog.dismiss() }
                 .create()
+            noticeConfirm.setOnClickListener { noticeDialog.dismiss() }
             noticeDialog.setOnShowListener {
                 noticeDialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-                noticeDialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.apply {
-                    setTextColor(if (isDarkTheme) Color.rgb(235, 198, 126) else Color.rgb(17, 83, 139))
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
-                }
             }
             noticeDialog.show()
         }

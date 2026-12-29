@@ -6438,6 +6438,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.60" -> tr(
+            """• بازطراحی صفحه گفت‌وگوی کیهان مطابق طرح مرجع: سربرگ پروفایل با منو و تاریخچه، جداکننده تاریخ و پس‌زمینه هندسی
+• نمایش زمان پیام‌ها، آواتار مستقل کاربر و کیهان و حباب مجزای «کیهان در حال تایپ»
+• ارتقای میان‌برهای موضوعی و چیدمان کادر نوشتن با دکمه ارسال مستقل
+• بهبود فاصله‌گذاری و خوانایی اجزای صفحه چت""",
+            """• Redesigned Kihaan chat to match the reference: profile header, menu, history, date separator and geometric wallpaper
+• Added message timestamps, separate user and Kihaan avatars, and a dedicated typing bubble
+• Refined topic shortcuts and the composer with a separate send button
+• Improved chat spacing and readability""",
+            """• إعادة تصميم محادثة كيهان وفق النموذج المرجعي مع شريط الملف والقائمة والسجل وفاصل التاريخ والخلفية الهندسية
+• إضافة أوقات الرسائل وصور مستقلة للمستخدم وكيهان وفقاعة منفصلة لحالة الكتابة
+• تحسين اختصارات المواضيع وحقل الكتابة مع زر إرسال مستقل
+• تحسين المسافات ووضوح عناصر المحادثة"""
+        )
         "0.3.59" -> tr(
             """• بازطراحی صفحه گفت‌وگوی کیهان با پس‌زمینه روشن و حباب‌های پیام خواناتر
 • نمایش آواتار کیهان کنار پیام‌های او و نشانگر مخاطب کنار پیام‌های کاربر

@@ -5950,6 +5950,30 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
             })
+            if (fromUser) {
+                val deliveryInfo = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutDirection = View.LAYOUT_DIRECTION_LTR
+                    gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                    setPadding(dp(4), dp(3), dp(3), 0)
+                }
+                deliveryInfo.addView(TextView(this).apply {
+                    text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                    textSize = 9f
+                    setTextColor(Color.rgb(105, 125, 146))
+                    typeface = bodyTypeface
+                    gravity = Gravity.CENTER_VERTICAL
+                }, LinearLayout.LayoutParams(-2, -2))
+                deliveryInfo.addView(TextView(this).apply {
+                    text = "✓✓"
+                    textSize = 12f
+                    setTextColor(Color.rgb(25, 190, 105))
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(5), 0, 0, 0)
+                }, LinearLayout.LayoutParams(-2, -2))
+                content.addView(deliveryInfo, LinearLayout.LayoutParams(-1, -2))
+            }
             if (!fromUser) {
                 block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
                     marginEnd = dp(7)

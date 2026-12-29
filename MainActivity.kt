@@ -5921,7 +5921,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         if (item.title.toString().contains("PDF") || item.title.toString().contains("خروجی")) {
                             showKihaanExportOptions(history)
                         } else {
-                            onBackPressedDispatcher.onBackPressed()
+                            this@MainActivity.onBackPressed()
                         }
                         true
                     }

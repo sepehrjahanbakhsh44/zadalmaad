@@ -3872,8 +3872,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     shape = GradientDrawable.OVAL
                     setColor(if (selected) Color.argb(28, 190, 143, 57) else if (isDarkTheme) Color.rgb(43, 55, 72) else Color.rgb(241, 244, 248))
                 }
-            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(16) })
-            item.addView(label(title, 12f, primaryText, selected).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
+            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(14) })
+            item.addView(label(title, 14f, primaryText, selected).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT },
                 LinearLayout.LayoutParams(0, -2, 1f))
             item.addView(label(if (completed) "✓" else if (selected) "●" else "", 14f,
                 if (completed) Color.rgb(35, 145, 105) else accent, true).apply { gravity = Gravity.CENTER },

@@ -1475,6 +1475,13 @@ class MainActivity : Activity() {
      * Header, scrollable content and bottom navigation are independent view sections.
      */
     private fun showHome() {
+        // Restore the home screen system navigation area after leaving Kihaan chat.
+        // The chat screen uses a dark navigation bar, so explicitly reset its color here.
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.navigationBarDividerColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        }
         // Draw the blue home header behind the transparent system status bar.
         window.statusBarColor = Color.TRANSPARENT
         window.decorView.systemUiVisibility =

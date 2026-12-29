@@ -5919,13 +5919,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
             })
-            block.addView(content, LinearLayout.LayoutParams(-2, -2))
             if (!fromUser) {
                 block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-                    marginStart = dp(7)
+                    marginEnd = dp(7)
                     gravity = Gravity.TOP
                 })
             }
+            block.addView(content, LinearLayout.LayoutParams(-2, -2))
             messages.addView(block, LinearLayout.LayoutParams(-1, -2))
             if (save) {
                 history.add(message to fromUser)

@@ -6202,6 +6202,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.58" -> tr(
+            """• بهبود نمایش کامل و خوانای وضعیت آنلاین و آفلاین کیهان در نوار پروفایل""",
+            """• Improved the full, readable display of Kihaan’s online and offline status in the profile bar""",
+            """• تحسين عرض حالتي الاتصال وغير الاتصال لكيهان بشكل كامل وواضح في شريط الملف الشخصي"""
+        )
         "0.3.57" -> tr(
             """• نمایش وضعیت آنلاین یا آفلاین کیهان بر اساس اتصال واقعی اینترنت، از طریق وای‌فای یا دادهٔ همراه
 • نمایش پیام خوشامدگویی فقط پس از برقرار شدن اتصال اینترنت

@@ -5888,8 +5888,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setColor(Color.rgb(190, 65, 65))
             }
         }
-        onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(3) })
-        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 13f, Color.rgb(190,65,65)).apply {
+        onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(9), dp(9)).apply { marginEnd = dp(3) })
+        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 12f, Color.rgb(190,65,65)).apply {
             typeface = sgKaraRegularTypeface
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             includeFontPadding = true

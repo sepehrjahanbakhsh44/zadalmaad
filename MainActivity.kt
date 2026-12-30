@@ -5682,7 +5682,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable=true
             setOnClickListener {
                 if (history.isNotEmpty()) {
-                    val body=history.joinToString("\\n\\n") { (message, user) -> (if(user) tr("شما","You","أنت") else "کیهان")+"\\n"+message }
+                    val body=history.joinToString("\n\n") { (message, user) -> (if(user) tr("شما","You","أنت") else "کیهان")+"\n"+message }
                     val share=Intent(Intent.ACTION_SEND).apply { type="text/plain"; putExtra(Intent.EXTRA_TEXT,body) }
                     dialog.dismiss()
                     startActivity(Intent.createChooser(share,tr("متن گفت‌وگو","Chat text","نص المحادثة")))

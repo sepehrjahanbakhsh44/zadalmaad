@@ -30,7 +30,7 @@ test("verified status guard runs before knowledge lookup and model inference", a
   const payload = await response.json();
   assert.equal(payload.answer_source, "verified_fact_guard");
   assert.match(payload.reply, /به شهادت رسیدند/);
-  assert.match(payload.reply, /apnews\.com/);
+  assert.match(payload.reply, /آسوشیتدپرس/);
 });
 
 

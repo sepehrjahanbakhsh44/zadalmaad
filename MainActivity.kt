@@ -5984,7 +5984,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        moreButton.setOnClickListener { showKihaanExportOptions(history) { if (willWriting) showSmartAssistantChat(false) } }
+        moreButton.setOnClickListener { showKihaanExportOptions(history, if (willWriting) ({ showSmartAssistantChat(false) }) else null) }
         profileBar.addView(moreButton, LinearLayout.LayoutParams(dp(36), dp(54)))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
 

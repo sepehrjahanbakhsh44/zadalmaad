@@ -4799,14 +4799,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         currentSubPage = "muraqabe_amaal"
         showingQuickAccessPage = true
         // Match the Prayers & Ziyarat page chrome: light surface and dark status-bar icons.
-        window.statusBarColor = canvas
+        window.statusBarColor = Color.rgb(7, 39, 88)
         window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
         if (Build.VERSION.SDK_INT >= 29) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
         window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
-            (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val prefs = getSharedPreferences("muraqabe_amaal_private", MODE_PRIVATE)
         fun entries(): org.json.JSONArray = try {
             org.json.JSONArray(prefs.getString("entries", "[]") ?: "[]")
@@ -4852,44 +4852,60 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         fun saveExamples(data: org.json.JSONArray) { prefs.edit().putString("examples", data.toString()).apply() }
 
-        // Match the Prayers & Ziyarat header dimensions, colors and back control,
-        // while retaining Muraqabe Amaal's identifying subtitle.
+        // Restore the original full-width deep-navy header.
         fun createMuraqabeHeader(): View {
-            val top = FrameLayout(this).apply {
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18), dp(22), dp(18), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(7, 39, 88))
+                    setCornerRadii(floatArrayOf(
+                        0f, 0f, 0f, 0f,
+                        dp(18).toFloat(), dp(18).toFloat(),
+                        dp(18).toFloat(), dp(18).toFloat()
+                    ))
+                }
             }
-            val back = standardBackButton {
-                showingQuickAccessPage = false
-                showHome()
-            }
-            top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+            header.addView(label("‹", 27f, white, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+                minWidth = dp(46); minHeight = dp(44)
+                isClickable = true; isFocusable = true
+                contentDescription = tr("بازگشت", "Back", "رجوع")
+                setOnClickListener { showingQuickAccessPage = false; showHome() }
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
             val heading = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
             }
             heading.addView(label(
                 tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"),
-                19f, navy, true
+                18f, white, true
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
                 tr("«خلوت با خویشتن»", "«A Moment with Yourself»", "«خلوة مع الذات»"),
-                10f, navy
+                10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(0, dp(2), 0, 0)
+                setPadding(0, dp(4), 0, 0)
             }, match())
-            top.addView(heading, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
-            applySgKaraText(top)
-            return top
+            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+            applySgKaraText(header)
+            return header
         }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(16))
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -5824,6 +5840,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.WHITE)
             setPadding(0, 0, 0, 0)
+            elevation = 0f
+            stateListAnimator = null
         }
 
         val scroll = ScrollView(this).apply {
@@ -6017,38 +6035,41 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         floatArrayOf(dp(5).toFloat(),dp(5).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat())
                     setStroke(dp(1), if (fromUser) Color.rgb(55,139,204) else Color.rgb(220,231,243))
                 }
-                elevation = dp(2).toFloat()
+                elevation = 0f
+                stateListAnimator = null
                 setOnLongClickListener {
                     val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", message))
-                    Toast.makeText(this@MainActivity, tr("متن کپی شد", "Copied", "تم النسخ"), Toast.LENGTH_SHORT).show()
+                    val currentMessage = bubble.text?.toString().orEmpty()
+                    if (currentMessage.isNotBlank()) {
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", currentMessage))
+                        Toast.makeText(this@MainActivity, tr("متن کپی شد", "Copied", "تم النسخ"), Toast.LENGTH_SHORT).show()
+                    }
                     true
                 }
             }
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
             })
-            // Keep long-press copy and expose a visible copy action for every
-            // message, including user/assistant messages in normal and will chats.
+            // Read the bubble's live text so copy works with streamed Kihaan replies.
             val copyAction = TextView(this).apply {
-                text = tr("⧉ کپی", "⧉ Copy", "⧉ نسخ")
+                text = tr("📑 کپی", "📑 Copy", "📑 نسخ")
                 textSize = 11f
                 typeface = bodyTypeface
                 setTextColor(if (isDarkTheme) Color.rgb(143, 190, 235) else Color.rgb(40, 112, 177))
                 gravity = Gravity.CENTER
-                setPadding(dp(10), dp(3), dp(10), dp(3))
+                setPadding(dp(7), dp(2), dp(7), dp(2))
                 isClickable = true
                 isFocusable = true
                 contentDescription = tr("کپی متن پیام در کلیپ‌بورد", "Copy message to clipboard", "نسخ الرسالة إلى الحافظة")
                 setOnClickListener {
-                    val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", message))
-                    Toast.makeText(this@MainActivity, tr("متن پیام در کلیپ‌بورد ذخیره شد.", "Message copied to clipboard.", "تم نسخ الرسالة إلى الحافظة."), Toast.LENGTH_SHORT).show()
+                    val currentMessage = bubble.text?.toString().orEmpty()
+                    if (currentMessage.isNotBlank()) {
+                        val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", currentMessage))
+                        Toast.makeText(this@MainActivity, tr("متن پیام در کلیپ‌بورد ذخیره شد.", "Message copied to clipboard.", "تم نسخ الرسالة إلى الحافظة."), Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
-            content.addView(copyAction, LinearLayout.LayoutParams(-2, dp(30)).apply {
-                gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
-            })
             if (fromUser) {
                 val deliveryInfo = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -6056,6 +6077,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
                     setPadding(dp(4), dp(3), dp(3), 0)
                 }
+                deliveryInfo.addView(copyAction, LinearLayout.LayoutParams(-2, dp(26)))
                 deliveryInfo.addView(TextView(this).apply {
                     val timeParts = java.util.Calendar.getInstance().let { cal ->
                         "%02d:%02d".format(java.util.Locale.US,
@@ -6083,6 +6105,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     setPadding(dp(5), 0, 0, 0)
                 }, LinearLayout.LayoutParams(-2, -2))
                 content.addView(deliveryInfo, LinearLayout.LayoutParams(-1, -2))
+            } else {
+                content.addView(copyAction, LinearLayout.LayoutParams(-2, dp(30)).apply {
+                    gravity = Gravity.LEFT
+                })
             }
             if (!fromUser) {
                 block.addView(kihaanAvatar(34), LinearLayout.LayoutParams(dp(34), dp(34)).apply {
@@ -6200,6 +6226,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(8), dp(6), dp(7), dp(6))
             background = rounded(Color.WHITE, 20, Color.rgb(179,205,232))
             elevation = 0f
+            stateListAnimator = null
+            translationZ = 0f
         }
         val input = EditText(this).apply {
             hint = if (willWriting) tr("موارد موردنظرت برای وصیت‌نامه را بنویس…", "Describe what you want included in your will…", "اكتب ما تريد تضمينه في وصيتك…") else tr("سؤال دینی یا قرآنی خود را بنویسید…", "Ask a Quranic or Islamic question…", "اكتب سؤالك القرآني أو الإسلامي…")

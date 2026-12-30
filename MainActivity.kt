@@ -6462,6 +6462,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         clean = clean.replace(Regex("""[ \t]{2,}"""), " ")
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
+    // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     private fun releaseNotesFor(version: String): String = when (version) {
         "0.3.84" -> tr(
             "• نسخهٔ ۰٫۳٫۸۴ بر پایهٔ نسخهٔ ۰٫۳٫۷۸ ساخته شده است",

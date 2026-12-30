@@ -6218,11 +6218,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val topicButton = label("📜", 25f, Color.BLACK, true).apply {
             gravity = Gravity.CENTER
             contentDescription = tr("نوشتن وصیت‌نامه", "Write a will", "كتابة وصية")
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.rgb(232,242,253))
-                setStroke(dp(1), Color.rgb(179,205,232))
-            }
+            background = ColorDrawable(Color.TRANSPARENT)
             isClickable = true
             isFocusable = true
         }

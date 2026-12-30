@@ -359,7 +359,6 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
-          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
@@ -382,12 +381,8 @@ jobs:
           print(f"Original launcher PNG received: {len(data)} bytes; preserved unchanged.")
           PY
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
-          <inset xmlns:android="http://schemas.android.com/apk/res/android"
-              android:drawable="@drawable/zadalmaad_art"
-              android:insetLeft="19.2%"
-              android:insetTop="19.2%"
-              android:insetRight="19.2%"
-              android:insetBottom="19.2%" />
+          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+              android:src="@drawable/zadalmaad_app_icon" />
           EOF
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"

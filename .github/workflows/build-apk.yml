@@ -374,7 +374,7 @@ jobs:
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           python3 -m pip install --disable-pip-version-check Pillow
           # Download the original launcher PNG directly from the repository.
-          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/Luncher_icon.png" -o /tmp/zadalmaad-original-icon.png
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/sepehrjahanbakhsh44/zadalmaad/contents/Luncher_icon.png?ref=main" -o /tmp/zadalmaad-original-icon.png
           python3 - <<'PY'
           from pathlib import Path
           data = Path("/tmp/zadalmaad-original-icon.png").read_bytes()

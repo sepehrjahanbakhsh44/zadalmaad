@@ -4798,7 +4798,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showMuraqabeAmaalPage() {
         currentSubPage = "muraqabe_amaal"
         showingQuickAccessPage = true
-        // Match the Prayers & Ziyarat page chrome: light surface and dark status-bar icons.
+        // Restore the original navy status bar used with the full-width reflection header.
         window.statusBarColor = Color.rgb(7, 39, 88)
         window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
         if (Build.VERSION.SDK_INT >= 29) {
@@ -6037,15 +6037,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
                 elevation = 0f
                 stateListAnimator = null
-                setOnLongClickListener {
+            }
+            bubble.setOnLongClickListener {
+                val currentMessage = bubble.text?.toString().orEmpty()
+                if (currentMessage.isNotBlank()) {
                     val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    val currentMessage = bubble.text?.toString().orEmpty()
-                    if (currentMessage.isNotBlank()) {
-                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", currentMessage))
-                        Toast.makeText(this@MainActivity, tr("متن کپی شد", "Copied", "تم النسخ"), Toast.LENGTH_SHORT).show()
-                    }
-                    true
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", currentMessage))
+                    Toast.makeText(this@MainActivity, tr("متن کپی شد", "Copied", "تم النسخ"), Toast.LENGTH_SHORT).show()
                 }
+                true
             }
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()

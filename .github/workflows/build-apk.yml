@@ -16,6 +16,7 @@ on:
       - version-0.1.77-offline-game-stories-version
       - main
       - release/v0.3.85-icon-artwork-30-percent-smaller
+      - release/v0.3.86-icon-50-percent-smaller
       - release/v0.3.87-icon-50-percent-smaller
       - release/v0.3.87-icon-artwork-30-percent-smaller
       - release/v0.3.84-based-on-v0.3.78
@@ -36,6 +37,7 @@ on:
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:
+      - release/v0.3.87-new-512px-launcher-icon
       - release/v0.2.78-cumulative-v76-v77
       - release/v0.2.79-always-show-calendar-permission
       - release/v0.2.80-optional-calendar-permission-flow

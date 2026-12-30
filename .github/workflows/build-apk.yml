@@ -20,6 +20,7 @@ on:
       - release/v0.3.87-new-512px-launcher-icon
       - release/v0.3.88-icon-40-percent-smaller
       - release/v0.3.90-standard-launcher-icon
+      - release/v0.3.89-standard-launcher-icon
       - release/v0.3.88-icon-artwork-30-percent-smaller
       - release/v0.3.84-based-on-v0.3.78
       - optimize-v0213-arm64-apk
@@ -40,6 +41,7 @@ on:
   push:
     branches:
       - release/v0.3.90-standard-launcher-icon
+      - release/v0.3.89-standard-launcher-icon
       - release/v0.3.88-icon-40-percent-smaller
       - release/v0.3.87-new-512px-launcher-icon
       - release/v0.2.78-cumulative-v76-v77

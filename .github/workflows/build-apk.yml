@@ -382,7 +382,7 @@ jobs:
           if payload.get("encoding") != "base64" or payload.get("sha") != "5a4bfdbfbadbb39fee1c27029a280dfa6e70d059":
               raise SystemExit("GitHub API did not return the verified launcher PNG blob.")
           encoded = "".join(payload["content"].split())
-data = base64.b64decode(encoded, validate=True)
+          data = base64.b64decode(encoded, validate=True)
           if data[:8] != bytes((137,80,78,71,13,10,26,10)) or len(data) < 1024:
               raise SystemExit("Downloaded launcher icon is not a valid PNG.")
           target = Path("app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png")

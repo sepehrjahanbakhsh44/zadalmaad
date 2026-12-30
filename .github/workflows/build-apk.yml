@@ -371,10 +371,10 @@ jobs:
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
           # Use the exact user-provided launcher icon from the repository's main branch.
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
+          python3 -m pip install --disable-pip-version-check Pillow
           python3 - <<'PY'
           import base64, json, urllib.request
           from pathlib import Path
-          python3 -m pip install --disable-pip-version-check Pillow
           # Fetch the exact PNG blob by its verified Git object SHA; Contents API omits base64 for files larger than 1 MB.
           url = "https://api.github.com/repos/sepehrjahanbakhsh44/zadalmaad/git/blobs/5a4bfdbfbadbb39fee1c27029a280dfa6e70d059"
           request = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","User-Agent":"ZadAlmaad-Release-Build"})

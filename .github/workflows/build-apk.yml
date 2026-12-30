@@ -689,3 +689,4 @@ jobs:
 # v0.3.84 release build retry after PR validation.
 
 # Retry release build after validation workflow completed.
+# Rebuild trigger: retry version 0.3.90 after fixing launcher icon URL.

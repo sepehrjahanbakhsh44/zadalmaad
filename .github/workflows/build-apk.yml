@@ -19,6 +19,7 @@ on:
       - release/v0.3.86-icon-50-percent-smaller
       - release/v0.3.87-new-512px-launcher-icon
       - release/v0.3.88-icon-40-percent-smaller
+      - release/v0.3.89-standard-launcher-icon
       - release/v0.3.88-icon-artwork-30-percent-smaller
       - release/v0.3.84-based-on-v0.3.78
       - optimize-v0213-arm64-apk
@@ -38,6 +39,7 @@ on:
       - version-0.2.8-solar-day-notification-icon
   push:
     branches:
+      - release/v0.3.89-standard-launcher-icon
       - release/v0.3.88-icon-40-percent-smaller
       - release/v0.3.87-new-512px-launcher-icon
       - release/v0.2.78-cumulative-v76-v77
@@ -389,18 +391,15 @@ jobs:
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
               android:drawable="@drawable/zadalmaad_app_icon"
-              android:insetLeft="20%"
-              android:insetTop="20%"
-              android:insetRight="20%"
-              android:insetBottom="20%" />
+              android:insetLeft="16%"
+              android:insetTop="16%"
+              android:insetRight="16%"
+              android:insetBottom="16%" />
           EOF
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
-          <inset xmlns:android="http://schemas.android.com/apk/res/android"
-              android:drawable="@drawable/zadalmaad_app_icon"
-              android:insetLeft="20%"
-              android:insetTop="20%"
-              android:insetRight="20%"
-              android:insetBottom="20%" />
+          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+              android:src="@drawable/zadalmaad_app_icon"
+              android:gravity="fill" />
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
@@ -410,7 +409,7 @@ jobs:
           cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/launcher_background" />
-              <foreground android:drawable="@drawable/zadalmaad_app_icon" />
+              <foreground android:drawable="@drawable/zadalmaad_launcher_foreground" />
           </adaptive-icon>
           EOF
           cat > app/src/main/res/values/launcher_colors.xml <<'EOF'
@@ -590,8 +589,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100388
-                  versionName = "0.3.88"
+                  versionCode = 100389
+                  versionName = "0.3.89"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -600,8 +599,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100388' app/build.gradle.kts
-          grep -q 'versionName = "0.3.88"' app/build.gradle.kts
+          grep -q 'versionCode = 100389' app/build.gradle.kts
+          grep -q 'versionName = "0.3.89"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -629,18 +628,18 @@ jobs:
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
           echo "Verifying package metadata (60-second limit)..."
           timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
-          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100388' versionName='0.3.88'" /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100389' versionName='0.3.89'" /tmp/apk-badging.txt
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.88.apk
-          test -s release/ZadAlmaad-v0.3.88.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.89.apk
+          test -s release/ZadAlmaad-v0.3.89.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.88-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.88.apk
+          name: ZadAlmaad-v0.3.89-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.89.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.

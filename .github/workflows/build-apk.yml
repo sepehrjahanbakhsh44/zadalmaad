@@ -56,6 +56,7 @@ on:
       - feature/quran-experience-v0.2.67
       - feature/premium-quran-reader-v0.2.67
       - main
+      - release/v0.3.84-based-on-v0.3.78
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game
       - version-0.2.16-game-coming-soon

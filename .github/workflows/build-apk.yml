@@ -664,3 +664,5 @@ jobs:
 # Rebuild APK with Kihaan profile bar, avatar messages and delayed typewriter greeting.
 
 # Rebuild after Kihaan profile bar layout compile fix.
+
+# v0.3.67 retry after release-notes Kotlin syntax correction.

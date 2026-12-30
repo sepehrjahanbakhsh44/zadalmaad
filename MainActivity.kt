@@ -6469,9 +6469,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "• الإصدار 0.3.84 مبني على الإصدار 0.3.78"
         )
         "0.3.89" -> tr(
-            "• به‌روزرسانی آیکون برنامه و تنظیم اندازه و حاشیهٔ آن برای نمایش استانداردتر در صفحهٔ اصلی گوشی",
-            "• Updated the app launcher icon and adjusted its size and inset for a more standard home-screen appearance",
-            "• تحديث أيقونة التطبيق وضبط حجمها وهوامشها لتظهر بشكل أكثر توافقاً على الشاشة الرئيسية"
+            "• به‌روزرسانی آیکون برنامه و تنظیم اندازه و حاشیهٔ آن برای نمایش استانداردتر در صفحهٔ اصلی گوشی\n• تنظیم اندازهٔ عدد داخل دایرهٔ اعلان اندروید: عدد تک‌رقمی ۹۰ و عدد دورقمی ۷۵",
+            "• Updated the app launcher icon and adjusted its size and inset for a more standard home-screen appearance\n• Set the Android notification circle number size to 90 for single-digit days and 75 for two-digit days",
+            "• تحديث أيقونة التطبيق وضبط حجمها وهوامشها لتظهر بشكل أكثر توافقاً على الشاشة الرئيسية\n• ضبط حجم رقم دائرة إشعار أندرويد إلى ٩٠ للأرقام الأحادية و٧٥ للأرقام الثنائية"
         )
         "0.3.75" -> tr(
             "• کاهش فاصلهٔ بالای سربرگ صفحهٔ مراقبه اعمال از ۲۰dp به ۱۸dp",

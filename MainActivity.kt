@@ -5822,10 +5822,60 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             setPadding(dp(11), 0, 0, 0)
         }
-        profileDetails.addView(label("کیهان | دستیار هوشمند زادالمعاد  ☑", 16f, navyBlue, true).apply {
+        val profileTitleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        profileTitleRow.addView(label("کیهان | دستیار هوشمند زادالمعاد", 13f, navyBlue, true).apply {
             typeface = sgKaraSemiBoldTypeface
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-        }, LinearLayout.LayoutParams(-1, -2))
+            isSingleLine = true
+        }, LinearLayout.LayoutParams(-2, -2))
+        val verifiedBadge = object : View(this) {
+            private val badgePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            private val badgePath = android.graphics.Path()
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f
+                val cy = height / 2f
+                val radius = minOf(width, height) * 0.47f
+                badgePath.reset()
+                for (i in 0 until 24) {
+                    val angle = Math.PI * i / 12.0 - Math.PI / 2.0
+                    val r = radius * if (i % 2 == 0) 1f else 0.88f
+                    val x = cx + (kotlin.math.cos(angle) * r).toFloat()
+                    val y = cy + (kotlin.math.sin(angle) * r).toFloat()
+                    if (i == 0) badgePath.moveTo(x, y) else badgePath.lineTo(x, y)
+                }
+                badgePath.close()
+                badgePaint.style = android.graphics.Paint.Style.FILL
+                badgePaint.shader = android.graphics.LinearGradient(0f, 0f, width.toFloat(), height.toFloat(),
+                    Color.rgb(38, 153, 246), Color.rgb(0, 91, 214), android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawPath(badgePath, badgePaint)
+                badgePaint.shader = null
+                badgePaint.style = android.graphics.Paint.Style.STROKE
+                badgePaint.strokeWidth = dp(1).toFloat()
+                badgePaint.color = Color.argb(75, 255, 255, 255)
+                canvas.drawPath(badgePath, badgePaint)
+                val check = android.graphics.Path().apply {
+                    moveTo(cx - radius * 0.43f, cy + radius * 0.02f)
+                    lineTo(cx - radius * 0.10f, cy + radius * 0.34f)
+                    lineTo(cx + radius * 0.48f, cy - radius * 0.34f)
+                }
+                badgePaint.color = Color.WHITE
+                badgePaint.strokeWidth = dp(2.1f).toFloat()
+                badgePaint.strokeCap = android.graphics.Paint.Cap.ROUND
+                badgePaint.strokeJoin = android.graphics.Paint.Join.ROUND
+                canvas.drawPath(check, badgePaint)
+            }
+        }.apply {
+            contentDescription = "نشان تأییدشده کیهان"
+        }
+        profileTitleRow.addView(verifiedBadge, LinearLayout.LayoutParams(dp(19), dp(19)).apply {
+            marginStart = dp(5)
+        })
+        profileDetails.addView(profileTitleRow, LinearLayout.LayoutParams(-1, -2))
         val onlineRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL

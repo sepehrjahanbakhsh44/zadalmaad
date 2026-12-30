@@ -4857,7 +4857,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val header = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18), dp(20), dp(18), dp(12))
+                setPadding(dp(18), dp(18), dp(18), dp(12))
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(7, 39, 88))
                     setCornerRadii(floatArrayOf(

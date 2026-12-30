@@ -6473,6 +6473,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "• Updated the app launcher icon and adjusted its size and inset for a more standard home-screen appearance\n• Set the Android notification circle number size to 90 for single-digit days and 75 for two-digit days",
             "• تحديث أيقونة التطبيق وضبط حجمها وهوامشها لتظهر بشكل أكثر توافقاً على الشاشة الرئيسية\n• ضبط حجم رقم دائرة إشعار أندرويد إلى ٩٠ للأرقام الأحادية و٧٥ للأرقام الثنائية"
         )
+        "0.3.90" -> tr(
+            "• تنظیم اندازهٔ عدد داخل دایرهٔ اعلان اندروید: عدد تک‌رقمی ۹۰ و عدد دورقمی ۷۵\n• حفظ و نمایش متن تغییرات نسخه به زبان فارسی، انگلیسی و عربی",
+            "• Set the Android notification circle number size to 90 for single-digit days and 75 for two-digit days\n• Added localized release notes in Persian, English, and Arabic",
+            "• ضبط حجم رقم دائرة إشعار أندرويد إلى ٩٠ للأرقام الأحادية و٧٥ للأرقام الثنائية\n• إضافة ملاحظات الإصدار باللغات الفارسية والإنجليزية والعربية"
+        )
         "0.3.75" -> tr(
             "• کاهش فاصلهٔ بالای سربرگ صفحهٔ مراقبه اعمال از ۲۰dp به ۱۸dp",
             "• Reduced the top padding of the Muraqabe Amaal header from 20dp to 18dp",

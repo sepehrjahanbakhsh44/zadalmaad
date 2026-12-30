@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { isAliKhameneiStatusQuestion } from "./kihaan-worker.js";
+import worker, { isAliKhameneiStatusQuestion, hasForeignScript, cleanPersianReply } from "./kihaan-worker.js";
 
 test("detects Persian questions that ask whether Ayatollah Ali Khamenei is alive or leader", () => {
   assert.equal(isAliKhameneiStatusQuestion("آیا سید علی حسینی خامنه‌ای هنوز در قید حیات است؟"), true);
@@ -31,4 +31,12 @@ test("verified status guard runs before knowledge lookup and model inference", a
   assert.equal(payload.answer_source, "verified_fact_guard");
   assert.match(payload.reply, /به شهادت رسیدند/);
   assert.match(payload.reply, /apnews\.com/);
+});
+
+
+test("detects and removes accented Latin-script words in Persian replies", () => {
+  const leaked = "این یک پاسخ فارسی با واژهٔ ویتنامی vấnده است.";
+  assert.equal(hasForeignScript(leaked), true);
+  assert.equal(cleanPersianReply(leaked), "این یک پاسخ فارسی با واژهٔ ویتنامی ده است.");
+  assert.equal(hasForeignScript("این پاسخ کاملاً فارسی است."), false);
 });

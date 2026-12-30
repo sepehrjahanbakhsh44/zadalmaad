@@ -374,17 +374,14 @@ jobs:
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           python3 -m pip install --disable-pip-version-check Pillow
           python3 - <<'PY'
-          import base64, hashlib, json, urllib.request
+          # Fetch the exact source file from main through Git itself (large blobs are not returned by the GitHub blob API).
+          git -C .. fetch --no-tags --depth=1 origin main
+          git -C .. show main:Luncher_icon.png > /tmp/zadalmaad-original-icon.png
+          python3 - <<'PY'
+          import hashlib
           from pathlib import Path
-          # Fetch the immutable Git blob through the GitHub API and verify its canonical SHA.
-          url = "https://api.github.com/repos/sepehrjahanbakhsh44/zadalmaad/git/blobs/5a4bfdbfbadbb39fee1c27029a280dfa6e70d059"
-          request = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","User-Agent":"ZadAlmaad-Release-Build"})
-          with urllib.request.urlopen(request, timeout=60) as response:
-              payload = json.loads(response.read().decode("utf-8"))
-          if payload.get("encoding") != "base64":
-              raise SystemExit("GitHub API did not return the launcher PNG as base64.")
-          data = base64.b64decode(payload["content"])
-          blob = b"blob " + str(len(data)).encode("ascii") + b"\\0" + data
+          data = Path("/tmp/zadalmaad-original-icon.png").read_bytes()
+          blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
           actual_sha = hashlib.sha1(blob).hexdigest()
           if actual_sha != "5a4bfdbfbadbb39fee1c27029a280dfa6e70d059":
               raise SystemExit("Downloaded launcher PNG does not match the verified Git blob SHA: " + actual_sha)

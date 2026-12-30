@@ -389,18 +389,18 @@ jobs:
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
               android:drawable="@drawable/zadalmaad_app_icon"
-              android:insetLeft="20%"
-              android:insetTop="20%"
-              android:insetRight="20%"
-              android:insetBottom="20%" />
+              android:insetLeft="17%"
+              android:insetTop="17%"
+              android:insetRight="17%"
+              android:insetBottom="17%" />
           EOF
           cat > app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
               android:drawable="@drawable/zadalmaad_app_icon"
-              android:insetLeft="20%"
-              android:insetTop="20%"
-              android:insetRight="20%"
-              android:insetBottom="20%" />
+              android:insetLeft="17%"
+              android:insetTop="17%"
+              android:insetRight="17%"
+              android:insetBottom="17%" />
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
@@ -410,7 +410,7 @@ jobs:
           cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/launcher_background" />
-              <foreground android:drawable="@drawable/zadalmaad_app_icon" />
+              <foreground android:drawable="@drawable/zadalmaad_launcher_foreground" />
           </adaptive-icon>
           EOF
           cat > app/src/main/res/values/launcher_colors.xml <<'EOF'

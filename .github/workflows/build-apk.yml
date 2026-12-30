@@ -1,5 +1,4 @@
-# v0.3.81: Fix launcher icon resource mapping across Android versions.
-# v0.3.81: Apply the new blue ZadAlmaad launcher artwork.
+# v0.3.82: Rebuild from the stable v0.3.82 baseline with the updated launcher artwork.
 # v0.3.17: Release workflow; manually dispatchable for versioned APK builds.
 # v0.3.71 release: Welcome and explicit yes/no confirmation before starting will writing; retains v0.3.71 features.
 # v0.3.71 release: Persian-only Kihaan replies, dedicated will-writing mode with scroll icon and export/finish actions; includes v0.3.71 Quran index polish.
@@ -357,16 +356,8 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
-          rm -f app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../launcher_icon.jpg app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
-          # Use density-specific bitmap launcher icons on Android 5-7; adaptive icons remain active on Android 8+.
-          rm -f app/src/main/res/mipmap-anydpi/ic_launcher.xml
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            mkdir -p "app/src/main/res/mipmap-$density"
-            cp ../launcher_icon.jpg "app/src/main/res/mipmap-$density/ic_launcher.jpg"
-            test -s "app/src/main/res/mipmap-$density/ic_launcher.jpg"
-          done
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
@@ -583,8 +574,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100381
-                  versionName = "0.3.81"
+                  versionCode = 100382
+                  versionName = "0.3.82"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -593,8 +584,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100381' app/build.gradle.kts
-          grep -q 'versionName = "0.3.81"' app/build.gradle.kts
+          grep -q 'versionCode = 100382' app/build.gradle.kts
+          grep -q 'versionName = "0.3.82"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -622,18 +613,30 @@ jobs:
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
           echo "Verifying package metadata (60-second limit)..."
           timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
-          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100381' versionName='0.3.81'" /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100382' versionName='0.3.82'" /tmp/apk-badging.txt
+          echo "Verifying required offline app content..."
+          for asset in quran_offline.json fiqh_book_offline.json prayers_offline.json; do
+            unzip -Z1 "$APK" | grep -Fxq "assets/$asset" || { echo "::error::Missing offline asset: $asset"; exit 1; }
+          done
+          quran_bytes=$(unzip -p "$APK" assets/quran_offline.json | wc -c)
+          fiqh_bytes=$(unzip -p "$APK" assets/fiqh_book_offline.json | wc -c)
+          prayers_bytes=$(unzip -p "$APK" assets/prayers_offline.json | wc -c)
+          test "$quran_bytes" -ge 4500000 || { echo "::error::Offline Quran payload is incomplete."; exit 1; }
+          test "$fiqh_bytes" -ge 1400000 || { echo "::error::Offline fiqh payload is incomplete."; exit 1; }
+          test "$prayers_bytes" -ge 750000 || { echo "::error::Offline prayers payload is incomplete."; exit 1; }
+          unzip -Z1 "$APK" | grep -Fxq "assets/fonts/Shabnam.ttf" || { echo "::error::Missing Shabnam font."; exit 1; }
+          echo "Offline content verified: Quran=$quran_bytes fiqh=$fiqh_bytes prayers=$prayers_bytes"
       - name: Rename APK with app name and version
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.81.apk
-          test -s release/ZadAlmaad-v0.3.81.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.82.apk
+          test -s release/ZadAlmaad-v0.3.82.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.81-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.81.apk
+          name: ZadAlmaad-v0.3.82-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.82.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
@@ -678,6 +681,6 @@ jobs:
 
 # v0.3.71 retry after release-notes Kotlin syntax correction.
 
-# v0.3.80 release build retry after PR validation.
+# v0.3.82 release build retry after PR validation.
 
 # Retry release build after validation workflow completed.

@@ -6463,15 +6463,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.3.81" -> tr(
-            "• اصلاح نمایش آیکون لانچر در نسخه‌های مختلف اندروید و استفاده از طرح جدید آبی زادالمعاد",
-            "• Fixed launcher icon resources across Android versions and applied the new blue ZadAlmaad artwork",
-            "• إصلاح موارد أيقونة التشغيل عبر إصدارات أندرويد واستخدام التصميم الأزرق الجديد لزاد المعاد"
-        )
-        "0.3.80" -> tr(
-            "• تغییر آیکون لانچر برنامه به طرح جدید آبی زادالمعاد",
-            "• Updated the app launcher icon to the new blue ZadAlmaad artwork",
-            "• تحديث أيقونة تشغيل التطبيق إلى التصميم الأزرق الجديد لزاد المعاد"
+        "0.3.82" -> tr(
+            "• بازسازی بر پایهٔ نسخهٔ پایدار ۰.۳.۷۸ و به‌روزرسانی آیکون برنامه",
+            "• Rebuilt from the stable v0.3.78 baseline with the updated app icon",
+            "• إعادة البناء اعتماداً على الإصدار المستقر 0.3.78 مع تحديث أيقونة التطبيق"
         )
         "0.3.75" -> tr(
             "• کاهش فاصلهٔ بالای سربرگ صفحهٔ مراقبه اعمال از ۲۰dp به ۱۸dp",

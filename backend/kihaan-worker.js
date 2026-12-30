@@ -40,15 +40,16 @@ function json(data, status = 200) {
   });
 }
 
-function hasForeignScript(text) {
-  // For Persian replies, Latin words and CJK ideographs are usually model leakage.
-  return /[A-Za-z]{2,}|[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]/u.test(text);
+export function hasForeignScript(text) {
+  // Reject every Latin-script letter, including accented characters such as ấ.
+  // Also reject common CJK ideographs used by non-Persian model leakage.
+  return /\\p{Script=Latin}|[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]/u.test(String(text || ""));
 }
 
-function cleanPersianReply(text) {
+export function cleanPersianReply(text) {
   return String(text || "")
     .replace(/[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]+/gu, " ")
-    .replace(/[A-Za-z][A-Za-z0-9_./:+-]*/gu, " ")
+    .replace(/\\p{Script=Latin}+/gu, " ")
     .replace(/[ \\t]+/g, " ")
     .replace(/ *\\n */g, "\\n")
     .replace(/\\n{3,}/g, "\\n\\n")

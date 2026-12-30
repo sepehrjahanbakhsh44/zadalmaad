@@ -6131,9 +6131,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         fun showWillIntro() {
             val intro = tr(
-                "وصیت‌نامه می‌تواند برای روشن‌شدن تکلیف بدهی‌ها، امانت‌ها و حقوق دیگران مفید باشد. حکم شرعی نوشتن وصیت‌نامه برای همه افراد یکسان نیست و به شرایط و نظر فقهی بستگی دارد.\n\nخب، بریم سراغ تنظیم وصیت‌نامه. دوست داری چه مواردی در آن قید شود؟ می‌توانیم درباره بدهی‌ها و طلب‌ها، امانت‌ها، حقوق افراد، امور عبادی انجام‌نشده، اموال و دارایی‌ها و درخواست‌های شخصی و خانوادگی صحبت کنیم.",
-                "A will can help document debts, entrusted property and the rights of others. Its religious ruling is not identical for everyone; it depends on circumstances and the applicable school of jurisprudence.\n\nLet’s prepare your will. What would you like to include: debts, trusts, other people’s rights, outstanding religious duties, assets, or personal and family requests?",
-                "يمكن للوصية أن تساعد في توثيق الديون والأمانات وحقوق الآخرين. وحكمها ليس واحداً للجميع، بل يختلف بحسب الظروف والمذهب الفقهي.\n\nلنبدأ بإعداد وصيتك. ما الأمور التي ترغب في إدراجها: الديون، والأمانات، وحقوق الآخرين، والواجبات الدينية غير المؤداة، والممتلكات، والطلبات الشخصية والعائلية؟"
+                "به صفحهٔ وصیت‌نامه‌نویسی کیهان خوش آمدید. 🌿\nشما اکنون از امکان اختصاصی نوشتن وصیت‌نامه استفاده می‌کنید. در این بخش، کیهان قدم‌به‌قدم همراه شماست تا خواسته‌ها، حقوق دیگران، بدهی‌ها، امانت‌ها و موارد مهم زندگی‌تان را整理 و در قالب پیش‌نویسی روشن ثبت کنید. متن نهایی قابل بازبینی و ویرایش خواهد بود و برای اطمینان از درستی شرعی و قانونی، بهتر است آن را با متخصص آگاه به شرایط محل زندگی‌تان بررسی کنید.\n\nآیا آماده‌اید برای خودتان یک وصیت‌نامه بنویسید و آن را همواره پیش خود داشته باشید؟ لطفاً «بله» یا «خیر» را بنویسید.",
+                "Welcome to Kihaan’s will-writing page. You are using the dedicated will-writing feature. Kihaan will guide you step by step in organizing your wishes, responsibilities, debts, entrusted property and other important matters into an editable draft. The final document should be reviewed for religious and legal suitability in your location.\n\nAre you ready to write a will for yourself and keep it with you? Please answer “Yes” or “No.”",
+                "أهلاً بك في صفحة كتابة الوصية لدى كيهان. أنت تستخدم الآن ميزة كتابة الوصية المخصصة. سيرافقك كيهان خطوة بخطوة لتنظيم رغباتك وحقوق الآخرين وديونك وأماناتك وسائر الأمور المهمة في مسودة واضحة قابلة للمراجعة والتعديل. وينبغي مراجعة النص للتأكد من ملاءمته الشرعية والقانونية في بلدك.\n\nهل أنت مستعد لكتابة وصية لنفسك والاحتفاظ بها معك؟ يرجى الإجابة بنعم أو لا."
             )
             val bubble = addMessage("", false, false) as TextView
             typeText(bubble, intro) {
@@ -6142,6 +6142,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
 
+        fun showWillQuestionsIntro() {
+            val intro = tr(
+                "بسیار خوب. با هم مرحله‌به‌مرحله پیش می‌رویم. ابتدا درباره بدهی‌ها و طلب‌ها، امانت‌ها و حقوق دیگران صحبت می‌کنیم؛ سپس به امور عبادی انجام‌نشده، اموال و دارایی‌ها، افراد موردنظر، وصی و خواسته‌های شخصی و خانوادگی می‌رسیم. از کدام مورد شروع کنیم؟",
+                "Great. We’ll proceed step by step, starting with debts, claims, entrusted property and others’ rights, then covering outstanding religious duties, assets, beneficiaries, the executor and personal or family wishes. Which would you like to begin with?",
+                "حسنًا، سنتقدم معًا خطوة بخطوة. نبدأ بالديون والمستحقات والأمانات وحقوق الآخرين، ثم نتناول الواجبات الدينية غير المؤداة والممتلكات والموصي له والوصي والرغبات الشخصية والعائلية. بأي موضوع ترغب أن نبدأ؟"
+            )
+            val bubble = addMessage("", false, false) as TextView
+            typeText(bubble, intro) {
+                history.add(intro to false)
+                persistHistory()
+            }
+        }
+
+        var awaitingWillConfirmation = willWriting
         var welcomeStarted = false
         var waiting = false
         if (willWriting) {
@@ -6248,6 +6262,27 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         fun sendMessage() {
             val question = input.text.toString().trim()
             if (question.isBlank() || waiting) return
+            if (willWriting && awaitingWillConfirmation) {
+                val normalized = question.trim().lowercase()
+                    .replace("ي", "ی").replace("ك", "ک")
+                    .replace("‌", "").replace(" ", "")
+                val yes = normalized in setOf("بله", "بلی", "آره", "اره", "yes", "y", "نعم")
+                val no = normalized in setOf("خیر", "نه", "نخیر", "no", "n")
+                if (!yes && !no) {
+                    Toast.makeText(this, tr("لطفاً فقط «بله» یا «خیر» پاسخ دهید.", "Please answer “Yes” or “No.”", "يرجى الإجابة بنعم أو لا."), Toast.LENGTH_SHORT).show()
+                    return
+                }
+                input.setText("")
+                addMessage(question, true)
+                awaitingWillConfirmation = false
+                if (yes) {
+                    showWillQuestionsIntro()
+                } else {
+                    Toast.makeText(this, tr("به گفت‌وگوی عادی کیهان بازمی‌گردید.", "Returning to the regular Kihaan chat.", "ستعود إلى محادثة كيهان العادية."), Toast.LENGTH_SHORT).show()
+                    showSmartAssistantChat(false)
+                }
+                return
+            }
             if (!hasValidatedInternetConnection()) {
                 refreshConnectionStatus()
                 Toast.makeText(this, tr("اتصال اینترنت برقرار نیست. پس از اتصال دوباره تلاش کنید.", "No internet connection. Please reconnect and try again.", "لا يوجد اتصال بالإنترنت. أعد الاتصال وحاول مجدداً."), Toast.LENGTH_SHORT).show()

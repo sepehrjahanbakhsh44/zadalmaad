@@ -5942,12 +5942,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             textDirection = View.TEXT_DIRECTION_RTL
             typeface = sgKaraSemiBoldTypeface
         }, LinearLayout.LayoutParams(-2, -2))
-        // Keep the date inside the scrolling message transcript, not fixed in the profile header.
-        messages.addView(dateFrame, LinearLayout.LayoutParams(-2, -2).apply {
-            gravity = Gravity.CENTER
-            topMargin = dp(8)
-            bottomMargin = dp(6)
-        })
+        // The date is attached to the first message below, so it scrolls as part of that message.
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun persistHistory() {
@@ -5957,6 +5952,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             prefs.edit().putString("messages", array.toString()).apply()
         }
+
+        var chatDateAttachedToFirstMessage = false
 
         fun addMessage(message: String, fromUser: Boolean, save: Boolean = true): TextView {
             val block = LinearLayout(this).apply {
@@ -5970,6 +5967,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
                 gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
+            }
+            if (!chatDateAttachedToFirstMessage) {
+                content.addView(dateFrame, LinearLayout.LayoutParams(-1, -2).apply {
+                    gravity = Gravity.CENTER
+                    bottomMargin = dp(8)
+                })
+                chatDateAttachedToFirstMessage = true
             }
             if (fromUser) {
                 val sender = label(tr("شما", "You", "أنت"), 9f, Color.rgb(79,111,148), true).apply {
@@ -6014,11 +6018,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     setPadding(dp(4), dp(3), dp(3), 0)
                 }
                 deliveryInfo.addView(TextView(this).apply {
-                    val latinTime = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                    val timeParts = java.util.Calendar.getInstance().let { cal ->
+                        "%02d:%02d".format(java.util.Locale.US,
+                            cal.get(java.util.Calendar.HOUR_OF_DAY),
+                            cal.get(java.util.Calendar.MINUTE))
+                    }
                     val persianDigits = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
-                    text = latinTime.map { ch ->
-                        if (ch in '0'..'9') persianDigits[ch - '0'] else ch
-                    }.joinToString("")
+                    text = buildString(timeParts.length) {
+                        timeParts.forEach { ch ->
+                            append(if (ch in '0'..'9') persianDigits[ch - '0'] else ch)
+                        }
+                    }
+                    textDirection = View.TEXT_DIRECTION_RTL
                     textSize = 9f
                     setTextColor(Color.rgb(105, 125, 146))
                     typeface = bodyTypeface

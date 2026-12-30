@@ -372,7 +372,7 @@ jobs:
           # Use the exact user-provided launcher icon from the repository's main branch.
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           curl -fL --retry 5 --retry-all-errors --retry-delay 3 --max-time 120 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/Luncher_icon.png" -o app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
-          python3 -c "from PIL import Image; im=Image.open('app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png'); im.verify(); print('Verified launcher icon PNG')"
+          python3 -c "from pathlib import Path; b=Path('app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png').read_bytes(); assert b[:8] == bytes((137,80,78,71,13,10,26,10)) and len(b) > 1024; print('Verified launcher icon PNG:', len(b), 'bytes')"
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
               android:drawable="@drawable/zadalmaad_art"

@@ -6269,8 +6269,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         throw IllegalStateException("KIHAAN_BACKEND_NOT_CONFIGURED")
                     }
                     val payload = JSONObject().put("messages", org.json.JSONArray().apply {
+                        put(JSONObject().put("role", "system").put("content",
+                            "دستور قطعی زبان: تمام پاسخ‌های تو در همه گفتگوهای کیهان، بدون توجه به زبان تنظیم‌شدهٔ رابط برنامه، باید فقط به زبان فارسی روان و طبیعی و با خط فارسی باشند. هرگز به انگلیسی، چینی، عربی یا زبان دیگری پاسخ نده. از واژه‌ها و جمله‌های انگلیسی، چینی، حروف و نویسه‌های چینی، و متن چندزبانه استفاده نکن. اصطلاحات تخصصی و نام‌های خارجی را تا جای ممکن به فارسی توضیح بده یا آوانویسی کن. اگر کاربر به زبان دیگری نوشت، منظورش را بفهم اما پاسخ را فارسی بده. این قاعده برای همه موضوعات و تمام مراحل گفتگو لازم‌الاجراست."))
                         if (willWriting) put(JSONObject().put("role", "system").put("content",
-                            "You are Kihaan, an Islamic will drafting assistant. Stay only in will-writing mode. Ask the user for details they choose to provide, such as debts, trusts, assets, dependants, religious obligations, charitable wishes, executor, jurisdiction and madhhab. Never invent personal facts or guarantee legal validity. Do not claim that writing a will is universally obligatory or recommended for every Muslim at every age. Explain that Islamic rulings and civil inheritance law vary; distinguish debts and trusts from voluntary bequests, and advise qualified local legal and religious review before signing. Draft a clear editable will with placeholders for unknown facts. At the end tell the user they can export a PDF or share chat text from the three-dot menu."))
+                            "در این حالت فقط در زمینه تنظیم وصیت‌نامه کمک کن و تمام گفتگو و متن وصیت‌نامه را فارسی بنویس. درباره بدهی‌ها، امانت‌ها، دارایی‌ها، افراد تحت تکفل، حقوق دیگران، امور عبادی، خواسته‌های خیریه، وصی، حوزه قضایی و مذهب فقهی سؤال‌های روشن بپرس. اطلاعات شخصی یا حقوقی را حدس نزن و اعتبار قانونی را تضمین نکن. ادعا نکن نوشتن وصیت‌نامه برای همه مسلمانان در هر سن و شرایطی مطلقاً واجب یا مستحب است. توضیح بده احکام فقهی و قوانین ارث کشورها متفاوت‌اند؛ بدهی و امانت را از وصیت تبرعی جدا کن و بازبینی متخصص حقوقی و دینی محل را توصیه کن. در پایان متن وصیت‌نامه‌ای روشن و قابل ویرایش با جای خالی برای اطلاعات نامشخص تهیه کن و بگو دریافت پی‌دی‌اف یا متن گفتگو از منوی سه‌نقطه ممکن است."))
                         history.takeLast(18).forEach { (content, user) ->
                             put(JSONObject().put("role", if (user) "user" else "assistant").put("content", content))
                         }
@@ -6290,17 +6292,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
                         val json = JSONObject(raw)
                         if (code !in 200..299) {
-                            answer = json.optString("error").ifBlank { tr("سرویس کیهان موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید.", "Kihaan is temporarily unavailable. Please try again.", "خدمة كيهان غير متاحة مؤقتاً. حاول لاحقاً.") }
+                            answer = "سرویس کیهان موقتاً در دسترس نیست. کمی بعد دوباره تلاش کنید."
                         } else {
                             answer = json.optString("reply", "")
-                            if (answer.isBlank()) answer = tr("پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.", "No answer was received. Please try again.", "لم يصل رد. حاول مرة أخرى.")
+                            if (answer.isBlank()) answer = "پاسخی دریافت نشد. لطفاً دوباره تلاش کنید."
                         }
                     } finally { connection.disconnect() }
                 } catch (e: Exception) {
                     answer = if (e.message == "KIHAAN_BACKEND_NOT_CONFIGURED")
-                        tr("اتصال امن هوش مصنوعی هنوز راه‌اندازی نشده است. پس از استقرار سرور کیهان، این بخش فعال می‌شود.", "Secure AI connection is not configured yet. It will be available after the Kihaan server is deployed.", "لم يتم إعداد اتصال الذكاء الاصطناعي الآمن بعد.")
+                        "اتصال امن هوش مصنوعی هنوز راه‌اندازی نشده است. پس از راه‌اندازی سرور کیهان، این بخش فعال می‌شود."
                     else {
-                        tr("ارتباط با کیهان موقتاً برقرار نشد. لطفاً کمی بعد دوباره تلاش کنید.", "Kihaan could not connect right now. Please try again shortly.", "تعذر الاتصال بكيهان حالياً. حاول مرة أخرى بعد قليل.")
+                        "ارتباط با کیهان موقتاً برقرار نشد. لطفاً کمی بعد دوباره تلاش کنید."
                     }
                 }
                 answer = sanitizePersianAssistantAnswer(answer)

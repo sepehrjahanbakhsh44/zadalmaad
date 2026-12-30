@@ -373,7 +373,6 @@ jobs:
           # Use the exact user-provided launcher icon from the repository's main branch.
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           python3 -m pip install --disable-pip-version-check Pillow
-          python3 - <<'PY'
           # Fetch the exact source file from main through Git itself (large blobs are not returned by the GitHub blob API).
           git -C .. fetch --no-tags --depth=1 origin main
           git -C .. show FETCH_HEAD:Luncher_icon.png > /tmp/zadalmaad-original-icon.png

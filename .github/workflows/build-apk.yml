@@ -372,18 +372,39 @@ jobs:
           cp ../AndroidManifest.xml app/src/main/AndroidManifest.xml
           # Use the exact user-provided launcher icon from the repository's main branch.
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
-          python3 -m pip install --disable-pip-version-check Pillow
           # Use the original launcher PNG unchanged; no resizing or canvas transformation.
           curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/Luncher_icon.png" -o app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
           python3 - <<'PY'
           from pathlib import Path
+          import struct, zlib
           data = Path("app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png").read_bytes()
-          if data[:8] != bytes((137,80,78,71,13,10,26,10)) or len(data) < 1024:
-              raise SystemExit("Downloaded launcher icon is not a valid PNG.")
-          from PIL import Image
-          image = Image.open("app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png")
-          image.verify()
-          print("Original launcher PNG verified without resizing or modification.")
+          signature = bytes((137,80,78,71,13,10,26,10))
+          if not data.startswith(signature) or len(data) < 1024:
+              raise SystemExit("Downloaded launcher icon is not a PNG.")
+          pos = 8
+          saw_header = saw_end = False
+          while pos + 12 <= len(data):
+              size = struct.unpack(">I", data[pos:pos+4])[0]
+              kind = data[pos+4:pos+8]
+              end = pos + 12 + size
+              if end > len(data):
+                  raise SystemExit("Truncated launcher PNG chunk.")
+              payload = data[pos+8:pos+8+size]
+              expected = struct.unpack(">I", data[pos+8+size:end])[0]
+              actual = zlib.crc32(kind + payload) & 0xffffffff
+              if actual != expected:
+                  raise SystemExit("Launcher PNG chunk checksum mismatch.")
+              if kind == b"IHDR":
+                  if size != 13:
+                      raise SystemExit("Invalid PNG header.")
+                  saw_header = True
+              if kind == b"IEND":
+                  saw_end = True
+                  break
+              pos = end
+          if not (saw_header and saw_end):
+              raise SystemExit("Launcher PNG is incomplete.")
+          print("Original launcher PNG structure verified; bytes kept unchanged.")
           PY
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"

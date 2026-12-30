@@ -5783,13 +5783,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
     private fun showSmartAssistantChat() {
         showingQuickAccessPage = true
-        window.statusBarColor = Color.rgb(5, 24, 58)
-        window.navigationBarColor = Color.rgb(5, 24, 58)
+        // Restore the system status and navigation bars to the light default appearance.
+        window.statusBarColor = Color.WHITE
+        window.navigationBarColor = Color.WHITE
         if (Build.VERSION.SDK_INT >= 29) {
             window.isNavigationBarContrastEnforced = false
-            window.navigationBarDividerColor = Color.rgb(5, 24, 58)
+            window.navigationBarDividerColor = Color.WHITE
         }
-        window.decorView.systemUiVisibility = 0
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
 
         val prefs = getSharedPreferences("kihaan_chat", MODE_PRIVATE)

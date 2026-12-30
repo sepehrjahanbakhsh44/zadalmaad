@@ -393,7 +393,7 @@ jobs:
               android:insetBottom="0%" />
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
-          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          test -s app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
           test -s app/src/main/res/drawable/zadalmaad_launcher_foreground.xml
           # Adaptive launcher artwork and Android 12+ splash-screen icon use the original foreground.
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/values-v31

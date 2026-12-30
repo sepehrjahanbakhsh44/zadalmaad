@@ -381,7 +381,7 @@ jobs:
           request = urllib.request.Request(url, headers={"User-Agent":"ZadAlmaad-Release-Build"})
           with urllib.request.urlopen(request, timeout=60) as response:
               data = response.read()
-          blob = b"blob " + str(len(data)).encode("ascii") + b"\\0" + data
+          blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
           actual_sha = hashlib.sha1(blob).hexdigest()
           if actual_sha != "5a4bfdbfbadbb39fee1c27029a280dfa6e70d059":
               raise SystemExit("Downloaded launcher PNG does not match the verified Git blob SHA: " + actual_sha)

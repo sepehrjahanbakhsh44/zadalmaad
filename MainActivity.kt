@@ -5919,12 +5919,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 android.icu.util.ULocale("fa_IR@calendar=persian")
             ).format(java.util.Date())
         } else {
-            java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(java.util.Date())
+            java.text.SimpleDateFormat(
+                "dd/MM/yyyy",
+                java.util.Locale("fa", "IR")
+            ).format(java.util.Date())
         }
         val dateFrame = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(13), dp(7), dp(13), dp(7))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -5935,7 +5938,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         dateFrame.addView(label(chatDate, 13f, navyBlue, true).apply {
             gravity = Gravity.CENTER
-            textDirection = View.TEXT_DIRECTION_LTR
+            textDirection = View.TEXT_DIRECTION_RTL
             typeface = sgKaraSemiBoldTypeface
         }, LinearLayout.LayoutParams(-2, -2))
         transcriptCard.addView(dateFrame, LinearLayout.LayoutParams(-2, -2).apply {

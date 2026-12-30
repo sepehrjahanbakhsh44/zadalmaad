@@ -5864,7 +5864,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     lineTo(cx + radius * 0.48f, cy - radius * 0.34f)
                 }
                 badgePaint.color = Color.WHITE
-                badgePaint.strokeWidth = dp(2.1f).toFloat()
+                badgePaint.strokeWidth = dp(2).toFloat()
                 badgePaint.strokeCap = android.graphics.Paint.Cap.ROUND
                 badgePaint.strokeJoin = android.graphics.Paint.Join.ROUND
                 canvas.drawPath(check, badgePaint)

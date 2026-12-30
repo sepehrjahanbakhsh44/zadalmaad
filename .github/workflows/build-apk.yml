@@ -1,3 +1,4 @@
+# v0.3.79: Replace launcher icon with the new blue ZadAlmaad artwork.
 # v0.3.78: Zero top padding in the meditation header.
 # v0.3.17: Release workflow; manually dispatchable for versioned APK builds.
 # v0.3.71 release: Welcome and explicit yes/no confirmation before starting will writing; retains v0.3.71 features.
@@ -356,8 +357,8 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
-          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/file_00000000299c81f59b2259e386d70ad6.png" -o app/src/main/res/drawable-nodpi/zadalmaad_art.png
-          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          cp ../launcher_icon.jpg app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
+          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml

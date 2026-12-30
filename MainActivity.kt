@@ -6468,6 +6468,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "• Version 0.3.84 is based on version 0.3.78",
             "• الإصدار 0.3.84 مبني على الإصدار 0.3.78"
         )
+        "0.3.89" -> tr(
+            "• به‌روزرسانی آیکون برنامه و تنظیم اندازه و حاشیهٔ آن برای نمایش استانداردتر در صفحهٔ اصلی گوشی",
+            "• Updated the app launcher icon and adjusted its size and inset for a more standard home-screen appearance",
+            "• تحديث أيقونة التطبيق وضبط حجمها وهوامشها لتظهر بشكل أكثر توافقاً على الشاشة الرئيسية"
+        )
         "0.3.75" -> tr(
             "• کاهش فاصلهٔ بالای سربرگ صفحهٔ مراقبه اعمال از ۲۰dp به ۱۸dp",
             "• Reduced the top padding of the Muraqabe Amaal header from 20dp to 18dp",

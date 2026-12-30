@@ -5914,35 +5914,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }, LinearLayout.LayoutParams(dp(36), dp(54)))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
 
-        val chatDate = if (Build.VERSION.SDK_INT >= 24) {
-            android.icu.text.SimpleDateFormat(
-                "yyyy/MM/dd",
-                android.icu.util.ULocale("fa_IR@calendar=persian")
-            ).format(java.util.Date())
-        } else {
-            java.text.SimpleDateFormat(
-                "yyyy/MM/dd",
-                java.util.Locale("fa", "IR")
-            ).format(java.util.Date())
-        }
-        val dateFrame = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(13), dp(7), dp(13), dp(7))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(12).toFloat()
-                setColor(Color.rgb(248, 251, 255))
-                setStroke(dp(1), Color.rgb(205, 222, 241))
-            }
-        }
-        dateFrame.addView(label(chatDate, 13f, navyBlue, true).apply {
-            gravity = Gravity.CENTER
-            textDirection = View.TEXT_DIRECTION_RTL
-            typeface = sgKaraSemiBoldTypeface
-        }, LinearLayout.LayoutParams(-2, -2))
-        // The date is attached to the first message below, so it scrolls as part of that message.
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun persistHistory() {
@@ -5952,8 +5923,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             prefs.edit().putString("messages", array.toString()).apply()
         }
-
-        var chatDateAttachedToFirstMessage = false
 
         fun addMessage(message: String, fromUser: Boolean, save: Boolean = true): TextView {
             val block = LinearLayout(this).apply {
@@ -5967,13 +5936,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
                 gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
-            }
-            if (!chatDateAttachedToFirstMessage) {
-                content.addView(dateFrame, LinearLayout.LayoutParams(-1, -2).apply {
-                    gravity = Gravity.CENTER
-                    bottomMargin = dp(8)
-                })
-                chatDateAttachedToFirstMessage = true
             }
             if (fromUser) {
                 val sender = label(tr("شما", "You", "أنت"), 9f, Color.rgb(79,111,148), true).apply {

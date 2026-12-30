@@ -505,7 +505,7 @@ class MainActivity : Activity() {
             row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(14) })
             row.addView(label(benefit.second, 11f, cardInk).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(11), 0, 0, 0)
+                setPadding(dp(16), 0, 0, 0)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(row, match())
         }
@@ -5888,13 +5888,13 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setColor(Color.rgb(190, 65, 65))
             }
         }
-        onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) })
-        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 12f, Color.rgb(190,65,65)).apply {
+        onlineRow.addView(statusDot, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(3) })
+        val profileStatus = label(tr("آفلاین", "Offline", "غير متصل"), 13f, Color.rgb(190,65,65)).apply {
             typeface = sgKaraRegularTypeface
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
             includeFontPadding = true
             isSingleLine = true
-            minWidth = dp(58)
+            minWidth = dp(0)
             minHeight = dp(25)
             setPadding(dp(4), dp(2), dp(4), dp(3))
             layoutParams = LinearLayout.LayoutParams(

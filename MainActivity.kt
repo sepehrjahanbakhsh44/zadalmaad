@@ -6198,29 +6198,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(9), dp(8), dp(9), dp(8))
             background = null
         }
-        val topicButton = object : View(this) {
-            private val pinPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val cx = width / 2f
-                val cy = height / 2f
-                pinPaint.style = Paint.Style.FILL
-                pinPaint.color = Color.rgb(232,242,253)
-                canvas.drawCircle(cx, cy, minOf(width,height)*0.47f, pinPaint)
-                pinPaint.color = Color.rgb(16,91,157)
-                val pin = Path().apply {
-                    moveTo(cx, cy + dp(13))
-                    cubicTo(cx-dp(3), cy+dp(3), cx-dp(11), cy-dp(2), cx-dp(11), cy-dp(10))
-                    cubicTo(cx-dp(11), cy-dp(23), cx+dp(11), cy-dp(23), cx+dp(11), cy-dp(10))
-                    cubicTo(cx+dp(11), cy-dp(2), cx+dp(3), cy+dp(3), cx, cy+dp(13))
-                    close()
-                }
-                canvas.drawPath(pin, pinPaint)
-                pinPaint.color = Color.WHITE
-                canvas.drawCircle(cx, cy-dp(10), dp(3), pinPaint)
-            }
-        }.apply {
+        val topicButton = label("📜", 25f, Color.BLACK, true).apply {
+            gravity = Gravity.CENTER
             contentDescription = tr("نوشتن وصیت‌نامه", "Write a will", "كتابة وصية")
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(232,242,253))
+                setStroke(dp(1), Color.rgb(179,205,232))
+            }
             isClickable = true
             isFocusable = true
         }

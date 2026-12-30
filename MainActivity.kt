@@ -6144,6 +6144,10 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         var welcomeStarted = false
         var waiting = false
+        if (willWriting) {
+            welcomeStarted = true
+            showWillIntro()
+        }
         fun refreshConnectionStatus() {
             val online = hasValidatedInternetConnection()
             if (!waiting || !online) {
@@ -6181,7 +6185,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             elevation = dp(6).toFloat()
         }
         val input = EditText(this).apply {
-            hint = tr("سؤال دینی یا قرآنی خود را بنویسید…", "Ask a Quranic or Islamic question…", "اكتب سؤالك القرآني أو الإسلامي…")
+            hint = if (willWriting) tr("موارد موردنظرت برای وصیت‌نامه را بنویس…", "Describe what you want included in your will…", "اكتب ما تريد تضمينه في وصيتك…") else tr("سؤال دینی یا قرآنی خود را بنویسید…", "Ask a Quranic or Islamic question…", "اكتب سؤالك القرآني أو الإسلامي…")
             textSize = 12.5f
             setTextColor(textInk)
             setHintTextColor(Color.rgb(133,151,174))
@@ -6393,7 +6397,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         Handler(Looper.getMainLooper()).postDelayed({
             if (showingQuickAccessPage && !isFinishing && history.isEmpty() && hasValidatedInternetConnection() && !welcomeStarted) {
                 welcomeStarted = true
-                showWelcome()
+                if (willWriting) showWillIntro() else showWelcome()
             }
         }, 1000L)
     }

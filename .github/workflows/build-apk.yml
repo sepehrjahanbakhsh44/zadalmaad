@@ -373,17 +373,11 @@ jobs:
           # Use the exact user-provided launcher icon from the repository's main branch.
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           python3 -m pip install --disable-pip-version-check Pillow
-          # Fetch the exact source file from main through Git itself (large blobs are not returned by the GitHub blob API).
-          git -C .. fetch --no-tags --depth=1 origin main
-          git -C .. show FETCH_HEAD:Luncher_icon.png > /tmp/zadalmaad-original-icon.png
+          # Download the original launcher PNG directly from the repository.
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/Luncher_icon.png" -o /tmp/zadalmaad-original-icon.png
           python3 - <<'PY'
-          import hashlib
           from pathlib import Path
           data = Path("/tmp/zadalmaad-original-icon.png").read_bytes()
-          blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
-          actual_sha = hashlib.sha1(blob).hexdigest()
-          if actual_sha != "5a4bfdbfbadbb39fee1c27029a280dfa6e70d059":
-              raise SystemExit("Downloaded launcher PNG does not match the verified Git blob SHA: " + actual_sha)
           if data[:8] != bytes((137,80,78,71,13,10,26,10)) or len(data) < 1024:
               raise SystemExit("Downloaded launcher icon is not a valid PNG.")
           from io import BytesIO

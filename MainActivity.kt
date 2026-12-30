@@ -5634,7 +5634,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
-    private fun showKihaanExportOptions(history: List<Pair<String, Boolean>>) {
+    private fun showKihaanExportOptions(history: List<Pair<String, Boolean>>, onFinish: (() -> Unit)? = null) {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -5675,6 +5675,29 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         exportCard.addView(details,LinearLayout.LayoutParams(0,-2,1f).apply { marginStart=dp(12) })
         exportCard.addView(label("‹",24f,gold,true))
         panel.addView(exportCard,match())
+        val textCard = label(tr("اشتراک یا دریافت متن گفتگو","Share or export chat text","مشاركة أو تصدير نص المحادثة"),12f,if(isDarkTheme) Color.WHITE else navy,true).apply {
+            gravity=Gravity.CENTER
+            setPadding(dp(10),dp(14),dp(10),dp(14))
+            background=rounded(if(isDarkTheme) Color.rgb(31,49,71) else Color.rgb(246,250,255),15)
+            isClickable=true
+            setOnClickListener {
+                if (history.isNotEmpty()) {
+                    val body=history.joinToString("\\n\\n") { (message, user) -> (if(user) tr("شما","You","أنت") else "کیهان")+"\\n"+message }
+                    val share=Intent(Intent.ACTION_SEND).apply { type="text/plain"; putExtra(Intent.EXTRA_TEXT,body) }
+                    dialog.dismiss()
+                    startActivity(Intent.createChooser(share,tr("متن گفت‌وگو","Chat text","نص المحادثة")))
+                } else Toast.makeText(this@MainActivity,tr("گفتگویی برای دریافت وجود ندارد.","There is no conversation to export.","لا توجد محادثة لتصديرها."),Toast.LENGTH_SHORT).show()
+            }
+        }
+        panel.addView(textCard,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(9) })
+        if (onFinish != null) {
+            val finish=label(tr("پایان وصیت‌نامه و بازگشت","Finish will and return","إنهاء الوصية والعودة"),12f,if(isDarkTheme) Color.WHITE else navy,true).apply {
+                gravity=Gravity.CENTER; setPadding(dp(10),dp(14),dp(10),dp(14))
+                background=rounded(if(isDarkTheme) Color.rgb(62,48,37) else Color.rgb(255,247,232),15,Color.rgb(222,184,112))
+                isClickable=true; setOnClickListener { dialog.dismiss(); onFinish() }
+            }
+            panel.addView(finish,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(9) })
+        }
         val close=label(tr("بستن","Close","إغلاق"),12f,if(isDarkTheme) Color.WHITE else navy,true).apply {
             gravity=Gravity.CENTER; background=rounded(if(isDarkTheme) Color.rgb(39,56,78) else Color.rgb(237,243,250),14)
             setPadding(dp(12),dp(12),dp(12),dp(12)); isClickable=true; setOnClickListener { dialog.dismiss() }
@@ -5961,7 +5984,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        moreButton.setOnClickListener { showKihaanExportOptions(history) }
+        moreButton.setOnClickListener { showKihaanExportOptions(history) { if (willWriting) showSmartAssistantChat(false) } }
         profileBar.addView(moreButton, LinearLayout.LayoutParams(dp(36), dp(54)))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
 
@@ -6197,9 +6220,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        topicButton.setOnClickListener {
-            if (willWriting) showKihaanEmojiPicker(input) else showSmartAssistantChat(true)
-        }
+        topicButton.visibility = if (willWriting) View.GONE else View.VISIBLE
+        topicButton.setOnClickListener { showSmartAssistantChat(true) }
         val send = label("➤", 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,

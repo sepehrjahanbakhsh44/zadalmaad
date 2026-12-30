@@ -668,3 +668,5 @@ jobs:
 # Rebuild after Kihaan profile bar layout compile fix.
 
 # v0.3.71 retry after release-notes Kotlin syntax correction.
+
+# v0.3.77 release build retry after PR validation.

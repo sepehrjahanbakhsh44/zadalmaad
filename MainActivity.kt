@@ -6046,6 +6046,27 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply {
                 width = (resources.displayMetrics.widthPixels * if (fromUser) 0.79f else 0.70f).toInt()
             })
+            // Keep long-press copy and expose a visible copy action for every
+            // message, including user/assistant messages in normal and will chats.
+            val copyAction = TextView(this).apply {
+                text = tr("⧉ کپی", "⧉ Copy", "⧉ نسخ")
+                textSize = 11f
+                typeface = bodyTypeface
+                setTextColor(if (isDarkTheme) Color.rgb(143, 190, 235) else Color.rgb(40, 112, 177))
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(3), dp(10), dp(3))
+                isClickable = true
+                isFocusable = true
+                contentDescription = tr("کپی متن پیام در کلیپ‌بورد", "Copy message to clipboard", "نسخ الرسالة إلى الحافظة")
+                setOnClickListener {
+                    val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Kihaan", message))
+                    Toast.makeText(this@MainActivity, tr("متن پیام در کلیپ‌بورد ذخیره شد.", "Message copied to clipboard.", "تم نسخ الرسالة إلى الحافظة."), Toast.LENGTH_SHORT).show()
+                }
+            }
+            content.addView(copyAction, LinearLayout.LayoutParams(-2, dp(30)).apply {
+                gravity = if (fromUser) Gravity.RIGHT else Gravity.LEFT
+            })
             if (fromUser) {
                 val deliveryInfo = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL

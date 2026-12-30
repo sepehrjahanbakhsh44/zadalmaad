@@ -5942,7 +5942,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             textDirection = View.TEXT_DIRECTION_RTL
             typeface = sgKaraSemiBoldTypeface
         }, LinearLayout.LayoutParams(-2, -2))
-        transcriptCard.addView(dateFrame, LinearLayout.LayoutParams(-2, -2).apply {
+        // Keep the date inside the scrolling message transcript, not fixed in the profile header.
+        messages.addView(dateFrame, LinearLayout.LayoutParams(-2, -2).apply {
             gravity = Gravity.CENTER
             topMargin = dp(8)
             bottomMargin = dp(6)
@@ -6013,7 +6014,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     setPadding(dp(4), dp(3), dp(3), 0)
                 }
                 deliveryInfo.addView(TextView(this).apply {
-                    text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                    val latinTime = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                    val persianDigits = charArrayOf('۰','۱','۲','۳','۴','۵','۶','۷','۸','۹')
+                    text = latinTime.map { ch ->
+                        if (ch in '0'..'9') persianDigits[ch - '0'] else ch
+                    }.joinToString("")
                     textSize = 9f
                     setTextColor(Color.rgb(105, 125, 146))
                     typeface = bodyTypeface

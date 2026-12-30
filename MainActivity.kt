@@ -6199,7 +6199,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(8), dp(6), dp(7), dp(6))
             background = rounded(Color.WHITE, 20, Color.rgb(179,205,232))
-            elevation = dp(6).toFloat()
+            elevation = 0f
         }
         val input = EditText(this).apply {
             hint = if (willWriting) tr("موارد موردنظرت برای وصیت‌نامه را بنویس…", "Describe what you want included in your will…", "اكتب ما تريد تضمينه في وصيتك…") else tr("سؤال دینی یا قرآنی خود را بنویسید…", "Ask a Quranic or Islamic question…", "اكتب سؤالك القرآني أو الإسلامي…")

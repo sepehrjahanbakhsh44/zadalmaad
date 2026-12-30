@@ -6213,7 +6213,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 }
                 canvas.drawPath(pin, pinPaint)
                 pinPaint.color = Color.WHITE
-                canvas.drawCircle(cx, cy-dp(10), dp(3f), pinPaint)
+                canvas.drawCircle(cx, cy-dp(10), dp(3), pinPaint)
             }
         }.apply {
             contentDescription = tr("نوشتن وصیت‌نامه", "Write a will", "كتابة وصية")

@@ -5780,7 +5780,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
     }
 
-    private fun showSmartAssistantChat() {
+    private fun showSmartAssistantChat(willWriting: Boolean = false) {
         showingQuickAccessPage = true
         // Restore the system status and navigation bars to the light default appearance.
         window.statusBarColor = Color.WHITE
@@ -6106,6 +6106,19 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
         }
 
+        fun showWillIntro() {
+            val intro = tr(
+                "وصیت‌نامه می‌تواند برای روشن‌شدن تکلیف بدهی‌ها، امانت‌ها و حقوق دیگران مفید باشد. حکم شرعی نوشتن وصیت‌نامه برای همه افراد یکسان نیست و به شرایط و نظر فقهی بستگی دارد.\n\nخب، بریم سراغ تنظیم وصیت‌نامه. دوست داری چه مواردی در آن قید شود؟ می‌توانیم درباره بدهی‌ها و طلب‌ها، امانت‌ها، حقوق افراد، امور عبادی انجام‌نشده، اموال و دارایی‌ها و درخواست‌های شخصی و خانوادگی صحبت کنیم.",
+                "A will can help document debts, entrusted property and the rights of others. Its religious ruling is not identical for everyone; it depends on circumstances and the applicable school of jurisprudence.\n\nLet’s prepare your will. What would you like to include: debts, trusts, other people’s rights, outstanding religious duties, assets, or personal and family requests?",
+                "يمكن للوصية أن تساعد في توثيق الديون والأمانات وحقوق الآخرين. وحكمها ليس واحداً للجميع، بل يختلف بحسب الظروف والمذهب الفقهي.\n\nلنبدأ بإعداد وصيتك. ما الأمور التي ترغب في إدراجها: الديون، والأمانات، وحقوق الآخرين، والواجبات الدينية غير المؤداة، والممتلكات، والطلبات الشخصية والعائلية؟"
+            )
+            val bubble = addMessage("", false, false) as TextView
+            typeText(bubble, intro) {
+                history.add(intro to false)
+                persistHistory()
+            }
+        }
+
         var welcomeStarted = false
         var waiting = false
         fun refreshConnectionStatus() {
@@ -6119,7 +6132,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             )
             if (online && !welcomeStarted && history.isEmpty() && showingQuickAccessPage && !isFinishing) {
                 welcomeStarted = true
-                showWelcome()
+                if (willWriting) showWillIntro() else showWelcome()
             }
         }
 
@@ -6158,18 +6171,35 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(9), dp(8), dp(9), dp(8))
             background = null
         }
-        val topicButton = label("😀", 25f, Color.BLACK, true).apply {
-            gravity = Gravity.CENTER
-            contentDescription = tr("انتخاب ایموجی", "Choose emoji", "اختيار رمز تعبيري")
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.rgb(232,242,253))
-                setStroke(dp(1), Color.rgb(179,205,232))
+        val topicButton = object : View(this) {
+            private val pinPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f
+                val cy = height / 2f
+                pinPaint.style = Paint.Style.FILL
+                pinPaint.color = Color.rgb(232,242,253)
+                canvas.drawCircle(cx, cy, minOf(width,height)*0.47f, pinPaint)
+                pinPaint.color = Color.rgb(16,91,157)
+                val pin = Path().apply {
+                    moveTo(cx, cy + dp(13))
+                    cubicTo(cx-dp(3), cy+dp(3), cx-dp(11), cy-dp(2), cx-dp(11), cy-dp(10))
+                    cubicTo(cx-dp(11), cy-dp(23), cx+dp(11), cy-dp(23), cx+dp(11), cy-dp(10))
+                    cubicTo(cx+dp(11), cy-dp(2), cx+dp(3), cy+dp(3), cx, cy+dp(13))
+                    close()
+                }
+                canvas.drawPath(pin, pinPaint)
+                pinPaint.color = Color.WHITE
+                canvas.drawCircle(cx, cy-dp(10), dp(3f), pinPaint)
             }
+        }.apply {
+            contentDescription = tr("نوشتن وصیت‌نامه", "Write a will", "كتابة وصية")
             isClickable = true
             isFocusable = true
         }
-        topicButton.setOnClickListener { showKihaanEmojiPicker(input) }
+        topicButton.setOnClickListener {
+            if (willWriting) showKihaanEmojiPicker(input) else showSmartAssistantChat(true)
+        }
         val send = label("➤", 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -6228,6 +6258,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         throw IllegalStateException("KIHAAN_BACKEND_NOT_CONFIGURED")
                     }
                     val payload = JSONObject().put("messages", org.json.JSONArray().apply {
+                        if (willWriting) put(JSONObject().put("role", "system").put("content",
+                            "You are Kihaan, an Islamic will drafting assistant. Stay only in will-writing mode. Ask the user for details they choose to provide, such as debts, trusts, assets, dependants, religious obligations, charitable wishes, executor, jurisdiction and madhhab. Never invent personal facts or guarantee legal validity. Do not claim that writing a will is universally obligatory or recommended for every Muslim at every age. Explain that Islamic rulings and civil inheritance law vary; distinguish debts and trusts from voluntary bequests, and advise qualified local legal and religious review before signing. Draft a clear editable will with placeholders for unknown facts. At the end tell the user they can export a PDF or share chat text from the three-dot menu."))
                         history.takeLast(18).forEach { (content, user) ->
                             put(JSONObject().put("role", if (user) "user" else "assistant").put("content", content))
                         }

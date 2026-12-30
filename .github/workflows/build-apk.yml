@@ -1,5 +1,5 @@
-# v0.3.80: New ZadAlmaad launcher icon; remove previous launcher artwork.
-# v0.3.80: Zero top padding in the meditation header.
+# v0.3.81: Fix launcher icon resource mapping across Android versions.
+# v0.3.81: Apply the new blue ZadAlmaad launcher artwork.
 # v0.3.17: Release workflow; manually dispatchable for versioned APK builds.
 # v0.3.71 release: Welcome and explicit yes/no confirmation before starting will writing; retains v0.3.71 features.
 # v0.3.71 release: Persian-only Kihaan replies, dedicated will-writing mode with scroll icon and export/finish actions; includes v0.3.71 Quran index polish.
@@ -360,6 +360,13 @@ jobs:
           rm -f app/src/main/res/drawable-nodpi/zadalmaad_art.png
           cp ../launcher_icon.jpg app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
+          # Use density-specific bitmap launcher icons on Android 5-7; adaptive icons remain active on Android 8+.
+          rm -f app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "app/src/main/res/mipmap-$density"
+            cp ../launcher_icon.jpg "app/src/main/res/mipmap-$density/ic_launcher.jpg"
+            test -s "app/src/main/res/mipmap-$density/ic_launcher.jpg"
+          done
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
@@ -576,8 +583,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100380
-                  versionName = "0.3.80"
+                  versionCode = 100381
+                  versionName = "0.3.81"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -586,8 +593,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100380' app/build.gradle.kts
-          grep -q 'versionName = "0.3.80"' app/build.gradle.kts
+          grep -q 'versionCode = 100381' app/build.gradle.kts
+          grep -q 'versionName = "0.3.81"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml

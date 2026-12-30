@@ -6463,6 +6463,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.75" -> tr(
+            "• کاهش فاصلهٔ بالای سربرگ صفحهٔ مراقبه اعمال از ۲۰dp به ۱۸dp",
+            "• Reduced the top padding of the Muraqabe Amaal header from 20dp to 18dp",
+            "• تقليل المسافة العلوية لترويسة صفحة مراقبة الأعمال من ٢٠dp إلى ١٨dp"
+        )
         "0.3.74" -> tr(
             "• کاهش فاصلهٔ بالای محتوای سربرگ صفحهٔ مراقبه اعمال از ۲۲dp به ۲۰dp",
             "• Reduced the top content padding in the Muraqabe Amaal header from 22dp to 20dp",

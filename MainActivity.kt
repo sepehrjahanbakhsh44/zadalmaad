@@ -6357,6 +6357,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.68" -> tr(
+            """• حذف کامل نمایش تاریخ از صفحهٔ گفت‌وگوی کیهان
+• انتقال گزینه‌های گفت‌وگو و دریافت PDF به منوی سه‌نقطه و جایگزینی دکمهٔ + با انتخابگر ایموجی شامل ایموجی‌های درخواستی
+• بازگرداندن نوار وضعیت و نوار پیمایش به پس‌زمینهٔ سفید با آیکون‌های تیرهٔ پیش‌فرض""",
+            """• Removed the date display from Kihaan chat
+• Moved chat actions and PDF export to the overflow menu; replaced the plus button with the requested emoji picker
+• Restored white status and navigation bars with default dark system icons""",
+            """• إزالة عرض التاريخ من محادثة كيهان
+• نقل خيارات المحادثة وتصدير PDF إلى قائمة المزيد واستبدال زر الإضافة بمنتقي الرموز التعبيرية المطلوبة
+• إعادة شريطي الحالة والتنقل إلى الخلفية البيضاء مع الأيقونات الداكنة الافتراضية"""
+        )
         "0.3.67" -> tr(
             "افزایش جزئی اندازه فونت ساحل در پیام‌های گفت‌وگو و تنظیم اندازه نشانگر وضعیت آنلاین/آفلاین کیهان روی ۹dp با حفظ اندازه متن ۱۲sp.",
             "Slightly increased Sahel chat message text size and refined Kihaan online/offline status indicator to 9dp while keeping its label at 12sp.",

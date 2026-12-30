@@ -6325,6 +6325,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.66" -> tr(
+            """• اصلاح نمایش تاریخ شمسی صفحهٔ گفت‌وگوی کیهان به ترتیب سال/ماه/روز
+• تثبیت عنوان پروفایل کیهان به‌صورت «کیهان | دستیار هوشمند» همراه با نشان تأیید آبی""",
+            """• Corrected the Persian date in Kihaan chat to display as year/month/day
+• Set the Kihaan profile title to “Kihaan | Smart Assistant” with its blue verified badge""",
+            """• تصحيح عرض التاريخ الفارسي في محادثة كيهان بترتيب السنة/الشهر/اليوم
+• تثبيت عنوان ملف كيهان مع شارة التوثيق الزرقاء"""
+        )
         "0.3.65" -> tr(
             """• اصلاح ترتیب نمایش تاریخ شمسی زیر پروفایل کیهان به‌صورت روز/ماه/سال و راست‌به‌چپ
 • تبدیل دکمهٔ ارسال پیام در نوار تایپ کیهان از حالت مربع‌مانند به دایرهٔ کامل""",

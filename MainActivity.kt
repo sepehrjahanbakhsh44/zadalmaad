@@ -5686,6 +5686,52 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         dialog.window?.setLayout((resources.displayMetrics.widthPixels*0.91f).toInt(),-2)
     }
 
+    private fun showKihaanEmojiPicker(input: EditText) {
+        val emojis = listOf(
+            "😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","🫠","😉","😊","😇","🥰","😍","🤩","☺️","🥲","🤗","🤭","🤔","🫡","🤨","😐","😮‍💨","😬","🤥","😴","😷","🤒","🤕","🤢","🤮","🥶","🥴","🤠",
+            "✋🏻","🖖","🖐","🤚","👋","🫱","🫲","🫳","🤞","✌️","🤏","🤌","👌🏻","🫷","🫸","🫴","🫰","👈🏻","👉","👆"
+        )
+        val grid = android.widget.GridLayout(this).apply {
+            columnCount = 6
+            useDefaultMargins = false
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(tr("انتخاب ایموجی", "Choose an emoji", "اختر رمزاً تعبيرياً"))
+            .setView(ScrollView(this).apply {
+                isFillViewport = true
+                addView(grid, android.view.ViewGroup.LayoutParams(-1, -2))
+            })
+            .setNegativeButton(tr("بستن", "Close", "إغلاق"), null)
+            .create()
+        emojis.forEach { emoji ->
+            val item = TextView(this).apply {
+                text = emoji
+                textSize = 27f
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                contentDescription = emoji
+                setBackgroundResource(android.R.drawable.list_selector_background)
+                setOnClickListener {
+                    val start = input.selectionStart.coerceAtLeast(0)
+                    val end = input.selectionEnd.coerceAtLeast(start)
+                    input.text.replace(start, end, emoji)
+                    input.setSelection((start + emoji.length).coerceAtMost(input.text.length))
+                    input.requestFocus()
+                }
+            }
+            grid.addView(item, android.widget.GridLayout.LayoutParams().apply {
+                width = dp(48)
+                height = dp(48)
+                setMargins(dp(2), dp(2), dp(2), dp(2))
+            })
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
+
     private fun showChatPdfSaveDialog(history: List<Pair<String, Boolean>>) {
         try {
             val pageWidth=595; val pageHeight=842; val margin=44; val contentTop=112; val contentBottom=790
@@ -5907,11 +5953,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         onlineRow.addView(profileStatus)
         profileDetails.addView(onlineRow, LinearLayout.LayoutParams(-1, -2))
         profileBar.addView(profileDetails, LinearLayout.LayoutParams(0, -2, 1f))
-        profileBar.addView(label("⋮", 28f, navyBlue, true).apply {
+        val moreButton = label("⋮", 28f, navyBlue, true).apply {
             gravity = Gravity.CENTER
-            contentDescription = "گزینه‌های بیشتر"
+            contentDescription = tr("گزینه‌های بیشتر", "More options", "خيارات إضافية")
             setPadding(dp(10), 0, dp(4), 0)
-        }, LinearLayout.LayoutParams(dp(36), dp(54)))
+            isClickable = true
+            isFocusable = true
+        }
+        moreButton.setOnClickListener { showKihaanExportOptions(history) }
+        profileBar.addView(moreButton, LinearLayout.LayoutParams(dp(36), dp(54)))
         transcriptCard.addView(profileBar, LinearLayout.LayoutParams(-1, -2))
 
         transcriptCard.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -6107,8 +6157,9 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(9), dp(8), dp(9), dp(8))
             background = null
         }
-        val topicButton = label("＋", 22f, Color.rgb(12,91,174), true).apply {
+        val topicButton = label("😀", 25f, Color.BLACK, true).apply {
             gravity = Gravity.CENTER
+            contentDescription = tr("انتخاب ایموجی", "Choose emoji", "اختيار رمز تعبيري")
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.rgb(232,242,253))
@@ -6117,7 +6168,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             isClickable = true
             isFocusable = true
         }
-        topicButton.setOnClickListener { showKihaanExportOptions(history) }
+        topicButton.setOnClickListener { showKihaanEmojiPicker(input) }
         val send = label("➤", 19f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,

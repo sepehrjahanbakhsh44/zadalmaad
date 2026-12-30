@@ -376,7 +376,7 @@ jobs:
           python3 - <<'PY'
           # Fetch the exact source file from main through Git itself (large blobs are not returned by the GitHub blob API).
           git -C .. fetch --no-tags --depth=1 origin main
-          git -C .. show main:Luncher_icon.png > /tmp/zadalmaad-original-icon.png
+          git -C .. show FETCH_HEAD:Luncher_icon.png > /tmp/zadalmaad-original-icon.png
           python3 - <<'PY'
           import hashlib
           from pathlib import Path

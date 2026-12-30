@@ -6475,6 +6475,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "• Updated the app launcher icon and adjusted its size and inset for a more standard home-screen appearance\n• Set the Android notification circle number size to 90 for single-digit days and 75 for two-digit days",
             "• تحديث أيقونة التطبيق وضبط حجمها وهوامشها لتظهر بشكل أكثر توافقاً على الشاشة الرئيسية\n• ضبط حجم رقم دائرة إشعار أندرويد إلى ٩٠ للأرقام الأحادية و٧٥ للأرقام الثنائية"
         )
+        "0.3.92" -> tr(
+            """• تکمیل مناسبت‌های تقویم آفلاین برای دی ۱۴۰۵ و بهمن تا اسفند ۱۴۰۵ و فروردین تا تیر ۱۴۰۶
+• افزودن مناسبت‌های ملی، مذهبی، تاریخی، فرهنگی و جهانی در تاریخ‌های مربوط و حفظ رویدادهای قبلی تقویم
+• به‌روزرسانی محتوای تقویم بر پایهٔ نسخهٔ ۰٫۳٫۹۱""",
+            """• Completed the offline calendar events for Dey 1405, Bahman–Esfand 1405, and Farvardin–Tir 1406
+• Added national, religious, historical, cultural, and international observances on their corresponding dates while preserving existing events
+• Updated calendar content based on version 0.3.91""",
+            """• استكمال مناسبات التقويم دون اتصال لشهر دي ١٤٠٥ ومن بهمن إلى اسفند ١٤٠٥ ومن فروردين إلى تير ١٤٠٦
+• إضافة المناسبات الوطنية والدينية والتاريخية والثقافية والعالمية في تواريخها مع الحفاظ على الأحداث السابقة
+• تحديث محتوى التقويم استناداً إلى الإصدار 0.3.91"""
+        )
         "0.3.90" -> tr(
             "• تنظیم اندازهٔ عدد داخل دایرهٔ اعلان اندروید: عدد تک‌رقمی ۹۰ و عدد دورقمی ۷۵\n• حفظ و نمایش متن تغییرات نسخه به زبان فارسی، انگلیسی و عربی",
             "• Set the Android notification circle number size to 90 for single-digit days and 75 for two-digit days\n• Added localized release notes in Persian, English, and Arabic",

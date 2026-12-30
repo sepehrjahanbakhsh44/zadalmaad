@@ -15,6 +15,7 @@ on:
       - version-0.1.52-home-robot-smaller-centered-text
       - version-0.1.77-offline-game-stories-version
       - main
+      - release/v0.3.85-icon-artwork-30-percent-smaller
       - release/v0.3.84-based-on-v0.3.78
       - optimize-v0213-arm64-apk
       - version-0.1.95-exact-alarm-permission-flow
@@ -56,6 +57,7 @@ on:
       - feature/quran-experience-v0.2.67
       - feature/premium-quran-reader-v0.2.67
       - main
+      - release/v0.3.85-icon-artwork-30-percent-smaller
       - release/v0.3.84-based-on-v0.3.78
       - optimize-v0213-arm64-apk
       - version-0.2.15-premium-godot-game

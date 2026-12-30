@@ -5915,12 +5915,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
 
         val chatDate = if (Build.VERSION.SDK_INT >= 24) {
             android.icu.text.SimpleDateFormat(
-                "dd/MM/yyyy",
+                "yyyy/MM/dd",
                 android.icu.util.ULocale("fa_IR@calendar=persian")
             ).format(java.util.Date())
         } else {
             java.text.SimpleDateFormat(
-                "dd/MM/yyyy",
+                "yyyy/MM/dd",
                 java.util.Locale("fa", "IR")
             ).format(java.util.Date())
         }

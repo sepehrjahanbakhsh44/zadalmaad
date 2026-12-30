@@ -6463,6 +6463,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.80" -> tr(
+            "• تغییر آیکون لانچر برنامه به طرح جدید آبی زادالمعاد",
+            "• Updated the app launcher icon to the new blue ZadAlmaad artwork",
+            "• تحديث أيقونة تشغيل التطبيق إلى التصميم الأزرق الجديد لزاد المعاد"
+        )
         "0.3.75" -> tr(
             "• کاهش فاصلهٔ بالای سربرگ صفحهٔ مراقبه اعمال از ۲۰dp به ۱۸dp",
             "• Reduced the top padding of the Muraqabe Amaal header from 20dp to 18dp",

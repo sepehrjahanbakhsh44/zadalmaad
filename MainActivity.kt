@@ -6463,6 +6463,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.73" -> tr(
+            """• اصلاح عملکرد کپی پاسخ‌های کیهان برای کپی متن کامل و به‌روز پیام
+• انتقال گزینهٔ کپی پیام‌های کاربر به کنار ساعت و استفاده از نماد 📑
+• حذف سایه از کادرهای پیام و نوار نوشتن کیهان
+• بازگرداندن سربرگ مراقبه اعمال به طرح قبلی همراه با حفظ زیرعنوان""",
+            """• Fixed Kihaan reply copying to use the complete, current message text
+• Moved the user-message copy action beside the timestamp and changed its icon to 📑
+• Removed shadows from Kihaan message cards and composer
+• Restored the previous Muraqabe Amaal header while retaining its subtitle""",
+            """• إصلاح نسخ ردود كيهان لاستخدام النص الكامل والمحدّث للرسالة
+• نقل خيار نسخ رسائل المستخدم بجانب الوقت وتغيير رمزه إلى 📑
+• إزالة الظلال من بطاقات الرسائل وشريط الكتابة في كيهان
+• استعادة الترويسة السابقة لمراقبة الأعمال مع الإبقاء على العنوان الفرعي"""
+        )
         "0.3.71" -> tr(
             """• بازطراحی پیام آغازین حالت وصیت‌نامه: خوش‌آمدگویی روشن و توضیح درباره استفاده از امکان اختصاصی وصیت‌نامه‌نویسی
 • افزودن پرسش تأیید آمادگی برای نوشتن و نگهداری وصیت‌نامه
@@ -6970,11 +6984,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             "• Refined, readable release-note typography without oversized bold text\n• Professional redesign of home tiles, calendar cells and selectable controls; simple emojis removed\n• Added ordered Quran reading by surah and ayah, with translation and verse navigation",
             "• تحسين خطوط ملاحظات الإصدار لتكون أنيقة وواضحة دون نص عريض أو كبير\n• تطوير بطاقات الصفحة الرئيسية وخلايا التقويم وعناصر الاختيار وإزالة الرموز التعبيرية البسيطة\n• إضافة قراءة القرآن حسب ترتيب السور والآيات مع الترجمة والتنقل بين الآيات"
         )
-        else -> tr(
-            "• بهبودهای نسخهٔ $version و اصلاحات رابط کاربری",
-            "• Improvements and interface refinements in version $version",
-            "• تحسينات وتعديلات الواجهة في الإصدار $version"
-        )
+        else -> tr("", "", "")
     }
 
     private fun showReleaseNotes(force: Boolean = false) {

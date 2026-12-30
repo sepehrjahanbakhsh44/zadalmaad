@@ -382,7 +382,7 @@ jobs:
           # Use the exact user-provided 512x512 launcher icon from the repository's main branch.
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           # Use the supplied 512x512 launcher PNG unchanged; no resizing or canvas transformation.
-          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/zadalmaad_512x512.png" -o app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
+          curl -fL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 240 "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/Icon_1.png" -o app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png
           python3 - <<'PY'
           from pathlib import Path
           data = Path("app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png").read_bytes()

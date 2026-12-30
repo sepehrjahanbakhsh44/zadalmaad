@@ -6342,7 +6342,12 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.3.66" -> tr(
+        "0.3.66" -> tr(        "0.3.67" -> tr(
+            "افزایش جزئی اندازه فونت ساحل در پیام‌های گفت‌وگو و تنظیم اندازه نشانگر وضعیت آنلاین/آفلاین کیهان روی ۹dp با حفظ اندازه متن ۱۲sp.",
+            "Slightly increased Sahel chat message text size and refined Kihaan online/offline status indicator to 9dp while keeping its label at 12sp.",
+            "زيادة طفيفة لحجم خط ساحل في رسائل المحادثة وضبط مؤشر حالة كيهان إلى 9dp مع الحفاظ على حجم النص 12sp."
+        )
+
             """• اصلاح نمایش تاریخ شمسی صفحهٔ گفت‌وگوی کیهان به ترتیب سال/ماه/روز
 • تثبیت عنوان پروفایل کیهان به‌صورت «کیهان | دستیار هوشمند» همراه با نشان تأیید آبی""",
             """• Corrected the Persian date in Kihaan chat to display as year/month/day

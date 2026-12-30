@@ -6325,6 +6325,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.65" -> tr(
+            """• اصلاح ترتیب نمایش تاریخ شمسی زیر پروفایل کیهان به‌صورت روز/ماه/سال و راست‌به‌چپ
+• تبدیل دکمهٔ ارسال پیام در نوار تایپ کیهان از حالت مربع‌مانند به دایرهٔ کامل""",
+            """• Corrected the Persian date below Kihaan’s profile to display right-to-left as day/month/year
+• Changed Kihaan’s message-send button in the composer from a square-like shape to a perfect circle""",
+            """• تصحيح ترتيب عرض التاريخ الفارسي أسفل ملف كيهان ليكون من اليمين إلى اليسار: اليوم/الشهر/السنة
+• تحويل زر إرسال الرسائل في شريط الكتابة إلى دائرة كاملة بدلاً من الشكل المربع"""
+        )
         "0.3.64" -> tr(
             """• نمایش ساعت ارسال پیام‌های کاربر در صفحهٔ چت کیهان همراه با دو تیک سبز در زیر پیام
 • تبدیل دکمهٔ گزینهٔ سند در نوار تایپ کیهان به شکل دایره‌ای

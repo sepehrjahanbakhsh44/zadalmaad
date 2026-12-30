@@ -385,17 +385,6 @@ jobs:
           image.verify()
           print("Original launcher PNG verified without resizing or modification.")
           PY
-          from io import BytesIO
-          from PIL import Image
-          image = Image.open(BytesIO(data)).convert("RGBA")
-          width, height = image.size
-          resized = image.resize((round(width * 0.70), round(height * 0.70)), Image.Resampling.LANCZOS)
-          canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-          canvas.alpha_composite(resized, ((width - resized.width) // 2, (height - resized.height) // 2))
-          target = Path("app/src/main/res/drawable-nodpi/zadalmaad_app_icon.png")
-          canvas.save(target, format="PNG", optimize=True)
-          print("Verified launcher icon PNG; artwork scaled to 70% on original transparent canvas:", image.size, "->", resized.size)
-          PY
           cat > app/src/main/res/drawable/zadalmaad_launcher_foreground.xml <<'EOF'
           <inset xmlns:android="http://schemas.android.com/apk/res/android"
               android:drawable="@drawable/zadalmaad_art"
@@ -415,7 +404,7 @@ jobs:
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
           test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
           test -s app/src/main/res/drawable/zadalmaad_launcher_foreground.xml
-          # Adaptive launcher artwork and Android 12+ splash-screen icon use the same reduced foreground.
+          # Adaptive launcher artwork and Android 12+ splash-screen icon use the original foreground.
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/values-v31
           cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">

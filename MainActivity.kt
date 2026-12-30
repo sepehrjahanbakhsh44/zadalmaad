@@ -7801,7 +7801,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         highlight("3", tr("زبان", "Languages", "لغات"))
         highlight(appVersionName(), tr("نسخه فعلی", "Current version", "الإصدار الحالي"))
-        highlight("✦", tr("۱۲ آذر ۱۴۰۵\nتولّد برنامه", "12 Azar 1405\nApp birthday", "12 آذر 1405\nذكرى ميلاد التطبيق"))
+        highlight("۱۲ آذر ۱۴۰۵", tr("اولین انتشار", "First release", "الإصدار الأول"))
         content.addView(highlights, match())
         content.addView(label(tr("داستان شکل‌گیری زادالمعاد", "The story of Zad Al-Maad", "قصة زاد المعاد"), 16f, navy, true).apply {
             gravity = Gravity.RIGHT

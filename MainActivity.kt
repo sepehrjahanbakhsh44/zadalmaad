@@ -4798,16 +4798,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showMuraqabeAmaalPage() {
         currentSubPage = "muraqabe_amaal"
         showingQuickAccessPage = true
-        // Match the Android status bar to the reflection page's deep-navy header.
-        // Keep the bottom navigation bar white in light mode.
-        window.statusBarColor = Color.rgb(7, 39, 88)
+        // Match the Prayers & Ziyarat page chrome: light surface and dark status-bar icons.
+        window.statusBarColor = canvas
         window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
         if (Build.VERSION.SDK_INT >= 29) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
         window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
-            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
         val prefs = getSharedPreferences("muraqabe_amaal_private", MODE_PRIVATE)
         fun entries(): org.json.JSONArray = try {
             org.json.JSONArray(prefs.getString("entries", "[]") ?: "[]")
@@ -4853,61 +4852,44 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         fun saveExamples(data: org.json.JSONArray) { prefs.edit().putString("examples", data.toString()).apply() }
 
-        // The page is deliberately split into two independent regions:
-        // a full-width header and an inset, independently scrolling body.
+        // Match the Prayers & Ziyarat header dimensions, colors and back control,
+        // while retaining Muraqabe Amaal's identifying subtitle.
         fun createMuraqabeHeader(): View {
-            val header = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18), dp(22), dp(18), dp(12))
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(7, 39, 88))
-                    setCornerRadii(floatArrayOf(
-                        0f, 0f, 0f, 0f,
-                        dp(18).toFloat(), dp(18).toFloat(),
-                        dp(18).toFloat(), dp(18).toFloat()
-                    ))
-                }
+            val top = FrameLayout(this).apply {
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            header.addView(label("‹", 27f, white, true).apply {
-                gravity = Gravity.CENTER
-                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
-                minWidth = dp(46); minHeight = dp(44)
-                isClickable = true; isFocusable = true
-                contentDescription = tr("بازگشت", "Back", "رجوع")
-                setOnClickListener { showingQuickAccessPage = false; showHome() }
-            }, LinearLayout.LayoutParams(dp(46), dp(46)))
+            val back = standardBackButton {
+                showingQuickAccessPage = false
+                showHome()
+            }
+            top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
             val heading = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
             }
             heading.addView(label(
                 tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"),
-                18f, white, true
+                19f, navy, true
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                includeFontPadding = true
-                setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
                 tr("«خلوت با خویشتن»", "«A Moment with Yourself»", "«خلوة مع الذات»"),
-                10f, Color.rgb(232, 243, 255)
+                10f, navy
             ).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(0, dp(4), 0, 0)
+                setPadding(0, dp(2), 0, 0)
             }, match())
-            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
-                marginStart = dp(8); marginEnd = dp(8)
-            })
-            header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
-            applySgKaraText(header)
-            return header
+            top.addView(heading, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+            applySgKaraText(top)
+            return top
         }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(16))
             setBackgroundColor(canvas)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }

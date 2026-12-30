@@ -6356,6 +6356,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.69" -> tr(
+            """• حذف نشان تزئینی طلایی بالای پنجره‌های «فهرست صفحات قرآن» و «فهرست جزءهای قرآن»
+• حفظ عنوان‌ها، رنگ‌بندی و سایر اجزای پنجره‌های انتخاب صفحات و جزءها""",
+            """• Removed the decorative gold emblem from the Quran page index and Juz index dialogs
+• Preserved the dialog titles, colors, and remaining selection UI""",
+            """• إزالة الزخرفة الذهبية أعلى نافذتي فهرس صفحات القرآن وفهرس الأجزاء
+• الإبقاء على العناوين والألوان وبقية عناصر واجهة الاختيار"""
+        )
         "0.3.68" -> tr(
             """• حذف کامل نمایش تاریخ از صفحهٔ گفت‌وگوی کیهان
 • انتقال گزینه‌های گفت‌وگو و دریافت PDF به منوی سه‌نقطه و جایگزینی دکمهٔ + با انتخابگر ایموجی شامل ایموجی‌های درخواستی

@@ -4456,7 +4456,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                     cornerRadius = dp(17).toFloat(); setStroke(dp(1), gold)
                 }
             }
-            hero.addView(label("۞", 23f, Color.rgb(255,224,153), true), match())
             hero.addView(label(title, 16f, white, true), match())
             panel.addView(hero, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(11) })
             val search = EditText(this).apply {

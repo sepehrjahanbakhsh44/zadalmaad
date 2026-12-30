@@ -6228,7 +6228,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(8,83,163), Color.rgb(22,139,210))).apply { shape = GradientDrawable.OVAL }
-            elevation = dp(3).toFloat()
+            elevation = 0f
             isClickable = true
             isFocusable = true
         }

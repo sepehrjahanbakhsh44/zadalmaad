@@ -374,17 +374,17 @@ jobs:
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi
           python3 -m pip install --disable-pip-version-check Pillow
           python3 - <<'PY'
-          import base64, json, urllib.request
+          import hashlib, urllib.request
           from pathlib import Path
-          # Fetch the exact PNG blob by its verified Git object SHA; Contents API omits base64 for files larger than 1 MB.
-          url = "https://api.github.com/repos/sepehrjahanbakhsh44/zadalmaad/git/blobs/5a4bfdbfbadbb39fee1c27029a280dfa6e70d059"
-          request = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","User-Agent":"ZadAlmaad-Release-Build"})
+          # Download the exact main-branch PNG and verify its Git blob SHA-1 locally.
+          url = "https://raw.githubusercontent.com/sepehrjahanbakhsh44/zadalmaad/main/Luncher_icon.png"
+          request = urllib.request.Request(url, headers={"User-Agent":"ZadAlmaad-Release-Build"})
           with urllib.request.urlopen(request, timeout=60) as response:
-              payload = json.load(response)
-          if payload.get("encoding") != "base64" or payload.get("sha") != "5a4bfdbfbadbb39fee1c27029a280dfa6e70d059":
-              raise SystemExit("GitHub API did not return the verified launcher PNG blob.")
-          encoded = "".join(payload["content"].split())
-          data = base64.b64decode(encoded, validate=True)
+              data = response.read()
+          blob = b"blob " + str(len(data)).encode("ascii") + b"\\0" + data
+          actual_sha = hashlib.sha1(blob).hexdigest()
+          if actual_sha != "5a4bfdbfbadbb39fee1c27029a280dfa6e70d059":
+              raise SystemExit("Downloaded launcher PNG does not match the verified Git blob SHA: " + actual_sha)
           if data[:8] != bytes((137,80,78,71,13,10,26,10)) or len(data) < 1024:
               raise SystemExit("Downloaded launcher icon is not a valid PNG.")
           from io import BytesIO

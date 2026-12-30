@@ -1,3 +1,4 @@
+# v0.3.77: Zero top padding in the meditation header.
 # v0.3.17: Release workflow; manually dispatchable for versioned APK builds.
 # v0.3.71 release: Welcome and explicit yes/no confirmation before starting will writing; retains v0.3.71 features.
 # v0.3.71 release: Persian-only Kihaan replies, dedicated will-writing mode with scroll icon and export/finish actions; includes v0.3.71 Quran index polish.

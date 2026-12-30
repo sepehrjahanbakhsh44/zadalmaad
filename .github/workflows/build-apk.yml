@@ -1,4 +1,4 @@
-# v0.3.82: Rebuild from the stable v0.3.82 baseline with the updated launcher artwork.
+# v0.3.83: Build with the new user-provided launcher icon.
 # v0.3.17: Release workflow; manually dispatchable for versioned APK builds.
 # v0.3.71 release: Welcome and explicit yes/no confirmation before starting will writing; retains v0.3.71 features.
 # v0.3.71 release: Persian-only Kihaan replies, dedicated will-writing mode with scroll icon and export/finish actions; includes v0.3.71 Quran index polish.
@@ -356,8 +356,20 @@ jobs:
           test -s app/src/main/assets/fonts/Sahel-Black.ttf
           test -s app/src/main/assets/fonts/Sahel-Regular.ttf
           test -s app/src/main/assets/fonts/Amiri-Regular.ttf
-          cp ../launcher_icon.jpg app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
-          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
+          cp ../Luncher_icon.png app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
+          python3 - <<'PY'
+          import struct
+          from pathlib import Path
+          p = Path("app/src/main/res/drawable-nodpi/zadalmaad_art.png")
+          data = p.read_bytes()
+          if data[:8] != bytes((137,80,78,71,13,10,26,10)):
+              raise SystemExit("Launcher artwork is not a PNG")
+          width, height = struct.unpack(">II", data[16:24])
+          if width != height or width < 512:
+              raise SystemExit(f"Unexpected launcher image dimensions: {width}x{height}")
+          print(f"Verified launcher PNG: {width}x{height}, {len(data)} bytes")
+          PY
           cp ../verse_moon.jpg app/src/main/res/drawable-nodpi/verse_moon.jpg
           mkdir -p app/src/main/res/drawable
           cp ../assistant_robot.xml app/src/main/res/drawable/assistant_robot.xml
@@ -387,7 +399,7 @@ jobs:
               android:insetBottom="0%" />
           EOF
           test -s app/src/main/res/mipmap-anydpi/ic_launcher.xml
-          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.jpg
+          test -s app/src/main/res/drawable-nodpi/zadalmaad_art.png
           test -s app/src/main/res/drawable/zadalmaad_launcher_foreground.xml
           # Adaptive launcher artwork and Android 12+ splash-screen icon use the same reduced foreground.
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/values-v31
@@ -574,8 +586,8 @@ jobs:
                   }
                   minSdk = 21
                   targetSdk = 35
-                  versionCode = 100382
-                  versionName = "0.3.82"
+                  versionCode = 100383
+                  versionName = "0.3.83"
                   buildConfigField("long", "RELEASE_EPOCH_MILLIS", "${System.currentTimeMillis()}L")
               }
           }
@@ -584,8 +596,8 @@ jobs:
           }
           EOF
           grep -q 'minSdk = 21' app/build.gradle.kts
-          grep -q 'versionCode = 100382' app/build.gradle.kts
-          grep -q 'versionName = "0.3.82"' app/build.gradle.kts
+          grep -q 'versionCode = 100383' app/build.gradle.kts
+          grep -q 'versionName = "0.3.83"' app/build.gradle.kts
           grep -q 'fun responsiveScale()' ../MainActivity.kt
           grep -q 'WindowInsets.Type.displayCutout' ../MainActivity.kt
           grep -q 'textSize="21.6sp"' app/src/main/res/layout/notification_compact.xml
@@ -613,7 +625,7 @@ jobs:
           test "$actual" = "$expected" || { echo "::error::Release APK signing certificate fingerprint mismatch."; exit 1; }
           echo "Verifying package metadata (60-second limit)..."
           timeout 60s "$AAPT" dump badging "$APK" > /tmp/apk-badging.txt
-          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100382' versionName='0.3.82'" /tmp/apk-badging.txt
+          grep -E "package: name='ir.sepehr.zadalmaad' versionCode='100383' versionName='0.3.83'" /tmp/apk-badging.txt
           echo "Verifying required offline app content..."
           for asset in quran_offline.json fiqh_book_offline.json prayers_offline.json; do
             unzip -Z1 "$APK" | grep -Fxq "assets/$asset" || { echo "::error::Missing offline asset: $asset"; exit 1; }
@@ -630,13 +642,13 @@ jobs:
         working-directory: zad_al_maad_android
         run: |
           mkdir -p release
-          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.82.apk
-          test -s release/ZadAlmaad-v0.3.82.apk
+          cp app/build/outputs/apk/release/app-release.apk release/ZadAlmaad-v0.3.83.apk
+          test -s release/ZadAlmaad-v0.3.83.apk
       - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZadAlmaad-v0.3.82-Release-APK
-          path: zad_al_maad_android/release/ZadAlmaad-v0.3.82.apk
+          name: ZadAlmaad-v0.3.83-Release-APK
+          path: zad_al_maad_android/release/ZadAlmaad-v0.3.83.apk
 
 # Build version 0.1.46 with dhikr customization, Quran search and assistant chat UI
 # v0.2.8: Persian day number in notification small icon; no large icon; compact two-line dates.
@@ -681,6 +693,6 @@ jobs:
 
 # v0.3.71 retry after release-notes Kotlin syntax correction.
 
-# v0.3.82 release build retry after PR validation.
+# v0.3.83 release build retry after PR validation.
 
 # Retry release build after validation workflow completed.

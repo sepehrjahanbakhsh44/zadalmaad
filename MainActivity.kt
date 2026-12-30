@@ -4857,7 +4857,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val header = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18), dp(22), dp(18), dp(12))
+                setPadding(dp(18), dp(20), dp(18), dp(12))
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(7, 39, 88))
                     setCornerRadii(floatArrayOf(
@@ -6463,6 +6463,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.74" -> tr(
+            "• کاهش فاصلهٔ بالای محتوای سربرگ صفحهٔ مراقبه اعمال از ۲۲dp به ۲۰dp",
+            "• Reduced the top content padding in the Muraqabe Amaal header from 22dp to 20dp",
+            "• تقليل المسافة العلوية لمحتوى ترويسة مراقبة الأعمال من ٢٢dp إلى ٢٠dp"
+        )
         "0.3.73" -> tr(
             """• اصلاح عملکرد کپی پاسخ‌های کیهان برای کپی متن کامل و به‌روز پیام
 • انتقال گزینهٔ کپی پیام‌های کاربر به کنار ساعت و استفاده از نماد 📑

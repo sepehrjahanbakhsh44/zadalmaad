@@ -6401,6 +6401,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         return clean.replace(Regex("""\n{3,}"""), "\n\n").trim()
     }
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.70" -> tr(
+            """• الزام همهٔ پاسخ‌های کیهان به زبان فارسی روان و خط فارسی؛ جلوگیری از پاسخ‌های انگلیسی، چینی و چندزبانه
+• افزودن حالت اختصاصی نگارش وصیت‌نامه با راهنمای آغازین، پرسش‌های مرحله‌ای و دستورهای ویژه برای تهیهٔ متن قابل ویرایش
+• جایگزینی نشان ورود به نگارش وصیت‌نامه با نماد 📜 و افزودن امکان اشتراک‌گذاری متن گفتگو و پایان حالت وصیت‌نامه از منوی سه‌نقطه
+• حفظ بهبودهای نسخهٔ پیشین، از جمله حذف نشان تزئینی از فهرست صفحات و جزءهای قرآن""",
+            """• Enforced fluent Persian-only replies in all Kihaan conversations, preventing English, Chinese, and mixed-language responses
+• Added a dedicated will-writing mode with an introduction, guided questions, and focused instructions for an editable draft
+• Replaced the will-writing entry icon with 📜 and added chat-text sharing and a finish-mode action in the overflow menu
+• Retained the previous release improvements, including removal of decorative marks from Quran page and Juz indexes""",
+            """• فرض الردود بالفارسية الواضحة في جميع محادثات كيهان ومنع الردود الإنجليزية والصينية ومتعددة اللغات
+• إضافة وضع مخصص لكتابة الوصية مع مقدمة وأسئلة إرشادية وتعليمات لإعداد مسودة قابلة للتحرير
+• استبدال رمز الدخول إلى كتابة الوصية بالرمز 📜 وإضافة مشاركة نص المحادثة وإنهاء الوضع من قائمة المزيد
+• الحفاظ على تحسينات الإصدار السابق، ومنها إزالة الزخارف من فهرس صفحات القرآن والأجزاء"""
+        )
         "0.3.69" -> tr(
             """• حذف نشان تزئینی طلایی بالای پنجره‌های «فهرست صفحات قرآن» و «فهرست جزءهای قرآن»
 • حفظ عنوان‌ها، رنگ‌بندی و سایر اجزای پنجره‌های انتخاب صفحات و جزءها""",

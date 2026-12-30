@@ -1152,6 +1152,11 @@ class MainActivity : Activity() {
     }
 
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.83" -> tr(
+            "• آماده‌سازی نسخهٔ ۰.۳.۸۳ زادالمعاد با شماره نسخهٔ جدید",
+            "• Prepared ZadAlMaad version 0.3.83 with the updated release version",
+            "• تجهيز إصدار زاد المعاد 0.3.83 برقم الإصدار الجديد"
+        )
         "0.1.54" -> tr(
             "• بازطراحی کامل صفحه تغییرات نسخه مطابق طرح تأییدشده؛ افزودن تصویر ربات، نشان نسخه، ردیف‌های تصویری و دکمه متوجه شدم درون کادر",
             "• Redesigned the release-notes screen to match the approved reference, with the assistant robot, version badge, illustrated update rows and an in-frame confirmation button",

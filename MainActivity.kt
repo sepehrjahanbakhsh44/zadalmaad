@@ -5983,7 +5983,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             val bubble = TextView(this).apply {
                 text = message
-                textSize = 13f
+                textSize = 14f
                 setTextColor(if (fromUser) Color.WHITE else textInk)
                 typeface = bodyTypeface
                 gravity = if (language == "en") Gravity.LEFT else Gravity.RIGHT

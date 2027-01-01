@@ -6,6 +6,7 @@ on:
     branches:
       - migration/compose-home-prototype
       - feature/compose-animated-dhikr-counter
+      - feature/compose-layered-islamic-emblem
     paths:
       - "compose-prototype/**"
       - ".github/workflows/build-compose-prototype.yml"

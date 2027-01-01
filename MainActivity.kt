@@ -8094,6 +8094,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
+    private fun createCalendarHeader(): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(4))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+    }
+
+    private fun createCalendarBody(content: LinearLayout): ScrollView {
+        return ScrollView(this).apply {
+            isFillViewport = true
+            addView(content)
+        }
+    }
+
     private fun showCalendarPage() {
         showingQuickAccessPage = true
         recordUsage("calendar")
@@ -8101,20 +8117,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), 0); setBackgroundColor(designPalette.background); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val top = FrameLayout(this)
-        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("تقویم و مناسبت‌ها", "Calendar & occasions", "التقويم والمناسبات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        val header = createCalendarHeader()
+        root.addView(header, LinearLayout.LayoutParams(-1, -2))
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
             root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
             setContentView(root); return
         }
-        val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
-        scroll.addView(content)
+        val scroll = createCalendarBody(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
@@ -8149,15 +8160,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val year = monthCal.get(android.icu.util.Calendar.YEAR)
             val chosenSolar = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
             val chosenLunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = selectedDate }
+            header.removeAllViews()
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(14), dp(16), dp(14))
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(55,151,222), Color.rgb(28,119,194), Color.rgb(22,101,174))).apply { cornerRadius = dp(22).toFloat() }
                 elevation = dp(2).toFloat()
             }
-            hero.addView(label(tr("تاریخ انتخاب‌شده", "Selected date", "التاريخ المحدد"), 11f, Color.rgb(224,239,255)), match())
             hero.addView(label(persianDigits(chosenSolar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + solarNames[chosenSolar.get(android.icu.util.Calendar.MONTH)] + " " + persianDigits(chosenSolar.get(android.icu.util.Calendar.YEAR).toString()), 20f, white, true), match())
             hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(235,246,255), true), match())
-            content.addView(hero, match())
+            header.addView(hero, match())
             val monthBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, dp(12), 0, dp(7)) }
             fun arrow(symbol: String, delta: Int) = label(symbol, 24f, navy, true).apply {
                 background = rounded(Color.rgb(239,247,254), 13, Color.rgb(218,235,249)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
@@ -8194,7 +8205,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         val isRedDay = hasHoliday || isFriday
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
-                            background = rounded(Color.WHITE, 11, Color.rgb(232,241,249))
                             isClickable = true
                             val numberBadge = TextView(this@MainActivity).apply {
                                 text = persianDigits(n.toString()); textSize = 13f * responsiveScale()

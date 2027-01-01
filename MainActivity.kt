@@ -6566,16 +6566,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
-        "0.3.94" -> tr(
-            """• حذف کادر بزرگ دستیار کیهان از صفحهٔ اصلی و جایگزینی آن با نوار متحرک ظریف و هماهنگ با نوار آیه
-• افزودن پیام متحرک از چپ به راست؛ لمس نوار همچنان صفحهٔ گفت‌وگو با کیهان را باز می‌کند
-• هماهنگ‌سازی رنگ و ظاهر نوار با پس‌زمینهٔ صفحهٔ اصلی""",
-            """• Replaced the large Kihaan assistant card on the home screen with a subtle animated ticker matching the daily-verse strip
-• Added a right-to-left-screen-direction ticker moving from left to right; tapping it still opens Kihaan chat
-• Matched the ticker styling to the home-screen background""",
-            """• استبدال بطاقة مساعد كيهان الكبيرة في الصفحة الرئيسية بشريط متحرك أنيق ومتناسق مع شريط الآية اليومية
-• إضافة رسالة متحركة من اليسار إلى اليمين مع الإبقاء على فتح محادثة كيهان عند لمس الشريط
-• توحيد مظهر الشريط مع خلفية الصفحة الرئيسية"""
+        "0.3.95" -> tr(
+            """• بازگرداندن کارت اختصاصی دستیار هوشمند کیهان به صفحهٔ اصلی همراه با تصویر ربات و حفظ عنوان و نوشته‌های قبلی
+• طراحی دوبارهٔ کارت کیهان با ظاهر مستقل و حرفه‌ای؛ لمس کارت، گفت‌وگوی کیهان را باز می‌کند
+• اصلاح شمارهٔ آیه در نوار «آیه امروز» برای نمایش ارقام فارسی (۱۲۳۴۵۶۷۸۹۰) به‌جای ارقام لاتین""",
+            """• Restored the dedicated Kihaan assistant card on the home screen, including its robot artwork and original title and copy
+• Redesigned the card with a distinct premium appearance; tapping it opens Kihaan chat
+• Fixed the daily-verse reference to use Persian digits (۱۲۳۴۵۶۷۸۹۰) instead of Western digits""",
+            """• استعادة بطاقة مساعد كيهان المخصصة في الصفحة الرئيسية مع صورة الروبوت والعنوان والنصوص الأصلية
+• إعادة تصميم البطاقة بمظهر مستقل واحترافي، مع فتح محادثة كيهان عند لمسها
+• تصحيح رقم الآية في شريط «آية اليوم» لعرض الأرقام الفارسية (۱۲۳۴۵۶۷۸۹۰) بدلاً من الأرقام الغربية"""
         )
         "0.3.93" -> tr(
             """• بازطراحی سربرگ صفحهٔ ادعیه و زیارات با عنوان «ادعیه و زیارات» و زیرعنوان «نجوای دل»

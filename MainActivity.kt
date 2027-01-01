@@ -2009,7 +2009,7 @@ class MainActivity : Activity() {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(2), Color.WHITE)
             }
-            elevation = dp(10).toFloat()
+            elevation = 0f
             isClickable = true
             isFocusable = true
             // Prevent the indicator's default top-left position from flashing

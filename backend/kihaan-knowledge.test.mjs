@@ -304,13 +304,13 @@ test("Kihaan answers online through Workers AI when no reviewed answer matches",
   assert.match(received.input.messages[0].content, /کیهان/);
 });
 
-test("Kihaan uses a published knowledge answer before calling the live model", async () => {
+test("Kihaan prefers a published knowledge answer and uses the model only for Persian repair", async () => {
   const db = createDb([{
     id: 42, category: "quran", question: "قرآن چیست؟",
     answer: "کتاب هدایت است.", source_title: "منبع تأییدشده",
     source_url: "https://example.org/source", source_note: null
   }]);
-  let modelCalled = false;
+  let modelCalls = 0;
   const response = await kihaanWorker.fetch(
     new Request("https://kihaan.example/chat", {
       method: "POST",
@@ -319,7 +319,7 @@ test("Kihaan uses a published knowledge answer before calling the live model", a
     }),
     {
       KIHAAN_DB: db,
-      AI: { async run() { modelCalled = true; return { response: "generated" }; } }
+      AI: { async run() { modelCalls += 1; return { response: "کتاب هدایت است." }; } }
     },
     {}
   );
@@ -327,7 +327,7 @@ test("Kihaan uses a published knowledge answer before calling the live model", a
   assert.equal(response.status, 200);
   assert.match(data.reply, /کتاب هدایت است/);
   assert.equal(data.answer_source, "kihaan_knowledge");
-  assert.equal(modelCalled, false);
+  assert.equal(modelCalls, 1, "only Persian repair should call the model for a reviewed answer");
 });
 
 test("Kihaan queues an unanswered question and still generates an online answer", async () => {
@@ -364,5 +364,5 @@ test("Kihaan returns a clear service error when no online model is configured", 
     {}
   );
   assert.equal(response.status, 503);
-  assert.match((await response.json()).error, /not configured/);
+  assert.match((await response.json()).error, /آماده نیست/);
 });

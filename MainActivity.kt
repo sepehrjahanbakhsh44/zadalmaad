@@ -6,6 +6,20 @@
 // v0.2.90 release build marker
 package ir.sepehr.zadalmaad
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.setContent
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import android.app.Activity
 import android.animation.ValueAnimator
 import android.content.Intent
@@ -336,252 +350,265 @@ class MainActivity : Activity() {
 
     private fun showNotificationPermissionScreen() {
         val deepNavy = Color.rgb(5, 28, 67)
-        val royalBlue = Color.rgb(9, 67, 137)
-        val skyBlue = Color.rgb(20, 112, 190)
-        val goldAccent = Color.rgb(226, 185, 105)
-        val cardInk = Color.rgb(25, 45, 72)
-        val softInk = Color.rgb(91, 108, 128)
-        val success = Color.rgb(30, 145, 111)
-
         window.statusBarColor = deepNavy
         window.navigationBarColor = deepNavy
         window.decorView.systemUiVisibility = 0
 
-        val root = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(deepNavy, royalBlue, skyBlue, Color.rgb(7, 48, 105))
-            )
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-
-        // Soft ornamental light spots add depth without relying on external image assets.
-        val upperGlow = View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(24, 255, 224, 160))
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setContent {
+                NotificationPermissionContent(
+                    title = tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"),
+                    eyebrow = tr("یک یادآوری کوچک، هر روز", "A gentle daily reminder", "تذكير يومي لطيف"),
+                    description = tr(
+                        "تاریخ امروز را همیشه به‌موقع ببینید؛ با یک اعلان آرام که هر روز به‌صورت خودکار به‌روز می‌شود.",
+                        "Keep today's date close at hand with a quiet notification that updates automatically every day.",
+                        "تابع تاريخ اليوم بسهولة عبر إشعار هادئ يتحدّث تلقائياً كل يوم."
+                    ),
+                    benefitsTitle = tr("با فعال‌سازی اعلان چه چیزی دریافت می‌کنید؟", "What you get with notifications", "ماذا تستفيد من تفعيل الإشعارات؟"),
+                    benefits = listOf(
+                        tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة"),
+                        tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00"),
+                        tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج")
+                    ),
+                    enableText = tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"),
+                    laterText = tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now — I'll do this later", "ليس الآن — سأفعل ذلك لاحقاً"),
+                    footer = tr("برای نمایش اعلان تقویم، مجوز اعلان را فعال کنید.", "Allow notifications to keep the daily calendar visible.", "اسمح بالإشعارات لإبقاء التقويم اليومي ظاهراً."),
+                    settingsHint = tr("هر زمان خواستید، از تنظیمات گوشی قابل تغییر است.", "You can change this anytime in your device settings.", "يمكنك تغيير ذلك في إعدادات جهازك في أي وقت."),
+                    onEnable = {
+                        if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
+                            prefs.edit().putBoolean("calendar_permission_requested", true).apply()
+                            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+                        } else {
+                            continueCalendarActivation()
+                        }
+                    },
+                    onLater = {
+                        prefs.edit().putBoolean("calendar_permission_prompt_completed", true)
+                            .putBoolean("calendar_notifications_enabled", false)
+                            .putBoolean("calendar_activation_skipped", true).apply()
+                        // Do not dismiss an existing calendar notification from the onboarding flow.
+                        showHome()
+                    }
+                )
             }
         }
-        root.addView(upperGlow, FrameLayout.LayoutParams(dp(220), dp(220), Gravity.TOP or Gravity.END).apply {
-            topMargin = dp(52); rightMargin = -dp(82)
-        })
-        val lowerGlow = View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(18, 117, 196, 255))
-            }
-        }
-        root.addView(lowerGlow, FrameLayout.LayoutParams(dp(260), dp(260), Gravity.BOTTOM or Gravity.START).apply {
-            bottomMargin = dp(100); leftMargin = -dp(130)
-        })
+        composeView.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        setContentView(composeView)
+    }
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            background = ColorDrawable(Color.TRANSPARENT)
-        }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(25), dp(26), dp(25), dp(26))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
+    @androidx.compose.runtime.Composable
+    private fun NotificationPermissionContent(
+        title: String,
+        eyebrow: String,
+        description: String,
+        benefitsTitle: String,
+        benefits: List<String>,
+        enableText: String,
+        laterText: String,
+        footer: String,
+        settingsHint: String,
+        onEnable: () -> Unit,
+        onLater: () -> Unit
+    ) {
+        val navy = androidx.compose.ui.graphics.Color(0xFF051C43)
+        val royalBlue = androidx.compose.ui.graphics.Color(0xFF094389)
+        val skyBlue = androidx.compose.ui.graphics.Color(0xFF1470BE)
+        val gold = androidx.compose.ui.graphics.Color(0xFFE2B969)
+        val ink = androidx.compose.ui.graphics.Color(0xFF192D48)
+        val muted = androidx.compose.ui.graphics.Color(0xFF5B6C80)
+        val paleGold = androidx.compose.ui.graphics.Color(0xFFFFE7B3)
+        val white = androidx.compose.ui.graphics.Color.White
 
-
-        val heroIcon = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(255, 231, 179), Color.rgb(203, 151, 59))
-            ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(2), Color.argb(225, 255, 255, 255))
-            }
-            elevation = dp(5).toFloat()
-        }
-        val heroGlyph = object : View(this) {
-            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                canvas.save()
-                canvas.scale(width / 76f, height / 76f)
-                p.color = Color.rgb(9, 61, 119)
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = 4.2f
-                p.strokeCap = Paint.Cap.ROUND
-                p.strokeJoin = Paint.Join.ROUND
-                canvas.drawRoundRect(RectF(12f, 17f, 64f, 65f), 7f, 7f, p)
-                canvas.drawLine(12f, 29f, 64f, 29f, p)
-                canvas.drawLine(24f, 10f, 24f, 21f, p)
-                canvas.drawLine(52f, 10f, 52f, 21f, p)
-                p.style = Paint.Style.FILL
-                canvas.drawCircle(52f, 47f, 9f, p)
-                canvas.drawRoundRect(RectF(39f, 56f, 65f, 64f), 5f, 5f, p)
-                canvas.restore()
-            }
-        }
-        heroIcon.addView(heroGlyph, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER))
-        content.addView(heroIcon, LinearLayout.LayoutParams(dp(112), dp(112)).apply {
-            bottomMargin = dp(21)
-        })
-
-        content.addView(label(
-            tr("یک یادآوری کوچک، هر روز", "A gentle daily reminder", "تذكير يومي لطيف"),
-            11f, Color.rgb(226, 207, 165), true
-        ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(8)
-        })
-        content.addView(label(
-            tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"),
-            23f, white, true
-        ).apply {
-            gravity = Gravity.CENTER
-            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-
-        content.addView(label(
-            tr(
-                "تاریخ امروز را همیشه به‌موقع ببینید؛ با یک اعلان آرام که هر روز به‌صورت خودکار به‌روز می‌شود.",
-                "Keep today's date close at hand with a quiet notification that updates automatically every day.",
-                "تابع تاريخ اليوم بسهولة عبر إشعار هادئ يتحدّث تلقائياً كل يوم."
-            ), 12.5f, Color.rgb(226, 237, 250)
-        ).apply {
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(5).toFloat(), 1.08f)
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(23) })
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(18))
-            background = rounded(Color.WHITE, 23, Color.rgb(224, 235, 247))
-            elevation = dp(9).toFloat()
-        }
-        val cardHeading = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val miniIcon = TextView(this).apply {
-            text = "✦"
-            textSize = 17f
-            gravity = Gravity.CENTER
-            setTextColor(Color.rgb(147, 103, 31))
-            background = rounded(Color.rgb(250, 241, 220), 12)
-        }
-        cardHeading.addView(miniIcon, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(14) })
-        cardHeading.addView(label(
-            tr("با فعال‌سازی اعلان چه چیزی دریافت می‌کنید؟", "What you get with notifications", "ماذا تستفيد من تفعيل الإشعارات؟"),
-            12f, cardInk, true
-        ).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        card.addView(cardHeading, match())
-
-        val separator = View(this).apply { setBackgroundColor(Color.rgb(235, 240, 246)) }
-        card.addView(separator, LinearLayout.LayoutParams(-1, dp(1)).apply {
-            topMargin = dp(15); bottomMargin = dp(11)
-        })
-
-        val benefits = listOf(
-            Pair("◷", tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة")),
-            Pair("↻", tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00")),
-            Pair("✓", tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج"))
-        )
-        benefits.forEachIndexed { index, benefit ->
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(0, dp(8), 0, dp(8))
-            }
-            val symbol = TextView(this).apply {
-                text = benefit.first
-                textSize = 15f
-                gravity = Gravity.CENTER
-                setTextColor(if (index == 2) success else Color.rgb(25, 111, 177))
-                background = rounded(if (index == 2) Color.rgb(231, 247, 241) else Color.rgb(235, 245, 253), 11)
-            }
-            row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(14) })
-            row.addView(label(benefit.second, 11f, cardInk).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(16), 0, 0, 0)
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(row, match())
-        }
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20) })
-
-        val enable = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(239, 199, 116), Color.rgb(215, 164, 73))
-            ).apply {
-                cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), Color.argb(210, 255, 242, 207))
-            }
-            elevation = dp(5).toFloat()
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم")
-            addView(label(
-                tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"),
-                13f, Color.rgb(47, 43, 35), true
-            ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2))
-            setOnClickListener {
-                val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-                if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
-                    prefs.edit().putBoolean("calendar_permission_requested", true).apply()
-                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
-                } else {
-                    continueCalendarActivation()
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
+        ) {
+            androidx.compose.foundation.layout.Box(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            colors = listOf(navy, royalBlue, skyBlue, androidx.compose.ui.graphics.Color(0xFF073069)),
+                            start = androidx.compose.ui.geometry.Offset.Zero,
+                            end = androidx.compose.ui.geometry.Offset(900f, 1500f)
+                        )
+                    )
+            ) {
+                // Decorative light blooms add depth while keeping the existing visual identity.
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier
+                        .size(230.dp)
+                        .offset(x = 115.dp, y = 42.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.radialGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0x30FFE0A0), androidx.compose.ui.graphics.Color.Transparent)
+                            ),
+                            androidx.compose.foundation.shape.CircleShape
+                        )
+                )
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier
+                        .align(androidx.compose.ui.Alignment.BottomStart)
+                        .size(270.dp)
+                        .offset(x = (-125).dp, y = 95.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.radialGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0x2275C4FF), androidx.compose.ui.graphics.Color.Transparent)
+                            ),
+                            androidx.compose.foundation.shape.CircleShape
+                        )
+                )
+                androidx.compose.foundation.layout.Column(
+                    modifier = androidx.compose.ui.Modifier
+                        .fillMaxSize()
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .padding(horizontal = 25.dp, vertical = 26.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier
+                            .padding(bottom = 21.dp)
+                            .size(112.dp)
+                            .shadow(12.dp, androidx.compose.foundation.shape.CircleShape)
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(listOf(paleGold, gold)),
+                                androidx.compose.foundation.shape.CircleShape
+                            )
+                            .border(2.dp, white.copy(alpha = 0.88f), androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) {
+                        androidx.compose.foundation.Canvas(modifier = androidx.compose.ui.Modifier.size(66.dp)) {
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx())
+                            val blue = androidx.compose.ui.graphics.Color(0xFF093D77)
+                            drawRoundRect(blue, topLeft = androidx.compose.ui.geometry.Offset(size.width * .16f, size.height * .24f),
+                                size = androidx.compose.ui.geometry.Size(size.width * .68f, size.height * .62f),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(7.dp.toPx()), style = stroke)
+                            drawLine(blue, androidx.compose.ui.geometry.Offset(size.width * .16f, size.height * .40f),
+                                androidx.compose.ui.geometry.Offset(size.width * .84f, size.height * .40f), 4.dp.toPx())
+                            drawLine(blue, androidx.compose.ui.geometry.Offset(size.width * .32f, size.height * .12f),
+                                androidx.compose.ui.geometry.Offset(size.width * .32f, size.height * .30f), 4.dp.toPx())
+                            drawLine(blue, androidx.compose.ui.geometry.Offset(size.width * .68f, size.height * .12f),
+                                androidx.compose.ui.geometry.Offset(size.width * .68f, size.height * .30f), 4.dp.toPx())
+                            drawCircle(blue, radius = size.minDimension * .115f,
+                                center = androidx.compose.ui.geometry.Offset(size.width * .68f, size.height * .63f))
+                        }
+                    }
+                    androidx.compose.material3.Text(
+                        text = eyebrow,
+                        color = androidx.compose.ui.graphics.Color(0xFFE2CFA5),
+                        fontSize = 11.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(bottom = 8.dp)
+                    )
+                    androidx.compose.material3.Text(
+                        text = title,
+                        color = white,
+                        fontSize = 23.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(bottom = 10.dp)
+                    )
+                    androidx.compose.material3.Text(
+                        text = description,
+                        color = androidx.compose.ui.graphics.Color(0xFFE2EDFA),
+                        fontSize = 12.5.sp,
+                        lineHeight = 21.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(bottom = 23.dp)
+                    )
+                    androidx.compose.material3.Surface(
+                        modifier = androidx.compose.ui.Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 20.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(23.dp),
+                        color = white,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE0EBF7)),
+                        shadowElevation = 9.dp
+                    ) {
+                        androidx.compose.foundation.layout.Column(modifier = androidx.compose.ui.Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
+                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = androidx.compose.ui.Modifier
+                                        .size(38.dp)
+                                        .background(androidx.compose.ui.graphics.Color(0xFFFAF1DC), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                                    contentAlignment = androidx.compose.ui.Alignment.Center
+                                ) {
+                                    androidx.compose.material3.Text("✦", color = androidx.compose.ui.graphics.Color(0xFF93671F), fontSize = 18.sp)
+                                }
+                                androidx.compose.material3.Text(
+                                    benefitsTitle,
+                                    color = ink,
+                                    fontSize = 12.sp,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                    modifier = androidx.compose.ui.Modifier.weight(1f).padding(start = 12.dp)
+                                )
+                            }
+                            androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(15.dp))
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxWidth().height(1.dp).background(androidx.compose.ui.graphics.Color(0xFFEBF0F6)))
+                            benefits.forEachIndexed { index, benefit ->
+                                androidx.compose.foundation.layout.Row(
+                                    modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    val iconColor = if (index == 2) androidx.compose.ui.graphics.Color(0xFF1E916F) else androidx.compose.ui.graphics.Color(0xFF196FB1)
+                                    androidx.compose.foundation.layout.Box(
+                                        modifier = androidx.compose.ui.Modifier
+                                            .size(36.dp)
+                                            .background(if (index == 2) androidx.compose.ui.graphics.Color(0xFFE7F7F1) else androidx.compose.ui.graphics.Color(0xFFEBF5FD), androidx.compose.foundation.shape.RoundedCornerShape(11.dp)),
+                                        contentAlignment = androidx.compose.ui.Alignment.Center
+                                    ) {
+                                        androidx.compose.material3.Text(listOf("◷", "↻", "✓")[index], color = iconColor, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    }
+                                    androidx.compose.material3.Text(
+                                        benefit,
+                                        color = ink,
+                                        fontSize = 11.sp,
+                                        lineHeight = 17.sp,
+                                        modifier = androidx.compose.ui.Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    androidx.compose.material3.Button(
+                        onClick = onEnable,
+                        modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(56.dp).padding(bottom = 7.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(17.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = gold,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF2F2B23)
+                        ),
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 2.dp)
+                    ) {
+                        androidx.compose.material3.Text(enableText, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onLater,
+                        modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, white.copy(alpha = 0.45f)),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = white)
+                    ) {
+                        androidx.compose.material3.Text(laterText, fontSize = 11.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                    androidx.compose.material3.Text(
+                        footer,
+                        color = androidx.compose.ui.graphics.Color(0xFFE6F0FC),
+                        fontSize = 10.5.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 13.dp)
+                    )
+                    androidx.compose.material3.Text(
+                        settingsHint,
+                        color = androidx.compose.ui.graphics.Color(0xFFC5DAF1),
+                        fontSize = 9.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(top = 7.dp, bottom = 8.dp)
+                    )
                 }
             }
         }
-        content.addView(enable, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) })
-
-        val later = label(
-            tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now — I'll do this later", "ليس الآن — سأفعل ذلك لاحقاً"),
-            11.5f, Color.WHITE, true
-        ).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(13), dp(18), dp(13))
-            background = rounded(Color.argb(28, 255, 255, 255), 14, Color.argb(115, 255, 255, 255))
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now; do this later", "ليس الآن؛ أفعل ذلك لاحقاً")
-            setOnClickListener {
-                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
-                    .putBoolean("calendar_permission_prompt_completed", true)
-                    .putBoolean("calendar_notifications_enabled", false)
-                    .putBoolean("calendar_activation_skipped", true).apply()
-                // Do not dismiss an existing calendar notification from the onboarding flow.
-                showHome()
-            }
-        }
-        content.addView(later, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-
-        content.addView(label(
-            tr("برای نمایش اعلان تقویم، مجوز اعلان را فعال کنید.", "Allow notifications to keep the daily calendar visible.", "اسمح بالإشعارات لإبقاء التقويم اليومي ظاهراً."),
-            10.5f, Color.rgb(230, 240, 252)
-        ).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(13), dp(12), dp(10))
-        }, LinearLayout.LayoutParams(-1, -2))
-
-        content.addView(label(
-            tr("هر زمان خواستید، از تنظیمات گوشی قابل تغییر است.", "You can change this anytime in your device settings.", "يمكنك تغيير ذلك في إعدادات جهازك في أي وقت."),
-            9f, Color.rgb(197, 218, 241)
-        ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(7)
-        })
-
-        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
-        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-        setContentView(root)
     }
 
     @Suppress("DEPRECATION")
@@ -685,7 +712,7 @@ class MainActivity : Activity() {
             contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
             isClickable = true
             isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            background = null
             setOnClickListener { toggleTheme() }
         }
         val icon = object : View(this) {
@@ -760,7 +787,7 @@ class MainActivity : Activity() {
             contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
             isClickable = true
             isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            background = null
             setOnClickListener { showLanguagePicker() }
         }
         // Keep the globe glyph exactly the same 30dp size as the bell glyph.
@@ -769,57 +796,21 @@ class MainActivity : Activity() {
     }
 
     // Flat blue-and-turquoise globe, drawn at the same 64x64 scale as the bell.
+    // Minimal white globe glyph, with no enclosing button circle or colored fill.
     private fun globeIconView(size: Int): View = object : View(this) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        init { setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             canvas.save()
             canvas.scale(width / 64f, height / 64f)
-
-            paint.style = Paint.Style.FILL
-            paint.shader = android.graphics.LinearGradient(
-                11f, 9f, 53f, 55f,
-                Color.rgb(38, 157, 221), Color.rgb(15, 83, 164),
-                android.graphics.Shader.TileMode.CLAMP
-            )
-            canvas.drawCircle(32f, 32f, 25f, paint)
-            paint.shader = null
-
-            // Turquoise land shapes keep the globe colorful but visually simple.
-            paint.color = Color.rgb(57, 218, 196)
-            val landA = Path().apply {
-                moveTo(15f, 19f); cubicTo(19f, 13f, 26f, 12f, 31f, 16f)
-                cubicTo(34f, 19f, 31f, 22f, 28f, 24f)
-                cubicTo(25f, 27f, 25f, 31f, 21f, 31f)
-                cubicTo(17f, 29f, 14f, 25f, 15f, 19f); close()
-            }
-            canvas.drawPath(landA, paint)
-            val landB = Path().apply {
-                moveTo(36f, 29f); cubicTo(40f, 25f, 48f, 26f, 50f, 31f)
-                cubicTo(52f, 35f, 47f, 37f, 45f, 41f)
-                cubicTo(43f, 47f, 38f, 49f, 36f, 44f)
-                cubicTo(34f, 40f, 31f, 36f, 33f, 33f); close()
-            }
-            canvas.drawPath(landB, paint)
-
-            // White latitude/longitude strokes, clipped to the circular globe.
-            val globeClip = Path().apply { addCircle(32f, 32f, 24.2f, Path.Direction.CW) }
-            canvas.save()
-            canvas.clipPath(globeClip)
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 1.8f
+            paint.strokeWidth = 3.2f
             paint.strokeCap = Paint.Cap.ROUND
-            paint.color = Color.argb(225, 239, 252, 255)
+            paint.color = Color.WHITE
+            canvas.drawCircle(32f, 32f, 25f, paint)
             canvas.drawOval(RectF(21f, 7f, 43f, 57f), paint)
             canvas.drawOval(RectF(7f, 21f, 57f, 43f), paint)
             canvas.drawLine(8f, 32f, 56f, 32f, paint)
-            canvas.restore()
-
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2f
-            paint.color = Color.WHITE
-            canvas.drawCircle(32f, 32f, 25f, paint)
             canvas.restore()
         }
     }.apply { contentDescription = tr("کره زمین؛ تغییر زبان", "Globe; change language", "الكرة الأرضية؛ تغيير اللغة") }
@@ -830,7 +821,7 @@ class MainActivity : Activity() {
             contentDescription = tr("اطلاعیه‌ها", "Announcements", "الإعلانات")
             isClickable = true
             isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            background = null
             setOnClickListener { showAnnouncementsFeed() }
         }
         val glyph = object : View(this) {
@@ -844,7 +835,7 @@ class MainActivity : Activity() {
                 canvas.save()
                 canvas.scale(width / 64f, height / 64f)
 
-                // Blue bell body with a turquoise lower rim.
+                // Solid white bell silhouette for clear contrast on the blue header.
                 val bell = Path().apply {
                     moveTo(32f, 8f)
                     cubicTo(22f, 8f, 16f, 16f, 16f, 27f)
@@ -858,21 +849,10 @@ class MainActivity : Activity() {
                     cubicTo(48f, 16f, 42f, 8f, 32f, 8f)
                     close()
                 }
-                p.shader = android.graphics.LinearGradient(
-                    15f, 10f, 48f, 53f,
-                    Color.rgb(49, 166, 226), Color.rgb(15, 83, 164),
-                    android.graphics.Shader.TileMode.CLAMP
-                )
-                canvas.drawPath(bell, p)
                 p.shader = null
-
-                // Small turquoise highlight and clapper.
-                p.color = Color.rgb(71, 224, 202)
-                canvas.drawRoundRect(RectF(14f, 48f, 50f, 53f), 2.5f, 2.5f, p)
-                canvas.drawCircle(32f, 57f, 5f, p)
-                p.color = Color.argb(115, 255, 255, 255)
-                canvas.drawRoundRect(RectF(21f, 15f, 25f, 36f), 2f, 2f, p)
-                canvas.drawCircle(32f, 7f, 4f, p)
+                p.color = Color.WHITE
+                canvas.drawPath(bell, p)
+                canvas.drawCircle(32f, 58f, 5f, p)
 
                 canvas.restore()
             }
@@ -1665,66 +1645,64 @@ class MainActivity : Activity() {
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(10)))
 
-        val featured = FrameLayout(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(12, 47, 91), Color.rgb(17, 82, 139), Color.rgb(10, 54, 105))).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.argb(150, 205, 164, 79))
-            }
-            clipToOutline = true
-            elevation = dp(3).toFloat()
-        }
-        val tickerContent = LinearLayout(this).apply {
+        // Premium Quran ticker integrated directly into the home background.
+        val verseSection = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(2), dp(5), dp(2), dp(5))
+            setBackgroundColor(Color.TRANSPARENT)
         }
         val tickerHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        tickerHeader.addView(label("●", 9f, Color.rgb(255, 190, 90), true),
-            LinearLayout.LayoutParams(dp(14), dp(18)))
-        tickerHeader.addView(label(tr("آیه امروز", "VERSE OF THE DAY", "آية اليوم"), 10f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.CENTER_VERTICAL
-        }, LinearLayout.LayoutParams(-2, dp(18)))
-        tickerHeader.addView(View(this).apply { setBackgroundColor(Color.argb(110,255,255,255)) },
-            LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(8) })
-        tickerContent.addView(tickerHeader, match())
+        tickerHeader.addView(label("◆", 8f, gold, true),
+            LinearLayout.LayoutParams(dp(15), dp(19)))
+        tickerHeader.addView(label(
+            tr("آیه امروز", "VERSE OF THE DAY", "آية اليوم"),
+            10f, if (isDarkTheme) gold else Color.rgb(151, 112, 42), true
+        ).apply { gravity = Gravity.CENTER_VERTICAL },
+            LinearLayout.LayoutParams(-2, dp(19)))
+        tickerHeader.addView(View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, if (isDarkTheme) Color.argb(115, 205, 164, 79) else Color.argb(135, 190, 145, 55)))
+        }, LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(10) })
+        verseSection.addView(tickerHeader, match())
+
         val tickerTrack = FrameLayout(this).apply {
-            // Arabic diacritics can extend beyond the glyph's nominal bounds.
-            // Keep the ticker from clipping marks above or below the letters.
             clipChildren = false
             clipToPadding = false
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
-        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 16f, white, true).apply {
-            gravity = Gravity.CENTER
+        val verseArabic = label(
+            tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."),
+            16f, if (isDarkTheme) Color.WHITE else Color.rgb(23, 48, 75), true
+        ).apply {
+            gravity = Gravity.CENTER_VERTICAL
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             textDirection = View.TEXT_DIRECTION_RTL
             typeface = quranArabicTypeface
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxLines = 1
+            ellipsize = null
             includeFontPadding = true
-            setLineSpacing(dp(5).toFloat(), 1.08f)
         }
-        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(60), Gravity.CENTER))
-        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(60)))
-        val verseTranslation = label("", 1f, white)
-        val verseReference = label("", 1f, white)
-        val verseAttribution = label("", 1f, white)
+        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-2, dp(48), Gravity.CENTER_VERTICAL))
+        verseSection.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(50)))
+
+        val verseTranslation = label("", 1f, muted)
+        val verseReference = label("", 1f, muted)
+        val verseAttribution = label("", 1f, muted)
         verseTranslation.visibility = View.GONE
         verseReference.visibility = View.GONE
         verseAttribution.visibility = View.GONE
-        tickerContent.addView(verseTranslation)
-        tickerContent.addView(verseReference)
-        tickerContent.addView(verseAttribution)
-        featured.addView(tickerContent, FrameLayout.LayoutParams(-1, -1))
-        page.addView(featured, match().apply {
-            height = dp(110)
+        verseSection.addView(verseTranslation)
+        verseSection.addView(verseReference)
+        verseSection.addView(verseAttribution)
+        page.addView(verseSection, LinearLayout.LayoutParams(-1, dp(75)).apply {
             topMargin = dp(0)
-            bottomMargin = dp(16)
+            bottomMargin = dp(13)
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
@@ -1848,7 +1826,7 @@ class MainActivity : Activity() {
             bottomMargin = dp(22)
         })
 
-        page.addView(label(tr("گنجینه زادالمعاد", "ZadAlmaad Collection", "كنوز زاد المعاد"), 17f, ink, true).apply {
+        page.addView(label(tr("گنجینهٔ زادالمعاد", "ZadAlmaad Collection", "كنوز زاد المعاد"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(2), 0, dp(2), dp(10))
         }, match())
@@ -1858,10 +1836,9 @@ class MainActivity : Activity() {
         val quickItems = listOf(
             Triple(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran", "quran"),
             Triple(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "stories", "stories"),
-            Triple(tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"), "muraqabe", "muraqabe"),
+            Triple(tr("مراقبهٔ اعمال", "Daily Self-Reflection", "مراقبة الأعمال"), "muraqabe", "muraqabe"),
             Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "duas", "prayers"),
             Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "fiqh", "worship"),
-            Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
         quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
@@ -1889,7 +1866,6 @@ class MainActivity : Activity() {
                             "muraqabe" -> { recordUsage("muraqabe_amaal"); showMuraqabeAmaalPage() }
                             "prayers" -> { recordUsage("prayers"); showPrayersPage() }
                             "worship" -> { recordUsage("worship"); showWorshipPage() }
-                            "calendar" -> { recordUsage("calendar"); showCalendarPage() }
                             "dhikr" -> { recordUsage("dhikr"); showDhikrCounter() }
                             "game" -> showGamePage()
                             "settings" -> showSettingsPage()
@@ -1944,7 +1920,7 @@ class MainActivity : Activity() {
                 cornerRadius = dp(32).toFloat()
                 setStroke(dp(1), Color.rgb(225, 233, 243))
             }
-            elevation = dp(7).toFloat()
+            elevation = 0f
         }
         val itemViews = mutableMapOf<String, View>()
         fun item(key: String, title: String, icon: String): View {
@@ -2011,7 +1987,7 @@ class MainActivity : Activity() {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(2), Color.WHITE)
             }
-            elevation = dp(10).toFloat()
+            elevation = 0f
             isClickable = true
             isFocusable = true
             // Prevent the indicator's default top-left position from flashing
@@ -2591,16 +2567,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(pageBg)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val gameHeader = centeredPageHeader(tr("بازی‌های زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد")) {
-            currentSubPage = ""
-            showingQuickAccessPage = false
-            showHome()
-        }
-        root.addView(gameHeader, LinearLayout.LayoutParams(-1, dp(54)).apply {
-            leftMargin = dp(18); rightMargin = dp(18); topMargin = dp(8)
-        })
-        applySgKaraText(gameHeader)
-
         val center = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -2978,9 +2944,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         currentSubPage = "prayers"
         showingQuickAccessPage = true
         recordUsage("prayers")
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Match the Muraqabe Amaal header: navy status bar with light system icons.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         data class PrayerItem(val title: String, val category: String, val lines: List<Pair<String, String>>, val source: String, val sourceUrl: String)
         val prayerData = JSONObject(assets.open("prayers_offline.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
             .optJSONArray("prayers") ?: org.json.JSONArray()
@@ -3002,16 +2974,82 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             PrayerItem(title, category, lines, item.optString("source"), item.optString("source_url"))
         }
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val top = FrameLayout(this)
-        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        fun createPrayersHeader(): View {
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18), dp(0), dp(18), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(7, 39, 88))
+                    setCornerRadii(floatArrayOf(
+                        0f, 0f, 0f, 0f,
+                        dp(18).toFloat(), dp(18).toFloat(),
+                        dp(18).toFloat(), dp(18).toFloat()
+                    ))
+                }
+            }
+            header.addView(label("‹", 27f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+                minWidth = dp(46); minHeight = dp(44)
+                isClickable = true; isFocusable = true
+                contentDescription = tr("بازگشت", "Back", "رجوع")
+                setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+            heading.addView(label(
+                tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"),
+                18f, Color.WHITE, true
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(4))
+            }, match())
+            heading.addView(label(
+                tr("«نجوای دل»", "«Whispers of the Heart»", "«همسات القلب»"),
+                10f, Color.rgb(232, 243, 255)
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, dp(4), 0, 0)
+            }, match())
+            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+            applySgKaraText(header)
+            return header
+        }
+
+        fun createPrayersBody(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(24))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, 0)
+            // Android 15 draws the status bar edge-to-edge. Keep its inset area
+            // the same deep navy as this page header while the content stays on canvas.
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                ColorDrawable(canvas),
+                ColorDrawable(Color.rgb(7, 39, 88))
+            )).apply {
+                setLayerSize(1, -1, dp(28))
+                setLayerGravity(1, Gravity.TOP)
+            }
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        root.addView(createPrayersHeader(), LinearLayout.LayoutParams(-1, -2))
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
-        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val content = createPrayersBody()
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         content.addView(label("مجموعه را بر اساس نوع متن انتخاب کنید", 14f, navy, true).apply {
             gravity = Gravity.RIGHT
             setPadding(0, dp(14), 0, dp(12))
@@ -3122,9 +3160,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showPrayerDetail(title: String, category: String, lines: List<Pair<String, String>>, source: String = "", sourceUrl: String = "") {
         currentSubPage = "prayer_detail"
         showingQuickAccessPage = true
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Match the Muraqabe Amaal header: navy status bar with light system icons.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
         val back = standardBackButton { showPrayersPage() }
@@ -3162,9 +3206,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         currentSubPage = "worship"
         showingQuickAccessPage = true
         recordUsage("worship")
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Match the Muraqabe Amaal header: navy status bar with light system icons.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         data class FiqhTopic(val title: String, val content: String)
         data class FiqhChapter(val title: String, val topics: List<FiqhTopic>)
@@ -3185,18 +3235,84 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             chapters.add(FiqhChapter(item.optString("title"), topics))
         }
 
+        fun createWorshipHeader(): View {
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18), dp(0), dp(18), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(7, 39, 88))
+                    setCornerRadii(floatArrayOf(
+                        0f, 0f, 0f, 0f,
+                        dp(18).toFloat(), dp(18).toFloat(),
+                        dp(18).toFloat(), dp(18).toFloat()
+                    ))
+                }
+            }
+            header.addView(label("‹", 27f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+                minWidth = dp(46); minHeight = dp(44)
+                isClickable = true; isFocusable = true
+                contentDescription = tr("بازگشت", "Back", "رجوع")
+                setOnClickListener { showingQuickAccessPage = false; showHome() }
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+            heading.addView(label(
+                tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"),
+                18f, Color.WHITE, true
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(4))
+            }, match())
+            heading.addView(label(
+                tr("«سیر الی الله»", "«The Journey to God»", "«السير إلى الله»"),
+                10f, Color.rgb(232, 243, 255)
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, dp(4), 0, 0)
+            }, match())
+            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+            applySgKaraText(header)
+            return header
+        }
+
+        fun createWorshipBody(searchView: EditText, scrollView: ScrollView): LinearLayout =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(10), dp(16), dp(12))
+                setBackgroundColor(designPalette.background)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                addView(searchView, LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = dp(7); bottomMargin = dp(9)
+                })
+                addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
+            }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(12))
-            setBackgroundColor(designPalette.background)
+            setPadding(0, 0, 0, 0)
+            // Match the status-bar inset to the header on Android 15 edge-to-edge.
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                ColorDrawable(designPalette.background),
+                ColorDrawable(Color.rgb(7, 39, 88))
+            )).apply {
+                setLayerSize(1, -1, dp(28))
+                setLayerGravity(1, Gravity.TOP)
+            }
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val top = FrameLayout(this)
-        val back = standardBackButton { onBackPressed() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        val worshipHeader = createWorshipHeader()
+        root.addView(worshipHeader, LinearLayout.LayoutParams(-1, -2))
 
         val search = EditText(this).apply {
             hint = tr("جست‌وجو در متن همه پرسش‌ها و پاسخ‌ها", "Search all questions and answers", "ابحث في جميع الأسئلة والأجوبة")
@@ -3212,15 +3328,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(dp(14), dp(11), dp(14), dp(11))
             background = rounded(designPalette.surface, 14, designPalette.outline)
         }
-        root.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7); bottomMargin = dp(9) })
-
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(3), 0, dp(22))
         }
         scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // The worship body owns its background, spacing, search field and scrollable content.
+        // Keeping it separate from the header prevents visual changes from leaking across sections.
+        val worshipBody = createWorshipBody(search, scroll)
+        root.addView(worshipBody, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun addIntro() {
             val hero = LinearLayout(this).apply {
@@ -6465,6 +6583,69 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.4.4" -> tr(
+            """• حذف قاب‌ها و پس‌زمینه‌های دایره‌ای دور آیکون کرهٔ زمین و زنگوله در هدر صفحهٔ اصلی؛ نمایش هر دو آیکون با طرح سفید یکدست و هماهنگ با هدر آبی
+• حفظ اندازه، جایگاه، عملکرد تغییر زبان و باز شدن صفحهٔ اطلاعیه‌ها؛ نشان قرمز اطلاعیه‌های خوانده‌نشده نیز حفظ شده است""",
+            """• Removed the circular frames and backgrounds around the globe and bell icons in the home-screen header; both icons now use clean white artwork coordinated with the blue header
+• Preserved their size, placement, language-switching and announcements actions, as well as the red unread-announcements badge""",
+            """• إزالة الإطارات والخلفيات الدائرية حول أيقونتي الكرة الأرضية والجرس في ترويسة الصفحة الرئيسية، وعرضهما باللون الأبيض بما يتناسق مع الترويسة الزرقاء
+• الحفاظ على الحجم والموضع ووظيفة تغيير اللغة وفتح الإعلانات، مع الإبقاء على الشارة الحمراء للإعلانات غير المقروءة"""
+        )
+        "0.4.3" -> tr(
+            """• کاهش بسیار بیشتر فاصلهٔ عمودی تاریخ قمری از تاریخ شمسی در خانه‌های تقویم و جمع‌وجورتر شدن نمایشگر دو تاریخ
+• بازطراحی نشان روز جاری به مستطیل گوشه‌گرد آبی با جلوهٔ گرادیانی، حاشیهٔ روشن و برجستگی؛ پوشش هم‌زمان عدد شمسی و قمری
+• اصلاح نگارش عبارت‌های «گنجینهٔ زادالمعاد» و «مراقبهٔ اعمال» با همزهٔ اضافه""",
+            """• Further reduced the vertical gap between the Solar Hijri and lunar dates in calendar cells for a more compact display
+• Redesigned the current-day marker as a rounded blue gradient rectangle with a light border and raised effect, enclosing both date numbers
+• Corrected the Persian ezafe spelling in the “Zad Al-Ma'ad Treasury” and “Daily Reflection” labels""",
+            """• تقليل المسافة العمودية بين التاريخ الهجري الشمسي والتاريخ القمري بدرجة أكبر في خلايا التقويم
+• إعادة تصميم مؤشر اليوم الحالي كمستطيل أزرق متدرج بحواف دائرية وإطار فاتح وتأثير بارز، يضم رقمي التاريخين
+• تصحيح كتابة الإضافة في عبارتي «خزانة زاد المعاد» و«مراقبة الأعمال»"""
+        )
+        "0.4.2" -> tr(
+            """• نمایش تاریخ هجری قمری در زیر عدد روز شمسی با فاصلهٔ کمتر و چیدمان عمودی در خانه‌های تقویم
+• حذف عنوان و دکمهٔ بازگشت از بالای صفحهٔ بازی؛ حفظ تصویر، توضیحات، نوار پیمایش و عملکرد بازی
+• حفظ تغییرات تقویم نسخهٔ ۰٫۴٫۱ و سایر قابلیت‌های نسخهٔ پیشین""",
+            """• Displayed the Hijri date directly below the Solar Hijri day number with tighter vertical spacing in calendar cells
+• Removed the title and back button from the top of the Games page while preserving its artwork, description, navigation bar, and game functionality
+• Retained the version 0.4.1 calendar improvements and all other previous features""",
+            """• عرض التاريخ الهجري أسفل رقم اليوم الهجري الشمسي مباشرةً مع تقليل المسافة وترتيب عمودي في خلايا التقويم
+• إزالة العنوان وزر الرجوع من أعلى صفحة الألعاب مع الحفاظ على الصورة والوصف وشريط التنقل ووظائف اللعبة
+• الحفاظ على تحسينات التقويم في الإصدار 0.4.1 وسائر ميزات الإصدار السابق"""
+        )
+        "0.3.96" -> tr(
+            """• تثبیت کارت دستیار هوشمند کیهان با ظاهر اصلی نسخهٔ ۰٫۳٫۹۳؛ حفظ تصویر ربات، نشان وضعیت و متن معرفی
+• حفظ تغییرات تازهٔ صفحهٔ اصلی و نوار آیهٔ قرآن همراه با ترجمه
+• یکپارچه‌سازی اصلاحات اخیر رابط کاربری در نسخهٔ جدید""",
+            """• Restored the Kihaan assistant card to its original version 0.3.93 appearance, preserving the robot artwork, status indicator, and introductory text
+• Preserved the latest home-screen and Quran verse ticker updates, including the translation
+• Consolidated the recent interface refinements in this release""",
+            """• إعادة بطاقة مساعد كيهان إلى مظهرها الأصلي في الإصدار 0.3.93 مع الحفاظ على صورة الروبوت ومؤشر الحالة والنص التعريفي
+• الحفاظ على تحديثات الصفحة الرئيسية وشريط الآية القرآنية مع الترجمة
+• دمج تحسينات الواجهة الأخيرة في هذا الإصدار"""
+        )
+        "0.3.95" -> tr(
+            """• بازگرداندن کارت اختصاصی دستیار هوشمند کیهان به صفحهٔ اصلی همراه با تصویر ربات و حفظ عنوان و نوشته‌های قبلی
+• طراحی دوبارهٔ کارت کیهان با ظاهر مستقل و حرفه‌ای؛ لمس کارت، گفت‌وگوی کیهان را باز می‌کند
+• اصلاح شمارهٔ آیه در نوار «آیه امروز» برای نمایش ارقام فارسی (۱۲۳۴۵۶۷۸۹۰) به‌جای ارقام لاتین""",
+            """• Restored the dedicated Kihaan assistant card on the home screen, including its robot artwork and original title and copy
+• Redesigned the card with a distinct premium appearance; tapping it opens Kihaan chat
+• Fixed the daily-verse reference to use Persian digits (۱۲۳۴۵۶۷۸۹۰) instead of Western digits""",
+            """• استعادة بطاقة مساعد كيهان المخصصة في الصفحة الرئيسية مع صورة الروبوت والعنوان والنصوص الأصلية
+• إعادة تصميم البطاقة بمظهر مستقل واحترافي، مع فتح محادثة كيهان عند لمسها
+• تصحيح رقم الآية في شريط «آية اليوم» لعرض الأرقام الفارسية (۱۲۳۴۵۶۷۸۹۰) بدلاً من الأرقام الغربية"""
+        )
+        "0.3.93" -> tr(
+            """• بازطراحی سربرگ صفحهٔ ادعیه و زیارات با عنوان «ادعیه و زیارات» و زیرعنوان «نجوای دل»
+• بازطراحی سربرگ صفحهٔ احکام و عبادات با الگوی یکسان هدر مراقبه اعمال و زیرعنوان «سیر الی الله»
+• تفکیک ساختار هدر و بدنهٔ دو صفحه در توابع مستقل، با حفظ محتوای دعاها، جست‌وجو و فصل‌ها""",
+            """• Redesigned the Prayers & Ziyarat header with the subtitle “Whispers of the Heart”
+• Redesigned the Rulings & Worship header to match the Daily Self-Reflection header, with the subtitle “The Journey to God”
+• Separated the header and body structures into dedicated functions while preserving prayers, search, and chapter content""",
+            """• إعادة تصميم ترويسة صفحة الأدعية والزيارات مع العنوان الفرعي «همسات القلب»
+• إعادة تصميم ترويسة صفحة الأحكام والعبادات لتطابق ترويسة مراقبة الأعمال، مع العنوان الفرعي «السير إلى الله»
+• فصل بنية الترويسة والمحتوى في دوال مستقلة مع الحفاظ على الأدعية والبحث والفصول"""
+        )
         "0.3.84" -> tr(
             "• نسخهٔ ۰٫۳٫۸۴ بر پایهٔ نسخهٔ ۰٫۳٫۷۸ ساخته شده است",
             "• Version 0.3.84 is based on version 0.3.78",
@@ -7211,16 +7392,47 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         val arabic = verse.optString("text")
         val translation = offlineTranslationMap().optString(coords.first.toString() + ":" + coords.second)
-        val reference = surahName(coords.first) + " • آیه " + coords.second
-        val tickerText = listOf(arabic, translation, reference).filter { it.isNotBlank() }.joinToString("     ◈     ")
-        arabicView.text = persianDigits(tickerText)
+        val reference = persianDigits(surahName(coords.first) + " • آیه " + coords.second.toString())
+        val tickerBuilder = android.text.SpannableStringBuilder()
+        tickerBuilder.append(arabic)
+        if (translation.isNotBlank()) {
+            tickerBuilder.append("     ◈     ")
+            val translationStart = tickerBuilder.length
+            tickerBuilder.append(translation)
+            tickerBuilder.setSpan(
+                android.text.style.RelativeSizeSpan(0.78f),
+                translationStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            tickerBuilder.setSpan(
+                android.text.style.ForegroundColorSpan(if (isDarkTheme) Color.rgb(210, 218, 229) else Color.rgb(91, 108, 128)),
+                translationStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        if (reference.isNotBlank()) {
+            tickerBuilder.append("     ◈     ")
+            val referenceStart = tickerBuilder.length
+            tickerBuilder.append(reference)
+            tickerBuilder.setSpan(
+                android.text.style.RelativeSizeSpan(0.68f),
+                referenceStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            tickerBuilder.setSpan(
+                android.text.style.ForegroundColorSpan(if (isDarkTheme) Color.rgb(170, 184, 202) else Color.rgb(123, 135, 148)),
+                referenceStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        arabicView.text = tickerBuilder
         arabicView.setHorizontallyScrolling(true)
         arabicView.maxLines = 1
         arabicView.ellipsize = null
-        arabicView.includeFontPadding = false
+        arabicView.includeFontPadding = true
         arabicView.layoutParams = FrameLayout.LayoutParams(
-            kotlin.math.ceil(arabicView.paint.measureText(arabicView.text.toString())).toInt() + dp(28),
-            dp(34), Gravity.CENTER_VERTICAL
+            kotlin.math.ceil(android.text.Layout.getDesiredWidth(arabicView.text, arabicView.paint)).toInt() + dp(32),
+            dp(48), Gravity.CENTER_VERTICAL
         )
         arabicView.requestLayout()
         startDailyVerseTicker(arabicView)
@@ -7882,6 +8094,22 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         setContentView(root)
     }
 
+    private fun createCalendarHeader(): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(4))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+    }
+
+    private fun createCalendarBody(content: LinearLayout): ScrollView {
+        return ScrollView(this).apply {
+            isFillViewport = true
+            addView(content)
+        }
+    }
+
     private fun showCalendarPage() {
         showingQuickAccessPage = true
         recordUsage("calendar")
@@ -7889,20 +8117,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), 0); setBackgroundColor(designPalette.background); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val top = FrameLayout(this)
-        val back = standardBackButton { showingQuickAccessPage = false; showHome() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("تقویم و مناسبت‌ها", "Calendar & occasions", "التقويم والمناسبات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        val header = createCalendarHeader()
+        root.addView(header, LinearLayout.LayoutParams(-1, -2))
         if (Build.VERSION.SDK_INT < 24) {
             root.addView(label(tr("برای نمایش تقویم ترکیبی، اندروید ۷ یا بالاتر لازم است.", "Android 7 or later is required.", "يلزم أندرويد ٧ أو أحدث."), 14f, ink), match())
             root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
             setContentView(root); return
         }
-        val scroll = ScrollView(this).apply { isFillViewport = true }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
-        scroll.addView(content)
+        val scroll = createCalendarBody(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(createBottomNavigation("calendar"), LinearLayout.LayoutParams(-1, dp(76)))
         val solarNames = arrayOf("فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند")
@@ -7937,18 +8160,18 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val year = monthCal.get(android.icu.util.Calendar.YEAR)
             val chosenSolar = android.icu.util.Calendar.getInstance(solarLocale).apply { time = selectedDate }
             val chosenLunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = selectedDate }
+            header.removeAllViews()
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(14), dp(16), dp(14))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7,48,112), Color.rgb(20,119,207), Color.rgb(8,75,151))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
-                elevation = dp(4).toFloat()
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(55,151,222), Color.rgb(28,119,194), Color.rgb(22,101,174))).apply { cornerRadius = dp(22).toFloat() }
+                elevation = dp(2).toFloat()
             }
-            hero.addView(label(tr("تاریخ انتخاب‌شده", "Selected date", "التاريخ المحدد"), 11f, Color.rgb(224,239,255)), match())
             hero.addView(label(persianDigits(chosenSolar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + solarNames[chosenSolar.get(android.icu.util.Calendar.MONTH)] + " " + persianDigits(chosenSolar.get(android.icu.util.Calendar.YEAR).toString()), 20f, white, true), match())
-            hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(255,226,164), true), match())
-            content.addView(hero, match())
+            hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(235,246,255), true), match())
+            header.addView(hero, match())
             val monthBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, dp(12), 0, dp(7)) }
             fun arrow(symbol: String, delta: Int) = label(symbol, 24f, navy, true).apply {
-                background = rounded(white, 13, Color.rgb(224,232,241)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
+                background = rounded(Color.rgb(239,247,254), 13, Color.rgb(218,235,249)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
                 setOnClickListener { offset[0] += delta; renderMonth() }
             }
             monthBar.addView(arrow("›", 1), LinearLayout.LayoutParams(dp(46), dp(40)))
@@ -7957,7 +8180,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(monthBar, match())
             val weekdays = arrayOf("ش","ی","د","س","چ","پ","ج")
             val weekRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-            weekdays.forEachIndexed { index, dayName -> weekRow.addView(label(dayName, 11f, if (index == 6) Color.rgb(177,65,65) else muted, true), LinearLayout.LayoutParams(0, dp(30), 1f)) }
+            weekdays.forEachIndexed { index, dayName -> weekRow.addView(label(dayName, 11f, if (index == 6) Color.rgb(203,105,112) else Color.rgb(105,132,155), true), LinearLayout.LayoutParams(0, dp(32), 1f)) }
             content.addView(weekRow, match())
             val first = (monthCal.get(android.icu.util.Calendar.DAY_OF_WEEK) - android.icu.util.Calendar.SATURDAY + 7) % 7
             val days = monthCal.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH)
@@ -7982,14 +8205,66 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         val isRedDay = hasHoliday || isFriday
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
-                            background = rounded(if (isRedDay) Color.rgb(190, 54, 59) else if (selected) Color.rgb(222,239,255) else white, 10, if (isRedDay) Color.rgb(166, 38, 44) else if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
                             isClickable = true
-                            addView(label(persianDigits(n.toString()), 14f, if (isRedDay) Color.WHITE else if (selected) blue else ink, true), match())
-                            addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
-                            if (hasReminder || dayEvents.isNotEmpty()) addView(View(this@MainActivity).apply {
-                                background = rounded(if (isRedDay) Color.rgb(255, 224, 224) else if (hasReminder) gold else blue, 3)
-                            }, LinearLayout.LayoutParams(dp(16), dp(2)))
-                            setOnClickListener { selectedDate = d; renderMonth() }
+                            val dayNumberGroup = LinearLayout(this@MainActivity).apply {
+                                orientation = LinearLayout.VERTICAL
+                                gravity = Gravity.CENTER
+                                background = if (todayCell) GradientDrawable(
+                                    GradientDrawable.Orientation.TL_BR,
+                                    intArrayOf(Color.rgb(35,119,190), Color.rgb(24,82,151), Color.rgb(65,145,207))
+                                ).apply {
+                                    cornerRadius = dp(11).toFloat()
+                                    setStroke(dp(1), Color.rgb(112,184,232))
+                                } else null
+                                if (todayCell) {
+                                    elevation = dp(3).toFloat()
+                                    clipToOutline = true
+                                }
+                            }
+                            val numberBadge = TextView(this@MainActivity).apply {
+                                text = persianDigits(n.toString()); textSize = 13.5f * responsiveScale()
+                                gravity = Gravity.CENTER; includeFontPadding = false
+                                typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
+                                setTextColor(if (todayCell) Color.WHITE else if (isRedDay) Color.rgb(196,91,99) else Color.rgb(42,105,157))
+                                if (todayCell) {
+                                    setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(95, 0, 35, 80))
+                                } else {
+                                    background = GradientDrawable().apply {
+                                        shape = GradientDrawable.OVAL
+                                        setColor(Color.TRANSPARENT)
+                                        if (selected) setStroke(dp(2), Color.rgb(24,105,174))
+                                    }
+                                }
+                            }
+                            dayNumberGroup.addView(numberBadge, LinearLayout.LayoutParams(dp(29), dp(27)))
+                            dayNumberGroup.addView(
+                                label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, if (todayCell) Color.rgb(224,241,255) else Color.rgb(125,145,163)).apply {
+                                    gravity = Gravity.CENTER
+                                    includeFontPadding = false
+                                    if (todayCell) typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
+                                },
+                                LinearLayout.LayoutParams(-1, dp(9)).apply {
+                                    topMargin = -dp(5)
+                                }
+                            )
+                            addView(dayNumberGroup, LinearLayout.LayoutParams(dp(36), dp(35)))
+                            if (hasReminder || dayEvents.isNotEmpty()) {
+                                val markerColor = when {
+                                    hasReminder -> Color.rgb(225,174,75)
+                                    isRedDay -> Color.rgb(211,112,119)
+                                    else -> Color.rgb(49,143,207)
+                                }
+                                addView(View(this@MainActivity).apply {
+                                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(markerColor) }
+                                }, LinearLayout.LayoutParams(dp(5), dp(5)).apply { topMargin = dp(1) })
+                            } else addView(View(this@MainActivity), LinearLayout.LayoutParams(dp(5), dp(5)))
+                            setOnClickListener {
+                                selectedDate = d
+                                animate().cancel()
+                                scaleX = 0.97f; scaleY = 0.97f
+                                animate().scaleX(1f).scaleY(1f).setDuration(130).setInterpolator(DecelerateInterpolator()).start()
+                                renderMonth()
+                            }
                         }
                     }
                     row.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(2); marginEnd = dp(2); bottomMargin = dp(3) })
@@ -7997,7 +8272,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 content.addView(row, match())
             }
             content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  آبی: مناسبت  •  قرمز: تعطیل رسمی  •  طلایی: یادآور", "Large: Solar  •  Small: lunar  •  Blue: occasion  •  Red: holiday  •  Gold: reminder", "الكبير: شمسي  •  الصغير: هجري  •  الأزرق: مناسبة  •  الأحمر: عطلة  •  الذهبي: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
-            val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(white, 18, Color.rgb(225,233,241)) }
+            val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(Color.WHITE, 18, Color.rgb(211,231,247)); elevation = dp(1).toFloat() }
             panel.addView(label(tr("مناسبت‌ها و یادآوری روز", "Daily occasions & reminder", "مناسبات وتذكير اليوم"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
             val todaysEvents = eventEntries(selectedDate)
             val saved = reminders.getString(key(selectedDate), "") ?: ""
@@ -8039,9 +8314,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         gravity = Gravity.CENTER
                         setPadding(dp(14), dp(17), dp(14), dp(17))
                         background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                            intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207))).apply {
+                            intArrayOf(Color.rgb(55,151,222), Color.rgb(22,101,174))).apply {
                             cornerRadius = dp(19).toFloat()
-                            setStroke(dp(1), gold)
                         }
                     }
                     dialogHero.addView(label("◷", 28f, Color.rgb(255, 226, 164), true), match())
@@ -8114,7 +8388,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val monthPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(14), dp(13), dp(14), dp(13))
-                background = rounded(white, 18, Color.rgb(225,233,241))
+                background = rounded(Color.WHITE, 18, Color.rgb(211,231,247))
+                elevation = dp(1).toFloat()
             }
             monthPanel.addView(label(tr("فهرست مناسبت‌های این ماه", "This month's occasions", "مناسبات هذا الشهر"), 14f, navy, true).apply {
                 gravity = Gravity.RIGHT

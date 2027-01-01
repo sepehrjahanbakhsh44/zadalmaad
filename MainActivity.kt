@@ -8153,16 +8153,16 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val chosenLunar = android.icu.util.Calendar.getInstance(lunarLocale).apply { time = selectedDate }
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(14), dp(16), dp(14))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7,48,112), Color.rgb(20,119,207), Color.rgb(8,75,151))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), gold) }
-                elevation = dp(4).toFloat()
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(55,151,222), Color.rgb(28,119,194), Color.rgb(22,101,174))).apply { cornerRadius = dp(22).toFloat() }
+                elevation = dp(2).toFloat()
             }
             hero.addView(label(tr("تاریخ انتخاب‌شده", "Selected date", "التاريخ المحدد"), 11f, Color.rgb(224,239,255)), match())
             hero.addView(label(persianDigits(chosenSolar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + solarNames[chosenSolar.get(android.icu.util.Calendar.MONTH)] + " " + persianDigits(chosenSolar.get(android.icu.util.Calendar.YEAR).toString()), 20f, white, true), match())
-            hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(255,226,164), true), match())
+            hero.addView(label(persianDigits(chosenLunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()) + " " + lunarNames[chosenLunar.get(android.icu.util.Calendar.MONTH).coerceIn(0,11)] + " " + persianDigits(chosenLunar.get(android.icu.util.Calendar.YEAR).toString()) + " هـ", 13f, Color.rgb(235,246,255), true), match())
             content.addView(hero, match())
             val monthBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, dp(12), 0, dp(7)) }
             fun arrow(symbol: String, delta: Int) = label(symbol, 24f, navy, true).apply {
-                background = rounded(white, 13, Color.rgb(224,232,241)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
+                background = rounded(Color.rgb(239,247,254), 13, Color.rgb(218,235,249)); isClickable = true; setPadding(dp(12), dp(5), dp(12), dp(5))
                 setOnClickListener { offset[0] += delta; renderMonth() }
             }
             monthBar.addView(arrow("›", 1), LinearLayout.LayoutParams(dp(46), dp(40)))
@@ -8171,7 +8171,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             content.addView(monthBar, match())
             val weekdays = arrayOf("ش","ی","د","س","چ","پ","ج")
             val weekRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-            weekdays.forEachIndexed { index, dayName -> weekRow.addView(label(dayName, 11f, if (index == 6) Color.rgb(177,65,65) else muted, true), LinearLayout.LayoutParams(0, dp(30), 1f)) }
+            weekdays.forEachIndexed { index, dayName -> weekRow.addView(label(dayName, 11f, if (index == 6) Color.rgb(203,105,112) else Color.rgb(105,132,155), true), LinearLayout.LayoutParams(0, dp(32), 1f)) }
             content.addView(weekRow, match())
             val first = (monthCal.get(android.icu.util.Calendar.DAY_OF_WEEK) - android.icu.util.Calendar.SATURDAY + 7) % 7
             val days = monthCal.getActualMaximum(android.icu.util.Calendar.DAY_OF_MONTH)
@@ -8196,14 +8196,38 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         val isRedDay = hasHoliday || isFriday
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
-                            background = rounded(if (isRedDay) Color.rgb(190, 54, 59) else if (selected) Color.rgb(222,239,255) else white, 10, if (isRedDay) Color.rgb(166, 38, 44) else if (selected) blue else if (todayCell) gold else Color.rgb(232,237,243))
+                            background = rounded(Color.WHITE, 11, Color.rgb(232,241,249))
                             isClickable = true
-                            addView(label(persianDigits(n.toString()), 14f, if (isRedDay) Color.WHITE else if (selected) blue else ink, true), match())
-                            addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 9f, muted), match())
-                            if (hasReminder || dayEvents.isNotEmpty()) addView(View(this@MainActivity).apply {
-                                background = rounded(if (isRedDay) Color.rgb(255, 224, 224) else if (hasReminder) gold else blue, 3)
-                            }, LinearLayout.LayoutParams(dp(16), dp(2)))
-                            setOnClickListener { selectedDate = d; renderMonth() }
+                            val numberBadge = TextView(this@MainActivity).apply {
+                                text = persianDigits(n.toString()); textSize = 13f * responsiveScale()
+                                gravity = Gravity.CENTER; includeFontPadding = false
+                                typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
+                                setTextColor(if (todayCell) Color.WHITE else if (isRedDay) Color.rgb(196,91,99) else Color.rgb(42,105,157))
+                                background = GradientDrawable().apply {
+                                    shape = GradientDrawable.OVAL
+                                    setColor(if (todayCell) Color.rgb(38,126,196) else Color.TRANSPARENT)
+                                    if (selected && !todayCell) setStroke(dp(2), Color.rgb(24,105,174))
+                                }
+                            }
+                            addView(numberBadge, LinearLayout.LayoutParams(dp(31), dp(31)))
+                            addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, Color.rgb(125,145,163)), LinearLayout.LayoutParams(-1, dp(15)))
+                            if (hasReminder || dayEvents.isNotEmpty()) {
+                                val markerColor = when {
+                                    hasReminder -> Color.rgb(225,174,75)
+                                    isRedDay -> Color.rgb(211,112,119)
+                                    else -> Color.rgb(49,143,207)
+                                }
+                                addView(View(this@MainActivity).apply {
+                                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(markerColor) }
+                                }, LinearLayout.LayoutParams(dp(5), dp(5)).apply { topMargin = dp(1) })
+                            } else addView(View(this@MainActivity), LinearLayout.LayoutParams(dp(5), dp(5)))
+                            setOnClickListener {
+                                selectedDate = d
+                                animate().cancel()
+                                scaleX = 0.97f; scaleY = 0.97f
+                                animate().scaleX(1f).scaleY(1f).setDuration(130).setInterpolator(DecelerateInterpolator()).start()
+                                renderMonth()
+                            }
                         }
                     }
                     row.addView(cell, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(2); marginEnd = dp(2); bottomMargin = dp(3) })
@@ -8211,7 +8235,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 content.addView(row, match())
             }
             content.addView(label(tr("عدد بزرگ: شمسی  •  عدد کوچک: قمری  •  آبی: مناسبت  •  قرمز: تعطیل رسمی  •  طلایی: یادآور", "Large: Solar  •  Small: lunar  •  Blue: occasion  •  Red: holiday  •  Gold: reminder", "الكبير: شمسي  •  الصغير: هجري  •  الأزرق: مناسبة  •  الأحمر: عطلة  •  الذهبي: تذكير"), 9f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, dp(10)) }, match())
-            val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(white, 18, Color.rgb(225,233,241)) }
+            val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13)); background = rounded(Color.WHITE, 18, Color.rgb(211,231,247)); elevation = dp(1).toFloat() }
             panel.addView(label(tr("مناسبت‌ها و یادآوری روز", "Daily occasions & reminder", "مناسبات وتذكير اليوم"), 14f, navy, true).apply { gravity = Gravity.RIGHT }, match())
             val todaysEvents = eventEntries(selectedDate)
             val saved = reminders.getString(key(selectedDate), "") ?: ""
@@ -8253,9 +8277,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         gravity = Gravity.CENTER
                         setPadding(dp(14), dp(17), dp(14), dp(17))
                         background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                            intArrayOf(Color.rgb(7, 48, 112), Color.rgb(20, 119, 207))).apply {
+                            intArrayOf(Color.rgb(55,151,222), Color.rgb(22,101,174))).apply {
                             cornerRadius = dp(19).toFloat()
-                            setStroke(dp(1), gold)
                         }
                     }
                     dialogHero.addView(label("◷", 28f, Color.rgb(255, 226, 164), true), match())
@@ -8328,7 +8351,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             val monthPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(14), dp(13), dp(14), dp(13))
-                background = rounded(white, 18, Color.rgb(225,233,241))
+                background = rounded(Color.WHITE, 18, Color.rgb(211,231,247))
+                elevation = dp(1).toFloat()
             }
             monthPanel.addView(label(tr("فهرست مناسبت‌های این ماه", "This month's occasions", "مناسبات هذا الشهر"), 14f, navy, true).apply {
                 gravity = Gravity.RIGHT

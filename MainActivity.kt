@@ -1726,82 +1726,79 @@ class MainActivity : Activity() {
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        // Kihaan assistant becomes a lightweight, premium ticker that blends
-        // into the home canvas like the daily-verse strip. The whole strip opens chat.
-        val kihaanTicker = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        // Dedicated Kihaan assistant card: preserve the original robot artwork and copy.
+        // This is intentionally a distinct card, not a duplicate of the daily-verse ticker.
+        val kihaanCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(2), dp(3), dp(2), dp(3))
+            setPadding(dp(10), dp(9), dp(12), dp(9))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                if (isDarkTheme) intArrayOf(Color.rgb(22, 39, 62), Color.rgb(31, 58, 86), Color.rgb(19, 35, 56))
+                else intArrayOf(Color.rgb(229, 242, 255), Color.rgb(245, 250, 255), Color.rgb(218, 235, 252))).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), if (isDarkTheme) Color.rgb(76, 104, 133) else Color.rgb(177, 207, 236))
+            }
+            clipToOutline = true
+            elevation = dp(3).toFloat()
             isClickable = true
             isFocusable = true
             contentDescription = tr("گفت‌وگو با دستیار هوشمند کیهان", "Chat with Kihaan AI Assistant", "تحدث مع مساعد كيهان الذكي")
             setOnClickListener { showSmartAssistantChat() }
         }
-        val kihaanHeading = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val kihaanCopy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(5), dp(7), dp(8), dp(7))
         }
-        kihaanHeading.addView(label("✧", 13f, gold, true),
-            LinearLayout.LayoutParams(dp(18), dp(20)))
-        kihaanHeading.addView(label(
-            tr("همراه هوشمند کیهان", "KIIHAAN AI COMPANION", "رفيق كيهان الذكي"),
-            9f, if (isDarkTheme) gold else Color.rgb(151, 112, 42), true
-        ).apply { gravity = Gravity.CENTER_VERTICAL },
-            LinearLayout.LayoutParams(-2, dp(20)))
-        kihaanHeading.addView(View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT,
-                    if (isDarkTheme) Color.argb(115, 205, 164, 79) else Color.argb(135, 190, 145, 55)))
-        }, LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(10) })
-        kihaanTicker.addView(kihaanHeading, match())
-
-        val kihaanTrack = FrameLayout(this).apply {
-            clipChildren = true
-            clipToPadding = true
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-        }
-        val kihaanMessage = label(
-            tr("پرسشی داری؟ کیهان برای گفت‌وگو و راهنمایی همراه توست",
-                "Have a question? Kihaan is here to help",
-                "هل لديك سؤال؟ كيهان هنا ليساعدك"),
-            13f, if (isDarkTheme) Color.WHITE else Color.rgb(23, 48, 75), true
+        kihaanCopy.addView(label(
+            tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad Smart Assistant", "مساعد زاد المعاد الذكي"),
+            17f, if (isDarkTheme) Color.rgb(239, 211, 151) else Color.rgb(8, 45, 103), true
         ).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            textDirection = View.TEXT_DIRECTION_RTL
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            includeFontPadding = true
-        }
-        kihaanTrack.addView(kihaanMessage,
-            FrameLayout.LayoutParams(-2, dp(42), Gravity.CENTER_VERTICAL))
-        kihaanTicker.addView(kihaanTrack, LinearLayout.LayoutParams(-1, dp(42)))
-
-        kihaanTrack.post {
-            kihaanMessage.measure(
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                View.MeasureSpec.makeMeasureSpec(dp(42), View.MeasureSpec.AT_MOST)
-            )
-            val textWidth = kihaanMessage.measuredWidth
-            val trackWidth = kihaanTrack.width
-            if (trackWidth > 0 && textWidth > 0) {
-                kihaanMessage.layoutParams = FrameLayout.LayoutParams(
-                    textWidth, dp(42), Gravity.CENTER_VERTICAL
-                )
-                ValueAnimator.ofFloat(-textWidth.toFloat(), trackWidth.toFloat()).apply {
-                    duration = ((textWidth + trackWidth) * 18L).coerceAtLeast(9000L)
-                    repeatCount = ValueAnimator.INFINITE
-                    interpolator = android.view.animation.LinearInterpolator()
-                    addUpdateListener {
-                        kihaanMessage.translationX = it.animatedValue as Float
-                    }
-                    start()
-                    kihaanTrack.setTag(this)
-                }
+            gravity = Gravity.RIGHT
+            maxLines = 2
+            includeFontPadding = false
+        })
+        kihaanCopy.addView(label(
+            tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to enter the chat", "اضغط للدخول إلى المحادثة"),
+            12f, if (isDarkTheme) Color.rgb(226, 234, 245) else Color.rgb(31, 76, 126), true
+        ).apply {
+            gravity = Gravity.RIGHT
+            maxLines = 2
+            setPadding(0, dp(7), 0, 0)
+        })
+        kihaanCopy.addView(label(
+            tr("کیهان؛ همراه هوشمند شما", "Kihaan — your smart companion", "كيهان؛ رفيقك الذكي"),
+            10f, if (isDarkTheme) Color.rgb(190, 205, 222) else Color.rgb(91, 116, 145)
+        ).apply {
+            gravity = Gravity.RIGHT
+            setPadding(0, dp(5), 0, 0)
+        })
+        val kihaanEnter = TextView(this).apply {
+            text = "➜"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(if (isDarkTheme) Color.rgb(37, 102, 163) else Color.rgb(22, 79, 170))
+                cornerRadius = dp(30).toFloat()
             }
         }
-        page.addView(kihaanTicker, LinearLayout.LayoutParams(-1, dp(68)).apply {
+        kihaanCopy.addView(kihaanEnter, LinearLayout.LayoutParams(dp(46), dp(42)).apply {
+            topMargin = dp(9)
+            gravity = Gravity.RIGHT
+        })
+        kihaanCard.addView(kihaanCopy, LinearLayout.LayoutParams(0, -1, 1f))
+        kihaanCard.addView(ImageView(this).apply {
+            setImageResource(R.drawable.assistant_robot)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = tr("ربات دستیار هوشمند زادالمعاد", "Zad Al-Maad assistant robot", "روبوت مساعد زاد المعاد")
+        }, LinearLayout.LayoutParams(dp(112), dp(140)).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            marginStart = dp(4)
+        })
+        page.addView(kihaanCard, LinearLayout.LayoutParams(-1, dp(158)).apply {
             bottomMargin = dp(18)
         })
 
@@ -7337,7 +7334,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         }
         val arabic = verse.optString("text")
         val translation = offlineTranslationMap().optString(coords.first.toString() + ":" + coords.second)
-        val reference = surahName(coords.first) + " • آیه " + coords.second
+        val reference = persianDigits(surahName(coords.first) + " • آیه " + coords.second.toString())
         val tickerBuilder = android.text.SpannableStringBuilder()
         tickerBuilder.append(arabic)
         if (translation.isNotBlank()) {

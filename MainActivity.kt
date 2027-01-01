@@ -3295,7 +3295,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
-                tr("«سیر الی الله»", "The Journey to God»", "«السير إلى الله»"),
+                tr("«سیر الی الله»", "«The Journey to God»", "«السير إلى الله»"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER

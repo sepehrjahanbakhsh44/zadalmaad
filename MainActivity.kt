@@ -2976,9 +2976,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         currentSubPage = "prayers"
         showingQuickAccessPage = true
         recordUsage("prayers")
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Match the Muraqabe Amaal header: navy status bar with light system icons.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         data class PrayerItem(val title: String, val category: String, val lines: List<Pair<String, String>>, val source: String, val sourceUrl: String)
         val prayerData = JSONObject(assets.open("prayers_offline.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
             .optJSONArray("prayers") ?: org.json.JSONArray()
@@ -3036,7 +3042,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
-                tr("نجوای دل", "Whispers of the Heart", "همسات القلب"),
+                tr("«نجوای دل»", "«Whispers of the Heart»", "«همسات القلب»"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER
@@ -3178,9 +3184,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     private fun showPrayerDetail(title: String, category: String, lines: List<Pair<String, String>>, source: String = "", sourceUrl: String = "") {
         currentSubPage = "prayer_detail"
         showingQuickAccessPage = true
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Match the Muraqabe Amaal header: navy status bar with light system icons.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val top = FrameLayout(this)
         val back = standardBackButton { showPrayersPage() }
@@ -3218,9 +3230,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         currentSubPage = "worship"
         showingQuickAccessPage = true
         recordUsage("worship")
-        window.statusBarColor = canvas
-        window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        // Match the Muraqabe Amaal header: navy status bar with light system icons.
+        window.statusBarColor = Color.rgb(7, 39, 88)
+        window.navigationBarColor = if (isDarkTheme) Color.rgb(18, 25, 38) else Color.WHITE
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         data class FiqhTopic(val title: String, val content: String)
         data class FiqhChapter(val title: String, val topics: List<FiqhTopic>)
@@ -3277,7 +3295,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
-                tr("سیر الی الله", "The Journey to God", "السير إلى الله"),
+                tr("«سیر الی الله»", "The Journey to God»", "«السير إلى الله»"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER

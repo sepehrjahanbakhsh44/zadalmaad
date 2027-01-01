@@ -3343,7 +3343,8 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        root.addView(createWorshipHeader(), LinearLayout.LayoutParams(-1, -2))
+        val worshipHeader = createWorshipHeader()
+        root.addView(worshipHeader, LinearLayout.LayoutParams(-1, -2))
 
         val search = EditText(this).apply {
             hint = tr("جست‌وجو در متن همه پرسش‌ها و پاسخ‌ها", "Search all questions and answers", "ابحث في جميع الأسئلة والأجوبة")
@@ -3365,7 +3366,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setPadding(0, dp(3), 0, dp(22))
         }
         scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // The worship body owns its background, spacing, search field and scrollable content.
+        // Keeping it separate from the header prevents visual changes from leaking across sections.
+        val worshipBody = createWorshipBody(search, scroll)
+        root.addView(worshipBody, LinearLayout.LayoutParams(-1, 0, 1f))
 
         fun addIntro() {
             val hero = LinearLayout(this).apply {

@@ -5,6 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -179,6 +185,8 @@ private fun Header() {
             modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            LayeredZadEmblem(Modifier.size(82.dp))
+            Spacer(Modifier.height(3.dp))
             Text("زادالمعاد", color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(6.dp))
             Text("همراه معنوی زندگی", color = Color(0xFFE7F0FF), fontSize = 14.sp)
@@ -375,5 +383,96 @@ private fun DhikrCounterScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Text("برای بازنشانی، دکمه ↻ بالای صفحه را بزنید.", color = Muted, fontSize = 11.sp)
         }
+    }
+}
+
+/** Multi-layer Islamic medallion rendered entirely as scalable Compose vectors. */
+@Composable
+private fun LayeredZadEmblem(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "emblem-ornament")
+    val rotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(animation = tween(durationMillis = 28000)),
+        label = "emblem-rotation"
+    )
+    Canvas(modifier = modifier) {
+        val c = center
+        val radius = size.minDimension * 0.46f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF4C91E5), Color(0xFF123F87), Color(0xFF061B4D)),
+                center = c, radius = radius * 1.35f
+            ), radius = radius, center = c
+        )
+        drawCircle(Color(0x66F6D98E), radius * 0.91f, c,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.minDimension * 0.018f))
+        drawCircle(Color(0xFFE7C77B), radius * 0.82f, c,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.minDimension * 0.012f))
+
+        // Independently rotating eight-point star and ornamental outline.
+        rotate(rotation, pivot = c) {
+            val star = Path()
+            for (i in 0 until 16) {
+                val angle = Math.toRadians(-90.0 + i * 22.5)
+                val r = radius * if (i % 2 == 0) 0.76f else 0.63f
+                val p = Offset(c.x + kotlin.math.cos(angle).toFloat() * r,
+                    c.y + kotlin.math.sin(angle).toFloat() * r)
+                if (i == 0) star.moveTo(p.x, p.y) else star.lineTo(p.x, p.y)
+            }
+            star.close()
+            drawPath(star, Color(0x55F5D58D))
+            drawPath(star, Color(0xFFE5C477),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.minDimension * 0.012f))
+        }
+
+        // Gold crescent.
+        val moon = Path().apply {
+            moveTo(c.x + radius * 0.30f, c.y - radius * 0.48f)
+            cubicTo(c.x - radius * 0.08f, c.y - radius * 0.57f,
+                c.x - radius * 0.31f, c.y - radius * 0.20f,
+                c.x - radius * 0.13f, c.y + radius * 0.05f)
+            cubicTo(c.x + radius * 0.02f, c.y + radius * 0.27f,
+                c.x + radius * 0.34f, c.y + radius * 0.20f,
+                c.x + radius * 0.43f, c.y - radius * 0.04f)
+            cubicTo(c.x + radius * 0.18f, c.y + radius * 0.13f,
+                c.x - radius * 0.02f, c.y - radius * 0.12f,
+                c.x + radius * 0.30f, c.y - radius * 0.48f)
+            close()
+        }
+        drawPath(moon, Brush.linearGradient(listOf(Color(0xFFFFF1C7), Color(0xFFD5A84D))))
+
+        // Open book: dark cover, individually shaded pages, spine and page details.
+        val y = c.y + radius * 0.22f
+        val cover = Path().apply {
+            moveTo(c.x, y + radius * 0.34f)
+            cubicTo(c.x - radius * 0.20f, y + radius * 0.17f, c.x - radius * 0.48f, y + radius * 0.18f, c.x - radius * 0.57f, y + radius * 0.30f)
+            lineTo(c.x - radius * 0.57f, y - radius * 0.01f)
+            cubicTo(c.x - radius * 0.38f, y - radius * 0.14f, c.x - radius * 0.16f, y - radius * 0.08f, c.x, y + radius * 0.08f)
+            cubicTo(c.x + radius * 0.16f, y - radius * 0.08f, c.x + radius * 0.38f, y - radius * 0.14f, c.x + radius * 0.57f, y - radius * 0.01f)
+            lineTo(c.x + radius * 0.57f, y + radius * 0.30f)
+            cubicTo(c.x + radius * 0.34f, y + radius * 0.17f, c.x + radius * 0.17f, y + radius * 0.18f, c.x, y + radius * 0.34f)
+            close()
+        }
+        drawPath(cover, Color(0xFF08285E))
+        val leftPage = Path().apply {
+            moveTo(c.x - radius * 0.49f, y + radius * 0.02f)
+            quadraticTo(c.x - radius * 0.22f, y - radius * 0.08f, c.x - radius * 0.035f, y + radius * 0.13f)
+            lineTo(c.x - radius * 0.035f, y + radius * 0.27f)
+            quadraticTo(c.x - radius * 0.23f, y + radius * 0.12f, c.x - radius * 0.49f, y + radius * 0.20f)
+            close()
+        }
+        val rightPage = Path().apply {
+            moveTo(c.x + radius * 0.49f, y + radius * 0.02f)
+            quadraticTo(c.x + radius * 0.22f, y - radius * 0.08f, c.x + radius * 0.035f, y + radius * 0.13f)
+            lineTo(c.x + radius * 0.035f, y + radius * 0.27f)
+            quadraticTo(c.x + radius * 0.23f, y + radius * 0.12f, c.x + radius * 0.49f, y + radius * 0.20f)
+            close()
+        }
+        drawPath(leftPage, Brush.linearGradient(listOf(Color(0xFFFFF6DC), Color(0xFFE6C77D))))
+        drawPath(rightPage, Brush.linearGradient(listOf(Color(0xFFFFF9E9), Color(0xFFDDBB6A))))
+        drawLine(Color(0xFF9D7435), Offset(c.x, y + radius * 0.08f), Offset(c.x, y + radius * 0.31f), size.minDimension * 0.018f)
+        drawLine(Color(0xFFB38A48), Offset(c.x - radius * 0.40f, y + radius * 0.12f), Offset(c.x - radius * 0.13f, y + radius * 0.17f), size.minDimension * 0.009f)
+        drawLine(Color(0xFFB38A48), Offset(c.x + radius * 0.13f, y + radius * 0.17f), Offset(c.x + radius * 0.40f, y + radius * 0.12f), size.minDimension * 0.009f)
     }
 }

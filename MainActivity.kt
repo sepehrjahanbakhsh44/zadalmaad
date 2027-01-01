@@ -6579,6 +6579,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.93" -> tr(
+            """• بازطراحی سربرگ صفحهٔ ادعیه و زیارات با عنوان «ادعیه و زیارات» و زیرعنوان «نجوای دل»
+• بازطراحی سربرگ صفحهٔ احکام و عبادات با الگوی یکسان هدر مراقبه اعمال و زیرعنوان «سیر الی الله»
+• تفکیک ساختار هدر و بدنهٔ دو صفحه در توابع مستقل، با حفظ محتوای دعاها، جست‌وجو و فصل‌ها""",
+            """• Redesigned the Prayers & Ziyarat header with the subtitle “Whispers of the Heart”
+• Redesigned the Rulings & Worship header to match the Daily Self-Reflection header, with the subtitle “The Journey to God”
+• Separated the header and body structures into dedicated functions while preserving prayers, search, and chapter content""",
+            """• إعادة تصميم ترويسة صفحة الأدعية والزيارات مع العنوان الفرعي «همسات القلب»
+• إعادة تصميم ترويسة صفحة الأحكام والعبادات لتطابق ترويسة مراقبة الأعمال، مع العنوان الفرعي «السير إلى الله»
+• فصل بنية الترويسة والمحتوى في دوال مستقلة مع الحفاظ على الأدعية والبحث والفصول"""
+        )
         "0.3.84" -> tr(
             "• نسخهٔ ۰٫۳٫۸۴ بر پایهٔ نسخهٔ ۰٫۳٫۷۸ ساخته شده است",
             "• Version 0.3.84 is based on version 0.3.78",

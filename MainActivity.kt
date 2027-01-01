@@ -6603,6 +6603,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.4.2" -> tr(
+            """• نمایش تاریخ هجری قمری در زیر عدد روز شمسی با فاصلهٔ کمتر و چیدمان عمودی در خانه‌های تقویم
+• حذف عنوان و دکمهٔ بازگشت از بالای صفحهٔ بازی؛ حفظ تصویر، توضیحات، نوار پیمایش و عملکرد بازی
+• حفظ تغییرات تقویم نسخهٔ ۰٫۴٫۱ و سایر قابلیت‌های نسخهٔ پیشین""",
+            """• Displayed the Hijri date directly below the Solar Hijri day number with tighter vertical spacing in calendar cells
+• Removed the title and back button from the top of the Games page while preserving its artwork, description, navigation bar, and game functionality
+• Retained the version 0.4.1 calendar improvements and all other previous features""",
+            """• عرض التاريخ الهجري أسفل رقم اليوم الهجري الشمسي مباشرةً مع تقليل المسافة وترتيب عمودي في خلايا التقويم
+• إزالة العنوان وزر الرجوع من أعلى صفحة الألعاب مع الحفاظ على الصورة والوصف وشريط التنقل ووظائف اللعبة
+• الحفاظ على تحسينات التقويم في الإصدار 0.4.1 وسائر ميزات الإصدار السابق"""
+        )
         "0.3.96" -> tr(
             """• تثبیت کارت دستیار هوشمند کیهان با ظاهر اصلی نسخهٔ ۰٫۳٫۹۳؛ حفظ تصویر ربات، نشان وضعیت و متن معرفی
 • حفظ تغییرات تازهٔ صفحهٔ اصلی و نوار آیهٔ قرآن همراه با ترجمه

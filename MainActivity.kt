@@ -1726,80 +1726,124 @@ class MainActivity : Activity() {
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
-        // Dedicated Kihaan assistant card: preserve the original robot artwork and copy.
-        // This is intentionally a distinct card, not a duplicate of the daily-verse ticker.
-        val kihaanCard = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(10), dp(9), dp(12), dp(9))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                if (isDarkTheme) intArrayOf(Color.rgb(22, 39, 62), Color.rgb(31, 58, 86), Color.rgb(19, 35, 56))
-                else intArrayOf(Color.rgb(229, 242, 255), Color.rgb(245, 250, 255), Color.rgb(218, 235, 252))).apply {
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), if (isDarkTheme) Color.rgb(76, 104, 133) else Color.rgb(177, 207, 236))
+        // Premium native assistant card: replaces the old static banner artwork.
+        val reminder = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(8, 43, 82), Color.rgb(12, 76, 116), Color.rgb(14, 91, 112))
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.argb(170, 205, 164, 79))
             }
             clipToOutline = true
-            elevation = dp(3).toFloat()
+            elevation = dp(4).toFloat()
             isClickable = true
             isFocusable = true
             contentDescription = tr("گفت‌وگو با دستیار هوشمند کیهان", "Chat with Kihaan AI Assistant", "تحدث مع مساعد كيهان الذكي")
             setOnClickListener { showSmartAssistantChat() }
         }
-        val kihaanCopy = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(5), dp(7), dp(8), dp(7))
-        }
-        kihaanCopy.addView(label(
-            tr("دستیار هوشمند زادالمعاد", "Zad Al-Maad Smart Assistant", "مساعد زاد المعاد الذكي"),
-            17f, if (isDarkTheme) Color.rgb(239, 211, 151) else Color.rgb(8, 45, 103), true
-        ).apply {
-            gravity = Gravity.RIGHT
-            maxLines = 2
-            includeFontPadding = false
-        })
-        kihaanCopy.addView(label(
-            tr("برای ورود به فضای گفت‌وگو لمس کنید", "Tap to enter the chat", "اضغط للدخول إلى المحادثة"),
-            12f, if (isDarkTheme) Color.rgb(226, 234, 245) else Color.rgb(31, 76, 126), true
-        ).apply {
-            gravity = Gravity.RIGHT
-            maxLines = 2
-            setPadding(0, dp(7), 0, 0)
-        })
-        kihaanCopy.addView(label(
-            tr("کیهان؛ همراه هوشمند شما", "Kihaan — your smart companion", "كيهان؛ رفيقك الذكي"),
-            10f, if (isDarkTheme) Color.rgb(190, 205, 222) else Color.rgb(91, 116, 145)
-        ).apply {
-            gravity = Gravity.RIGHT
-            setPadding(0, dp(5), 0, 0)
-        })
-        val kihaanEnter = TextView(this).apply {
-            text = "➜"
-            textSize = 23f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+        // Subtle decorative glow, kept behind the readable content.
+        reminder.addView(View(this).apply {
             background = GradientDrawable().apply {
-                setColor(if (isDarkTheme) Color.rgb(37, 102, 163) else Color.rgb(22, 79, 170))
-                cornerRadius = dp(30).toFloat()
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(24, 115, 224, 231))
+            }
+        }, FrameLayout.LayoutParams(dp(112), dp(112), Gravity.TOP or Gravity.END).apply {
+            topMargin = -dp(43); rightMargin = -dp(24)
+        })
+        val assistantContent = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+        }
+        val assistantText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val assistantEyebrow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val assistantStatusDot = object : View(this) {
+            private var blinkAnimator: ValueAnimator? = null
+
+            init {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.rgb(105, 229, 184))
+                }
+            }
+
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                blinkAnimator?.cancel()
+                blinkAnimator = ValueAnimator.ofFloat(1f, 0.18f).apply {
+                    duration = 850L
+                    repeatCount = ValueAnimator.INFINITE
+                    repeatMode = ValueAnimator.REVERSE
+                    interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    addUpdateListener { alpha = it.animatedValue as Float }
+                    start()
+                }
+            }
+
+            override fun onDetachedFromWindow() {
+                blinkAnimator?.cancel()
+                blinkAnimator = null
+                alpha = 1f
+                super.onDetachedFromWindow()
             }
         }
-        kihaanCopy.addView(kihaanEnter, LinearLayout.LayoutParams(dp(46), dp(42)).apply {
-            topMargin = dp(9)
+        assistantEyebrow.addView(assistantStatusDot, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(5) })
+        assistantEyebrow.addView(label(
+            tr("همراه هوشمند شما", "YOUR AI COMPANION", "رفيقك الذكي"),
+            8.5f, Color.rgb(171, 224, 235), true
+        ).apply { gravity = Gravity.CENTER_VERTICAL })
+        assistantText.addView(assistantEyebrow, match())
+        assistantText.addView(label(
+            tr("دستیار هوشمند کیهان", "Kihaan AI Assistant", "مساعد كيهان الذكي"),
+            14f, Color.WHITE, true
+        ).apply {
             gravity = Gravity.RIGHT
-        })
-        kihaanCard.addView(kihaanCopy, LinearLayout.LayoutParams(0, -1, 1f))
-        kihaanCard.addView(ImageView(this).apply {
-            setImageResource(R.drawable.assistant_robot)
+            setPadding(0, dp(4), 0, dp(3))
+        }, match())
+        assistantText.addView(label(
+            tr("پاسخ‌گو، همراه و همیشه در دسترس", "Ask, explore and find guidance", "اسأل واستكشف واعثر على الإرشاد"),
+            9f, Color.rgb(210, 230, 243)
+        ).apply { gravity = Gravity.RIGHT }, match())
+        applySgKaraText(assistantText.getChildAt(1))
+        applySgKaraText(assistantText.getChildAt(2))
+        val assistantRobot = ImageView(this).apply {
+            setImageResource(R.drawable.assistant_robot_home_exact)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = tr("ربات دستیار هوشمند زادالمعاد", "Zad Al-Maad assistant robot", "روبوت مساعد زاد المعاد")
-        }, LinearLayout.LayoutParams(dp(112), dp(140)).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            marginStart = dp(4)
+            contentDescription = tr("تصویر ربات دستیار هوشمند کیهان", "Kihaan AI assistant robot", "صورة روبوت كيهان المساعد الذكي")
+        }
+        assistantContent.addView(assistantRobot, LinearLayout.LayoutParams(dp(68), dp(72)).apply {
+            marginEnd = dp(8)
         })
-        page.addView(kihaanCard, LinearLayout.LayoutParams(-1, dp(158)).apply {
-            bottomMargin = dp(18)
+        assistantContent.addView(assistantText, LinearLayout.LayoutParams(0, -2, 1f))
+        val assistantAction = TextView(this).apply {
+            text = "‹"
+            textSize = 27f
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            setTextColor(Color.rgb(255, 231, 183))
+            // The previous circular outline is removed; rotate the bare chevron
+            // 180 degrees counter-clockwise so it points left.
+            background = ColorDrawable(Color.TRANSPARENT)
+            rotation = 180f
+            elevation = 0f
+        }
+        assistantContent.addView(assistantAction, LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+            marginStart = dp(8)
+        })
+        reminder.addView(assistantContent, FrameLayout.LayoutParams(-1, -1))
+        page.addView(reminder, match().apply {
+            height = dp(100)
+            bottomMargin = dp(22)
         })
 
         page.addView(label(tr("گنجینه زادالمعاد", "ZadAlmaad Collection", "كنوز زاد المعاد"), 17f, ink, true).apply {

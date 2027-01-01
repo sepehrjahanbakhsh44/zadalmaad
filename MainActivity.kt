@@ -8207,25 +8207,46 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                         LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(3), 0, dp(3))
                             isClickable = true
+                            val dayNumberGroup = LinearLayout(this@MainActivity).apply {
+                                orientation = LinearLayout.VERTICAL
+                                gravity = Gravity.CENTER
+                                background = if (todayCell) GradientDrawable(
+                                    GradientDrawable.Orientation.TL_BR,
+                                    intArrayOf(Color.rgb(35,119,190), Color.rgb(24,82,151), Color.rgb(65,145,207))
+                                ).apply {
+                                    cornerRadius = dp(11).toFloat()
+                                    setStroke(dp(1), Color.rgb(112,184,232))
+                                } else null
+                                if (todayCell) {
+                                    elevation = dp(3).toFloat()
+                                    clipToOutline = true
+                                }
+                            }
                             val numberBadge = TextView(this@MainActivity).apply {
-                                text = persianDigits(n.toString()); textSize = 13f * responsiveScale()
+                                text = persianDigits(n.toString()); textSize = 13.5f * responsiveScale()
                                 gravity = Gravity.CENTER; includeFontPadding = false
                                 typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
                                 setTextColor(if (todayCell) Color.WHITE else if (isRedDay) Color.rgb(196,91,99) else Color.rgb(42,105,157))
-                                background = GradientDrawable().apply {
-                                    shape = GradientDrawable.OVAL
-                                    setColor(if (todayCell) Color.rgb(38,126,196) else Color.TRANSPARENT)
-                                    if (selected && !todayCell) setStroke(dp(2), Color.rgb(24,105,174))
+                                if (todayCell) {
+                                    setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(95, 0, 35, 80))
+                                } else {
+                                    background = GradientDrawable().apply {
+                                        shape = GradientDrawable.OVAL
+                                        setColor(Color.TRANSPARENT)
+                                        if (selected) setStroke(dp(2), Color.rgb(24,105,174))
+                                    }
                                 }
                             }
-                            addView(numberBadge, LinearLayout.LayoutParams(dp(29), dp(29)))
-                            addView(
-                                label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, Color.rgb(125,145,163)).apply {
+                            dayNumberGroup.addView(numberBadge, LinearLayout.LayoutParams(dp(29), dp(27)))
+                            dayNumberGroup.addView(
+                                label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, if (todayCell) Color.rgb(224,241,255) else Color.rgb(125,145,163)).apply {
                                     gravity = Gravity.CENTER
                                     includeFontPadding = false
+                                    if (todayCell) typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
                                 },
-                                LinearLayout.LayoutParams(-1, dp(10)).apply { topMargin = -dp(2) }
+                                LinearLayout.LayoutParams(-1, dp(11))
                             )
+                            addView(dayNumberGroup, LinearLayout.LayoutParams(dp(36), dp(40)))
                             if (hasReminder || dayEvents.isNotEmpty()) {
                                 val markerColor = when {
                                     hasReminder -> Color.rgb(225,174,75)

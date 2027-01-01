@@ -1665,66 +1665,64 @@ class MainActivity : Activity() {
         page.addView(View(this).apply { setBackgroundColor(Color.TRANSPARENT) },
             LinearLayout.LayoutParams(1, dp(10)))
 
-        val featured = FrameLayout(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(12, 47, 91), Color.rgb(17, 82, 139), Color.rgb(10, 54, 105))).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.argb(150, 205, 164, 79))
-            }
-            clipToOutline = true
-            elevation = dp(3).toFloat()
-        }
-        val tickerContent = LinearLayout(this).apply {
+        // Premium Quran ticker integrated directly into the home background.
+        val verseSection = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(2), dp(5), dp(2), dp(5))
+            setBackgroundColor(Color.TRANSPARENT)
         }
         val tickerHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        tickerHeader.addView(label("●", 9f, Color.rgb(255, 190, 90), true),
-            LinearLayout.LayoutParams(dp(14), dp(18)))
-        tickerHeader.addView(label(tr("آیه امروز", "VERSE OF THE DAY", "آية اليوم"), 10f, Color.rgb(255, 224, 153), true).apply {
-            gravity = Gravity.CENTER_VERTICAL
-        }, LinearLayout.LayoutParams(-2, dp(18)))
-        tickerHeader.addView(View(this).apply { setBackgroundColor(Color.argb(110,255,255,255)) },
-            LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(8) })
-        tickerContent.addView(tickerHeader, match())
+        tickerHeader.addView(label("◆", 8f, gold, true),
+            LinearLayout.LayoutParams(dp(15), dp(19)))
+        tickerHeader.addView(label(
+            tr("آیه امروز", "VERSE OF THE DAY", "آية اليوم"),
+            10f, if (isDarkTheme) gold else Color.rgb(151, 112, 42), true
+        ).apply { gravity = Gravity.CENTER_VERTICAL },
+            LinearLayout.LayoutParams(-2, dp(19)))
+        tickerHeader.addView(View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, if (isDarkTheme) Color.argb(115, 205, 164, 79) else Color.argb(135, 190, 145, 55)))
+        }, LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(10) })
+        verseSection.addView(tickerHeader, match())
+
         val tickerTrack = FrameLayout(this).apply {
-            // Arabic diacritics can extend beyond the glyph's nominal bounds.
-            // Keep the ticker from clipping marks above or below the letters.
             clipChildren = false
             clipToPadding = false
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
-        val verseArabic = label(tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."), 16f, white, true).apply {
-            gravity = Gravity.CENTER
+        val verseArabic = label(
+            tr("در حال دریافت آیه امروز...", "Loading today's verse...", "جارٍ تحميل آية اليوم..."),
+            16f, if (isDarkTheme) Color.WHITE else Color.rgb(23, 48, 75), true
+        ).apply {
+            gravity = Gravity.CENTER_VERTICAL
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             textDirection = View.TEXT_DIRECTION_RTL
             typeface = quranArabicTypeface
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxLines = 1
+            ellipsize = null
             includeFontPadding = true
-            setLineSpacing(dp(5).toFloat(), 1.08f)
         }
-        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-1, dp(60), Gravity.CENTER))
-        tickerContent.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(60)))
-        val verseTranslation = label("", 1f, white)
-        val verseReference = label("", 1f, white)
-        val verseAttribution = label("", 1f, white)
+        tickerTrack.addView(verseArabic, FrameLayout.LayoutParams(-2, dp(48), Gravity.CENTER_VERTICAL))
+        verseSection.addView(tickerTrack, LinearLayout.LayoutParams(-1, dp(50)))
+
+        val verseTranslation = label("", 1f, muted)
+        val verseReference = label("", 1f, muted)
+        val verseAttribution = label("", 1f, muted)
         verseTranslation.visibility = View.GONE
         verseReference.visibility = View.GONE
         verseAttribution.visibility = View.GONE
-        tickerContent.addView(verseTranslation)
-        tickerContent.addView(verseReference)
-        tickerContent.addView(verseAttribution)
-        featured.addView(tickerContent, FrameLayout.LayoutParams(-1, -1))
-        page.addView(featured, match().apply {
-            height = dp(110)
+        verseSection.addView(verseTranslation)
+        verseSection.addView(verseReference)
+        verseSection.addView(verseAttribution)
+        page.addView(verseSection, LinearLayout.LayoutParams(-1, dp(75)).apply {
             topMargin = dp(0)
-            bottomMargin = dp(16)
+            bottomMargin = dp(13)
         })
         loadDailyVerse(verseArabic, verseTranslation, verseReference)
 
@@ -7337,15 +7335,46 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val arabic = verse.optString("text")
         val translation = offlineTranslationMap().optString(coords.first.toString() + ":" + coords.second)
         val reference = surahName(coords.first) + " • آیه " + coords.second
-        val tickerText = listOf(arabic, translation, reference).filter { it.isNotBlank() }.joinToString("     ◈     ")
-        arabicView.text = persianDigits(tickerText)
+        val tickerBuilder = android.text.SpannableStringBuilder()
+        tickerBuilder.append(arabic)
+        if (translation.isNotBlank()) {
+            tickerBuilder.append("     ◈     ")
+            val translationStart = tickerBuilder.length
+            tickerBuilder.append(translation)
+            tickerBuilder.setSpan(
+                android.text.style.RelativeSizeSpan(0.78f),
+                translationStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            tickerBuilder.setSpan(
+                android.text.style.ForegroundColorSpan(if (isDarkTheme) Color.rgb(210, 218, 229) else Color.rgb(91, 108, 128)),
+                translationStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        if (reference.isNotBlank()) {
+            tickerBuilder.append("     ◈     ")
+            val referenceStart = tickerBuilder.length
+            tickerBuilder.append(reference)
+            tickerBuilder.setSpan(
+                android.text.style.RelativeSizeSpan(0.68f),
+                referenceStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            tickerBuilder.setSpan(
+                android.text.style.ForegroundColorSpan(if (isDarkTheme) Color.rgb(170, 184, 202) else Color.rgb(123, 135, 148)),
+                referenceStart, tickerBuilder.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        arabicView.text = tickerBuilder
         arabicView.setHorizontallyScrolling(true)
         arabicView.maxLines = 1
         arabicView.ellipsize = null
-        arabicView.includeFontPadding = false
+        arabicView.includeFontPadding = true
         arabicView.layoutParams = FrameLayout.LayoutParams(
-            kotlin.math.ceil(arabicView.paint.measureText(arabicView.text.toString())).toInt() + dp(28),
-            dp(34), Gravity.CENTER_VERTICAL
+            kotlin.math.ceil(android.text.Layout.getDesiredWidth(arabicView.text, arabicView.paint)).toInt() + dp(32),
+            dp(48), Gravity.CENTER_VERTICAL
         )
         arabicView.requestLayout()
         startDailyVerseTicker(arabicView)

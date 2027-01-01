@@ -685,7 +685,7 @@ class MainActivity : Activity() {
             contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
             isClickable = true
             isFocusable = true
-            background = null
+            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
             setOnClickListener { toggleTheme() }
         }
         val icon = object : View(this) {
@@ -760,7 +760,7 @@ class MainActivity : Activity() {
             contentDescription = tr("تغییر زبان", "Change language", "تغيير اللغة")
             isClickable = true
             isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            background = null
             setOnClickListener { showLanguagePicker() }
         }
         // Keep the globe glyph exactly the same 30dp size as the bell glyph.
@@ -794,7 +794,7 @@ class MainActivity : Activity() {
             contentDescription = tr("اطلاعیه‌ها", "Announcements", "الإعلانات")
             isClickable = true
             isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            background = null
             setOnClickListener { showAnnouncementsFeed() }
         }
         val glyph = object : View(this) {

@@ -6603,6 +6603,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.4.3" -> tr(
+            """• کاهش بسیار بیشتر فاصلهٔ عمودی تاریخ قمری از تاریخ شمسی در خانه‌های تقویم و جمع‌وجورتر شدن نمایشگر دو تاریخ
+• بازطراحی نشان روز جاری به مستطیل گوشه‌گرد آبی با جلوهٔ گرادیانی، حاشیهٔ روشن و برجستگی؛ پوشش هم‌زمان عدد شمسی و قمری
+• اصلاح نگارش عبارت‌های «گنجینهٔ زادالمعاد» و «مراقبهٔ اعمال» با همزهٔ اضافه""",
+            """• Further reduced the vertical gap between the Solar Hijri and lunar dates in calendar cells for a more compact display
+• Redesigned the current-day marker as a rounded blue gradient rectangle with a light border and raised effect, enclosing both date numbers
+• Corrected the Persian ezafe spelling in the “Zad Al-Ma'ad Treasury” and “Daily Reflection” labels""",
+            """• تقليل المسافة العمودية بين التاريخ الهجري الشمسي والتاريخ القمري بدرجة أكبر في خلايا التقويم
+• إعادة تصميم مؤشر اليوم الحالي كمستطيل أزرق متدرج بحواف دائرية وإطار فاتح وتأثير بارز، يضم رقمي التاريخين
+• تصحيح كتابة الإضافة في عبارتي «خزانة زاد المعاد» و«مراقبة الأعمال»"""
+        )
         "0.4.2" -> tr(
             """• نمایش تاریخ هجری قمری در زیر عدد روز شمسی با فاصلهٔ کمتر و چیدمان عمودی در خانه‌های تقویم
 • حذف عنوان و دکمهٔ بازگشت از بالای صفحهٔ بازی؛ حفظ تصویر، توضیحات، نوار پیمایش و عملکرد بازی

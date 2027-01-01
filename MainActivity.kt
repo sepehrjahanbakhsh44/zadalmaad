@@ -1797,7 +1797,7 @@ class MainActivity : Activity() {
                         kihaanMessage.translationX = it.animatedValue as Float
                     }
                     start()
-                    kihaanTrack.setTag(R.id.home_kihaan_ticker_animator, this)
+                    kihaanTrack.setTag(this)
                 }
             }
         }

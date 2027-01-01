@@ -8244,9 +8244,11 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                                     includeFontPadding = false
                                     if (todayCell) typeface = Typeface.create(bodyTypeface, Typeface.BOLD)
                                 },
-                                LinearLayout.LayoutParams(-1, dp(11))
+                                LinearLayout.LayoutParams(-1, dp(9)).apply {
+                                    topMargin = -dp(5)
+                                }
                             )
-                            addView(dayNumberGroup, LinearLayout.LayoutParams(dp(36), dp(40)))
+                            addView(dayNumberGroup, LinearLayout.LayoutParams(dp(36), dp(35)))
                             if (hasReminder || dayEvents.isNotEmpty()) {
                                 val markerColor = when {
                                     hasReminder -> Color.rgb(225,174,75)

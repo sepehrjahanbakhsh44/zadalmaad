@@ -693,3 +693,4 @@ jobs:
 
 # Retry release build after validation workflow completed.
 # Rebuild trigger: retry version 0.3.90 after fixing launcher icon URL.
+# Rebuild v0.3.97 from the latest branch source, including the home bottom-navigation shadow removal.

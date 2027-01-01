@@ -1942,7 +1942,7 @@ class MainActivity : Activity() {
                 cornerRadius = dp(32).toFloat()
                 setStroke(dp(1), Color.rgb(225, 233, 243))
             }
-            elevation = dp(7).toFloat()
+            elevation = 0f
         }
         val itemViews = mutableMapOf<String, View>()
         fun item(key: String, title: String, icon: String): View {

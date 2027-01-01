@@ -1859,7 +1859,6 @@ class MainActivity : Activity() {
             Triple(tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"), "muraqabe", "muraqabe"),
             Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "duas", "prayers"),
             Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "fiqh", "worship"),
-            Triple(tr("تقویم و مناسبت‌ها", "Calendar & Occasions", "التقويم والمناسبات"), "calendar", "calendar"),
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")
         )
         quickItems.chunked(3).forEachIndexed { rowIndex, rowItems ->
@@ -1887,7 +1886,6 @@ class MainActivity : Activity() {
                             "muraqabe" -> { recordUsage("muraqabe_amaal"); showMuraqabeAmaalPage() }
                             "prayers" -> { recordUsage("prayers"); showPrayersPage() }
                             "worship" -> { recordUsage("worship"); showWorshipPage() }
-                            "calendar" -> { recordUsage("calendar"); showCalendarPage() }
                             "dhikr" -> { recordUsage("dhikr"); showDhikrCounter() }
                             "game" -> showGamePage()
                             "settings" -> showSettingsPage()

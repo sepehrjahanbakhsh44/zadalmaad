@@ -1846,7 +1846,7 @@ class MainActivity : Activity() {
             bottomMargin = dp(22)
         })
 
-        page.addView(label(tr("گنجینه زادالمعاد", "ZadAlmaad Collection", "كنوز زاد المعاد"), 17f, ink, true).apply {
+        page.addView(label(tr("گنجینهٔ زادالمعاد", "ZadAlmaad Collection", "كنوز زاد المعاد"), 17f, ink, true).apply {
             gravity = Gravity.RIGHT
             setPadding(dp(2), 0, dp(2), dp(10))
         }, match())
@@ -1856,7 +1856,7 @@ class MainActivity : Activity() {
         val quickItems = listOf(
             Triple(tr("قرآن کریم", "Holy Quran", "القرآن الكريم"), "quran", "quran"),
             Triple(tr("داستان‌های قرآنی", "Quranic Stories", "القصص القرآني"), "stories", "stories"),
-            Triple(tr("مراقبه اعمال", "Daily Self-Reflection", "مراقبة الأعمال"), "muraqabe", "muraqabe"),
+            Triple(tr("مراقبهٔ اعمال", "Daily Self-Reflection", "مراقبة الأعمال"), "muraqabe", "muraqabe"),
             Triple(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), "duas", "prayers"),
             Triple(tr("احکام و عبادات", "Rulings & Worship", "الأحكام والعبادات"), "fiqh", "worship"),
             Triple(tr("ذکرشمار", "Dhikr Counter", "عداد الذكر"), "dhikr", "dhikr")

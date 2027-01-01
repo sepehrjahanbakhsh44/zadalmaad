@@ -3069,7 +3069,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
         val content = createPrayersBody()
         scroll.addView(content)
-        root.addView(createWorshipBody(search, scroll), LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         content.addView(label("مجموعه را بر اساس نوع متن انتخاب کنید", 14f, navy, true).apply {
             gravity = Gravity.RIGHT
             setPadding(0, dp(14), 0, dp(12))

@@ -2587,16 +2587,6 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             setBackgroundColor(pageBg)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val gameHeader = centeredPageHeader(tr("بازی‌های زادالمعاد", "Zad Al-Maad Games", "ألعاب زاد المعاد")) {
-            currentSubPage = ""
-            showingQuickAccessPage = false
-            showHome()
-        }
-        root.addView(gameHeader, LinearLayout.LayoutParams(-1, dp(54)).apply {
-            leftMargin = dp(18); rightMargin = dp(18); topMargin = dp(8)
-        })
-        applySgKaraText(gameHeader)
-
         val center = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -8217,20 +8207,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                                     if (selected && !todayCell) setStroke(dp(2), Color.rgb(24,105,174))
                                 }
                             }
-                            val dateNumbers = LinearLayout(this@MainActivity).apply {
-                                orientation = LinearLayout.HORIZONTAL
-                                gravity = Gravity.CENTER
-                                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                                addView(numberBadge, LinearLayout.LayoutParams(dp(29), dp(29)))
-                                addView(
-                                    label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, Color.rgb(125,145,163)).apply {
-                                        gravity = Gravity.CENTER
-                                        includeFontPadding = false
-                                    },
-                                    LinearLayout.LayoutParams(dp(12), dp(29))
-                                )
-                            }
-                            addView(dateNumbers, LinearLayout.LayoutParams(-1, dp(31)))
+                            addView(numberBadge, LinearLayout.LayoutParams(dp(29), dp(29)))
+                            addView(
+                                label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, Color.rgb(125,145,163)).apply {
+                                    gravity = Gravity.CENTER
+                                    includeFontPadding = false
+                                },
+                                LinearLayout.LayoutParams(-1, dp(11))
+                            )
                             if (hasReminder || dayEvents.isNotEmpty()) {
                                 val markerColor = when {
                                     hasReminder -> Color.rgb(225,174,75)

@@ -8224,7 +8224,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                                     gravity = Gravity.CENTER
                                     includeFontPadding = false
                                 },
-                                LinearLayout.LayoutParams(-1, dp(11))
+                                LinearLayout.LayoutParams(-1, dp(10)).apply { topMargin = -dp(2) }
                             )
                             if (hasReminder || dayEvents.isNotEmpty()) {
                                 val markerColor = when {

@@ -685,7 +685,7 @@ class MainActivity : Activity() {
             contentDescription = tr("تغییر حالت شب و روز", "Toggle dark and light mode", "تبديل الوضع الليلي والنهاري")
             isClickable = true
             isFocusable = true
-            background = rounded(Color.argb(35, 255, 255, 255), 24, Color.argb(90, 255, 255, 255))
+            background = null
             setOnClickListener { toggleTheme() }
         }
         val icon = object : View(this) {

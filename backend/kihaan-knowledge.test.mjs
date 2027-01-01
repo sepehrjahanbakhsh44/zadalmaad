@@ -298,10 +298,31 @@ test("Kihaan answers online through Workers AI when no reviewed answer matches",
   );
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(data.reply, "وضو در اسلام...");
+  assert.ok(data.reply.startsWith("وضو در اسلام..."));
+  assert.match(data.reply, /یک صلوات هم برای سلامتی امام زمان/);
   assert.equal(data.answer_source, "workers_ai");
   assert.equal(received.model, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.match(received.input.messages[0].content, /کیهان/);
+});
+
+test("Kihaan does not repeat the salawat invitation after the first user turn", async () => {
+  const response = await kihaanWorker.fetch(
+    new Request("https://kihaan.example/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [
+        { role: "user", content: "وضو چیست؟" },
+        { role: "assistant", content: "وضو..." },
+        { role: "user", content: "نماز چیست؟" }
+      ] })
+    }),
+    { AI: { async run() { return { response: "نماز عبادت است." }; } } },
+    {}
+  );
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.reply, "نماز عبادت است.");
+  assert.doesNotMatch(data.reply, /صلوات/);
 });
 
 test("Kihaan prefers a published knowledge answer and uses the model only for Persian repair", async () => {
@@ -347,7 +368,8 @@ test("Kihaan queues an unanswered question and still generates an online answer"
   );
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(data.reply, "پاسخ آنلاین");
+  assert.ok(data.reply.startsWith("پاسخ آنلاین"));
+  assert.match(data.reply, /یک صلوات هم برای سلامتی امام زمان/);
   assert.equal(data.answer_source, "workers_ai");
   assert.equal(modelCalled, true);
   assert.match(db.calls.at(-1).sql, /INSERT OR IGNORE/);

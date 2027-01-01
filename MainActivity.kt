@@ -6610,6 +6610,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.96" -> tr(
+            """• تثبیت کارت دستیار هوشمند کیهان با ظاهر اصلی نسخهٔ ۰٫۳٫۹۳؛ حفظ تصویر ربات، نشان وضعیت و متن معرفی
+• حفظ تغییرات تازهٔ صفحهٔ اصلی و نوار آیهٔ قرآن همراه با ترجمه
+• یکپارچه‌سازی اصلاحات اخیر رابط کاربری در نسخهٔ جدید""",
+            """• Restored the Kihaan assistant card to its original version 0.3.93 appearance, preserving the robot artwork, status indicator, and introductory text
+• Preserved the latest home-screen and Quran verse ticker updates, including the translation
+• Consolidated the recent interface refinements in this release""",
+            """• إعادة بطاقة مساعد كيهان إلى مظهرها الأصلي في الإصدار 0.3.93 مع الحفاظ على صورة الروبوت ومؤشر الحالة والنص التعريفي
+• الحفاظ على تحديثات الصفحة الرئيسية وشريط الآية القرآنية مع الترجمة
+• دمج تحسينات الواجهة الأخيرة في هذا الإصدار"""
+        )
         "0.3.95" -> tr(
             """• بازگرداندن کارت اختصاصی دستیار هوشمند کیهان به صفحهٔ اصلی همراه با تصویر ربات و حفظ عنوان و نوشته‌های قبلی
 • طراحی دوبارهٔ کارت کیهان با ظاهر مستقل و حرفه‌ای؛ لمس کارت، گفت‌وگوی کیهان را باز می‌کند

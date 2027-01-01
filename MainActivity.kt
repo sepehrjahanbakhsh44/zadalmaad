@@ -6569,6 +6569,17 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.3.94" -> tr(
+            """• حذف کادر بزرگ دستیار کیهان از صفحهٔ اصلی و جایگزینی آن با نوار متحرک ظریف و هماهنگ با نوار آیه
+• افزودن پیام متحرک از چپ به راست؛ لمس نوار همچنان صفحهٔ گفت‌وگو با کیهان را باز می‌کند
+• هماهنگ‌سازی رنگ و ظاهر نوار با پس‌زمینهٔ صفحهٔ اصلی""",
+            """• Replaced the large Kihaan assistant card on the home screen with a subtle animated ticker matching the daily-verse strip
+• Added a right-to-left-screen-direction ticker moving from left to right; tapping it still opens Kihaan chat
+• Matched the ticker styling to the home-screen background""",
+            """• استبدال بطاقة مساعد كيهان الكبيرة في الصفحة الرئيسية بشريط متحرك أنيق ومتناسق مع شريط الآية اليومية
+• إضافة رسالة متحركة من اليسار إلى اليمين مع الإبقاء على فتح محادثة كيهان عند لمس الشريط
+• توحيد مظهر الشريط مع خلفية الصفحة الرئيسية"""
+        )
         "0.3.93" -> tr(
             """• بازطراحی سربرگ صفحهٔ ادعیه و زیارات با عنوان «ادعیه و زیارات» و زیرعنوان «نجوای دل»
 • بازطراحی سربرگ صفحهٔ احکام و عبادات با الگوی یکسان هدر مراقبه اعمال و زیرعنوان «سیر الی الله»

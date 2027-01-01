@@ -6,6 +6,19 @@
 // v0.2.90 release build marker
 package ir.sepehr.zadalmaad
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import android.app.Activity
 import android.animation.ValueAnimator
 import android.content.Intent
@@ -336,252 +349,265 @@ class MainActivity : Activity() {
 
     private fun showNotificationPermissionScreen() {
         val deepNavy = Color.rgb(5, 28, 67)
-        val royalBlue = Color.rgb(9, 67, 137)
-        val skyBlue = Color.rgb(20, 112, 190)
-        val goldAccent = Color.rgb(226, 185, 105)
-        val cardInk = Color.rgb(25, 45, 72)
-        val softInk = Color.rgb(91, 108, 128)
-        val success = Color.rgb(30, 145, 111)
-
         window.statusBarColor = deepNavy
         window.navigationBarColor = deepNavy
         window.decorView.systemUiVisibility = 0
 
-        val root = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(deepNavy, royalBlue, skyBlue, Color.rgb(7, 48, 105))
-            )
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-
-        // Soft ornamental light spots add depth without relying on external image assets.
-        val upperGlow = View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(24, 255, 224, 160))
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setContent {
+                NotificationPermissionContent(
+                    title = tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"),
+                    eyebrow = tr("یک یادآوری کوچک، هر روز", "A gentle daily reminder", "تذكير يومي لطيف"),
+                    description = tr(
+                        "تاریخ امروز را همیشه به‌موقع ببینید؛ با یک اعلان آرام که هر روز به‌صورت خودکار به‌روز می‌شود.",
+                        "Keep today's date close at hand with a quiet notification that updates automatically every day.",
+                        "تابع تاريخ اليوم بسهولة عبر إشعار هادئ يتحدّث تلقائياً كل يوم."
+                    ),
+                    benefitsTitle = tr("با فعال‌سازی اعلان چه چیزی دریافت می‌کنید؟", "What you get with notifications", "ماذا تستفيد من تفعيل الإشعارات؟"),
+                    benefits = listOf(
+                        tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة"),
+                        tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00"),
+                        tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج")
+                    ),
+                    enableText = tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"),
+                    laterText = tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now — I'll do this later", "ليس الآن — سأفعل ذلك لاحقاً"),
+                    footer = tr("برای نمایش اعلان تقویم، مجوز اعلان را فعال کنید.", "Allow notifications to keep the daily calendar visible.", "اسمح بالإشعارات لإبقاء التقويم اليومي ظاهراً."),
+                    settingsHint = tr("هر زمان خواستید، از تنظیمات گوشی قابل تغییر است.", "You can change this anytime in your device settings.", "يمكنك تغيير ذلك في إعدادات جهازك في أي وقت."),
+                    onEnable = {
+                        if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
+                            prefs.edit().putBoolean("calendar_permission_requested", true).apply()
+                            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
+                        } else {
+                            continueCalendarActivation()
+                        }
+                    },
+                    onLater = {
+                        prefs.edit().putBoolean("calendar_permission_prompt_completed", true)
+                            .putBoolean("calendar_notifications_enabled", false)
+                            .putBoolean("calendar_activation_skipped", true).apply()
+                        // Do not dismiss an existing calendar notification from the onboarding flow.
+                        showHome()
+                    }
+                )
             }
         }
-        root.addView(upperGlow, FrameLayout.LayoutParams(dp(220), dp(220), Gravity.TOP or Gravity.END).apply {
-            topMargin = dp(52); rightMargin = -dp(82)
-        })
-        val lowerGlow = View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(18, 117, 196, 255))
-            }
-        }
-        root.addView(lowerGlow, FrameLayout.LayoutParams(dp(260), dp(260), Gravity.BOTTOM or Gravity.START).apply {
-            bottomMargin = dp(100); leftMargin = -dp(130)
-        })
+        composeView.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        setContentView(composeView)
+    }
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            background = ColorDrawable(Color.TRANSPARENT)
-        }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(25), dp(26), dp(25), dp(26))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
+    @androidx.compose.runtime.Composable
+    private fun NotificationPermissionContent(
+        title: String,
+        eyebrow: String,
+        description: String,
+        benefitsTitle: String,
+        benefits: List<String>,
+        enableText: String,
+        laterText: String,
+        footer: String,
+        settingsHint: String,
+        onEnable: () -> Unit,
+        onLater: () -> Unit
+    ) {
+        val navy = androidx.compose.ui.graphics.Color(0xFF051C43)
+        val royalBlue = androidx.compose.ui.graphics.Color(0xFF094389)
+        val skyBlue = androidx.compose.ui.graphics.Color(0xFF1470BE)
+        val gold = androidx.compose.ui.graphics.Color(0xFFE2B969)
+        val ink = androidx.compose.ui.graphics.Color(0xFF192D48)
+        val muted = androidx.compose.ui.graphics.Color(0xFF5B6C80)
+        val paleGold = androidx.compose.ui.graphics.Color(0xFFFFE7B3)
+        val white = androidx.compose.ui.graphics.Color.White
 
-
-        val heroIcon = FrameLayout(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(255, 231, 179), Color.rgb(203, 151, 59))
-            ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(2), Color.argb(225, 255, 255, 255))
-            }
-            elevation = dp(5).toFloat()
-        }
-        val heroGlyph = object : View(this) {
-            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                canvas.save()
-                canvas.scale(width / 76f, height / 76f)
-                p.color = Color.rgb(9, 61, 119)
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = 4.2f
-                p.strokeCap = Paint.Cap.ROUND
-                p.strokeJoin = Paint.Join.ROUND
-                canvas.drawRoundRect(RectF(12f, 17f, 64f, 65f), 7f, 7f, p)
-                canvas.drawLine(12f, 29f, 64f, 29f, p)
-                canvas.drawLine(24f, 10f, 24f, 21f, p)
-                canvas.drawLine(52f, 10f, 52f, 21f, p)
-                p.style = Paint.Style.FILL
-                canvas.drawCircle(52f, 47f, 9f, p)
-                canvas.drawRoundRect(RectF(39f, 56f, 65f, 64f), 5f, 5f, p)
-                canvas.restore()
-            }
-        }
-        heroIcon.addView(heroGlyph, FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER))
-        content.addView(heroIcon, LinearLayout.LayoutParams(dp(112), dp(112)).apply {
-            bottomMargin = dp(21)
-        })
-
-        content.addView(label(
-            tr("یک یادآوری کوچک، هر روز", "A gentle daily reminder", "تذكير يومي لطيف"),
-            11f, Color.rgb(226, 207, 165), true
-        ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(8)
-        })
-        content.addView(label(
-            tr("تقویم روزانه زادالمعاد", "Zad Al-Maad Daily Calendar", "تقويم زاد المعاد اليومي"),
-            23f, white, true
-        ).apply {
-            gravity = Gravity.CENTER
-            typeface = Typeface.createFromAsset(assets, "fonts/Sahel-Black.ttf")
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-
-        content.addView(label(
-            tr(
-                "تاریخ امروز را همیشه به‌موقع ببینید؛ با یک اعلان آرام که هر روز به‌صورت خودکار به‌روز می‌شود.",
-                "Keep today's date close at hand with a quiet notification that updates automatically every day.",
-                "تابع تاريخ اليوم بسهولة عبر إشعار هادئ يتحدّث تلقائياً كل يوم."
-            ), 12.5f, Color.rgb(226, 237, 250)
-        ).apply {
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(5).toFloat(), 1.08f)
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(23) })
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(18))
-            background = rounded(Color.WHITE, 23, Color.rgb(224, 235, 247))
-            elevation = dp(9).toFloat()
-        }
-        val cardHeading = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val miniIcon = TextView(this).apply {
-            text = "✦"
-            textSize = 17f
-            gravity = Gravity.CENTER
-            setTextColor(Color.rgb(147, 103, 31))
-            background = rounded(Color.rgb(250, 241, 220), 12)
-        }
-        cardHeading.addView(miniIcon, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(14) })
-        cardHeading.addView(label(
-            tr("با فعال‌سازی اعلان چه چیزی دریافت می‌کنید؟", "What you get with notifications", "ماذا تستفيد من تفعيل الإشعارات؟"),
-            12f, cardInk, true
-        ).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        card.addView(cardHeading, match())
-
-        val separator = View(this).apply { setBackgroundColor(Color.rgb(235, 240, 246)) }
-        card.addView(separator, LinearLayout.LayoutParams(-1, dp(1)).apply {
-            topMargin = dp(15); bottomMargin = dp(11)
-        })
-
-        val benefits = listOf(
-            Pair("◷", tr("تاریخ شمسی و قمری در یک نگاه", "Solar Hijri and lunar dates at a glance", "التاريخان الشمسي والهجري في لمحة")),
-            Pair("↻", tr("به‌روزرسانی خودکار هر شب ساعت ۰۰:۰۰", "Automatic update every night at 00:00", "تحديث تلقائي كل ليلة عند 00:00")),
-            Pair("✓", tr("اعلان ثابت و کم‌صدا؛ بدون مزاحمت", "A quiet, persistent notification", "إشعار ثابت وهادئ دون إزعاج"))
-        )
-        benefits.forEachIndexed { index, benefit ->
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(0, dp(8), 0, dp(8))
-            }
-            val symbol = TextView(this).apply {
-                text = benefit.first
-                textSize = 15f
-                gravity = Gravity.CENTER
-                setTextColor(if (index == 2) success else Color.rgb(25, 111, 177))
-                background = rounded(if (index == 2) Color.rgb(231, 247, 241) else Color.rgb(235, 245, 253), 11)
-            }
-            row.addView(symbol, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(14) })
-            row.addView(label(benefit.second, 11f, cardInk).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(16), 0, 0, 0)
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(row, match())
-        }
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20) })
-
-        val enable = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(239, 199, 116), Color.rgb(215, 164, 73))
-            ).apply {
-                cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), Color.argb(210, 255, 242, 207))
-            }
-            elevation = dp(5).toFloat()
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم")
-            addView(label(
-                tr("فعال‌سازی اعلان تقویم", "Enable calendar notification", "تفعيل إشعار التقويم"),
-                13f, Color.rgb(47, 43, 35), true
-            ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2))
-            setOnClickListener {
-                val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-                if (Build.VERSION.SDK_INT >= 33 && !hasCalendarNotificationPermission()) {
-                    prefs.edit().putBoolean("calendar_permission_requested", true).apply()
-                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 8301)
-                } else {
-                    continueCalendarActivation()
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
+        ) {
+            androidx.compose.foundation.layout.Box(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            colors = listOf(navy, royalBlue, skyBlue, androidx.compose.ui.graphics.Color(0xFF073069)),
+                            start = androidx.compose.ui.geometry.Offset.Zero,
+                            end = androidx.compose.ui.geometry.Offset(900f, 1500f)
+                        )
+                    )
+            ) {
+                // Decorative light blooms add depth while keeping the existing visual identity.
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier
+                        .size(230.dp)
+                        .offset(x = 115.dp, y = 42.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.radialGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0x30FFE0A0), androidx.compose.ui.graphics.Color.Transparent)
+                            ),
+                            androidx.compose.foundation.shape.CircleShape
+                        )
+                )
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier
+                        .align(androidx.compose.ui.Alignment.BottomStart)
+                        .size(270.dp)
+                        .offset(x = (-125).dp, y = 95.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.radialGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0x2275C4FF), androidx.compose.ui.graphics.Color.Transparent)
+                            ),
+                            androidx.compose.foundation.shape.CircleShape
+                        )
+                )
+                androidx.compose.foundation.layout.Column(
+                    modifier = androidx.compose.ui.Modifier
+                        .fillMaxSize()
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .padding(horizontal = 25.dp, vertical = 26.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier
+                            .padding(bottom = 21.dp)
+                            .size(112.dp)
+                            .shadow(12.dp, androidx.compose.foundation.shape.CircleShape)
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(listOf(paleGold, gold)),
+                                androidx.compose.foundation.shape.CircleShape
+                            )
+                            .border(2.dp, white.copy(alpha = 0.88f), androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) {
+                        androidx.compose.foundation.Canvas(modifier = androidx.compose.ui.Modifier.size(66.dp)) {
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx())
+                            val blue = androidx.compose.ui.graphics.Color(0xFF093D77)
+                            drawRoundRect(blue, topLeft = androidx.compose.ui.geometry.Offset(size.width * .16f, size.height * .24f),
+                                size = androidx.compose.ui.geometry.Size(size.width * .68f, size.height * .62f),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(7.dp.toPx()), style = stroke)
+                            drawLine(blue, androidx.compose.ui.geometry.Offset(size.width * .16f, size.height * .40f),
+                                androidx.compose.ui.geometry.Offset(size.width * .84f, size.height * .40f), 4.dp.toPx())
+                            drawLine(blue, androidx.compose.ui.geometry.Offset(size.width * .32f, size.height * .12f),
+                                androidx.compose.ui.geometry.Offset(size.width * .32f, size.height * .30f), 4.dp.toPx())
+                            drawLine(blue, androidx.compose.ui.geometry.Offset(size.width * .68f, size.height * .12f),
+                                androidx.compose.ui.geometry.Offset(size.width * .68f, size.height * .30f), 4.dp.toPx())
+                            drawCircle(blue, radius = size.minDimension * .115f,
+                                center = androidx.compose.ui.geometry.Offset(size.width * .68f, size.height * .63f))
+                        }
+                    }
+                    androidx.compose.material3.Text(
+                        text = eyebrow,
+                        color = androidx.compose.ui.graphics.Color(0xFFE2CFA5),
+                        fontSize = 11.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(bottom = 8.dp)
+                    )
+                    androidx.compose.material3.Text(
+                        text = title,
+                        color = white,
+                        fontSize = 23.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(bottom = 10.dp)
+                    )
+                    androidx.compose.material3.Text(
+                        text = description,
+                        color = androidx.compose.ui.graphics.Color(0xFFE2EDFA),
+                        fontSize = 12.5.sp,
+                        lineHeight = 21.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(bottom = 23.dp)
+                    )
+                    androidx.compose.material3.Surface(
+                        modifier = androidx.compose.ui.Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 20.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(23.dp),
+                        color = white,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE0EBF7)),
+                        shadowElevation = 9.dp
+                    ) {
+                        androidx.compose.foundation.layout.Column(modifier = androidx.compose.ui.Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
+                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = androidx.compose.ui.Modifier
+                                        .size(38.dp)
+                                        .background(androidx.compose.ui.graphics.Color(0xFFFAF1DC), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                                    contentAlignment = androidx.compose.ui.Alignment.Center
+                                ) {
+                                    androidx.compose.material3.Text("✦", color = androidx.compose.ui.graphics.Color(0xFF93671F), fontSize = 18.sp)
+                                }
+                                androidx.compose.material3.Text(
+                                    benefitsTitle,
+                                    color = ink,
+                                    fontSize = 12.sp,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                    modifier = androidx.compose.ui.Modifier.weight(1f).padding(start = 12.dp)
+                                )
+                            }
+                            androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(15.dp))
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxWidth().height(1.dp).background(androidx.compose.ui.graphics.Color(0xFFEBF0F6)))
+                            benefits.forEachIndexed { index, benefit ->
+                                androidx.compose.foundation.layout.Row(
+                                    modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    val iconColor = if (index == 2) androidx.compose.ui.graphics.Color(0xFF1E916F) else androidx.compose.ui.graphics.Color(0xFF196FB1)
+                                    androidx.compose.foundation.layout.Box(
+                                        modifier = androidx.compose.ui.Modifier
+                                            .size(36.dp)
+                                            .background(if (index == 2) androidx.compose.ui.graphics.Color(0xFFE7F7F1) else androidx.compose.ui.graphics.Color(0xFFEBF5FD), androidx.compose.foundation.shape.RoundedCornerShape(11.dp)),
+                                        contentAlignment = androidx.compose.ui.Alignment.Center
+                                    ) {
+                                        androidx.compose.material3.Text(listOf("◷", "↻", "✓")[index], color = iconColor, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    }
+                                    androidx.compose.material3.Text(
+                                        benefit,
+                                        color = ink,
+                                        fontSize = 11.sp,
+                                        lineHeight = 17.sp,
+                                        modifier = androidx.compose.ui.Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    androidx.compose.material3.Button(
+                        onClick = onEnable,
+                        modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(56.dp).padding(bottom = 7.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(17.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = gold,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF2F2B23)
+                        ),
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 2.dp)
+                    ) {
+                        androidx.compose.material3.Text(enableText, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onLater,
+                        modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, white.copy(alpha = 0.45f)),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = white)
+                    ) {
+                        androidx.compose.material3.Text(laterText, fontSize = 11.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                    androidx.compose.material3.Text(
+                        footer,
+                        color = androidx.compose.ui.graphics.Color(0xFFE6F0FC),
+                        fontSize = 10.5.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 13.dp)
+                    )
+                    androidx.compose.material3.Text(
+                        settingsHint,
+                        color = androidx.compose.ui.graphics.Color(0xFFC5DAF1),
+                        fontSize = 9.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = androidx.compose.ui.Modifier.padding(top = 7.dp, bottom = 8.dp)
+                    )
                 }
             }
         }
-        content.addView(enable, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) })
-
-        val later = label(
-            tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now — I'll do this later", "ليس الآن — سأفعل ذلك لاحقاً"),
-            11.5f, Color.WHITE, true
-        ).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(18), dp(13), dp(18), dp(13))
-            background = rounded(Color.argb(28, 255, 255, 255), 14, Color.argb(115, 255, 255, 255))
-            isClickable = true
-            isFocusable = true
-            contentDescription = tr("فعلاً لازم نیست؛ بعداً انجام می‌دهم", "Not now; do this later", "ليس الآن؛ أفعل ذلك لاحقاً")
-            setOnClickListener {
-                getSharedPreferences("app_settings", MODE_PRIVATE).edit()
-                    .putBoolean("calendar_permission_prompt_completed", true)
-                    .putBoolean("calendar_notifications_enabled", false)
-                    .putBoolean("calendar_activation_skipped", true).apply()
-                // Do not dismiss an existing calendar notification from the onboarding flow.
-                showHome()
-            }
-        }
-        content.addView(later, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-
-        content.addView(label(
-            tr("برای نمایش اعلان تقویم، مجوز اعلان را فعال کنید.", "Allow notifications to keep the daily calendar visible.", "اسمح بالإشعارات لإبقاء التقويم اليومي ظاهراً."),
-            10.5f, Color.rgb(230, 240, 252)
-        ).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(13), dp(12), dp(10))
-        }, LinearLayout.LayoutParams(-1, -2))
-
-        content.addView(label(
-            tr("هر زمان خواستید، از تنظیمات گوشی قابل تغییر است.", "You can change this anytime in your device settings.", "يمكنك تغيير ذلك في إعدادات جهازك في أي وقت."),
-            9f, Color.rgb(197, 218, 241)
-        ).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(7)
-        })
-
-        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
-        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-        setContentView(root)
     }
 
     @Suppress("DEPRECATION")

@@ -8217,8 +8217,20 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                                     if (selected && !todayCell) setStroke(dp(2), Color.rgb(24,105,174))
                                 }
                             }
-                            addView(numberBadge, LinearLayout.LayoutParams(dp(31), dp(31)))
-                            addView(label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, Color.rgb(125,145,163)), LinearLayout.LayoutParams(-1, dp(15)))
+                            val dateNumbers = LinearLayout(this@MainActivity).apply {
+                                orientation = LinearLayout.HORIZONTAL
+                                gravity = Gravity.CENTER
+                                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                                addView(numberBadge, LinearLayout.LayoutParams(dp(29), dp(29)))
+                                addView(
+                                    label(persianDigits(lunar.get(android.icu.util.Calendar.DAY_OF_MONTH).toString()), 8.5f, Color.rgb(125,145,163)).apply {
+                                        gravity = Gravity.CENTER
+                                        includeFontPadding = false
+                                    },
+                                    LinearLayout.LayoutParams(dp(12), dp(29))
+                                )
+                            }
+                            addView(dateNumbers, LinearLayout.LayoutParams(-1, dp(31)))
                             if (hasReminder || dayEvents.isNotEmpty()) {
                                 val markerColor = when {
                                     hasReminder -> Color.rgb(225,174,75)

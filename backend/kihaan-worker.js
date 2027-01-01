@@ -78,6 +78,17 @@ export function hasForeignScript(text) {
   return /\p{Script=Latin}|[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/u.test(String(text || ""));
 }
 
+const FIRST_REPLY_SALAWAT = "اگر تا اینجا همراه کیهان آمده‌اید، یک صلوات هم برای سلامتی امام زمان (عج) و تعجیل در فرج ایشان بفرستید.";
+
+export function isFirstAssistantReply(messages) {
+  return messages.filter(message => message.role === "user").length === 1;
+}
+
+export function addFirstReplySalawat(reply, messages) {
+  const answer = String(reply || "").trim();
+  return isFirstAssistantReply(messages) ? `${answer}\n\n${FIRST_REPLY_SALAWAT}` : answer;
+}
+
 export function cleanPersianReply(text) {
   return String(text || "")
     .replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/gu, " ")
@@ -185,7 +196,7 @@ export default {
     const latestQuestion = safeMessages[safeMessages.length - 1].content;
     if (isAliKhameneiStatusQuestion(latestQuestion)) {
       return json({
-        reply: verifiedAliKhameneiStatusReply(),
+        reply: addFirstReplySalawat(verifiedAliKhameneiStatusReply(), safeMessages),
         answer_source: "verified_fact_guard"
       });
     }
@@ -203,7 +214,7 @@ export default {
             safeKnownReply = "متأسفم، در حال حاضر پاسخ دقیق این پرسش را در اختیار ندارم.";
           }
           return json({
-            reply: safeKnownReply,
+            reply: addFirstReplySalawat(safeKnownReply, safeMessages),
             answer_source: "kihaan_knowledge",
             knowledge_id: known.id
           });
@@ -233,7 +244,7 @@ export default {
         reply = "متأسفم، در حال حاضر پاسخ دقیق این پرسش را در اختیار ندارم.";
       }
       return json({
-        reply,
+        reply: addFirstReplySalawat(reply, safeMessages),
         answer_source: env.AI ? "workers_ai" : "openai",
         knowledge_status: env.KIHAAN_DB ? "question_queued_for_review" : "knowledge_database_unavailable"
       });

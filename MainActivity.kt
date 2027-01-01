@@ -6556,6 +6556,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
     // Version 0.3.90: notification day badge sizes are 90 (one digit) and 75 (two digits).
     // Release notes are available in Persian, English, and Arabic.
     private fun releaseNotesFor(version: String): String = when (version) {
+        "0.4.4" -> tr(
+            """• حذف قاب‌ها و پس‌زمینه‌های دایره‌ای دور آیکون کرهٔ زمین و زنگوله در هدر صفحهٔ اصلی؛ نمایش هر دو آیکون با طرح سفید یکدست و هماهنگ با هدر آبی
+• حفظ اندازه، جایگاه، عملکرد تغییر زبان و باز شدن صفحهٔ اطلاعیه‌ها؛ نشان قرمز اطلاعیه‌های خوانده‌نشده نیز حفظ شده است""",
+            """• Removed the circular frames and backgrounds around the globe and bell icons in the home-screen header; both icons now use clean white artwork coordinated with the blue header
+• Preserved their size, placement, language-switching and announcements actions, as well as the red unread-announcements badge""",
+            """• إزالة الإطارات والخلفيات الدائرية حول أيقونتي الكرة الأرضية والجرس في ترويسة الصفحة الرئيسية، وعرضهما باللون الأبيض بما يتناسق مع الترويسة الزرقاء
+• الحفاظ على الحجم والموضع ووظيفة تغيير اللغة وفتح الإعلانات، مع الإبقاء على الشارة الحمراء للإعلانات غير المقروءة"""
+        )
         "0.4.3" -> tr(
             """• کاهش بسیار بیشتر فاصلهٔ عمودی تاریخ قمری از تاریخ شمسی در خانه‌های تقویم و جمع‌وجورتر شدن نمایشگر دو تاریخ
 • بازطراحی نشان روز جاری به مستطیل گوشه‌گرد آبی با جلوهٔ گرادیانی، حاشیهٔ روشن و برجستگی؛ پوشش هم‌زمان عدد شمسی و قمری

@@ -74,7 +74,12 @@ for display, source_title, source_label, source_url in targets:
     if not article:
         raise SystemExit("Missing Mafatih article: " + source_title)
     lines, pending = [], []
-    for item in article["items"]:
+    source_items = article["items"]
+    if source_title == "اعمال مخصوصه شب بیست و سوم":
+        # The Imam-safety supplication ends after the explicit al-Hujjah replacement.
+        # The following "Ya Mudabbir al-umur" is a separate invocation, not part of it.
+        source_items = source_items[:10]
+    for item in source_items:
         kind, content = item.get("type"), clean(item.get("content"))
         if kind == "Text" and content:
             pending.append(content)

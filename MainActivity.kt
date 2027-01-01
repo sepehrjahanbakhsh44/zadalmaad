@@ -3038,7 +3038,7 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
                 setPadding(0, dp(4), 0, dp(4))
             }, match())
             heading.addView(label(
-                tr("«نیایش و زیارت؛ پیوند دل با خداوند و اهل‌بیت»", "«Prayer and visitation; a bond with God and the Ahl al-Bayt»", "«الدعاء والزيارة؛ صلة القلب بالله وأهل البيت»"),
+                tr("نجوای دل", "Whispers of the Heart", "همسات القلب"),
                 10f, Color.rgb(232, 243, 255)
             ).apply {
                 gravity = Gravity.CENTER

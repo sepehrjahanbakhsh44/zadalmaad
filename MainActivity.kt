@@ -3066,7 +3066,15 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, 0)
-            setBackgroundColor(canvas)
+            // Android 15 draws the status bar edge-to-edge. Keep its inset area
+            // the same deep navy as this page header while the content stays on canvas.
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                ColorDrawable(canvas),
+                ColorDrawable(Color.rgb(7, 39, 88))
+            )).apply {
+                setLayerSize(1, -1, dp(28))
+                setLayerGravity(1, Gravity.TOP)
+            }
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         root.addView(createPrayersHeader(), LinearLayout.LayoutParams(-1, -2))
@@ -3325,7 +3333,14 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, 0)
-            setBackgroundColor(designPalette.background)
+            // Match the status-bar inset to the header on Android 15 edge-to-edge.
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                ColorDrawable(designPalette.background),
+                ColorDrawable(Color.rgb(7, 39, 88))
+            )).apply {
+                setLayerSize(1, -1, dp(28))
+                setLayerGravity(1, Gravity.TOP)
+            }
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         root.addView(createWorshipHeader(), LinearLayout.LayoutParams(-1, -2))

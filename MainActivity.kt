@@ -3002,16 +3002,74 @@ QuranStory("شعیب و مردم مدین","پیامبران و اقوام","ش�
             }
             PrayerItem(title, category, lines, item.optString("source"), item.optString("source_url"))
         }
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(10), dp(16), dp(16)); setBackgroundColor(canvas); layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val top = FrameLayout(this)
-        val back = standardBackButton { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
-        top.addView(back, FrameLayout.LayoutParams(-2, dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
-        top.addView(label(tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"), 19f, navy, true), FrameLayout.LayoutParams(-1, dp(44), Gravity.CENTER))
-        applySgKaraText(top)
-        root.addView(top, match())
+        fun createPrayersHeader(): View {
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(18), dp(0), dp(18), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(7, 39, 88))
+                    setCornerRadii(floatArrayOf(
+                        0f, 0f, 0f, 0f,
+                        dp(18).toFloat(), dp(18).toFloat(),
+                        dp(18).toFloat(), dp(18).toFloat()
+                    ))
+                }
+            }
+            header.addView(label("‹", 27f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(Color.argb(35, 255, 255, 255), 15, Color.argb(90, 255, 255, 255))
+                minWidth = dp(46); minHeight = dp(44)
+                isClickable = true; isFocusable = true
+                contentDescription = tr("بازگشت", "Back", "رجوع")
+                setOnClickListener { currentSubPage = ""; showingQuickAccessPage = false; showHome() }
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+            heading.addView(label(
+                tr("ادعیه و زیارات", "Prayers & Ziyarat", "الأدعية والزيارات"),
+                18f, Color.WHITE, true
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                includeFontPadding = true
+                setPadding(0, dp(4), 0, dp(4))
+            }, match())
+            heading.addView(label(
+                tr("«نیایش و زیارت؛ پیوند دل با خداوند و اهل‌بیت»", "«Prayer and visitation; a bond with God and the Ahl al-Bayt»", "«الدعاء والزيارة؛ صلة القلب بالله وأهل البيت»"),
+                10f, Color.rgb(232, 243, 255)
+            ).apply {
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(0, dp(4), 0, 0)
+            }, match())
+            header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = dp(8); marginEnd = dp(8)
+            })
+            header.addView(View(this), LinearLayout.LayoutParams(dp(46), dp(46)))
+            applySgKaraText(header)
+            return header
+        }
+
+        fun createPrayersBody(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(24))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, 0)
+            setBackgroundColor(canvas)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        root.addView(createPrayersHeader(), LinearLayout.LayoutParams(-1, -2))
         val scroll = ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(24)) }
-        scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val content = createPrayersBody()
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         content.addView(label("مجموعه را بر اساس نوع متن انتخاب کنید", 14f, navy, true).apply {
             gravity = Gravity.RIGHT
             setPadding(0, dp(14), 0, dp(12))
